@@ -26,7 +26,12 @@ ingest workflow); this is the order to apply them in.
 4. **Commit it raw**, into the folder its `document` key names (none is
    `inverter/`; `wallbox`, `ihomemanager`, `logger` and `string_inverter`
    have their own), under the contributor's file name (`-2`, `-3` for a
-   further reading of a committed device). Never edit it. Register dump keys
+   further reading of a committed device). Never edit it, but for one thing:
+   a document from a diagnosis older than the six-digit stand-in carries the
+   long form in its text and name, so run
+   `python scripts/helpers/shorten_stand_ins.py <file>` on it in the scratch
+   folder first, compare that in step 3, and say so on the source page.
+   Register dump keys
    are protocol addresses, one below the register number. A `.json.gz`
    attachment (Home Assistant gzips a document over `GZIP_ABOVE` in
    `custom_components/sungrow_modbus/download.py`, a long recording) is

@@ -1,8 +1,8 @@
 # gerd's wallbox, controlled through the inverter, 2026-11-14
 
 On site at gerd's (the maintainer in the house's LAN, no VPN), with the owner's consent to any test
-while charging. The owner's Home Assistant was stopped. The AC22E-01 (stand-in `anon-41346964423`)
-hangs off the SH8.0RT (stand-in `anon-00267885816`), whose EMS manages it. Read and written from a
+while charging. The owner's Home Assistant was stopped. The AC22E-01 (stand-in `anon-413469`)
+hangs off the SH8.0RT (stand-in `anon-002678`), whose EMS manages it. Read and written from a
 terminal: the wallbox over TLS 516, unit 248; the inverter at unit 1 over its LAN cable or through
 the WiNet-S (said at each test). The car: three phase, 11 kW, takes at most 16 A. The installation
 allows 22 kW (32 A, the wallbox's rating). No serial, no address. Times are CET (UTC+1).

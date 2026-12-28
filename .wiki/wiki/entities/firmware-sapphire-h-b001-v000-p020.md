@@ -15,15 +15,15 @@ SH-RT firmware in the B001 numbering ([SH-RT](device-sh-rt.md)). Version strings
 - The discharge windows obey: moved away from now, a 722.5 W discharge stopped and came back
   ([mkaiser](../sources/mkaiser-discharge-window-2026-11-04-summary.md)).
 - The forced-charging window obeys: opened around now, charging went from -633 W to 4499 W and
-  back ([mkaiser](../sources/sh10rt-b001v000p020-3p-anonymous-anon-37323352958-battery-unknown-meter-summary.md)).
+  back ([mkaiser](../sources/sh10rt-b001v000p020-3p-anonymous-anon-373233-battery-unknown-meter-summary.md)).
 - **The charge ceiling acts**: `battery_max_soc` put to 86.8 % under an 88.8 % battery stopped a
   ~2740 W charge at 0 W, and it came back, twice at mkaiser
-  ([fourth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-3-summary.md), [fifth](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-4-summary.md)).
+  ([fourth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-3-summary.md), [fifth](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-4-summary.md)).
 - A night of auto repeat at mkaiser established the forced charge, the forced-charging window
   (seven times) and the site import limit (seven times) again; a Modbus restart took 367 s after
-  dark and 186 s in daylight ([fourth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-3-summary.md)).
+  dark and 186 s in daylight ([fourth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-3-summary.md)).
 - **Every check the capability test and the readings have is established here**, 56 of 56, 0 failed, at
-  mkaiser over 26 runs ([seventh reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-6-summary.md)). New on P020: **13059 refuses 51 %**
+  mkaiser over 26 runs ([seventh reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-6-summary.md)). New on P020: **13059 refuses 51 %**
   with 0x04, above its 50 % maximum; **the export limit holds**, 6674 W to 1247.5 W for 1250 W, with 13088 at
   12.5 %; the forced discharge acts, -3686 W to 1017 W for 1250 W; the charge ceiling at 53 %.
 - **The forced discharge and the charge ceiling still act** (2026-11-26, after both read "nothing measurable
@@ -32,7 +32,7 @@ SH-RT firmware in the B001 numbering ([SH-RT](device-sh-rt.md)). Version strings
   ([the recheck](../sources/mkaiser-t096-recheck-2026-11-26-summary.md)).
 - **Five battery-power upper bounds are not enforced**: a short auto-repeat collection stored
   7204 W above the 7104 W maximum (33047/33048/13052) and 1010 W above 1000 W (33149/33150), each
-  read back ([sixth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-5-summary.md)).
+  read back ([sixth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-5-summary.md)).
   The same holds on [P023](firmware-sapphire-h-b001-v000-p023.md)
   ([peter-sm](installation-peter-sm.md)).
 - **The eight daily counters reset in one poll**, at the inverter's own midnight and to zero, with
@@ -42,7 +42,7 @@ SH-RT firmware in the B001 numbering ([SH-RT](device-sh-rt.md)). Version strings
   ([eight in one poll](../sources/mkaiser-midnight-reset-answered-2026-11-20-summary.md)).
 - **The plausibility checks match**: power balance (median 0.828), tracker V×I (0.934), the meter's
   phases (0.999) and the meter against export (1.000), over 67 observations at mkaiser
-  ([sixth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-5-summary.md)).
+  ([sixth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-5-summary.md)).
 - The history block (inputs 6101-6826) answers whole over the cable, on the SH10RT-V112 and on
   [robbensonmio](installation-robbensonmio.md)'s SH10RT.
 - **[Register 32998](register-32998.md), the site import limit, holds during a forced charge**: set to
@@ -70,15 +70,15 @@ SH-RT firmware in the B001 numbering ([SH-RT](device-sh-rt.md)). Version strings
 
 ## Diagnoses
 
-- [SH10RT, B001.V000.P020, mkaiser, seventh reading: every check established](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-6-summary.md)
-- [SH10RT-20, B001.V000.P020, bar12, a WiNet-S on Ethernet](../sources/sh10rt-20-b001v000p020-3p-bar12-anon-81257679535-battery-sbr096-winet-lan-summary.md)
-- [SH10RT-20, B001.V000.P020, bar12, a WiNet-S on WiFi](../sources/sh10rt-20-b001v000p020-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-summary.md)
-- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-summary.md)
-- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, fourth reading: a night of auto repeat](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-3-summary.md)
-- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, sixth reading: auto repeat with plausibility](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-5-summary.md)
-- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, fifth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-4-summary.md)
-- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, second reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-2-summary.md)
-- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, third reading](../sources/sh10rt-b001v000p020-3p-anonymous-anon-37323352958-battery-unknown-meter-summary.md)
-- [SH10RT, B001.V000.P020, robbensonmio, the inverter's own LAN port, SBR256](../sources/sh10rt-b001v000p020-3p-robbensonmio-anon-21004123443-battery-sbr256-direct-lan-summary.md)
-- [SH10RT-V112, B001.V000.P020, anonymous, through a Modbus proxy to the inverter's own LAN port](../sources/sh10rt-v112-b001v000p020-3p-anonymous-anon-33472554127-battery-thirdparty-meter-direct-lan-summary.md)
-- [SH10RT-V112, B001.V000.P020, anonymous, the inverter's own LAN port, second reading](../sources/sh10rt-v112-b001v000p020-3p-anonymous-anon-33472554127-battery-thirdparty-meter-direct-lan-2-summary.md)
+- [SH10RT, B001.V000.P020, mkaiser, seventh reading: every check established](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-6-summary.md)
+- [SH10RT-20, B001.V000.P020, bar12, a WiNet-S on Ethernet](../sources/sh10rt-20-b001v000p020-3p-bar12-anon-812576-battery-sbr096-winet-lan-summary.md)
+- [SH10RT-20, B001.V000.P020, bar12, a WiNet-S on WiFi](../sources/sh10rt-20-b001v000p020-3p-bar12-anon-812576-battery-sbr096-winet-wlan-summary.md)
+- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-summary.md)
+- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, fourth reading: a night of auto repeat](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-3-summary.md)
+- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, sixth reading: auto repeat with plausibility](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-5-summary.md)
+- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, fifth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-4-summary.md)
+- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, second reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-2-summary.md)
+- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, third reading](../sources/sh10rt-b001v000p020-3p-anonymous-anon-373233-battery-unknown-meter-summary.md)
+- [SH10RT, B001.V000.P020, robbensonmio, the inverter's own LAN port, SBR256](../sources/sh10rt-b001v000p020-3p-robbensonmio-anon-210041-battery-sbr256-direct-lan-summary.md)
+- [SH10RT-V112, B001.V000.P020, anonymous, through a Modbus proxy to the inverter's own LAN port](../sources/sh10rt-v112-b001v000p020-3p-anonymous-anon-334725-battery-thirdparty-meter-direct-lan-summary.md)
+- [SH10RT-V112, B001.V000.P020, anonymous, the inverter's own LAN port, second reading](../sources/sh10rt-v112-b001v000p020-3p-anonymous-anon-334725-battery-thirdparty-meter-direct-lan-2-summary.md)

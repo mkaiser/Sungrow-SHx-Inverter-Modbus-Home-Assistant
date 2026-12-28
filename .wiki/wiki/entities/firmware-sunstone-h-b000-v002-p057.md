@@ -18,4 +18,4 @@ created: '2026-11-02'
 
 ## Diagnoses
 
-- [SH10RS, B000.V002.P057, bleughb, a WiNet-S on WiFi, with a capability test](../sources/sh10rs-b000v002p057-1p-bleughb-anon-92100523190-battery-sungrow-winet-wlan-summary.md)
+- [SH10RS, B000.V002.P057, bleughb, a WiNet-S on WiFi, with a capability test](../sources/sh10rs-b000v002p057-1p-bleughb-anon-921005-battery-sungrow-winet-wlan-summary.md)

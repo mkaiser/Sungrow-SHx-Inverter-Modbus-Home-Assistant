@@ -19,4 +19,4 @@ running. One reading, with a capability test that was refused: the inverter was 
 
 ## Diagnoses
 
-- [SH10RS, B000.V002.P067, brendan, a WiNet-S on Ethernet, capability test refused](../sources/sh10rs-b000v002p067-1p-brendan-anon-01362170354-battery-sungrow-winet-lan-summary.md)
+- [SH10RS, B000.V002.P067, brendan, a WiNet-S on Ethernet, capability test refused](../sources/sh10rs-b000v002p067-1p-brendan-anon-013621-battery-sungrow-winet-lan-summary.md)

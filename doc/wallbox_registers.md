@@ -316,7 +316,7 @@ section is the same either way:
 "wallbox": {
   "unit": 3,
   "path": "dongle",
-  "serial_anonymized_hashed": "anon-5155200572",
+  "serial_anonymized_hashed": "anon-515520",
   "readings": {
     "charging_status": {"register": 21317, "value": 3, "means": "charging",
                         "held": "three sources"},

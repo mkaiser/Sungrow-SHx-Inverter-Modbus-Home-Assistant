@@ -698,7 +698,7 @@ DIAGNOSIS_SCRIPT = "device-diagnosis/scripts/python/sungrow_diagnosis.py"
 #: `stand_in("A123456789")` writes it. Spelled out rather than computed,
 #: so a change to that derivation fails a test instead of silently agreeing
 #: with itself.
-STAND_IN = "anon-5155200572"
+STAND_IN = "anon-515520"
 
 #: A key anywhere outside `user_inputs` that reads as somebody's claim. The
 #: point of the section is that these names are not needed; one appearing
@@ -1059,6 +1059,27 @@ def test_the_stand_in_serial_cannot_be_mistaken_for_a_serial() -> None:
     assert _stand_in("") == ""
 
 
+def test_a_stand_in_is_six_digits_and_an_older_one_is_cut_to_it() -> None:
+    """Short on purpose: as long as the serial, it named one or two serials.
+
+    A serial is one letter and about ten characters; hashing them all finds
+    the few that give a long stand-in. An older document's stand-in starts
+    with today's, so cutting it keeps the device's name.
+    """
+    from sungrow_modbus.document_privacy import STAND_IN_DIGITS, shortened, stand_in
+
+    for serial in ("A123456789", "A987654321", "B2", "x" * 19):
+        value = stand_in(serial)
+        assert re.fullmatch(rf"anon-\d{{{STAND_IN_DIGITS}}}", value), value
+    assert STAND_IN_DIGITS == 6
+    long = "anon-91477823483"
+    text = f"sh10rt-{long}-meter.json and {long}, anon-123456 stays, anon-1 stays"
+    assert shortened(text) == (
+        "sh10rt-anon-914778-meter.json and anon-914778, anon-123456 stays, anon-1 stays"
+    )
+    assert shortened(shortened(text)) == shortened(text)
+
+
 def test_the_filename_follows_the_stand_in_deliberately() -> None:
     """The filename carries the stand-in, so a new stand-in format moves it.
 
@@ -1066,7 +1087,7 @@ def test_the_filename_follows_the_stand_in_deliberately() -> None:
     format, but a document and its name would carry two derivations of one
     serial, only one of which a reader holding the published file could
     recompute. On one machine they shared four characters by chance --
-    `anon-00267885816` against `aa2678` -- and read as one value gone wrong.
+    `anon-002678` against `aa2678` -- and read as one value gone wrong.
 
     So the cost is stated rather than forgotten: **change how the stand-in
     is written and every filename moves.** Schema 10 settled that format;
@@ -1075,12 +1096,12 @@ def test_the_filename_follows_the_stand_in_deliberately() -> None:
     probed, raw = _sbr_probed()
     raw = {**raw, "serial": "A123456789"}
 
-    label = _derive_label(probed, DIRECT, "anon-00267885816", raw, "gerd")
-    assert "-anon-00267885816-" in label
+    label = _derive_label(probed, DIRECT, "anon-002678", raw, "gerd")
+    assert "-anon-002678-" in label
 
     # Written differently, the name moves. That is the cost, asserted so that
     # nobody discovers it by renaming a directory.
-    moved = _derive_label(probed, DIRECT, "anon-99999999999", raw, "gerd")
+    moved = _derive_label(probed, DIRECT, "anon-999999", raw, "gerd")
     assert moved != label
 
     # And with no stand-in at all -- which a document always has, but a
@@ -1119,7 +1140,7 @@ def test_a_published_filename_can_be_checked_against_its_own_document(path) -> N
     to tell whether a document and its filename belong together would be to
     trust them. Worse, the stand-in serial in the file and the hash in the
     name would be two derivations of one serial, and on one machine they
-    shared four characters by pure chance: `anon-00267885816` and `aa2678`.
+    shared four characters by pure chance: `anon-002678` and `aa2678`.
     That reads as one value corrupted rather than two values unrelated.
 
     So the name carries the stand-in itself, and the firmware it claims must
@@ -1192,7 +1213,7 @@ def test_a_reading_with_no_firmware_still_gets_a_filename() -> None:
     """A component that did not read must not cost the document its name."""
     probed, raw = _sbr_probed()
     raw.pop("firmware", None)
-    label = _derive_label(probed, DIRECT, "anon-00267885816", raw)
+    label = _derive_label(probed, DIRECT, "anon-002678", raw)
     assert label
     assert "none" not in label and "unknown-firmware" not in label
 
@@ -1206,8 +1227,8 @@ def test_the_filename_carries_the_stand_in_and_not_the_real_serial() -> None:
     """
     probed, raw = _sbr_probed()
     raw["serial"] = "A123456789"
-    label = _derive_label(probed, DIRECT, "anon-00267885816", raw)
-    assert "anon-00267885816" in label
+    label = _derive_label(probed, DIRECT, "anon-002678", raw)
+    assert "anon-002678" in label
     assert "123456789" not in label
 
 
@@ -1785,7 +1806,7 @@ def test_the_probe_addresses_are_protocol_addresses() -> None:
 METER_TIMED_OUT = next(
     path
     for path in INVERTER_DOCUMENTS
-    if path.name.endswith("-91477823483-battery-sbr160-meter-direct-lan-27.json")
+    if path.name.endswith("-914778-battery-sbr160-meter-direct-lan-27.json")
 )
 METER_PROBE = "meter phase A voltage (5741)"
 

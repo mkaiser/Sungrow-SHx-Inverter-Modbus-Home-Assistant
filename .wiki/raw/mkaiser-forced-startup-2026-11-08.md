@@ -1,7 +1,7 @@
 # The maintainer's SH10RT: forced startup under low SoC (13017), 2026-11-08
 
 One-off scripts (not the capability test's engine) on the maintainer's SH10RT
-(`anon-37323352958`, SAPPHIRE-H_B001.V000.P020, third-party battery), over its own LAN port,
+(`anon-373233`, SAPPHIRE-H_B001.V000.P020, third-party battery), over its own LAN port,
 unit 1, at 18:44-19:02 local time, after dark (PV 0 W). The house's Home Assistant kept polling;
 lost reads were retried. The owner gave leave for the runs, and set the minimum SoC for them.
 

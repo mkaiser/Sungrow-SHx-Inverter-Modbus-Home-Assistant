@@ -21,7 +21,7 @@ out ([cross-reference](../sources/cross-reference-modbus-manager-summary.md)). T
   (protocol address 33273). A zero is not evidence of a capability
   ([zero means absent](../concepts/zero-means-absent.md)).
 - **One reads 200**, 2.00 kW by [V1.1.17](../sources/hybrid-protocol-v1-1-17-summary.md)'s 0.01 kW:
-  [an anonymous SH10RT-20 on P023](../sources/sh10rt-20-b001v000p023-3p-anonymous-anon-81973857567-battery-unknown-module-summary.md),
+  [an anonymous SH10RT-20 on P023](../sources/sh10rt-20-b001v000p023-3p-anonymous-anon-819738-battery-unknown-module-summary.md),
   through a WiNet-S, under an external EMS. Who set it, and whether it does anything, is not on record.
 
 So neither is an entity: 33042 is absent on every machine measured, and 33274 is a rating somebody

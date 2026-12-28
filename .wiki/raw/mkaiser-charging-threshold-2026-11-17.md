@@ -2,7 +2,7 @@
 
 The charging start threshold check had never run on hardware anywhere: it needs a battery
 charging a few hundred watts, which a forced charge cannot supply because it charges at
-kilowatts. It settled at `anon-37323352958` (SAPPHIRE-H_B001.V000.P020) at 11:37 local, in a run
+kilowatts. It settled at `anon-373233` (SAPPHIRE-H_B001.V000.P020) at 11:37 local, in a run
 auto repeat started by itself, with the battery at its 10 % floor taking a trickle from a
 brightening sky.
 

@@ -1,6 +1,6 @@
 # A network search that found nothing, and one that missed the cable, at bar12, 2026-12-19
 
-Read only, times CET. bar12's SH10RT-20 (`anon-81257679535`) answers at two addresses: its own LAN port and its WiNet-S,
+Read only, times CET. bar12's SH10RT-20 (`anon-812576`) answers at two addresses: its own LAN port and its WiNet-S,
 the dongle on WiFi. The searching machine was the maintainer's, on the site's WiFi, the dev container inside it.
 
 17:28, the setup flow of 0.1.76 in a Home Assistant at the site: one inverter found, at the WiNet-S's address alone; the

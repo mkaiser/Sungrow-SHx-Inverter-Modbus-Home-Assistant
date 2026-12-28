@@ -13,9 +13,9 @@ the inverter beside this one. Posted in #786. The only K-family installation rea
 
 - **The integration has half its readings and no battery here**: one block the machine never answers empties the fast
   input component, battery voltage with it
-  ([the diagnosis](../sources/sh5k-30-1p-scotchlinehome-anon-36058321967-battery-unknown-direct-lan-summary.md)); T-321 (K family silent block).
+  ([the diagnosis](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-summary.md)); T-321 (K family silent block).
 - The owner asks for forced charging and charging schedules; nothing was written on this machine.
 
 ## Diagnoses
 
-- [SH5K-30, ScotchlineHome, over the inverter's LAN port](../sources/sh5k-30-1p-scotchlinehome-anon-36058321967-battery-unknown-direct-lan-summary.md)
+- [SH5K-30, ScotchlineHome, over the inverter's LAN port](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-summary.md)

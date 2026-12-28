@@ -1,6 +1,6 @@
 # bar12's SH10RT-20: the site import limit, from standby, 2026-11-07
 
-One-off scripts (not the control test's engine) on bar12's SH10RT-20 (`anon-81257679535`,
+One-off scripts (not the control test's engine) on bar12's SH10RT-20 (`anon-812576`,
 SAPPHIRE-H_B001.V000.P023, read from 13250 before the runs, SBR096), at 20:37-22:07 local time,
 after dark (PV 0 W). Over the inverter's own LAN port, unit 1, except the last run, which wrote
 through the WiNet-S (WiFi) while a once-a-minute read over the cable watched. Nothing else polled

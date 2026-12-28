@@ -30,7 +30,7 @@ Consequences:
   (`src/sungrow_modbus/features.py`). Mike Grant's WiNet-S2 refused six writes
   with 0x04 that the same registers took in other runs, and took their
   restores minutes later
-  ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-4-summary.md)).
+  ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-880830-battery-sbh200-winet-lan-4-summary.md)).
 - **The CLI exits 1 on a link failure** and prints the exit codes last,
   because a pasted transcript loses `$?`.
 - **A test fixture that fakes a refusal with a bare `ModbusError` cannot see
@@ -60,7 +60,7 @@ Consequences:
 - **A meter probe without an answer names no missing meter.** Where 5741's probe got *no answer*,
   the file name takes the poll's reading of the same register (`document_label._has_meter`); a
   refusal, an unavailable word or a 0 still names none. peter-sm's meter timed out once while the
-  same document read 235.9 V ([twenty-ninth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-27-summary.md)).
+  same document read 235.9 V ([twenty-ninth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-27-summary.md)).
 - **A dump keeps its lost reads apart.** From schema 31 `register_dump.no_answer`
   lists the addresses that got no answer (`dump.no_answer_addresses`); every
   other `null` was refused. `doc/firmware_support.md` marks a lost read `?`, and a
@@ -79,10 +79,10 @@ Related: [contention](contention.md), which looks like refusal and is not.
 
 Behind a WiNet-S the [battery](../entities/device-sbr-battery.md) sits at unit 2, where a slave inverter would be, and
 the read of the device type code (5000) tells them apart. A pack **refuses** it with an exception response that
-settles the question, at four houses: [bar12](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-3-summary.md),
-[gerd](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-4-summary.md),
-[KuzonCode](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) (SBH300) and
-[s-hamann](../sources/sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan-summary.md) (SBH100).
+settles the question, at four houses: [bar12](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-winet-wlan-3-summary.md),
+[gerd](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-wallbox-winet-wlan-4-summary.md),
+[KuzonCode](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-290017-battery-sbh300-winet-wlan-summary.md) (SBH300) and
+[s-hamann](../sources/sh20t-b000v000p071-3p-anonymous-anon-313924-battery-sbh100-winet-lan-summary.md) (SBH100).
 Documents before schema 30 say `no answer` there, because they did not keep a refusal apart from a lost read. So
 `src/sungrow_modbus/battery/discovery.py` takes a refusal for a pack, and a timeout, a lost link or a busy dongle's
 0x04 for neither: a slave whose answer got lost is not granted a pack, which would move write bounds.

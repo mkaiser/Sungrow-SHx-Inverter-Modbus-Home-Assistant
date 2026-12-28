@@ -1,7 +1,7 @@
 # mkaiser's SH10RT: the number External EMS heartbeat set from Home Assistant, 2026-12-19
 
 A development Home Assistant (2026.12.2) with this repository's integration, one entry at the maintainer's SH10RT
-(`anon-37323352958`, SAPPHIRE-H_B001.V000.P020), over its own LAN port, unit 1; another Home Assistant polled the same
+(`anon-373233`, SAPPHIRE-H_B001.V000.P020), over its own LAN port, unit 1; another Home Assistant polled the same
 inverter through a Modbus proxy. Every value below is an entity's state, every write a Home Assistant action. Times
 CET. Fast tier 10 s, battery power 5 s.
 

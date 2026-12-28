@@ -35,7 +35,7 @@ maintainer's SH10RT on [P020](firmware-sapphire-h-b001-v000-p020.md)
   ([the check](../sources/bar12-ems-heartbeat-2026-12-18-summary.md)), as on P020 the same night
   ([the check](../sources/mkaiser-ems-heartbeat-check-2026-12-18-summary.md)).
 - **So does P022**: at gerd the same charge was over 38 to 40 s after the write ([the check](../sources/gerd-ems-heartbeat-2026-12-19-summary.md)).
-- **So does the SH-RS's [P070](firmware-sunstone-h-b000-v001-p070.md)**, through a WiNet-S: over 40 to 42 s after 40 was written ([the check](../sources/sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan-summary.md)).
+- **So does the SH-RS's [P070](firmware-sunstone-h-b000-v001-p070.md)**, through a WiNet-S: over 40 to 42 s after 40 was written ([the check](../sources/sh60rs-b000v001p070-1p-adelin-anon-524876-battery-sungrow-winet-lan-summary.md)).
 - **Set from Home Assistant it does the same**: 40 written by the number on P020 ended a 1500 W charge after 41 s
   ([the number](../sources/mkaiser-ems-heartbeat-number-2026-12-19-summary.md)).
 - **A charge command runs under it and ends with it**: 13052 = 1000 W, 13051 = 0xAA and 13050 = 3 charged the pack
@@ -48,7 +48,7 @@ That fits the diagnoses: the eleven dumps where it is non-zero are eight in EMS 
 different value between 303 and 998, and three in mode 0, two reading 330 and one 599
 ([the V1.1.17 registers](../queries/what-do-the-v1-1-17-only-registers-read.md)), and an SH10T owner's
 report of a fallback from External EMS
-([BiergitKraft](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)).
+([BiergitKraft](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-384313-battery-sbh100-winet-lan-2-summary.md)).
 
 **It runs in VPP (13050 = 4) as well**, and that is how iSolarCloud's rapid charge works: VPP with a charge command
 at the asked power, under a heartbeat the cloud tops up to 600 every five minutes; to end it the cloud stops, and
@@ -56,21 +56,21 @@ at the asked power, under a heartbeat the cloud tops up to 600 every five minute
 and the power (0.01 kW) meanwhile ([the rapid charge](../sources/mkaiser-rapid-charge-2026-12-14-summary.md)).
 
 On an [SH-T on P073](firmware-pearl-h-b000-v000-p073.md) under an iHomeManager it read 850 and, about 14 s later, 839
-([the second reading](../sources/sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module-2-summary.md)): it counts down there too. The same machine read 995 and, 6 s later, 985 that evening, with a forced discharge of ~1 kW commanded, though its owner had
-"Sungrow EMS" disabled: the manager still wrote it ([the reading](../sources/sh20t-b000v000p073-3p-maximo101-anon-50230006211-battery-sungrow-winet-lan-summary.md)). An SH10T on P041
-under External EMS read 828 once ([the reading](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-2-summary.md)). What it does at 0 there is unwatched.
+([the second reading](../sources/sh20t-b000v000p073-3p-anonymous-anon-502300-battery-sungrow-module-2-summary.md)): it counts down there too. The same machine read 995 and, 6 s later, 985 that evening, with a forced discharge of ~1 kW commanded, though its owner had
+"Sungrow EMS" disabled: the manager still wrote it ([the reading](../sources/sh20t-b000v000p073-3p-maximo101-anon-502300-battery-sungrow-winet-lan-summary.md)). An SH10T on P041
+under External EMS read 828 once ([the reading](../sources/sh10t-b001v001p041-3p-omar-anon-609050-battery-sbh100-winet-lan-2-summary.md)). What it does at 0 there is unwatched.
 
 **On an SH15T on [PEARL-H 01.30](firmware-pearl-h-01011-01-30.md)**, over RS485, the capability test's check: 40 written under External EMS ended
-a 1249 W charge 40 to 43 s later, and the inverter set its EMS mode to 0 ([the reading](../sources/sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan-summary.md)).
+a 1249 W charge 40 to 43 s later, and the inverter set its EMS mode to 0 ([the reading](../sources/sh15t-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md)).
 
 **On an SH15T on [PEARL-H 01.31](firmware-pearl-h-01011-01-31.md)**, through a WiNet-S, the same check: 40 written
-ended a 1249 W charge between 42 and 44 s later ([the reading](../sources/sh15t-3p-brucesm-anon-30767206110-battery-sbh400-winet-wlan-summary.md)).
+ended a 1249 W charge between 42 and 44 s later ([the reading](../sources/sh15t-3p-brucesm-anon-307672-battery-sbh400-winet-wlan-summary.md)).
 
 **On an SH10RT-V112 on [51.04](firmware-sapphire-h-01011-51-04.md)**, over the cable behind a proxy, the same check: a
-1255 W charge ended 39 to 41 s after 40 was written, EMS mode set to 0 ([the reading](../sources/sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan-summary.md)).
+1255 W charge ended 39 to 41 s after 40 was written, EMS mode set to 0 ([the reading](../sources/sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-summary.md)).
 
 **On an SH15T on [P073](firmware-pearl-h-b000-v000-p073.md), through a WiNet-S2, the check did not end the charge**:
-40 written under External EMS, and the battery still charged 1251 W 66 s later ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-40053399714-battery-sbh200-winet-lan-summary.md)). The default 20 s
+40 written under External EMS, and the battery still charged 1251 W 66 s later ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan-summary.md)). The default 20 s
 alone would have ended it sooner, so either this firmware does not fall back at 0, or the count was written up again:
 by something else in the house (an iHomeManager wrote it on the other P073 machine, above), or the write of 13080
 never reached the inverter through the dongle. One run; P073 is not in `EMS_HEARTBEAT_CONTROL`.

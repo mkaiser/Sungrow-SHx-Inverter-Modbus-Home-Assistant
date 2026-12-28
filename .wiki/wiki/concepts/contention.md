@@ -32,8 +32,8 @@ A Sungrow accepts **very few simultaneous sessions**, and the recovery is
   read through a modbus-proxy add-on while Home Assistant's YAML package polled through the same
   proxy answered 36 of 36 blocks in every round with no reconnect, exactly as a direct run ten
   minutes later with nothing else polling
-  ([through the proxy](../sources/sh10rt-v112-b001v000p020-3p-anonymous-anon-33472554127-battery-thirdparty-meter-direct-lan-summary.md),
-  [direct](../sources/sh10rt-v112-b001v000p020-3p-anonymous-anon-33472554127-battery-thirdparty-meter-direct-lan-2-summary.md)).
+  ([through the proxy](../sources/sh10rt-v112-b001v000p020-3p-anonymous-anon-334725-battery-thirdparty-meter-direct-lan-summary.md),
+  [direct](../sources/sh10rt-v112-b001v000p020-3p-anonymous-anon-334725-battery-thirdparty-meter-direct-lan-2-summary.md)).
   Register 6100 answered through it, so transport detection still saw the cable -- but a
   config entry's own probe of a proxy at [mkaiser](../entities/installation-mkaiser.md) got
   no answer from 6100 at all, three times, where the same entry read `direct` at the
@@ -44,7 +44,7 @@ A Sungrow accepts **very few simultaneous sessions**, and the recovery is
   **under two other clients**: an anonymous SH10RT-V112 on P023, read through modbus-proxy 1.1.0
   while the YAML package and evcc both polled through it, answered 37 of 37 blocks in both rounds
   with no reconnect and no link drop
-  ([the reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-33455145473-battery-sbr128-meter-direct-lan-summary.md)).
+  ([the reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-334551-battery-sbr128-meter-direct-lan-summary.md)).
 - **Behind a Modbus proxy, a unit nobody answers on costs the questions after it.** The proxy at
   [gerd](../entities/installation-gerd.md)'s held the link for about 20 s after one: with a shorter timeout the reads of
   units that do answer timed out as well, then the connection dropped
@@ -60,7 +60,7 @@ A Sungrow accepts **very few simultaneous sessions**, and the recovery is
   (`tests/test_prober.py`). That second ask is not measured on hardware: a simulated link.
   **A block the inverter does not answer does the same to the block after it**: at an SH10RT-V112 on 51.05 behind
   modbus-proxy 0.8.0, 13250 went unanswered and the realtime read after it timed out about 0.1 s before the
-  proxy let go, so setup failed (#813, [the reading](../sources/sh10rt-v112-3p-anonymous-anon-01395416727-battery-sbr128-meter-direct-lan-summary.md);
+  proxy let go, so setup failed (#813, [the reading](../sources/sh10rt-v112-3p-anonymous-anon-013954-battery-sbr128-meter-direct-lan-summary.md);
   the timing reproduced against a simulated inverter by the author of #818). So after a block's timeout or lost
   connection the poll asks 5000 until the inverter answers, at most three times, and only that block fails
   (`_async_link_back`, `src/sungrow_modbus/hybrid_inverter/device.py`); 51.05 is no longer asked those blocks at all
@@ -68,7 +68,7 @@ A Sungrow accepts **very few simultaneous sessions**, and the recovery is
 - **Not every timeout under polling is contention.** At [peter-sm](../entities/installation-peter-sm.md)'s SH10RT-V112 on
   P023, over its own LAN port with nothing else polling by the owner's account, one read in a poll times out every 6 to 16
   minutes and the inverter resets the session in the same second (#826), while every block answers three rounds with the
-  polling held off ([the reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-4-summary.md)).
+  polling held off ([the reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-914778-battery-sbr160-meter-direct-lan-4-summary.md)).
   So a block that answered before is asked once more when the inverter answers again, and a lone miss keeps its
   entities on their last value (`RIDDEN_OUT`, `custom_components/sungrow_modbus/coordinator.py`;
   `_async_update_components`, `src/sungrow_modbus/hybrid_inverter/device.py`), T-265 (Ride out session resets).

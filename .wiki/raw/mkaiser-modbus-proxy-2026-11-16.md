@@ -8,7 +8,7 @@ called "the home network"; no address here. Read only, but for the config
 flow and the two moves the maintainer asked for. Nothing was written to the
 inverter.
 
-The house: the SH10RT on P020 (`anon-37323352958`), its own LAN port, and the
+The house: the SH10RT on P020 (`anon-373233`), its own LAN port, and the
 production Home Assistant, which polls the inverter **through a modbus-proxy
 running on its own machine**. The proxy was polling throughout; nothing about
 the house was changed for this. Night, the inverter in low-SoC Standby.

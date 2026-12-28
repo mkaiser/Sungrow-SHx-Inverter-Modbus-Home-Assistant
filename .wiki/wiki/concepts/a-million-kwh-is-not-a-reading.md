@@ -65,7 +65,7 @@ what lets a single diagnosis settle it for a house nobody can visit.
 
 **Its margin is measured, not chosen: 10 %, with a floor of 100 kWh.** Sungrow
 counters cross each other honestly by a little — by 0.03 % at
-anonymous-33472554127's, 0.70 % at [sisu70](../entities/installation-sisu70.md)'s,
+anonymous-334725's, 0.70 % at [sisu70](../entities/installation-sisu70.md)'s,
 2.06 % at [icefest](../entities/installation-icefest.md)'s, and by 4.17 % at
 [biergitkraft](../entities/installation-biergitkraft.md)'s, whose counters have
 barely started. The broken ones are out by 32.4 % and 40.6 % (bigz2012) and
@@ -99,7 +99,7 @@ bound against *charged from PV* would not help:
 [bleughb](../entities/installation-bleughb.md)'s honest machine reads 9,290 kWh
 charged against 0.0 from PV.
 
-**One wrap too many passes both.** anonymous-17579213881's SH6.0RS on
+**One wrap too many passes both.** anonymous-175792's SH6.0RS on
 [P068](../entities/firmware-sunstone-h-b000-v001-p068.md) reads 8,082.1 kWh
 charged, 5.6 times its discharge. Its battery's own counter says 1,528.6, which
 is 6,553.5 less: the high word is one too high. Its discharge agrees with the

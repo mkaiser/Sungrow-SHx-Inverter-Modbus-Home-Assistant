@@ -1,7 +1,7 @@
 # The maintainer's SH10RT: the external-EMS heartbeat, 13080, 2026-12-08
 
 One-off scripts (not the capability test's engine) on the maintainer's SH10RT
-(`anon-37323352958`, SAPPHIRE-H_B001.V000.P020, third-party battery), over its own LAN port,
+(`anon-373233`, SAPPHIRE-H_B001.V000.P020, third-party battery), over its own LAN port,
 unit 1, one connection per script, in the afternoon (local time, CET). The dev instance was down;
 the house's own Home Assistant may have been polling. The owner asked for the question to be
 settled, which is leave for the writes below. Holding 13050 is the EMS mode, holding 13080 the

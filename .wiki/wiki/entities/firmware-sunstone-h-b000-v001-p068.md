@@ -18,4 +18,4 @@ created: '2026-10-31'
 
 ## Diagnoses
 
-- [SH6.0RS, B000.V001.P068, anonymous, a WiNet-S](../sources/sh60rs-b000v001p068-1p-anonymous-anon-17579213881-battery-sbr192-winet-summary.md)
+- [SH6.0RS, B000.V001.P068, anonymous, a WiNet-S](../sources/sh60rs-b000v001p068-1p-anonymous-anon-175792-battery-sbr192-winet-summary.md)

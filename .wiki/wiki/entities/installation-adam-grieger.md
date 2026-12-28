@@ -13,8 +13,8 @@ Ethernet, polled by one Home Assistant. Posted in #786.
 
 - The PV cut, the global MPP scan and a restart were watched; the export limit was not written, its write scale
   undetermined at a held 15000 W
-  ([the diagnosis](../sources/sh25t-b000v000p071-3p-adam-grieger-anon-54214095743-battery-sungrow-winet-lan-summary.md)).
+  ([the diagnosis](../sources/sh25t-b000v000p071-3p-adam-grieger-anon-542140-battery-sungrow-winet-lan-summary.md)).
 
 ## Diagnoses
 
-- [SH25T, B000.V000.P071, Adam Grieger, two SBR192 through a WiNet-S2](../sources/sh25t-b000v000p071-3p-adam-grieger-anon-54214095743-battery-sungrow-winet-lan-summary.md)
+- [SH25T, B000.V000.P071, Adam Grieger, two SBR192 through a WiNet-S2](../sources/sh25t-b000v000p071-3p-adam-grieger-anon-542140-battery-sungrow-winet-lan-summary.md)

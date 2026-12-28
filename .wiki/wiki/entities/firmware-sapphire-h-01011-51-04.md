@@ -9,7 +9,7 @@ created: '2026-12-27'
 
 An SH-RT version 1 of the `51.0x` series, version 2 `SAPPHIRE-H_03011.51.03`, the one before
 [51.05](firmware-sapphire-h-01011-51-05.md). Read once, on [JP](installation-jp.md)'s SH10RT-V112 over its own LAN port
-behind a Modbus proxy, with a capability test ([the reading](../sources/sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan-summary.md)).
+behind a Modbus proxy, with a capability test ([the reading](../sources/sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-summary.md)).
 
 - **13250, 13265, 13280 and 13200 time out**, 3 of 3 rounds, every other block answering, as on 51.05. In
   `ABSENT_ON_FIRMWARE` (`src/sungrow_modbus/hybrid_inverter/capabilities.py`), so no poll and no probe asks for them
@@ -27,4 +27,4 @@ behind a Modbus proxy, with a capability test ([the reading](../sources/sh10rt-v
 
 ## Diagnoses
 
-- [SH10RT-V112 on 01011.51.04, JP, the inverter's own LAN port behind a proxy](../sources/sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan-summary.md)
+- [SH10RT-V112 on 01011.51.04, JP, the inverter's own LAN port behind a proxy](../sources/sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-summary.md)

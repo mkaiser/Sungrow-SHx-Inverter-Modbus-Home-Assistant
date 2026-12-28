@@ -1,6 +1,6 @@
 # The maintainer's SH10RT: a forced charge from the grid, 2026-11-17
 
-A forced charge at `anon-37323352958` (SAPPHIRE-H_B001.V000.P020, third-party battery
+A forced charge at `anon-373233` (SAPPHIRE-H_B001.V000.P020, third-party battery
 configured as a Pylontech Force H1 14.4 kWh), over the inverter's own LAN port, from the
 repository's dev Home Assistant, begun 08:39 local with the battery empty and the owner's leave.
 Written as found, while the charge runs.

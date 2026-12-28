@@ -12,7 +12,7 @@ results_count: 1
 **Open.** At [BiergitKraft](../entities/installation-biergitkraft.md)'s SH10T, through a
 [WiNet-S](../entities/device-winet-s.md)2, the capability test's forced discharge did not act
 in either run that measured it with the current check
-([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)):
+([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-384313-battery-sbh100-winet-lan-2-summary.md)):
 
 | Run | SoC | PV | Before | During 1250 W discharge | After |
 | --- | --- | --- | --- | --- | --- |

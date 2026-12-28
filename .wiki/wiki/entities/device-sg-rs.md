@@ -10,8 +10,8 @@ created: '2026-11-04'
 The single-phase PV-only inverters, SG5.0RS and its siblings, on firmware family `SUNSTONE-S`.
 Two diagnoses in the corpus, both [bleughb](installation-bleughb.md)'s SG5.0RS, both through a
 [WiNet-S](device-winet-s.md) on WiFi:
-[anon-85541281016](../sources/sg5-0rs-1p-bleughb-anon-85541281016-summary.md) and
-[anon-91627862515](../sources/sg5-0rs-1p-bleughb-anon-91627862515-summary.md). The map the integration reads is
+[anon-855412](../sources/sg5-0rs-1p-bleughb-anon-855412-summary.md) and
+[anon-916278](../sources/sg5-0rs-1p-bleughb-anon-916278-summary.md). The map the integration reads is
 the protocol document's, `src/sungrow_modbus/string_inverter/registers.py`.
 
 ## What is established
@@ -33,7 +33,7 @@ the protocol document's, `src/sungrow_modbus/string_inverter/registers.py`.
   ([the recording](../sources/bleughb-sg-limit-recording-2026-12-26-summary.md)). That is the owner's writes, not a
   watched one: the integration's SG capability test (`src/sungrow_modbus/string_inverter/capability_test.py`) read back
   its 90.0 % on the pair, but its effect runs could not tell, the automation having moved 5008 meanwhile
-  ([second North reading](../sources/sg5-0rs-1p-bleughb-anon-91627862515-2-summary.md)); the one SG it saw obey is an
+  ([second North reading](../sources/sg5-0rs-1p-bleughb-anon-916278-2-summary.md)); the one SG it saw obey is an
   [SG15RT](device-sg-rt.md).
   **While the switch is off the inverter resets 5008 to 110 %**, so a writer sets the switch
   first and the limit second, as evcc's template does

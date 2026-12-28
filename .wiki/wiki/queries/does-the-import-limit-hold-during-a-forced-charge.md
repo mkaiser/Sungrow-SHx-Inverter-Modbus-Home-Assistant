@@ -33,8 +33,8 @@ firmware nor the dongle explains the report.
 twice on an **SH10RT-V112** on P023, ulfben's model, over the cable with the charge commanded
 through 13050 and 13051: 800 W against 1438 W of import, and 1730 W against 2359 W, each returning
 when the cap came off
-([the twenty-first](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-19-summary.md)
-and [twenty-second readings](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-20-summary.md)).
+([the twenty-first](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-19-summary.md)
+and [twenty-second readings](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-20-summary.md)).
 That left how ulfben's charge was commanded, until their plant turned out to be a cluster (below).
 
 A scheduled charge is capped too: at bar12 the forced-charging schedule's 4099 W charge was cut to
@@ -51,11 +51,11 @@ its floor ([the run](../sources/fwitten-import-limit-engine-2026-11-22-summary.m
 more caps there, on the master, the slave and both, under charges of 1250 W and 3601 W, did nothing
 either, every word read back ([the cluster run](../sources/fwitten-import-limit-cluster-2026-11-24-summary.md)). The other failure on record,
 swo14's on 01011.95.03, is a cluster master too. Backup mode, on at both, does not stop
-it at a lone SH10RT on P020 ([the run](../sources/mkaiser-import-limit-backup-mode-2026-11-24-summary.md)), nor at [firetribe](../entities/installation-firetribe.md)'s lone SH6.0RT-V112 on P023 ([the diagnosis](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)). **ulfben's plant is a master/slave
+it at a lone SH10RT on P020 ([the run](../sources/mkaiser-import-limit-backup-mode-2026-11-24-summary.md)), nor at [firetribe](../entities/installation-firetribe.md)'s lone SH6.0RT-V112 on P023 ([the diagnosis](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-2-summary.md)). **ulfben's plant is a master/slave
 pair as well**, by their own posts ([the source](../sources/github-ulfben-cluster-2026-11-24-summary.md)), so every failure on record is a cluster
 and every lone inverter has obeyed.
 
-**Measured at ulfben's now** ([the run](../sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-35703533520-battery-sbr256-meter-direct-lan-summary.md)): the master on P023, over the cable, evcc and the YAML package
+**Measured at ulfben's now** ([the run](../sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-357035-battery-sbr256-meter-direct-lan-summary.md)): the master on P023, over the cable, evcc and the YAML package
 stopped, the charge the capability test's own through 13050 and 13051. A 1330 W cap left import at ~1960 W, the word
 read back, the 1250 W charge obeying exactly. So the owner's report holds with every unknown above settled: P023, the
 EMS registers, nothing else polling. Three cluster masters fail, every single inverter obeys.

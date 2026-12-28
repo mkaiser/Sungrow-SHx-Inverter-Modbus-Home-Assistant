@@ -1,6 +1,6 @@
 # The maintainer's SH10RT: the capability test watches 13080 end a charge, 2026-12-18
 
-The capability test's EMS heartbeat check at the maintainer's SH10RT (`anon-37323352958`,
+The capability test's EMS heartbeat check at the maintainer's SH10RT (`anon-373233`,
 SAPPHIRE-H_B001.V000.P020), over its own LAN port, unit 1, after dark (PV 0 W), battery 0.0 %, the
 house's own Home Assistant polling alongside. Times CET. With the owner's leave; the stand-in was
 read and matched before the first write. Options: `--ems-heartbeat --allow-dark --no-restart`.

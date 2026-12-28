@@ -12,7 +12,7 @@ results_count: 1
 **Open.** At [firetribe](../entities/installation-firetribe.md), the plausibility check *battery level follows its
 power* recorded twice, between 2026-11-25 and 2026-11-28, that 1.0 kWh went into the battery while its level fell,
 from 11 to 5 % and from 5 to 0 %
-([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)).
+([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-3-summary.md)).
 Every other check there matched.
 
 - **Not the sign.** The check integrates 5214 as positive while discharging

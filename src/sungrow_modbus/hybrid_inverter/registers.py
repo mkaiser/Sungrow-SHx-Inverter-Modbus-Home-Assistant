@@ -63,7 +63,7 @@ from . import ev_charger
 #: reporting 2.1 GW on an inverter with no battery. `battery_power_unsigned`
 #: beside it declares 65535 and was correctly unavailable, so the two
 #: registers agree about absence and only this one said so.
-#:   sh10rt-20-3p-sw14-anon-25617150722-battery-none-direct-lan.json
+#:   sh10rt-20-3p-sw14-anon-256171-battery-none-direct-lan.json
 #: No real reading reaches it: the largest in the corpus is five figures.
 #:
 #: `active_power_limitation_raw` and its ratio: every SH-RS diagnosed, and the

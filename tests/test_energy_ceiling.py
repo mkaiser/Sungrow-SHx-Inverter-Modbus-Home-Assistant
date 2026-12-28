@@ -190,10 +190,10 @@ def test_no_honest_reading_in_the_corpus_is_above_the_ceiling(path: Any) -> None
         and name in CEILING_BY_NAME
         and value > CEILING_BY_NAME[name]
     }
-    if "anon-09651441112" in path.name:  # Maximo101's SH10RS, not their later devices
+    if "anon-096514" in path.name:  # Maximo101's SH10RS, not their later devices
         assert set(above) == {"total_battery_charge"}
         return
-    if path.stem == "unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan":
+    if path.stem == "unknown-1p-anonymous-anon-223557-battery-sbh150-direct-lan":
         assert set(above) == {
             "total_battery_charge",
             "total_battery_discharge",

@@ -2,7 +2,7 @@
 
 The control test's own engine (`device-survey/scripts/python/sungrow_control_test.py
 --discharge-window --allow-dark --no-restart`) on the maintainer's SH10RT
-(`anon-37323352958`, SAPPHIRE-H_B001.V000.P020, third-party battery) over its own LAN
+(`anon-373233`, SAPPHIRE-H_B001.V000.P020, third-party battery) over its own LAN
 port, in the evening with no PV, the house's Home Assistant restarted just before. The
 snapshot was flushed before the first write; the ordinary restore put every word back, read
 back after (every entry "already holding its original value" or restored, none left changed;

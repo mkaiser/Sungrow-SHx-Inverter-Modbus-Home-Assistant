@@ -16,4 +16,4 @@ share. Reported by [TheSimpleZ](https://github.com/TheSimpleZ).
 
 ## Diagnoses
 
-- [SH10RT-V112 on 01011.71.21, TheSimpleZ, the inverter's own LAN port through a proxy](../sources/sh10rt-v112-3p-thesimplez-anon-55803554530-battery-sbr128-meter-direct-lan-summary.md)
+- [SH10RT-V112 on 01011.71.21, TheSimpleZ, the inverter's own LAN port through a proxy](../sources/sh10rt-v112-3p-thesimplez-anon-558035-battery-sbr128-meter-direct-lan-summary.md)

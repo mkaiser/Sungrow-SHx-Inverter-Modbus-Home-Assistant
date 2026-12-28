@@ -17,4 +17,4 @@ created: '2026-11-01'
 
 ## Diagnoses
 
-- [SH10RS, B000.V002.P059, anonymous, a WiNet-S on Ethernet](../sources/sh10rs-b000v002p059-1p-anonymous-anon-27241675299-battery-sungrow-winet-lan-summary.md)
+- [SH10RS, B000.V002.P059, anonymous, a WiNet-S on Ethernet](../sources/sh10rs-b000v002p059-1p-anonymous-anon-272416-battery-sungrow-winet-lan-summary.md)

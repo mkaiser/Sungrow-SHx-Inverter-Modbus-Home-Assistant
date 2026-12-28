@@ -12,7 +12,7 @@ tags: [register-32998, import-limit, capability-test, sh10rt-v112, sapphire-h-b0
 `.wiki/raw/fwitten-import-limit-engine-2026-11-22.md` records the
 [capability test](../concepts/capability-test.md)'s `--import-limit` check at
 [fwitten](../entities/installation-fwitten.md)'s master [SH10RT-V112](../entities/device-sh-rt.md)
-(`anon-86493117545`) on [P023](../entities/firmware-sapphire-h-b001-v000-p023.md), over the cable,
+(`anon-864931`) on [P023](../entities/firmware-sapphire-h-b001-v000-p023.md), over the cable,
 after dark, with the owner's Home Assistant polling. The master leads a cluster whose slave has no
 battery.
 

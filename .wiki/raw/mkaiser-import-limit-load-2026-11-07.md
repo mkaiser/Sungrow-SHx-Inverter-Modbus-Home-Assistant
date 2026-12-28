@@ -1,7 +1,7 @@
 # The maintainer's SH10RT: the site import limit against house load, 2026-11-07
 
 A one-off script (not the control test's engine) on the maintainer's SH10RT
-(`anon-37323352958`, SAPPHIRE-H_B001.V000.P020, read from 13250 after the run, third-party
+(`anon-373233`, SAPPHIRE-H_B001.V000.P020, read from 13250 after the run, third-party
 battery), over its own LAN port, unit 1, at 20:04-20:10 local time, after dark (PV 0 W). In
 self-consumption, before the writes, the battery covered the house's ~2250 W at ~2369 W
 discharge, with the meter at ~9 W, at 26.6 % state of charge. The house's Home Assistant kept

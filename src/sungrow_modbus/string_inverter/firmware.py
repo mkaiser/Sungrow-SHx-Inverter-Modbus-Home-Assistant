@@ -17,7 +17,7 @@ from typing import Any
 #: nicklas-la's SG15RT through a WiNet-S, 2026-12-04: 627 W before, 295 W under
 #: a limit of 2.1 % (315 W), the output back once the limit was put back; the
 #: setting read back as written on ten runs.
-#:   sg15rt-3p-nicklas-la-anon-40465845536-6.json
+#:   sg15rt-3p-nicklas-la-anon-404658-6.json
 POWER_LIMITATION_CONFIRMED: frozenset[str] = frozenset(
     {"0x2435/LCD_BERYL-S_V11_V01_A/MDSP_BERYL-S_V11_V01_A"}
 )

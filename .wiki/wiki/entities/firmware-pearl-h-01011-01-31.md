@@ -9,7 +9,7 @@ created: '2026-12-28'
 
 An SH-T version 1, version 2 `PEARL-H_03011.01.31`, one after [01.30](firmware-pearl-h-01011-01-30.md). Read once, on
 [brucesm](installation-brucesm.md)'s [SH15T](device-sh-t.md) through a WiNet-S, as a diagnostics download with 37
-capability-test runs and no register dump ([the reading](../sources/sh15t-3p-brucesm-anon-30767206110-battery-sbh400-winet-wlan-summary.md)).
+capability-test runs and no register dump ([the reading](../sources/sh15t-3p-brucesm-anon-307672-battery-sbh400-winet-wlan-summary.md)).
 
 - **13250 was refused** through the dongle, so its `B000.V000.P0xx` name is not read: 2582 alone identifies it, as on
   01.30. Whether the block is refused or silent on the inverter's own port is unread.
@@ -23,4 +23,4 @@ capability-test runs and no register dump ([the reading](../sources/sh15t-3p-bru
 
 ## Diagnoses
 
-- [SH15T on PEARL-H 01011.01.31, brucesm, an SBH400 through a WiNet-S](../sources/sh15t-3p-brucesm-anon-30767206110-battery-sbh400-winet-wlan-summary.md)
+- [SH15T on PEARL-H 01011.01.31, brucesm, an SBH400 through a WiNet-S](../sources/sh15t-3p-brucesm-anon-307672-battery-sbh400-winet-wlan-summary.md)

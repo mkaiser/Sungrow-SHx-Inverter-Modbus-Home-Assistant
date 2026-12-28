@@ -12,8 +12,8 @@ An [SH10RS](device-sh-rs.md) on [P067](firmware-sunstone-h-b000-v002-p067.md) wi
 `WINET-SV300.001.03.P032`. One document: a read-only run after dark on 2026-11-16 with a daylight
 capability test merged into it on 2026-11-17, the inverter restart deliberately left out -- the
 owner has servers on the backup circuit
-([the reading](../sources/sh10rs-b000v002p067-1p-bigz2012-anon-10002952285-battery-sungrow-winet-lan-summary.md)).
-Stand-in `anon-10002952285`.
+([the reading](../sources/sh10rs-b000v002p067-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md)).
+Stand-in `anon-100029`.
 
 - **The PV cut works on P067**, watched: 3467 W before, **0 W during**, 3641 W after. The
   behavioural leg, which a dongle cannot spoil, so
@@ -45,4 +45,4 @@ Stand-in `anon-10002952285`.
 
 ## Diagnoses
 
-- [SH10RS, B000.V002.P067, bigz2012, a WiNet-S2 on Ethernet: the PV cut works on P067](../sources/sh10rs-b000v002p067-1p-bigz2012-anon-10002952285-battery-sungrow-winet-lan-summary.md)
+- [SH10RS, B000.V002.P067, bigz2012, a WiNet-S2 on Ethernet: the PV cut works on P067](../sources/sh10rs-b000v002p067-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md)

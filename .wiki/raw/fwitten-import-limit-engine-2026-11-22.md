@@ -2,8 +2,8 @@
 
 The capability test's engine (`sungrow_capability_test.py --import-limit --allow-dark
 --no-restart --yes`, this checkout at commit `aeecd62`, library from `src/`) on fwitten's
-master SH10RT-V112 (`anon-86493117545`, SAPPHIRE-H_B001.V000.P023, SBR096), over its own LAN
-port, unit 1, the master of a master/slave cluster whose slave (`anon-33442450531`) has no
+master SH10RT-V112 (`anon-864931`, SAPPHIRE-H_B001.V000.P023, SBR096), over its own LAN
+port, unit 1, the master of a master/slave cluster whose slave (`anon-334424`) has no
 battery. Run from 23:53 to 00:00:49 CET, after dark. The house's Home Assistant kept polling.
 The owner's standing leave covers writes; the maintainer gave the go for this run.
 

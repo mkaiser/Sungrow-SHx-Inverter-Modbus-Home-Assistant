@@ -1,6 +1,6 @@
 # gerd's SH8.0RT-V112: the site import limit against a scheduled charge, P022, 2026-11-08
 
-One-off scripts (not the capability test's engine) on gerd's SH8.0RT-V112 (`anon-00267885816`,
+One-off scripts (not the capability test's engine) on gerd's SH8.0RT-V112 (`anon-002678`,
 SAPPHIRE-H_B001.V000.P022, SBR096), written through the WiNet-S (WiFi, unit 1) at 09:36-09:55
 local time, with 0-280 W of PV. The inverter's own LAN port closed every Modbus session through
 the night and the morning, while the house's Home Assistant polled; it answered once at 09:45:35.

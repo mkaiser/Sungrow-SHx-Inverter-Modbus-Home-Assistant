@@ -147,24 +147,24 @@ What moves between firmware versions of one platform, over one kind of link:
 
 Left out, with neither a register dump nor a capability test, no firmware or no way to tell the link:
 
-- `sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-2`
-- `sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan`
-- `sh10rt-20-b001v000p023-3p-sisu70-anon-20101498141-battery-sbr128-meter-direct-lan`
-- `sh10rt-20-b001v000p023-3p-sisu70-anon-20101498141-battery-sbr128-winet-lan`
-- `sh10rt-20-b001v000p023-3p-sisu70-anon-20101498141-battery-sbr128-winet-wlan`
-- `sh10rt-b001v000p020-3p-anonymous-anon-37323352958-battery-unknown-meter`
-- `sh10rt-v112-b001v000p023-3p-anonymous-anon-14076202309-battery-unknown-winet`
-- `sh10rt-v112-b001v000p023-3p-anonymous-anon-37645774452-battery-sbr128-meter-direct-lan`
-- `sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-7`
-- `sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-8`
-- `sh15t-b000v000p069-3p-anonymous-anon-82050831012-battery-sbh150-winet-lan`
-- `sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module-2`
-- `sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module`
-- `sh20t-b000v000p073-3p-maximo101-anon-50230006211-battery-sungrow-winet-lan-2`
-- `sh20t-b000v000p073-3p-maximo101-anon-50230006211-battery-sungrow-winet-lan`
-- `sh60rt-20-b001v000p023-3p-anonymous-anon-43053121526-battery-sbr064-meter-direct-lan-2`
-- `sh60rt-20-b001v000p023-3p-anonymous-anon-43053121526-battery-sbr064-meter-direct-lan`
-- `unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan`
+- `sh10rs-b000v002p067-1p-maximo101-anon-096514-battery-sungrow-direct-lan-2`
+- `sh10rs-b000v002p067-1p-maximo101-anon-096514-battery-sungrow-direct-lan`
+- `sh10rt-20-b001v000p023-3p-sisu70-anon-201014-battery-sbr128-meter-direct-lan`
+- `sh10rt-20-b001v000p023-3p-sisu70-anon-201014-battery-sbr128-winet-lan`
+- `sh10rt-20-b001v000p023-3p-sisu70-anon-201014-battery-sbr128-winet-wlan`
+- `sh10rt-b001v000p020-3p-anonymous-anon-373233-battery-unknown-meter`
+- `sh10rt-v112-b001v000p023-3p-anonymous-anon-140762-battery-unknown-winet`
+- `sh10rt-v112-b001v000p023-3p-anonymous-anon-376457-battery-sbr128-meter-direct-lan`
+- `sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-7`
+- `sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-8`
+- `sh15t-b000v000p069-3p-anonymous-anon-820508-battery-sbh150-winet-lan`
+- `sh20t-b000v000p073-3p-anonymous-anon-502300-battery-sungrow-module-2`
+- `sh20t-b000v000p073-3p-anonymous-anon-502300-battery-sungrow-module`
+- `sh20t-b000v000p073-3p-maximo101-anon-502300-battery-sungrow-winet-lan-2`
+- `sh20t-b000v000p073-3p-maximo101-anon-502300-battery-sungrow-winet-lan`
+- `sh60rt-20-b001v000p023-3p-anonymous-anon-430531-battery-sbr064-meter-direct-lan-2`
+- `sh60rt-20-b001v000p023-3p-anonymous-anon-430531-battery-sbr064-meter-direct-lan`
+- `unknown-1p-anonymous-anon-223557-battery-sbh150-direct-lan`
 
 ### Settings
 
@@ -672,22 +672,22 @@ What moves between firmware versions of one platform, over one kind of link:
 
 Left out, with a battery firmware but no pack reading, or no battery firmware:
 
-- `sh10rt-20-b001v000p020-3p-bar12-anon-81257679535-battery-sbr096-winet-lan`
-- `sh10rt-20-b001v000p020-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan`
-- `sh10rt-v112-3p-anonymous-anon-01395416727-battery-sbr128-meter-direct-lan`
-- `sh10rt-v112-3p-fwitten-anon-86493117545-battery-sbr096-meter-direct-lan`
-- `sh10rt-v112-3p-fwitten-anon-86493117545-battery-sbr096-winet`
-- `sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan`
-- `sh10rt-v112-3p-thesimplez-anon-55803554530-battery-sbr128-meter-direct-lan`
-- `sh10rt-v112-b001v000p023-3p-anonymous-anon-14076202309-battery-unknown-winet`
-- `sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-thirdparty-meter-direct-lan`
-- `sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan`
-- `sh15t-3p-brucesm-anon-30767206110-battery-sbh400-winet-wlan`
-- `sh15t-b000v000p067-3p-code-imstillalive-anon-07241574740-battery-unknown-meter-logger`
-- `sh15t-b000v000p071-3p-fullhd23-anon-08484305020-battery-unknown-winet-lan`
-- `sh25t-b000v000p067-3p-code-imstillalive-anon-92853701430-battery-unknown-meter-logger`
-- `sh80rt-3p-oliver-schlecht-anon-12107613165-battery-sbr096-meter-direct-lan`
-- `unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan`
+- `sh10rt-20-b001v000p020-3p-bar12-anon-812576-battery-sbr096-winet-lan`
+- `sh10rt-20-b001v000p020-3p-bar12-anon-812576-battery-sbr096-winet-wlan`
+- `sh10rt-v112-3p-anonymous-anon-013954-battery-sbr128-meter-direct-lan`
+- `sh10rt-v112-3p-fwitten-anon-864931-battery-sbr096-meter-direct-lan`
+- `sh10rt-v112-3p-fwitten-anon-864931-battery-sbr096-winet`
+- `sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan`
+- `sh10rt-v112-3p-thesimplez-anon-558035-battery-sbr128-meter-direct-lan`
+- `sh10rt-v112-b001v000p023-3p-anonymous-anon-140762-battery-unknown-winet`
+- `sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-thirdparty-meter-direct-lan`
+- `sh15t-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan`
+- `sh15t-3p-brucesm-anon-307672-battery-sbh400-winet-wlan`
+- `sh15t-b000v000p067-3p-code-imstillalive-anon-072415-battery-unknown-meter-logger`
+- `sh15t-b000v000p071-3p-fullhd23-anon-084843-battery-unknown-winet-lan`
+- `sh25t-b000v000p067-3p-code-imstillalive-anon-928537-battery-unknown-meter-logger`
+- `sh80rt-3p-oliver-schlecht-anon-121076-battery-sbr096-meter-direct-lan`
+- `unknown-1p-anonymous-anon-223557-battery-sbh150-direct-lan`
 
 ### Entities
 

@@ -1,7 +1,7 @@
 # The maintainer's SH10RT: a charge under External EMS, ended by the heartbeat, 2026-12-14
 
 One-off script (`/tmp/ems808/charge_for.py`, not the capability test's engine) on the maintainer's SH10RT
-(`anon-37323352958`, SAPPHIRE-H_B001.V000.P020, Pylontech Force H1), over its own LAN port, unit 1, one connection,
+(`anon-373233`, SAPPHIRE-H_B001.V000.P020, Pylontech Force H1), over its own LAN port, unit 1, one connection,
 in the early afternoon (local time, CET), with the owner's leave; asked by T-190 (Timed rapid charge), #808. The
 house's own Home Assistant may have been polling. Registers are register numbers; the script reads protocol
 addresses one below.

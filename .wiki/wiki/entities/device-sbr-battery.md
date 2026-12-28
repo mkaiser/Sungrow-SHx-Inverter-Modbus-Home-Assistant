@@ -51,7 +51,7 @@ granted only with it.
 **An SBR064 on an SH-RT is the exception**: Sungrow's manual Ver22 ([summary](../sources/sbr064-256-user-manual-ver22-summary.md)) allows it 20 A there, not the 30 A every
 other SBR gets, and the [SH-RT manual](../sources/sh-rt-sh-t-sh-rs-user-manuals-summary.md) agrees. The integration offers 2160 W there, 20 A at 108 V
 (`SBR064_ON_SH_RT_W`, `src/sungrow_modbus/battery/power.py`), and 3240 W on any other inverter; a power the owner typed wins. The one read, on an
-[SH6.0RT-20](../sources/sh60rt-20-b001v000p023-3p-anonymous-anon-43053121526-battery-sbr064-meter-direct-lan-summary.md),
+[SH6.0RT-20](../sources/sh60rt-20-b001v000p023-3p-anonymous-anon-430531-battery-sbr064-meter-direct-lan-summary.md),
 had its BMS allow 30 A both ways and both power limits at 2700 W, so the pack itself doesn't announce the 20 A.
 The other models' voltages and powers in the manual are the table's.
 
@@ -60,7 +60,7 @@ The other models' voltages and powers in the manual are the table's.
 A [WiNet-S2](device-winet-s.md)'s mDNS record at [bigz2012](installation-bigz2012.md), a house
 with two SBR224, names **both** packs, each with its own serial: `battery1` at unit **2 through
 the dongle and 200 over the cable**, `battery2` at **3 and 201**
-([the reading](../sources/sh10rs-b000v002p067-1p-bigz2012-anon-10002952285-battery-sungrow-winet-lan-summary.md)).
+([the reading](../sources/sh10rs-b000v002p067-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md)).
 
 The integration reads one pack, at 2 or 200, so a second pack's own registers are unread. Nothing
 is lost from the inverter's own view -- 5639 already sums the two, below -- but the per-module
@@ -77,12 +77,12 @@ trusting the number would have been wrong.
 Register 5639 reports the **sum of the packs**, while the voltage is one stack's. Two houses with
 two packs each show it: [brendan](installation-brendan.md)'s two SBR224 read 44.8 kWh, exactly
 2 x 22.4
-([the reading](../sources/sh10rs-b000v002p067-1p-brendan-anon-01362170354-battery-sungrow-winet-lan-summary.md)),
+([the reading](../sources/sh10rs-b000v002p067-1p-brendan-anon-013621-battery-sungrow-winet-lan-summary.md)),
 and [Maximo101](installation-maximo101.md)'s two SBR192 read **38.6 kWh** against 2 x 19.2 = 38.4
-([the reading](../sources/sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-summary.md)).
+([the reading](../sources/sh10rs-b000v002p067-1p-maximo101-anon-096514-battery-sungrow-direct-lan-summary.md)).
 [bigz2012](installation-bigz2012.md)'s two SBR224 read 44.8 kWh as well, a third house and a
 second pair of SBR224.
-An [anonymous SH20T](../sources/sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module-summary.md)'s two SBR224 read 44.8 kWh too.
+An [anonymous SH20T](../sources/sh20t-b000v000p073-3p-anonymous-anon-502300-battery-sungrow-module-summary.md)'s two SBR224 read 44.8 kWh too.
 The 0.2 kWh over is unexplained and small enough to be the pack's own accounting rather than the
 model's nameplate. This is what makes 5639 an unreliable way to name a model where two packs are
 fitted: the sum of two can land on another model's figure.
@@ -90,7 +90,7 @@ fitted: the sum of two can land on another model's figure.
 ## The lifetime totals come with the pack
 
 The inverter's total battery charge and discharge are not counted from its own first day: an
-[SH20T](../sources/sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module-summary.md) with 867.4 kWh of PV ever generated read 17637.0 kWh charged and 17065.8 discharged, while its
+[SH20T](../sources/sh20t-b000v000p073-3p-anonymous-anon-502300-battery-sungrow-module-summary.md) with 867.4 kWh of PV ever generated read 17637.0 kWh charged and 17065.8 discharged, while its
 *charge from PV* total, 181.7 kWh, was its own. So a replaced inverter with the old packs goes on from their totals.
 
 ## Its state of charge and the inverter's battery level
@@ -114,7 +114,7 @@ per-module registers before BCU firmware `SBHBCU-S_22011.04.10` (code-imstillali
 2026-12-14, no register named; [the post](../sources/github-786-808-2026-12-14-to-16-summary.md)). No diagnosis has
 read that firmware. The cable readings answer on every BCU firmware read so far: they read the per-module cell
 extremes, the latest on 2026-12-16 at [ulfben](installation-ulfben.md)'s SBR256, all eight modules, with
-`SBRBCU-S_22011.01.30` ([the diagnosis](../sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-35703533520-battery-sbr256-meter-direct-lan-summary.md)),
+`SBRBCU-S_22011.01.30` ([the diagnosis](../sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-357035-battery-sbr256-meter-direct-lan-summary.md)),
 as at [firetribe](installation-firetribe.md) and [gerd](installation-gerd.md). A refusal through a dongle is the
 dongle's (above).
 
@@ -126,11 +126,11 @@ The battery firmware string (input 2628) is not forwarded either; see
 The four position fields pack a module and a cell into one word,
 `(module << 8) | cell` (`src/sungrow_modbus/battery/registers.py`): high bytes
 1 to 3 on gerd's three-module SBR096, and up to 4 (`0x401`) on
-[sisu70's four-module SBR128](../sources/sh10rt-20-b001v000p023-3p-sisu70-anon-20101498141-battery-sbr128-meter-direct-lan-summary.md), and up to 7 (`0x703`) on
-[a seven-module SBR224](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-40315531061-battery-sbr224-meter-direct-lan-summary.md),
+[sisu70's four-module SBR128](../sources/sh10rt-20-b001v000p023-3p-sisu70-anon-201014-battery-sbr128-meter-direct-lan-summary.md), and up to 7 (`0x703`) on
+[a seven-module SBR224](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-403155-battery-sbr224-meter-direct-lan-summary.md),
 and all eight on [robbensonmio's SBR256](installation-robbensonmio.md), all over the cable.
 `cell_type_module_n` is non-zero for each fitted module and 0 for an empty slot (three at [mahagon](installation-mahagon.md), four at sisu70
-and on [an anonymous SBR128](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-37645774452-battery-sbr128-meter-direct-lan-summary.md),
+and on [an anonymous SBR128](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-376457-battery-sbr128-meter-direct-lan-summary.md),
 five on peter-sm's SBR160, seven on the SBR224, eight on the SBR256). The value itself varies:
 66, 68, 75 or 76 on most packs, 1 on the SBR256 (BCU `SBRBCU-S_22011.01.27`) and on mahagon's SBR096 (BCU `SBRBCU-S_22011.01.21`), so it is not a
 presence flag with one meaning.

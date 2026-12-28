@@ -13,6 +13,6 @@ both Ethernet and WiFi, from the integration while it polled. See [contention](.
 
 ## Diagnoses
 
-- [SH10RT-20, B001.V000.P023, sisu70, the inverter's own LAN port](../sources/sh10rt-20-b001v000p023-3p-sisu70-anon-20101498141-battery-sbr128-meter-direct-lan-summary.md)
-- [SH10RT-20, B001.V000.P023, sisu70, a WiNet-S on Ethernet](../sources/sh10rt-20-b001v000p023-3p-sisu70-anon-20101498141-battery-sbr128-winet-lan-summary.md)
-- [SH10RT-20, B001.V000.P023, sisu70, a WiNet-S on WiFi](../sources/sh10rt-20-b001v000p023-3p-sisu70-anon-20101498141-battery-sbr128-winet-wlan-summary.md)
+- [SH10RT-20, B001.V000.P023, sisu70, the inverter's own LAN port](../sources/sh10rt-20-b001v000p023-3p-sisu70-anon-201014-battery-sbr128-meter-direct-lan-summary.md)
+- [SH10RT-20, B001.V000.P023, sisu70, a WiNet-S on Ethernet](../sources/sh10rt-20-b001v000p023-3p-sisu70-anon-201014-battery-sbr128-winet-lan-summary.md)
+- [SH10RT-20, B001.V000.P023, sisu70, a WiNet-S on WiFi](../sources/sh10rt-20-b001v000p023-3p-sisu70-anon-201014-battery-sbr128-winet-wlan-summary.md)

@@ -11,11 +11,11 @@ created: '2026-11-18'
 [P073](firmware-pearl-h-b000-v000-p073.md) with two SBR224 through a WiNet-S, under the
 [iHomeManager](device-ihomemanager.md), which manages the AC22E-01 (the owner, #786, 2026-12-21). Read on 0.1.87, the same
 evening, as four downloads: the SH20T and its battery
-([first](../sources/sh20t-b000v000p073-3p-maximo101-anon-50230006211-battery-sungrow-winet-lan-summary.md),
-[second](../sources/sh20t-b000v000p073-3p-maximo101-anon-50230006211-battery-sungrow-winet-lan-2-summary.md)), stand-in
-`anon-50230006211`, the machine of the two anonymous P073 readings of that morning; the
+([first](../sources/sh20t-b000v000p073-3p-maximo101-anon-502300-battery-sungrow-winet-lan-summary.md),
+[second](../sources/sh20t-b000v000p073-3p-maximo101-anon-502300-battery-sungrow-winet-lan-2-summary.md)), stand-in
+`anon-502300`, the machine of the two anonymous P073 readings of that morning; the
 [iHomeManager](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-maximo101-port503-summary.md) on P023; and the
-[AC22E-01](../sources/ac22e01-maximo101-anon-93060401442-wallbox-tls-summary.md), read in full this time.
+[AC22E-01](../sources/ac22e01-maximo101-anon-930604-wallbox-tls-summary.md), read in full this time.
 
 - **The iHomeManager drives the battery** while the owner had "Sungrow EMS" disabled for the reading: EMS mode 3, a forced
   discharge of ~1 kW, and a freshly written [13080](register-13080.md).
@@ -34,9 +34,9 @@ half the inverter's rating -- though feed-in limitation is off (13087 holds 0x55
 enforces it. [Register 32998](register-32998.md) holds 13.00 kW, as on every SH-RS read.
 
 Two readings, two days apart, read only, with no capability test
-([the first](../sources/sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-summary.md),
-[the second](../sources/sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-2-summary.md)).
-Stand-in `anon-09651441112`.
+([the first](../sources/sh10rs-b000v002p067-1p-maximo101-anon-096514-battery-sungrow-direct-lan-summary.md),
+[the second](../sources/sh10rs-b000v002p067-1p-maximo101-anon-096514-battery-sungrow-direct-lan-2-summary.md)).
+Stand-in `anon-096514`.
 
 - **Version 1 is `SUNSTONE-H_01011.02.69` and version 2 `SUNSTONE-H_03021.01.16`** under an
   unchanged `SUNSTONE-H_B000.V002.P067`, where the first P067 read had `.02.67` and `.01.15`
@@ -64,10 +64,10 @@ Stand-in `anon-09651441112`.
   ([the wallbox](device-wallbox.md)).
 ## Diagnoses
 
-- [SH10RS, B000.V002.P067, Maximo101, through a WiNet-S2, read only](../sources/sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-summary.md)
-- [SH10RS, B000.V002.P067, Maximo101, through a WiNet-S2, second reading](../sources/sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-2-summary.md)
+- [SH10RS, B000.V002.P067, Maximo101, through a WiNet-S2, read only](../sources/sh10rs-b000v002p067-1p-maximo101-anon-096514-battery-sungrow-direct-lan-summary.md)
+- [SH10RS, B000.V002.P067, Maximo101, through a WiNet-S2, second reading](../sources/sh10rs-b000v002p067-1p-maximo101-anon-096514-battery-sungrow-direct-lan-2-summary.md)
 - [The AC22E-01's empty download](../sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md)
-- [SH20T, B000.V000.P073, Maximo101, through a WiNet-S](../sources/sh20t-b000v000p073-3p-maximo101-anon-50230006211-battery-sungrow-winet-lan-summary.md)
-- [SH20T, B000.V000.P073, Maximo101, 6 seconds later](../sources/sh20t-b000v000p073-3p-maximo101-anon-50230006211-battery-sungrow-winet-lan-2-summary.md)
+- [SH20T, B000.V000.P073, Maximo101, through a WiNet-S](../sources/sh20t-b000v000p073-3p-maximo101-anon-502300-battery-sungrow-winet-lan-summary.md)
+- [SH20T, B000.V000.P073, Maximo101, 6 seconds later](../sources/sh20t-b000v000p073-3p-maximo101-anon-502300-battery-sungrow-winet-lan-2-summary.md)
 - [iHomeManager, SV930.001.00.P023, Maximo101, port 503](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-maximo101-port503-summary.md)
-- [AC22E-01, Maximo101, over TLS on port 516](../sources/ac22e01-maximo101-anon-93060401442-wallbox-tls-summary.md)
+- [AC22E-01, Maximo101, over TLS on port 516](../sources/ac22e01-maximo101-anon-930604-wallbox-tls-summary.md)

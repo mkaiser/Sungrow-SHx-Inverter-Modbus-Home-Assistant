@@ -5,10 +5,10 @@ Register numbers; protocol addresses 33499-33501. Firmware was not read again he
 
 | House | Stand-in | Path | 33500 | 33501 | 33502 | 32998 |
 | --- | --- | --- | --- | --- | --- | --- |
-| fwitten master (cluster) | anon-86493117545 | WiNet-S, unit 1 | 170, 170 | 160 | 2 | 2000 |
-| fwitten slave (cluster) | anon-33442450531 | WiNet-S, unit 1 | 170, 170 | 161 | 2 | 2000 |
-| mkaiser (lone SH10RT) | anon-37323352958 | cable, unit 1 | 85, 85 | 160 | 2 | 2000 |
-| gerd (lone SH8.0RT-V112) | anon-00267885816 | cable, unit 1 | 85, 85 | 160 | 2 | 2000 |
-| gerd (lone SH8.0RT-V112) | anon-00267885816 | WiNet-S, unit 1 | 85, 85 | 160 | 2 | 2000 |
+| fwitten master (cluster) | anon-864931 | WiNet-S, unit 1 | 170, 170 | 160 | 2 | 2000 |
+| fwitten slave (cluster) | anon-334424 | WiNet-S, unit 1 | 170, 170 | 161 | 2 | 2000 |
+| mkaiser (lone SH10RT) | anon-373233 | cable, unit 1 | 85, 85 | 160 | 2 | 2000 |
+| gerd (lone SH8.0RT-V112) | anon-002678 | cable, unit 1 | 85, 85 | 160 | 2 | 2000 |
+| gerd (lone SH8.0RT-V112) | anon-002678 | WiNet-S, unit 1 | 85, 85 | 160 | 2 | 2000 |
 
 The slave's WiNet-S does not answer on unit 2. bar12 was not reachable (no connection, no tunnel handshake).

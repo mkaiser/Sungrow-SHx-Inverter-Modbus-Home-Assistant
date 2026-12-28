@@ -2,7 +2,7 @@
 
 Taken by the maintainer's session over a VPN to bar12, after the house was confirmed by an identity
 read through the same address: unit 1 there answered as an SH10RT-20 with the stand-in
-`anon-81257679535`. One TLS connection to port 516 of the WiNet-S; no Modbus over TLS. No address,
+`anon-812576`. One TLS connection to port 516 of the WiNet-S; no Modbus over TLS. No address,
 no serial.
 
 | | WiNet-S |

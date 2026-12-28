@@ -42,14 +42,14 @@ REPO = Path(__file__).resolve().parent.parent
         (simulated.PLACEHOLDER_SERIAL, "192.168.1.20", True),
         (simulated.SECOND_PLACEHOLDER_SERIAL, "192.168.1.20", True),
         (" A123456789 ", None, True),
-        ("anon-86493117545", "127.0.0.1", True),
-        ("anon-86493117545", "127.8.9.1", True),
-        ("anon-86493117545", "localhost", True),
-        ("anon-86493117545", "::1", True),
-        ("anon-86493117545", "[::1]", True),
+        ("anon-864931", "127.0.0.1", True),
+        ("anon-864931", "127.8.9.1", True),
+        ("anon-864931", "localhost", True),
+        ("anon-864931", "::1", True),
+        ("anon-864931", "[::1]", True),
         # A device on the LAN, by address or by name.
-        ("anon-86493117545", "192.168.1.20", False),
-        ("anon-86493117545", "inverter.lan", False),
+        ("anon-864931", "192.168.1.20", False),
+        ("anon-864931", "inverter.lan", False),
         (None, None, False),
         (None, "", False),
     ],
@@ -86,8 +86,8 @@ def _entry(serial: str | None, host: str) -> Any:
 
 
 def test_an_entry_on_a_lan_address_with_a_real_serial_is_a_device() -> None:
-    assert not on_a_simulator(_entry("anon-86493117545", "192.168.1.20"))
-    assert on_a_simulator(_entry("anon-86493117545", "127.0.0.1"))
+    assert not on_a_simulator(_entry("anon-864931", "192.168.1.20"))
+    assert on_a_simulator(_entry("anon-864931", "127.0.0.1"))
     assert on_a_simulator(_entry(simulated.PLACEHOLDER_SERIAL, "192.168.1.20"))
 
 

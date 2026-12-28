@@ -1,7 +1,7 @@
 # The maintainer's SH10RT: the midnight reset repeats, and so does the false failure, 2026-11-18
 
 Read at 00:09 CET (23:09 UTC) on 2026-11-18 out of the development instance's plausibility store,
-written by *Extended test (auto repeat)* at `anon-37323352958` (SAPPHIRE-H_B001.V000.P020), over
+written by *Extended test (auto repeat)* at `anon-373233` (SAPPHIRE-H_B001.V000.P020), over
 the inverter's own LAN port. A second night of observing, after
 `.wiki/raw/mkaiser-midnight-reset-2026-11-17.md` recorded the first.
 

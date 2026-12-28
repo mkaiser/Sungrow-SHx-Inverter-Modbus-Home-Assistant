@@ -70,12 +70,12 @@ in kW. The diagnosis's register dump reads it too.
   [peter-sm](installation-peter-sm.md), over the cable, the charge commanded through 13050 and
   13051: a 800 W cap took import from 1438 W to 768 W, a 1730 W cap 2359 W to 1702 W and a 2340 W cap
   2968.5 W to 2297 W, each returning when the cap came off (the capability test's `--import-limit` check;
-  [the twenty-first](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-19-summary.md)
-  [twenty-second](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-20-summary.md) and
-  [twenty-fourth readings](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-22-summary.md)).
+  [the twenty-first](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-19-summary.md)
+  [twenty-second](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-20-summary.md) and
+  [twenty-fourth readings](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-22-summary.md)).
   That is the model of the one report against it.
 - **On an SH6.0RT-V112 on P023 it holds**, at [firetribe](installation-firetribe.md)'s lone inverter **with backup mode
-  on**: a 1600 W cap took import 2217.5 → 1677 → 2223.5 W ([the diagnosis](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)).
+  on**: a 1600 W cap took import 2217.5 → 1677 → 2223.5 W ([the diagnosis](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-2-summary.md)).
 - **At [fwitten](installation-fwitten.md)'s master SH10RT-V112 on P023 it did not hold**, which
   contradicts peter-sm on the same model and firmware: over the cable, after dark, a 1090 W cap
   under the engine's 1250 W forced charge left import at 1718 W (1724 W before, 1710 W after),
@@ -91,49 +91,49 @@ in kW. The diagnosis's register dump reads it too.
   of every SH-RT where the cap had held, so it fitted the failures as well as a cluster does; at mkaiser with it
   switched on the cap held, 4656 / 3437 / 4698 W against 3460 W, as with it off
   ([the run](../sources/mkaiser-import-limit-backup-mode-2026-11-24-summary.md)). On the SH-RS it held at [icefest](installation-icefest.md) with backup mode on
-  (`device-diagnosis/results/inverter/`, `backup_mode_raw`), and on P023 at [firetribe](installation-firetribe.md) ([the diagnosis](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)).
+  (`device-diagnosis/results/inverter/`, `backup_mode_raw`), and on P023 at [firetribe](installation-firetribe.md) ([the diagnosis](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-2-summary.md)).
   So backup mode is not the cause on fwitten's own firmware either. A cluster is the likelier one; not
   proven, as no cluster has been tried with backup mode off.
 - **On an [SH6.0RS](device-sh-rs.md) on [P066](firmware-sunstone-h-b000-v001-p066.md) it holds**, the
   first SH-RS watched: at [icefest](installation-icefest.md)'s, over RS485, a 520 W cap took import from
   1040 W to 528 W, 1029 W after; the house's own setting is 10.0 kW (word 1000)
-  ([the diagnosis](../sources/sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-2-summary.md)).
+  ([the diagnosis](../sources/sh60rs-b000v001p066-1p-icefest-anon-857531-battery-sbr192-meter-direct-lan-2-summary.md)).
 - **On an SH6.0RS on [P070](firmware-sunstone-h-b000-v001-p070.md) it holds**: at [adelin](installation-adelin.md)'s, through
-  a WiNet-S, a 720 W cap took import from 1347 W to 728 W, 1346 W after ([the diagnosis](../sources/sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan-summary.md)).
+  a WiNet-S, a 720 W cap took import from 1347 W to 728 W, 1346 W after ([the diagnosis](../sources/sh60rs-b000v001p070-1p-adelin-anon-524876-battery-sungrow-winet-lan-summary.md)).
 - **On an [SH10T](device-sh-t.md) on [P038](firmware-pearl-h-b001-v001-p038.md) it holds**, the first SH-T
   watched: at [BiergitKraft](installation-biergitkraft.md)'s, through a WiNet-S2, a 1190 W cap took import from
-  1787 W to 1021 W, 1798 W after; the house's own setting is 43.47 kW ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)).
+  1787 W to 1021 W, 1798 W after; the house's own setting is 43.47 kW ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-384313-battery-sbh100-winet-lan-2-summary.md)).
 - **On an [SH15T](device-sh-t.md) on [P067](firmware-pearl-h-b000-v000-p067.md) it holds**: at
   [Mike Grant](installation-mike-grant.md)'s, through a WiNet-S2, a 12720 W cap under a 1250 W forced charge took import
-  from 13339 W to 12132 W, 13366 W after ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-5-summary.md)). The charge
+  from 13339 W to 12132 W, 13366 W after ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-880830-battery-sbh200-winet-lan-5-summary.md)). The charge
   went almost whole, so import ended 588 W under the cap: the limit acts, its scale is not shown there. An earlier run
   went the same way and could not tell: 2660, 1412, 2667 W under 2030 W.
 - **On an [SH15T](device-sh-t.md) on [PEARL-H 01.30](firmware-pearl-h-01011-01-30.md) it holds**, over RS485 through a Modbus server: a
-  510 W cap took import from 1035 W to 405 W, 1068 W after ([the reading](../sources/sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan-summary.md)).
+  510 W cap took import from 1035 W to 405 W, 1068 W after ([the reading](../sources/sh15t-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md)).
 - **On an SH15T on [PEARL-H 01.31](firmware-pearl-h-01011-01-31.md) it acts and its scale is not shown**, through a
   WiNet-S, three times: import went from 3248 W to 1987 W under a 2670 W cap, from 2092 W to 1346 W under 2420 W and
   from 2061 W to 818 W under 1420 W, each 600 to 1100 W under the cap, so each run could not tell
-  ([the reading](../sources/sh15t-3p-brucesm-anon-30767206110-battery-sbh400-winet-wlan-summary.md)).
+  ([the reading](../sources/sh15t-3p-brucesm-anon-307672-battery-sbh400-winet-wlan-summary.md)).
 - **On an SH10RT-V112 on [51.04](firmware-sapphire-h-01011-51-04.md) it holds**, over the cable behind a proxy: a 1650 W
-  cap took import from 2279 W to 1604 W, 2302 W after; 0 and 5001 refused with 0x04, 5000 taken ([the reading](../sources/sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan-summary.md)).
+  cap took import from 2279 W to 1604 W, 2302 W after; 0 and 5001 refused with 0x04, 5000 taken ([the reading](../sources/sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-summary.md)).
 - On an SH15T on [P073](firmware-pearl-h-b000-v000-p073.md), through a WiNet-S2, a 620 W cap could not be judged (import
   685 W before, 1207 W during, 1118 W after, the house moving), and **5001 was taken** where a cable refuses it: the
-  dongle's answer, not the register's ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-40053399714-battery-sbh200-winet-lan-summary.md)).
+  dongle's answer, not the register's ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan-summary.md)).
 - **On [`01011.95.03`](firmware-sapphire-h-01011-95-03.md) it did not hold**, the first measured
   failure: at [swo14](installation-swo14.md)'s SH10RT-20 a 520 W cap against 1030 W of import
   under a forced charge moved nothing (992 W during, 1020.5 W after). That battery was at 3.3 %
   against a 10 % floor, so cutting the charge was nearly all the inverter had to give. Every
   SH-RT that obeyed is on P020, P022 or P023, and the integration offers the control there only
-  ([the host](../sources/sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-summary.md)).
+  ([the host](../sources/sh10rt-20-3p-swo14-anon-005410-battery-thirdparty-meter-direct-lan-summary.md)).
   The range words answered there as at mkaiser: 0 and 5001 refused with 0x04, 5000 taken.
-  Not checked again on 2026-11-24, the battery too full ([the host](../sources/sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-4-summary.md)).
+  Not checked again on 2026-11-24, the battery too full ([the host](../sources/sh10rt-20-3p-swo14-anon-005410-battery-thirdparty-meter-direct-lan-4-summary.md)).
   That house is a cluster master too, like fwitten's, where the cap failed on P023 with the
   battery well above its floor; so the low battery may not be the whole explanation here.
 - **At [ulfben](installation-ulfben.md)'s master SH10RT-V112 on P023 it did not hold either**, measured now as the
   owner had reported: over the cable, after dark, evcc and the YAML package stopped, a 1330 W cap under the capability
   test's own 1250 W forced charge through 13050 and 13051 left import at 1958.5 → 1965.5 → 1962 W, the word read back,
   the charge obeying exactly and the battery at 56.9 % against a 3 % floor; 0 and 5001 refused with 0x04, 5000 taken
-  ([the run](../sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-35703533520-battery-sbr256-meter-direct-lan-summary.md)). **The third cluster master where it fails, and the third with backup mode on**; every single
+  ([the run](../sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-357035-battery-sbr256-meter-direct-lan-summary.md)). **The third cluster master where it fails, and the third with backup mode on**; every single
   inverter tried has obeyed. Whether the cluster or backup mode on a cluster stops it waits for a cluster with backup
   mode off ([open](../queries/does-the-import-limit-hold-during-a-forced-charge.md)).
 
@@ -143,7 +143,7 @@ in kW. The diagnosis's register dump reads it too.
 | --- | --- | --- |
 | 2000 | 20.00 | every SH-RT dump on P020, P022 and P023 except the three below: [mkaiser](installation-mkaiser.md), [gerd](installation-gerd.md), [bar12](installation-bar12.md), [fwitten](installation-fwitten.md), [mahagon](installation-mahagon.md), [robbensonmio](installation-robbensonmio.md) and two published as `anonymous` |
 | 950, then 990 | 9.50, 9.90 | [peter-sm](installation-peter-sm.md), whose owner sets it |
-| 1000 | 10.00 | [an anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md) and [ulfben](installation-ulfben.md)'s master; who set them is not on record |
+| 1000 | 10.00 | [an anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-725337-battery-unknown-meter-direct-lan-summary.md) and [ulfben](installation-ulfben.md)'s master; who set them is not on record |
 | 1300 | 13.00 | SH-RS: [Jam3s97](installation-jam3s97.md), [brendan](installation-brendan.md), [KuzonCode](installation-kuzoncode.md), [Maximo101](installation-maximo101.md), [adelin](installation-adelin.md) and two published as `anonymous` |
 | 1000 | 10.00 | [icefest](installation-icefest.md)'s SH6.0RS on P066 (its readings; a download has no dump) and [bigz2012](installation-bigz2012.md)'s SH10RS on P067 |
 | 4200 | 42.00 | [code-imstillalive](installation-code-imstillalive.md)'s SH15T and SH25T on P067, through a Logger |
@@ -169,7 +169,7 @@ So on P020, P022, P023, the SH-RT's 51.04, the SH-RS's P066 and P070 and the SH-
 in `CONFIRMED_ON_FIRMWARE`), 10-50000 W in steps of 10 W, one count each: the words 1-5000 the
 SH10RT and the SH10RS accept. There the read-only sensor is not created. Its top, 50000 W, is the largest word the register takes, not a rating: the
 cap is on the site's import, so the inverter's own power is no bound for it. [peter-sm](installation-peter-sm.md)'s owner
-read it as one ("Shall be 10000w") when it stood at 11.74 kW, then at the panel slider's end by their screenshot (a box since) ([twenty-ninth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-27-summary.md)). On P023 it fails at a cluster
+read it as one ("Shall be 10000w") when it stood at 11.74 kW, then at the panel slider's end by their screenshot (a box since) ([twenty-ninth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-27-summary.md)). On P023 it fails at a cluster
 ([fwitten](../sources/fwitten-import-limit-cluster-2026-11-24-summary.md), five caps) and holds at single inverters, so
 a cluster member ([register 33500](register-33500.md) = 0xAA) keeps the read-only sensor instead
 (`Capability.CLUSTER_MEMBER`, `WITHHELD_FROM` in `src/sungrow_modbus/hybrid_inverter/capabilities.py`). Elsewhere the sensor

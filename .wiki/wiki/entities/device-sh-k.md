@@ -10,7 +10,7 @@ created: '2026-12-28'
 The K family (`Family.K`, `src/sungrow_modbus/hybrid_inverter/capabilities.py`): the SH5K-V13, SH3K6, SH4K6, SH5K-20,
 SH3K6-30, SH4K6-30 and SH5K-30 (`DEVICE_TYPES`, `src/sungrow_modbus/const.py`). One has been read, an SH5K-30
 (type code `0x0D0C`) over its own LAN port ([ScotchlineHome](installation-scotchlinehome.md),
-[the diagnosis](../sources/sh5k-30-1p-scotchlinehome-anon-36058321967-battery-unknown-direct-lan-summary.md)).
+[the diagnosis](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-summary.md)).
 
 ## What is established
 
@@ -30,4 +30,4 @@ On that one machine, read-only:
 
 ## Diagnoses
 
-- [SH5K-30, ScotchlineHome, over the inverter's LAN port](../sources/sh5k-30-1p-scotchlinehome-anon-36058321967-battery-unknown-direct-lan-summary.md)
+- [SH5K-30, ScotchlineHome, over the inverter's LAN port](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-summary.md)

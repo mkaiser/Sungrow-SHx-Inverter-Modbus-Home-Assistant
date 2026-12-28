@@ -20,4 +20,4 @@ asks for (#806), and there the inverter takes its meter from an [EnergyBridge](d
 
 ## Diagnoses
 
-- [SH10RS, B000.V002.P073, KuzonCode, an SBH300 and an EnergyBridge through a WiNet-S2 on WiFi](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md)
+- [SH10RS, B000.V002.P073, KuzonCode, an SBH300 and an EnergyBridge through a WiNet-S2 on WiFi](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-290017-battery-sbh300-winet-wlan-summary.md)

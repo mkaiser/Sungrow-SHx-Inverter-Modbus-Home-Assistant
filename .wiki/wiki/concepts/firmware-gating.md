@@ -34,7 +34,7 @@ The firmware decides what is read at all and what may be written, so it is
   update. Only a committed diagnosis puts a firmware into
   `CONFIRMED_ON_FIRMWARE` for everyone (`doc/architecture.md`, *Decisions*).
 - Both match either string exactly. **13250 can stay the same over an update**: P023 is `.95.14` and `.95.15`
-  ([the reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md)), P067 of the SH-T and of the SH-RS several builds
+  ([the reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-26-summary.md)), P067 of the SH-T and of the SH-RS several builds
   (`doc/firmware_support.md`, *Columns*). An entry under 13250's name covers every build of it.
 - **The ARM and DSP strings (4954, 4969) tell no SH firmware apart**: one pair per family over every committed diagnosis.
   So the kept test runs and the readings' checks go by 2582 and 13250, and the battery's and module's strings beside them (`firmware_of`, `custom_components/sungrow_modbus/capability_test.py`).

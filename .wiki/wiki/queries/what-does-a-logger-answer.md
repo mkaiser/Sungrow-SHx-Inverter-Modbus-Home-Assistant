@@ -31,7 +31,7 @@ What a first diagnose settles:
   [code-imstillalive](../entities/installation-code-imstillalive.md) two inverters
   answered, each on a Logger port of its own at the unit the owner gives
   (502 at 1, 503 at 2), and refused what a WiNet-S refuses
-  ([the SH25T](../sources/sh25t-b000v000p067-3p-code-imstillalive-anon-92853701430-battery-unknown-meter-logger-summary.md)). The
+  ([the SH25T](../sources/sh25t-b000v000p067-3p-code-imstillalive-anon-928537-battery-unknown-meter-logger-summary.md)). The
   owner's Logger refuses input 4951 at unit 247 with exception 2 (by the
   owner, issue #791), so the
   integration cannot be set up on it; `ihomemanager_direct.py` reads it.

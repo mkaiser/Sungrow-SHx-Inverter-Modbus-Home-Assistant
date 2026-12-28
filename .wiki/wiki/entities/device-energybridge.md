@@ -13,7 +13,7 @@ dongle's device list) as the **standard Sungrow meter block from 4096**, the win
 itself polls (4096 x 42, 4161 x 32, 4193 x 26) and serves. "EnergyBridge" appears nowhere in the
 SH protocol document. The map is the dongle's point table, quoted in #806; one diagnosis, at
 [KuzonCode](installation-kuzoncode.md)'s, confirms every field the integration reads
-([the reading](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md)).
+([the reading](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-290017-battery-sbh300-winet-wlan-summary.md)).
 
 | Fact | Evidence |
 | --- | --- |
@@ -24,11 +24,11 @@ SH protocol document. The map is the dongle's point table, quoted in #806; one d
 | Four energy counters at 4209-4215, 32-bit low word first, 0.01 kWh; they **reset when the bridge is energised** | #806 |
 | **Dead while the house islands**: every register gone within ten seconds of the inverter going off-grid, back about a minute after the grid | #806 |
 | It does not answer the wallbox serial at unit 3 | #806 |
-| Model `EB80S` at 4107, maker **`LAZZEN`** at 4117; switch, voltage, frequency, both channels' power and the four counters decode as the table says | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) |
-| 4173 and 4184, the per-phase powers, repeat the channel totals on this single-phase bridge | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) |
-| 4179 and 4190 read as currents at 0.01 A, and 4193 and 4201 as the channels' reactive power (the table's eight reactive registers, each channel's total then its phases): 1267 var beside 5.84 A at -9 W, and channel 2's 4566 W and 1933 var make 20.6 A against 20.68 A. Mapped as sensors | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md), #806 |
-| The window ends at 4250: 4138-4160 and 4251-4300 are refused | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) |
-| The inverter reads the bridge's channel 2 as its meter's channel 2, and leaves it out of its load (13008) | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) |
+| Model `EB80S` at 4107, maker **`LAZZEN`** at 4117; switch, voltage, frequency, both channels' power and the four counters decode as the table says | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-290017-battery-sbh300-winet-wlan-summary.md) |
+| 4173 and 4184, the per-phase powers, repeat the channel totals on this single-phase bridge | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-290017-battery-sbh300-winet-wlan-summary.md) |
+| 4179 and 4190 read as currents at 0.01 A, and 4193 and 4201 as the channels' reactive power (the table's eight reactive registers, each channel's total then its phases): 1267 var beside 5.84 A at -9 W, and channel 2's 4566 W and 1933 var make 20.6 A against 20.68 A. Mapped as sensors | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-290017-battery-sbh300-winet-wlan-summary.md), #806 |
+| The window ends at 4250: 4138-4160 and 4251-4300 are refused | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-290017-battery-sbh300-winet-wlan-summary.md) |
+| The inverter reads the bridge's channel 2 as its meter's channel 2, and leaves it out of its load (13008) | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-290017-battery-sbh300-winet-wlan-summary.md) |
 
 In the integration it is a read-only device under the inverter
 (`src/sungrow_modbus/energybridge/`, `custom_components/sungrow_modbus/energybridge_descriptions.py`),
@@ -48,7 +48,7 @@ From the datasheet Version 1 and the quick guide Ver13 ([summary](../sources/ene
 - **It takes the inverter's DO relay and RSD input** for its breaker and its status, and their own functions are off.
   The load adjustment settings (registers 13002 and 13011) drive a DO relay on an inverter without a bridge; at
   [KuzonCode](installation-kuzoncode.md) they read disabled and off
-  ([the reading](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md)).
+  ([the reading](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-290017-battery-sbh300-winet-wlan-summary.md)).
   What writing them does beside a bridge is untested.
 - **Channel 2 (CT2) is for a third-party PV inverter**; a retrofitted Sungrow one reports through its own module
   instead, so channel 2 can be empty although a second array exists.

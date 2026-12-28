@@ -9,7 +9,7 @@ created: '2026-12-26'
 
 An SH-T version 1, version 2 `PEARL-H_03011.01.30`, older than every other PEARL-H read (P067 is `01011.01.41`). Read
 once, on an anonymous [SH15T](device-sh-t.md) over RS485 through a Modbus server, with two capability-test runs
-([the reading](../sources/sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan-summary.md)).
+([the reading](../sources/sh15t-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md)).
 
 - **13250, 13265, 13280 and 13200 drop the connection**, 3 of 3 rounds, as on the old SH-RT versions
   ([71.21](firmware-sapphire-h-01011-71-21.md) and the others in `ABSENT_ON_FIRMWARE`,
@@ -23,4 +23,4 @@ once, on an anonymous [SH15T](device-sh-t.md) over RS485 through a Modbus server
 
 ## Diagnoses
 
-- [SH15T on 01011.01.30, anonymous, over RS485 through a Modbus server](../sources/sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan-summary.md)
+- [SH15T on 01011.01.30, anonymous, over RS485 through a Modbus server](../sources/sh15t-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md)

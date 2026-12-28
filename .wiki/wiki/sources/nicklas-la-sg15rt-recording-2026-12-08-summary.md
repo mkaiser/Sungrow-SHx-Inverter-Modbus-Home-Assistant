@@ -10,8 +10,8 @@ tags: [recording, string-inverter, sg15rt, beryl-s, nicklas-la, capability-test]
 # nicklas-la's SG15RT, recorded across a third day
 
 All of 2026-12-08 on 0.1.67 and the morning of 2026-12-09 on 0.1.68, from the recordings in the downloads behind
-[the fourth](sg15rt-3p-nicklas-la-anon-40465845536-4-summary.md) and
-[fifth readings](sg15rt-3p-nicklas-la-anon-40465845536-5-summary.md), posted to #786. Source:
+[the fourth](sg15rt-3p-nicklas-la-anon-404658-4-summary.md) and
+[fifth readings](sg15rt-3p-nicklas-la-anon-404658-5-summary.md), posted to #786. Source:
 `raw/nicklas-la-sg15rt-recording-2026-12-08.md`.
 
 - **The limitation's effect check had its output and was not completed.** Output was 600 W or more from 11:13 to

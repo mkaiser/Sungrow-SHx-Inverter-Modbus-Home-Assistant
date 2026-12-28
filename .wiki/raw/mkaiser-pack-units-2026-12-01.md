@@ -1,6 +1,6 @@
 # The maintainer's SH10RT: what units 200 and 2 answer without a Sungrow pack (2026-12-01)
 
-T-149 (Pack evidence follow-ups)'s live check. The maintainer's SH10RT (`anon-37323352958`,
+T-149 (Pack evidence follow-ups)'s live check. The maintainer's SH10RT (`anon-373233`,
 firmware B001.V000.P020, Pylontech Force H1, no SBR), over its own LAN port, unit 1. Read-only:
 `battery.search_units` as Home Assistant's setup runs it (input register 10741, the pack voltage,
 at unit 200 then unit 2), from the dev container through a fresh TCP connection. The maintainer's

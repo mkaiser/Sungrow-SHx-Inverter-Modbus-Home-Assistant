@@ -16,7 +16,7 @@ inverter. There is no cable reading: the SH20T has no LAN port of its own, the o
 
 - **The first capability test on an SH-T**, 2026-10-30: the forced discharge did as it was told.
 - **The PV cut confirmed on P071**, 2026-11-01: total DC power 20421 W, 28 W, 20395 W
-  ([third reading](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-2-summary.md)). The same run restarted the
+  ([third reading](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-941258-battery-sbh400-winet-wlan-2-summary.md)). The same run restarted the
   inverter (stopped in 2 s, running 147.5 s after the start command).
 - **[13074](register-13074.md)'s write scale is not determined** here: at 20000 W no probe word is
   safe, and with feed-in limitation off the dongle reported a written word back as handed, in
@@ -28,11 +28,11 @@ inverter. There is no cable reading: the SH20T has no LAN port of its own, the o
   was of the value it held; whether it landed is not known, and with no LAN port no cable read can
   tell. The same run had forced discharge show nothing measurable against a 13052 the dongle
   reported stale, 33048 refuse a value above its bound, and the restart take 148 s
-  ([fourth reading](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-3-summary.md)).
+  ([fourth reading](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-941258-battery-sbh400-winet-wlan-3-summary.md)).
 
 ## Diagnoses
 
-- [SH20T, B000.V000.P071, ra1k_0, a WiNet-S on WiFi](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-summary.md)
-- [SH20T, B000.V000.P071, ra1k_0, a WiNet-S on WiFi, with a capability test](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-004-005-summary.md)
-- [SH20T, B000.V000.P071, ra1k_0, a WiNet-S on WiFi, the PV cut confirmed](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-2-summary.md)
-- [SH20T, B000.V000.P071, ra1k_0, a WiNet-S on WiFi, outcome 5](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-3-summary.md)
+- [SH20T, B000.V000.P071, ra1k_0, a WiNet-S on WiFi](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-941258-battery-sbh400-winet-wlan-summary.md)
+- [SH20T, B000.V000.P071, ra1k_0, a WiNet-S on WiFi, with a capability test](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-941258-battery-sbh400-winet-wlan-004-005-summary.md)
+- [SH20T, B000.V000.P071, ra1k_0, a WiNet-S on WiFi, the PV cut confirmed](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-941258-battery-sbh400-winet-wlan-2-summary.md)
+- [SH20T, B000.V000.P071, ra1k_0, a WiNet-S on WiFi, outcome 5](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-941258-battery-sbh400-winet-wlan-3-summary.md)

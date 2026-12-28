@@ -14,7 +14,7 @@ no battery and no meter. Read over the master's own LAN port; evcc and the YAML 
 
 ## Diagnoses
 
-- [SH10RT-V112, B001.V000.P023, ulfben, cluster master over the cable](../sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-35703533520-battery-sbr256-meter-direct-lan-summary.md),
+- [SH10RT-V112, B001.V000.P023, ulfben, cluster master over the cable](../sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-357035-battery-sbr256-meter-direct-lan-summary.md),
   with a capability test after dark, 2026-12-16
 
 ## What it shows

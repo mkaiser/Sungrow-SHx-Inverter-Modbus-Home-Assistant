@@ -1,7 +1,7 @@
 # The maintainer's SH10RT: the site import limit with PV, 2026-11-07
 
 A one-off script (not the control test's engine, which has no import limit check) on the
-maintainer's SH10RT (`anon-37323352958`, SAPPHIRE-H_B001.V000.P020, third-party battery), over
+maintainer's SH10RT (`anon-373233`, SAPPHIRE-H_B001.V000.P020, third-party battery), over
 its own LAN port, unit 1, at 09:29-09:37 local time with ~1.1 kW of PV. In self-consumption,
 before the writes, PV covered the house's ~610 W and charged the battery at ~375 W, with the
 meter at ~0 W. The house's Home Assistant kept polling. The owner gave leave for the run.

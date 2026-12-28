@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from sungrow_modbus.document_privacy import stand_in
+from sungrow_modbus.document_privacy import STAND_IN_DIGITS, stand_in
 from sungrow_modbus.document_sections import wallbox_from_dump
 from sungrow_modbus.dump import WALLBOX_MASKED, masked
 from sungrow_modbus.wallbox import block_stand_ins, readings as decode, serial_stand_in
@@ -306,7 +306,7 @@ def test_each_masked_block_gets_a_short_stand_in_keyed_like_the_dump() -> None:
     assert set(out["holding"]) == {"21249"}
     for value in (out["input"]["21210"], out["holding"]["21249"]):
         assert value.startswith("anon-")
-        assert len(value) == len("anon-") + 8
+        assert len(value) == len("anon-") + STAND_IN_DIGITS
 
     # The same words give the same stand-in; one changed word another.
     assert block_stand_ins(_blocks(SHORT_CODE, DIGITS)) == out

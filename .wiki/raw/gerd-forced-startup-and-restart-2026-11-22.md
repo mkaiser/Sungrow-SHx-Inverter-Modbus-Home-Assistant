@@ -1,7 +1,7 @@
 # gerd: forced startup (13017) on P022, then a watched restart, 2026-11-22
 
 Watched night run at gerd's SH8.0RT-V112 (`SAPPHIRE-H_B001.V000.P022`, SBR096,
-stand-in anon-00267885816), over the cable through the Modbus proxy on his Home
+stand-in anon-002678), over the cable through the Modbus proxy on his Home
 Assistant host, unit 1. Both of his Home Assistant's sungrow_modbus entries
 (inverter and AC22E-01 wallbox) were disabled for the run, so nothing else polled
 or wrote. Times are CET. A side logger read input 13000-13002, 13050-13057,

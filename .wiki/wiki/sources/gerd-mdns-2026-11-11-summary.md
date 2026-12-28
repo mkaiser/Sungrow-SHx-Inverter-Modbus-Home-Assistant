@@ -30,7 +30,7 @@ one device at a time by unicast over a VPN, and which of them serve a web page. 
   `battery1=2;200;8423;<serial>;1;516;SBR096;` and `board=SUNGROW;1;WiNet-S;<serial>;1;`. The
   wallbox's own record is `board=SUNGROW;3;AC22E-01;<serial>;1;248;` beside `info=16256;516;1;`.
 - **The serials are the measured devices'.** The inverter's and the wallbox's stand-ins
-  (`anon-00267885816`, `anon-41346964423`) are those of gerd's committed diagnoses.
+  (`anon-002678`, `anon-413469`) are those of gerd's committed diagnoses.
 - **Fields that match what Modbus measured**: 3598 is 0x0E0E, the SH8.0RT-V112's device type
   code at 4999 (`src/sungrow_modbus/hybrid_inverter/layout.py`); the battery's 2 and 200 are an
   SBR's unit through a dongle and over the cable, and the wallbox's 3 and 248 its unit through a

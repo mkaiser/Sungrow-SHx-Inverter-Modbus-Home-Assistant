@@ -37,26 +37,26 @@ evidence against a device advertising, never a demonstration that it does not.
 Home Assistant's own zeroconf, browsing `_http._tcp` for 2 s, heard the WiNet-S fitted to the
 inverter, `WiNet-WebServer`, with a TXT record in gerd's layout (`board`, `inverter` with the
 same trailing `1;4`), on `WINET-SV200.001.00.P045`
-([twentieth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-18-summary.md)).
+([twentieth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-18-summary.md)).
 
 **A WiNet-S2 answers a multicast browse too, and its record names more.** At
 [bigz2012](../entities/installation-bigz2012.md), on `WINET-SV300.001.03.P032`, a 5-second browse
 from a machine on the inverter's own subnet heard one `_http._tcp` service -- the dongle's -- with
 **two battery fields**, `battery1=2;200;...;SBR224;` and `battery2=3;201;...;SBR224;`, beside the
 inverter and the board
-([the reading](../sources/sh10rs-b000v002p067-1p-bigz2012-anon-10002952285-battery-sungrow-winet-lan-summary.md)).
+([the reading](../sources/sh10rs-b000v002p067-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md)).
 So the layout extends to a second pack with units of its own, and the record is where a house's
 **per-pack serials** are legible at all. Its `inverter` field ends `1;3` where the two SH-RTs
 measured end `1;4`, on a machine with four trackers, so that field is not the tracker count.
 On [nicklas-la](../entities/installation-nicklas-la.md)'s SG15RT the record, heard from Home
 Assistant's diagnosis entry, has the same layout, with the type code in decimal (9269, `0x2435`)
 and the field ending `1;2`
-([the reading](../sources/sg15rt-3p-nicklas-la-anon-40465845536-summary.md)).
+([the reading](../sources/sg15rt-3p-nicklas-la-anon-404658-summary.md)).
 
 **Two dongles at one house are told apart**: at [swo14](../entities/installation-swo14.md) the browse heard
 `WiNet-WebServer` and `WiNet-WebServer-2`, each naming its own inverter, the trailing pair `1;4` at the host and
 `2;4` at the slave, so the first of the pair is **the inverter's unit id** there
-([the reading](../sources/sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-3-summary.md)). `ethinfo` is empty on both.
+([the reading](../sources/sh10rt-20-3p-swo14-anon-005410-battery-thirdparty-meter-direct-lan-3-summary.md)). `ethinfo` is empty on both.
 
 **The first real reverse-DNS label is `espressif`**, the same dongle's. peter-sm's was masked in
 its document, so nothing was known of the shape before. A matcher keyed on "sungrow" in a hostname
@@ -93,7 +93,7 @@ Still open:
 - **The fields nothing explains**: the battery's 8423 (0x20E7), the inverter's trailing `1;4`,
   the wallbox's `info=16256` (0x3F80), and every `;1;`. One wallbox
   announces a second record ending in `;2;`, at another address
-  ([Omar](../sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md)).
+  ([Omar](../sources/ac22e01-omar-anon-811635-wallbox-tls-2-summary.md)).
 
 What depends on it: the integration's manifest matches `_http._tcp` instances named
 `WiNet-WebServer*`, `SUNGROW*` and `iHomeManager-WebServer*`, so Home Assistant offers a dongle naming an inverter, a

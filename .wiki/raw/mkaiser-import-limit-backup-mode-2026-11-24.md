@@ -1,6 +1,6 @@
 # The import limit with backup mode on, at the maintainer's lone SH10RT, 2026-11-24
 
-A script over the cable at the maintainer's SH10RT (`anon-37323352958`), stand-in proved first; firmware on
+A script over the cable at the maintainer's SH10RT (`anon-373233`), stand-in proved first; firmware on
 record SAPPHIRE-H_B001.V000.P020, not read in this run. Lone inverter (33500 = 0x55), third-party pack, after
 dark, PV 0 W, production Home Assistant polling. The maintainer gave the go. Times CET. A 2500 W charge
 commanded through 13050, 13051 and 13052 throughout; house load about 2.04-2.11 kW. Each cap held 90 s, lifted

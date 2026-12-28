@@ -56,7 +56,7 @@ inverters have been read *through* one ([code-imstillalive](installation-code-im
   unit 2, the meter on 504, the Logger on 505 at unit 247, each battery tower
   on another), and **an inverter reached that way reads like one behind a
   WiNet-S**: 6100, 2613, 2629 and the history blocks refused
-  ([the SH25T](../sources/sh25t-b000v000p067-3p-code-imstillalive-anon-92853701430-battery-unknown-meter-logger-summary.md)). The diagnosis's `identify` stops at the first inverter on
+  ([the SH25T](../sources/sh25t-b000v000p067-3p-code-imstillalive-anon-928537-battery-unknown-meter-logger-summary.md)). The diagnosis's `identify` stops at the first inverter on
   units 1-5, so it asks unit 247 only when the owner answers `logger` for the
   transport.
 - **Writes:** a command to unit 0 reaches every inverter behind it, and a

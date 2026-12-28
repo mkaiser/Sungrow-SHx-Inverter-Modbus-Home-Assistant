@@ -1,6 +1,6 @@
 # bar12's SH10RT-20: forced startup under low SoC (13017), 2026-11-07
 
-Watched writes of holding register 13017 on bar12's SH10RT-20 (`anon-81257679535`,
+Watched writes of holding register 13017 on bar12's SH10RT-20 (`anon-812576`,
 SAPPHIRE-H_B001.V000.P023, SBR096), 20:54-21:58 local time, after dark (PV 0 W), with the
 battery at 0.3-1.5 % against a minimum SoC of 5 % (13059 = 50). Over the inverter's own LAN port,
 unit 1, except T5, written through the WiNet-S. A read-only script read 13017, 13000, SoC, the

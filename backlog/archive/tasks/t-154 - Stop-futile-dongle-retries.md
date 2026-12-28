@@ -30,7 +30,7 @@ no evidence.
 Decide per reason whether waiting can change it (a dongle readback cannot; a 0x04 refusal of the
 same word on the same firmware is unlikely to), give those the same 'waiting cannot change' standing,
 and test it against the document
-`sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan.json`.
+`sh15t-b000v000p067-3p-mike-grant-anon-880830-battery-sbh200-winet-lan.json`.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes

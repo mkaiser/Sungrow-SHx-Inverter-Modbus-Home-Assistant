@@ -15,9 +15,26 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
 
 - **Every published document carries a stand-in**, in a field named for what
   it is: `serial_anonymized_hashed`. It is derived by hash, so one device
-  always maps to one stand-in and files stay diffable. The shape is preserved,
-  so the string decoder stays under test. The wiki names devices by these
-  stand-ins (`anon-...`).
+  always maps to one stand-in and files stay diffable. The wiki names devices
+  by these stand-ins (`anon-...`).
+- **A stand-in has six digits** (`document_privacy.STAND_IN_DIGITS`), and that
+  is what it protects with. The hash has no key: both producers must agree and
+  the repository is public. The serials seen are one letter and ten digits, or
+  a letter, two digits, a letter and seven digits, about 3.6e10 in all, so a
+  stand-in as long as the serial (eleven digits, about 36 bits) leaves one or
+  two candidates to anyone who hashes every serial (calculated, not run). Six
+  digits leave about 50,000 behind each stand-in, and still tell the devices
+  here apart: no two of the 150 in the tree share theirs. A stand-in keeps a
+  device recognisable across readings; it is not secrecy against somebody who
+  already holds the serial.
+- **The long form is still out there.** Until the conversion of 2026-12-28 a
+  stand-in was as long as its serial, and today's is its first six digits
+  (`document_privacy.shortened`). Git history, forks, and the documents and
+  file names posted in GitHub issues keep the long form, and a link from an
+  issue to a renamed file is broken. History is not rewritten. A document
+  from a diagnosis older than the change arrives with the long form: the
+  ingest cuts it (`scripts/helpers/shorten_stand_ins.py`), the one edit a raw
+  document gets.
 - **The real serial and the full address reach only the transcript**, which
   is written beside the script and gitignored there by name.
   `tests/test_diagnosis_dependencies.py` holds every name a run writes to that.
@@ -35,9 +52,10 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
 - **A wallbox's other masked blocks**, the short code at input 21211-21214 and
   the twenty digits at holding 21250-21259, might each be an identifier or a
   model constant. From schema 32 each gets a short stand-in in
-  `wallbox.masked_stand_ins` (`wallbox.block_stand_ins`): eight digits, enough
-  to tell two units apart, too few to search back to a code with few values,
-  where a full hash of one could be reversed by trying every value. A block
+  `wallbox.masked_stand_ins` (`wallbox.block_stand_ins`): six digits like a
+  serial's, enough to tell two units apart, too few to search back to a code
+  with few values, where a full hash of one could be reversed by trying
+  every value. A block
   read as all 0 (a dongle's answer there) gets none, so that it cannot fake a
   constant (`device-diagnosis/reference.md`).
 - **An SBR's serials** (10711 for the pack, 10822-10894 for the modules, as

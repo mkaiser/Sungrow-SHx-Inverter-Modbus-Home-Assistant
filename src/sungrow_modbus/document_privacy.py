@@ -20,6 +20,13 @@ NEVER_PUBLISH = ("serial",)
 #: What a stand-in serial always begins with, and cannot occur in a real one.
 STAND_IN_PREFIX = "anon-"
 
+#: How many digits a stand-in has. Few on purpose: a serial is one letter and
+#: about ten characters, some 3.6e10 possibilities, so a stand-in as long as
+#: the serial names one or two of them to anyone who hashes them all. Six
+#: digits leave about 50,000 serials behind each stand-in and still keep the
+#: devices of this project apart (`.wiki/wiki/concepts/serial-anonymization.md`).
+STAND_IN_DIGITS = 6
+
 
 def stand_in(serial: str) -> str:
     """Return a stable stand-in for a serial, that cannot be read as one.
@@ -42,9 +49,24 @@ def stand_in(serial: str) -> str:
         return serial
     digest = hashlib.sha256(serial.encode("ascii", "replace")).hexdigest()
     digits = "".join(str(int(character, 16) % 10) for character in digest)
-    # As many digits as the real serial had, so two setups stay as
-    # distinguishable as they were, behind a prefix no Sungrow serial carries.
-    return f"{STAND_IN_PREFIX}{digits[: len(serial)]}"
+    return f"{STAND_IN_PREFIX}{digits[:STAND_IN_DIGITS]}"
+
+
+#: A stand-in of any length, as older versions made them as long as the serial.
+_ANY_STAND_IN = re.compile(
+    rf"{re.escape(STAND_IN_PREFIX)}(\d{{{STAND_IN_DIGITS + 1},}})"
+)
+
+
+def shortened(text: str) -> str:
+    """Return `text` with every longer stand-in cut to `STAND_IN_DIGITS`.
+
+    A stand-in was once as long as its serial; its first digits are today's,
+    so a document from an older version names the same device after this.
+    """
+    return _ANY_STAND_IN.sub(
+        lambda found: f"{STAND_IN_PREFIX}{found.group(1)[:STAND_IN_DIGITS]}", text
+    )
 
 
 def publishable(name: str) -> bool:

@@ -49,7 +49,7 @@ not polled until one is enabled, and 2 x fitted modules (up to 16) sensors at 60
 `quality_scale.yaml` (entity-disabled-by-default) names them as one of the two raw diagnostics that start disabled.
 
 Evidence that it answers: the per-module readings of an anonymous SBR128 (four modules, 3.2452-3.2507 V,
-`...-anon-37645774452-battery-sbr128-meter-direct-lan.json`), and 24 direct diagnoses before.
+`...-anon-376457-battery-sbr128-meter-direct-lan.json`), and 24 direct diagnoses before.
 
 ## Options
 

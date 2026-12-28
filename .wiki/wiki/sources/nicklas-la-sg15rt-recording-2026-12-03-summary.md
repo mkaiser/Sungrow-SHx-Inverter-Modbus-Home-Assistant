@@ -10,7 +10,7 @@ tags: [recording, string-inverter, sg15rt, beryl-s, nicklas-la]
 # nicklas-la's SG15RT, recorded across a sunny day
 
 The first SG recorded in daylight: 06:44 to 14:59 UTC on 2026-12-03, from the recording in the
-diagnostics download behind [the second reading](sg15rt-3p-nicklas-la-anon-40465845536-2-summary.md),
+diagnostics download behind [the second reading](sg15rt-3p-nicklas-la-anon-404658-2-summary.md),
 posted to #786. Source: `raw/nicklas-la-sg15rt-recording-2026-12-03.md`.
 
 - **Two trackers produce, MPPT3 to MPPT12 read 0 all day**: MPPT1 up to 338.6 V, 1.3 A; MPPT2 up to

@@ -1,7 +1,7 @@
 # The maintainer's SH10RT: the control test's import limit check, 2026-11-07
 
 The control test's engine (`sungrow_control_test.py --import-limit --allow-dark --no-restart`,
-commit `9133a16`) on the maintainer's SH10RT (`anon-37323352958`,
+commit `9133a16`) on the maintainer's SH10RT (`anon-373233`,
 SAPPHIRE-H_B001.V000.P020, third-party battery), over its own LAN port, unit 1, at about 11:18
 local time. The house's Home Assistant was stopped. The owner gave leave for the run.
 

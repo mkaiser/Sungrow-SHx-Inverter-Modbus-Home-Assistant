@@ -20,4 +20,4 @@ An [SH10RT-V112](device-sh-rt.md) on [`SAPPHIRE-H_01011.51.04`](firmware-sapphir
 
 ## Diagnoses
 
-- [SH10RT-V112 on 01011.51.04, JP, behind a Modbus proxy](../sources/sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan-summary.md)
+- [SH10RT-V112 on 01011.51.04, JP, behind a Modbus proxy](../sources/sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-summary.md)

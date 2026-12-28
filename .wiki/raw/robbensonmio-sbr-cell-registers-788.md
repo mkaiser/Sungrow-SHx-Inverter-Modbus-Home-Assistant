@@ -2,7 +2,7 @@
 
 Copied from the body of issue #788 as posted by its author on 2026-11-02. The
 author's survey of the same installation is
-`device-survey/results/inverter/sh10rt-b001v000p020-3p-robbensonmio-anon-21004123443-battery-sbr256-direct-lan.json`.
+`device-survey/results/inverter/sh10rt-b001v000p020-3p-robbensonmio-anon-210041-battery-sbr256-direct-lan.json`.
 Addresses in the table are protocol addresses, as the author states.
 
 ## Context

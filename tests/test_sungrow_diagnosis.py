@@ -221,7 +221,7 @@ DOCUMENT = {
     "device": {
         "device_type_code": "0x0E0E",
         "output_type": "three phase 3P4L",
-        "serial_anonymized_hashed": "anon-00267885816",
+        "serial_anonymized_hashed": "anon-002678",
     },
     "readings": {
         "values": {"total_dc_power": 4200, "battery_level": None},
@@ -265,7 +265,7 @@ def test_the_summary_carries_neither_the_address_nor_the_real_serial() -> None:
     assert "./diagnosis.sh tests <host> --port 502 --unit 1 --merge-into" in text
     # And the redacted forms it should carry instead.
     assert "002.214" in text
-    assert "anon-00267885816" in text
+    assert "anon-002678" in text
 
 
 def test_the_summary_separates_what_was_read_from_what_was_said() -> None:

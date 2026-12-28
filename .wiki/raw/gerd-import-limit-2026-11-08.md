@@ -1,6 +1,6 @@
 # gerd's SH8.0RT-V112: the site import limit on P022, 2026-11-08
 
-One-off scripts (not the capability test's engine) on gerd's SH8.0RT-V112 (`anon-00267885816`,
+One-off scripts (not the capability test's engine) on gerd's SH8.0RT-V112 (`anon-002678`,
 SAPPHIRE-H_B001.V000.P022, read from 13250 before the runs, SBR096), at 00:26-00:46 local time,
 after dark (PV 0 W). The first run over the inverter's own LAN port, the second written through
 the WiNet-S (WiFi, unit 1). The owner allows any test, writes included. The house's own Home

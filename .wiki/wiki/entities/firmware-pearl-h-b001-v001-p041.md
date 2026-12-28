@@ -10,7 +10,7 @@ created: '2026-11-29'
 [SH-T](device-sh-t.md) firmware in the B001 numbering, read on an SH10T at [Omar](installation-omar.md), only
 through a [WiNet-S](device-winet-s.md)2 (`WINET-SV300.001.03.P033`) behind a Modbus proxy. Version 1 / 2
 `PEARL-H_01011.01.45` / `PEARL-H_03011.01.45`; ARM and DSP `*_PEARL-H_V11_V01_A`, as on
-[P038](firmware-pearl-h-b001-v001-p038.md). Three readings ([the first](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md), [the second](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-summary.md), [the third](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-2-summary.md)).
+[P038](firmware-pearl-h-b001-v001-p038.md). Three readings ([the first](../sources/sh10t-b001v001p041-3p-omar-anon-609050-battery-sbh100-direct-lan-summary.md), [the second](../sources/sh10t-b001v001p041-3p-omar-anon-609050-battery-sbh100-winet-lan-summary.md), [the third](../sources/sh10t-b001v001p041-3p-omar-anon-609050-battery-sbh100-winet-lan-2-summary.md)).
 
 - **[13074](register-13074.md) stores a written word as handed**: the held 8200 W written back was accepted, where
   ten times it is above the 10000 W maximum. The probe's acceptance, through a dongle; the limit's effect was not
@@ -23,10 +23,10 @@ through a [WiNet-S](device-winet-s.md)2 (`WINET-SV300.001.03.P033`) behind a Mod
   is not separable here.
 - 33149-33150 (battery start power) did not answer, so the start thresholds were not tested.
 - Read with nothing of this entry polling, every holding block answered in every round
-  ([the second reading](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-summary.md)): the intermittent 0x04 to reads is the busy dongle.
+  ([the second reading](../sources/sh10t-b001v001p041-3p-omar-anon-609050-battery-sbh100-winet-lan-summary.md)): the intermittent 0x04 to reads is the busy dongle.
 
 ## Diagnoses
 
-- [SH10T, B001.V001.P041, Omar, through a WiNet-S2 behind a Modbus proxy](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md)
-- [SH10T, B001.V001.P041, Omar, second reading, with three days of readings checks](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-summary.md)
-- [SH10T, B001.V001.P041, Omar, third reading, with twelve days of readings checks](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-2-summary.md)
+- [SH10T, B001.V001.P041, Omar, through a WiNet-S2 behind a Modbus proxy](../sources/sh10t-b001v001p041-3p-omar-anon-609050-battery-sbh100-direct-lan-summary.md)
+- [SH10T, B001.V001.P041, Omar, second reading, with three days of readings checks](../sources/sh10t-b001v001p041-3p-omar-anon-609050-battery-sbh100-winet-lan-summary.md)
+- [SH10T, B001.V001.P041, Omar, third reading, with twelve days of readings checks](../sources/sh10t-b001v001p041-3p-omar-anon-609050-battery-sbh100-winet-lan-2-summary.md)

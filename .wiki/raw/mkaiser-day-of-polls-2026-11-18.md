@@ -1,7 +1,7 @@
 # The maintainer's SH10RT: the first day of polls anywhere, 2026-11-18
 
 Read at 00:39 CET (23:39 UTC) on 2026-11-18 out of the development instance's plausibility store,
-written by *Extended test (auto repeat)* at `anon-37323352958` (SAPPHIRE-H_B001.V000.P020), over
+written by *Extended test (auto repeat)* at `anon-373233` (SAPPHIRE-H_B001.V000.P020), over
 the inverter's own LAN port. The two readings checks that wait for **a day of polls** have reached
 their minimum of 1440 -- the first time either has anywhere.
 

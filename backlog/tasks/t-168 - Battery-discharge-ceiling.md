@@ -21,7 +21,7 @@ requires:
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Bound a battery's discharge by what the BMS allows for discharge, not by its charge current.
 
-Evidence: Mike Grant's SH15T (#786), pack at 6 C: BMS 7 A charge, 39 A discharge at 289 V. The ceiling came out at 2023 W for both directions, and the battery discharged 10687 W; .wiki/wiki/sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-5-summary.md.
+Evidence: Mike Grant's SH15T (#786), pack at 6 C: BMS 7 A charge, 39 A discharge at 289 V. The ceiling came out at 2023 W for both directions, and the battery discharged 10687 W; .wiki/wiki/sources/sh15t-b000v000p067-3p-mike-grant-anon-880830-battery-sbh200-winet-lan-5-summary.md.
 
 Effect on an owner: on every pack whose datasheet power is not used (third-party, and every SBH: with_sungrow_battery grants only an SBR), the maximum of Battery max discharge power in Home Assistant is capped at the cold charge limit, so the house's own 15000 W cannot be set. The other way round near empty: peter-sm's BMS allowed 30 A charge and 24 A discharge at 5 %. The capability test also skips 33048 and sizes a manufactured export by it.
 
@@ -37,5 +37,5 @@ Also to decide: granting SUNGROW_BATTERY to an SBH. This SBH200 matches the data
 
 2026-12-10: the maintainer decided for the datasheet. An SBH is granted SUNGROW_BATTERY where the battery firmware string (13280) says SBH, the pack answers on its own unit and 5639 names a model; the family also settles 25.34 kWh (SBH250, not SBR256). Home Assistant's numbers then take the datasheet power; the capability test keeps an SBH's live limit, because P041 refuses a limit above it. Live verification: an SBH owner's Battery max. charging power shows the datasheet's figure after the next release.
 
-2026-12-13 21:39 CET: Mike Grant's sixth reading (45 runs, 0.1.69+) bounds a discharge by the BMS's discharge current: 12272-13472 W against a charge bound of about 2000-4000 W, and sungrow_battery is granted to his SBH200 (.wiki/wiki/sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-6-summary.md). Still to see: Battery max. charging power's maximum in Home Assistant at the datasheet's figure, which a diagnosis does not show.
+2026-12-13 21:39 CET: Mike Grant's sixth reading (45 runs, 0.1.69+) bounds a discharge by the BMS's discharge current: 12272-13472 W against a charge bound of about 2000-4000 W, and sungrow_battery is granted to his SBH200 (.wiki/wiki/sources/sh15t-b000v000p067-3p-mike-grant-anon-880830-battery-sbh200-winet-lan-6-summary.md). Still to see: Battery max. charging power's maximum in Home Assistant at the datasheet's figure, which a diagnosis does not show.
 <!-- SECTION:NOTES:END -->

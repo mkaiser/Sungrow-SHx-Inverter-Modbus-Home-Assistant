@@ -24,7 +24,7 @@ Read through the production Home Assistant on 0.1.0a40 and from the dev containe
   digits, MAC prefix `AC:1F:09` (RAKwireless in the IEEE registry). The inverter names no
   communication module over Modbus.
 - **`AC:19:9F` is Sungrow's one IEEE prefix**, the one peter_sm's inverter port carries
-  ([twentieth reading](sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-18-summary.md)).
+  ([twentieth reading](sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-18-summary.md)).
   The maintainer's inverter did not appear in Home Assistant's DHCP list.
 - **The network search missed the inverter** twice while the YAML package polled it through the
   same Home Assistant, though it accepted every connect from the container; the manual step

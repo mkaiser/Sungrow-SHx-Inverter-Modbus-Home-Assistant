@@ -10,9 +10,9 @@ created: '2026-11-13'
 The three-phase PV-only inverters, SG10RT and its siblings, on firmware family `BERYL-S`. Three
 machines in the corpus, each through its own [WiNet-S](device-winet-s.md) or WiNet-S2: [kev-wegn](installation-kev-wegn.md)'s
 SG15RT-P2 (below), an anonymous
-SG10RT at dusk ([anon-05631532143](../sources/sg10rt-3p-anonymous-anon-05631532143-summary.md)) and
+SG10RT at dusk ([anon-056315](../sources/sg10rt-3p-anonymous-anon-056315-summary.md)) and
 [nicklas-la](installation-nicklas-la.md)'s SG15RT at night
-([anon-40465845536](../sources/sg15rt-3p-nicklas-la-anon-40465845536-summary.md)), read again after
+([anon-404658](../sources/sg15rt-3p-nicklas-la-anon-404658-summary.md)), read again after
 a [recorded sunny day](../sources/nicklas-la-sg15rt-recording-2026-12-03-summary.md). The map the
 integration reads is the protocol document's, `src/sungrow_modbus/string_inverter/registers.py`,
 the same as for the [SG-RS](device-sg-rs.md).
@@ -54,7 +54,7 @@ strings on two MPPTs by the owner. Which string each word is, and its scale, are
 **The power limitation obeys on the SG15RT**, watched once by the extended test through a WiNet-S: on 2026-12-04 at
 09:12 UTC a limit of 2.1 % (315 W) took the output from 627 W to 295 W, and it came back once the limit was put back.
 Switch 0xAA and setting 900 read back as written on ten runs, and every run put the setting back to 1100
-([the runs](../sources/sg15rt-3p-nicklas-la-anon-40465845536-6-summary.md)). The test limits to half the output from 600 W here (400 W, or twice its lowest limit of 2 % of the
+([the runs](../sources/sg15rt-3p-nicklas-la-anon-404658-6-summary.md)). The test limits to half the output from 600 W here (400 W, or twice its lowest limit of 2 % of the
 rating) and keeps a confirmation only if the output rises again once the limit is put back
 (`src/sungrow_modbus/string_inverter/capability_test.py`). One model on one firmware, and one transport.
 
@@ -67,7 +67,7 @@ setting, as the test did. There is no switch beside it: nothing has watched 0x55
 
 [kev-wegn](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786#issuecomment-7569339317)'s
 SG15RT-P2, through a WiNet-S2, answers type code **`0x2445`**; it was refused at setup as unrecognized up to 0.1.68.
-Read since ([the diagnosis](../sources/sg15rt-p2-3p-kev-wegn-anon-53567807193-summary.md)): firmware
+Read since ([the diagnosis](../sources/sg15rt-p2-3p-kev-wegn-anon-535678-summary.md)): firmware
 `LCD_BERYL-S_V11_V01_A`, the live block from 5003 as the RT's map has it, MPPT1 and MPPT2 generating and MPPT3 at 0 V,
 and **holding 5007 and 5008 refused with 0x04 on 19 runs in 26 hours**, nothing else polling. Whether the P2 or
 the WiNet-S2 refuses them waits for a cable read. Sungrow's SG protocol V1.1.53, Appendix 5

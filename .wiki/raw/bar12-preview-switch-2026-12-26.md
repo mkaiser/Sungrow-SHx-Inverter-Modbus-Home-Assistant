@@ -2,7 +2,7 @@
 
 Raw note. The maintainer asked for it. Over bar12's WireGuard tunnel; times are CET. The site's Home Assistant 2026.12.3,
 the integration at the preview's last commit (0.1.88) since the evening before, one entry (SH10RT-20 with an SBR096,
-`anon-81257679535`), entity ids "new", both devices in the area *Heizungsraum*, no entity named, hidden or disabled by
+`anon-812576`), entity ids "new", both devices in the area *Heizungsraum*, no entity named, hidden or disabled by
 hand, no repair but `preview_handover`. The Marketplace connected to GitHub.
 
 - Snapshot first (scratchpad only): the entry list, the entity registry, the devices, the Energy preferences, the

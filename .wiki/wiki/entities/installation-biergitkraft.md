@@ -20,11 +20,11 @@ An [SH10T](device-sh-t.md) on [`PEARL-H_B001.V001.P038`](firmware-pearl-h-b001-v
   the PV cut, forced startup, the site import limit, the forced charge and the discharge windows did
   as they were told, which confirms them on [P038](firmware-pearl-h-b001-v001-p038.md); every setting
   restored. Its outcome 4 on 13074 is the run's own division by ten, not the device
-  ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)).
+  ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-384313-battery-sbh100-winet-lan-2-summary.md)).
 - The house holds an export limit of 0 W with feed-in limitation on, and a site import limit of
   43.47 kW. The owner reports "External EMS" falling back to self-consumption after a while.
 
 ## Diagnoses
 
-- [SH10T, B001.V001.P038, BiergitKraft, a WiNet-S2 on Ethernet, SBH100](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-summary.md)
-- [SH10T, B001.V001.P038, BiergitKraft, second reading, 40 capability test runs](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)
+- [SH10T, B001.V001.P038, BiergitKraft, a WiNet-S2 on Ethernet, SBH100](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-384313-battery-sbh100-winet-lan-summary.md)
+- [SH10T, B001.V001.P038, BiergitKraft, second reading, 40 capability test runs](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-384313-battery-sbh100-winet-lan-2-summary.md)

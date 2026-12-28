@@ -1,7 +1,7 @@
 # The maintainer's SH10RT: a forced-charging window, sampled every 2 s, 2026-11-01
 
 The control test's own engine, with only the charge window check, on the
-maintainer's SH10RT (`anon-37323352958`, SAPPHIRE-H_B001.V000.P020) over its
+maintainer's SH10RT (`anon-373233`, SAPPHIRE-H_B001.V000.P020) over its
 own LAN port, Home Assistant stopped. A wrapper around the engine logged every
 sample and every write with its time; the snapshot was flushed before the
 first write and the ordinary restore put every word back, read back after.

@@ -35,7 +35,7 @@ A wallbox on LAN and WLAN announces two addresses for one serial. Where its owne
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-2026-12-21 CET: found in Omar's second AC22E-01 reading (.wiki/wiki/sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md): two mDNS records, info ending ;1; and ;2;; readable in 55 % of the minutes, the inverter 99.8 %. Reproduced with a loaded entry: LAN, WLAN, LAN announced gives three moves and three reloads. Proposed: follow an announcement only while the entry does not work (not LOADED, or its last poll failed), so a wallbox with a new address is still followed; test both in tests/test_wallbox_by_address.py. Workaround for owners: Reconfigure and type the address.
+2026-12-21 CET: found in Omar's second AC22E-01 reading (.wiki/wiki/sources/ac22e01-omar-anon-811635-wallbox-tls-2-summary.md): two mDNS records, info ending ;1; and ;2;; readable in 55 % of the minutes, the inverter 99.8 %. Reproduced with a loaded entry: LAN, WLAN, LAN announced gives three moves and three reloads. Proposed: follow an announcement only while the entry does not work (not LOADED, or its last poll failed), so a wallbox with a new address is still followed; test both in tests/test_wallbox_by_address.py. Workaround for owners: Reconfigure and type the address.
 
 2026-12-21 12:19 CET: no code changed yet; the maintainer has been asked whether to build the fix before the push, no answer so far.
 

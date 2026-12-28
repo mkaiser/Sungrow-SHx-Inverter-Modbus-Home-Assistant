@@ -25,7 +25,7 @@ finding holds on: `../doc/attribution.md`.
 - **Pages state what is true now.** `log.md` is the only history.
 - **Register numbers, not protocol addresses**, unless the text says
   "protocol".
-- **Devices by stand-in** (`anon-86493117545`), never by a real serial. A LAN
+- **Devices by stand-in** (`anon-864931`), never by a real serial. A LAN
   address (RFC 1918) may be written, anyone's; a public address, a hostname
   or a DynDNS name never.
 - **Generated files are linked, never copied.**

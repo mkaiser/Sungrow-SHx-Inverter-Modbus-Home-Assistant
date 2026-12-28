@@ -10,8 +10,8 @@ tags: [string-inverter, sg5-0rs, bleughb, capability-test, power-limitation]
 # bleughb's SG5.0RS pair under the owner's export limiting, 2026-12-26
 
 The rows extracted from the recordings of two diagnostics downloads (issue #786), whose diagnosis
-sections are the [North](sg5-0rs-1p-bleughb-anon-91627862515-2-summary.md) and
-[South](sg5-0rs-1p-bleughb-anon-85541281016-2-summary.md) readings. Source: `.wiki/raw/bleughb-sg-limit-recording-2026-12-26.md`.
+sections are the [North](sg5-0rs-1p-bleughb-anon-916278-2-summary.md) and
+[South](sg5-0rs-1p-bleughb-anon-855412-2-summary.md) readings. Source: `.wiki/raw/bleughb-sg-limit-recording-2026-12-26.md`.
 
 - **The output follows the setting (register 5008).** Over eight days South held 100 %; from 01:42 UTC the owner's automation set
   92, 65, 60, 17 and 23 %, and each 15-minute dump read the output within 4 % of that share of 5000 W (882 W at 17 %, 3047 W at

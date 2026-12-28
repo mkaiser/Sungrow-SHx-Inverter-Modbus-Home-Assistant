@@ -195,7 +195,7 @@ def test_biergitkrafts_outcome_four_was_the_runs_own_guess() -> None:
     """
     path = (
         RESULTS / "inverter" / "sh10t-b001v001p038-3p-biergitkraft-"
-        "anon-38431301666-battery-sbh100-winet-lan-2.json"
+        "anon-384313-battery-sbh100-winet-lan-2.json"
     )
     document = json.loads(path.read_text(encoding="utf-8"))
     block = document["capability_test"]

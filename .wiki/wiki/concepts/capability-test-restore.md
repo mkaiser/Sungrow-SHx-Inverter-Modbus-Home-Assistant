@@ -119,8 +119,8 @@ exist so that a house is never left changed without anyone knowing.
   [WiNet-S](../entities/device-winet-s.md)'s stale cache: a write that had
   landed read as "already holding its original value" and was never undone.
   That left a forced-charging window at [gerd](../entities/installation-gerd.md)
-  between the [2026-11-01 dongle run](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-2-summary.md)
-  and the [next cable snapshot](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan-3-summary.md).
+  between the [2026-11-01 dongle run](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-wallbox-winet-wlan-2-summary.md)
+  and the [next cable snapshot](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-3-summary.md).
   There an accepted write is the evidence, and 13074 goes out at its measured
   factor alone (`src/sungrow_modbus/capability_test/restore.py`,
   `tests/test_capability_test_restore.py`). The same holds where the transport is unknown: that is not a cable.
@@ -140,7 +140,7 @@ exist so that a house is never left changed without anyone knowing.
   that reads something other than the snapshot is left as it is; its row carries `changed_elsewhere` and the report a note
   (`_untouched` in `capability_test/restore.py`; the maintainer's decision of 2026-12-21). Before, an automation's change during a
   run was undone and called restored, as most likely at peter-sm
-  ([the run](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md)). The registers do not say who changed it: an inverter moving
+  ([the run](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-23-summary.md)). The registers do not say who changed it: an inverter moving
   one of these settings as a side effect of another write would be left changed and named too. None is known to.
 - **Through a dongle that rule keeps an old figure out as well.** The snapshot
   there is the same cache, and the dongle snapshot of 2026-11-01 held a window
@@ -248,7 +248,7 @@ exist so that a house is never left changed without anyone knowing.
   credential at the moment of restoring and never holds one.
 - **Exit 5 is the one code meaning a house is left changed.** It can also be a value held by something else: at
   [swo14](../entities/installation-swo14.md) a cluster slave's 13050 read 2 through five restore writes while the
-  host's run was under way, and 0 six minutes later ([the run](../sources/sh10rt-20-3p-swo14-anon-25617150722-battery-none-direct-lan-2-summary.md),
+  host's run was under way, and 0 six minutes later ([the run](../sources/sh10rt-20-3p-swo14-anon-256171-battery-none-direct-lan-2-summary.md),
   a slave's 13050 [follows the master's](../queries/does-a-cluster-slave-mirror-the-masters-ems-mode.md)). Home Assistant refuses a second
   run in a cluster, and the other members' controls while one runs (`custom_components/sungrow_modbus/write_owner.py`); the Site's
   one Start runs the members' extended tests one after another (`custom_components/sungrow_modbus/site_diagnosis.py`); from a terminal, test one inverter at a time.

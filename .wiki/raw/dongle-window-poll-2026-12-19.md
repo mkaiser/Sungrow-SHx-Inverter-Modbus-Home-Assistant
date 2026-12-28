@@ -1,6 +1,6 @@
 # The forced-charging block through a WiNet-S, read from 33207: bar12, 2026-12-19
 
-Read only, over a VPN, 12:18-12:20 CET, the stand-in matched on both paths. bar12: SH10RT-20 (`anon-81257679535`),
+Read only, over a VPN, 12:18-12:20 CET, the stand-in matched on both paths. bar12: SH10RT-20 (`anon-812576`),
 P023, WiNet-S `WINET-SV200.001.00.P040`, unit 1, both paths on 502. Every holding block the integration's poll reads,
 read once over the cable and once through the dongle, by its first register and length:
 

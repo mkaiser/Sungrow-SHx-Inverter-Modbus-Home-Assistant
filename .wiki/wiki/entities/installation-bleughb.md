@@ -25,8 +25,8 @@ Assistant's diagnostics on 2026-11-04. The hybrid has one reading, with a capabi
 
 ## Diagnoses
 
-- [SG5.0RS, anon-85541281016](../sources/sg5-0rs-1p-bleughb-anon-85541281016-summary.md)
-- [SG5.0RS, anon-85541281016, second reading](../sources/sg5-0rs-1p-bleughb-anon-85541281016-2-summary.md)
-- [SG5.0RS, anon-91627862515, second reading, with the SG capability test](../sources/sg5-0rs-1p-bleughb-anon-91627862515-2-summary.md)
-- [SG5.0RS, anon-91627862515](../sources/sg5-0rs-1p-bleughb-anon-91627862515-summary.md)
-- [SH10RS, B000.V002.P057, bleughb, a WiNet-S on WiFi, with a capability test](../sources/sh10rs-b000v002p057-1p-bleughb-anon-92100523190-battery-sungrow-winet-wlan-summary.md)
+- [SG5.0RS, anon-855412](../sources/sg5-0rs-1p-bleughb-anon-855412-summary.md)
+- [SG5.0RS, anon-855412, second reading](../sources/sg5-0rs-1p-bleughb-anon-855412-2-summary.md)
+- [SG5.0RS, anon-916278, second reading, with the SG capability test](../sources/sg5-0rs-1p-bleughb-anon-916278-2-summary.md)
+- [SG5.0RS, anon-916278](../sources/sg5-0rs-1p-bleughb-anon-916278-summary.md)
+- [SH10RS, B000.V002.P057, bleughb, a WiNet-S on WiFi, with a capability test](../sources/sh10rs-b000v002p057-1p-bleughb-anon-921005-battery-sungrow-winet-wlan-summary.md)

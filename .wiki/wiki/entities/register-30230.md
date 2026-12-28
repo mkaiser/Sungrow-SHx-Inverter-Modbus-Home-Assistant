@@ -29,17 +29,17 @@ and was back at full PV within 1.4-2.2 s. **Through bar12's [WiNet-S](device-win
 write is taken, and the sweep shows in the dongle's readings.
 
 On an SH15T on [PEARL-H 01.30](firmware-pearl-h-01011-01-30.md) over RS485, the capability test's check: tracker 2 from 81 V to 839 V
-([the reading](../sources/sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan-summary.md)).
+([the reading](../sources/sh15t-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md)).
 
 On an SH15T on [PEARL-H 01.31](firmware-pearl-h-01011-01-31.md) through a WiNet-S: tracker 1 from 327 V to 780 V
-([the reading](../sources/sh15t-3p-brucesm-anon-30767206110-battery-sbh400-winet-wlan-summary.md)). On an SH25T on [P071](firmware-pearl-h-b000-v000-p071.md) through a
-WiNet-S2: tracker 1 from 445 V to 306 V ([the reading](../sources/sh25t-b000v000p071-3p-adam-grieger-anon-54214095743-battery-sungrow-winet-lan-summary.md)). On an SH15T on P069 through a
+([the reading](../sources/sh15t-3p-brucesm-anon-307672-battery-sbh400-winet-wlan-summary.md)). On an SH25T on [P071](firmware-pearl-h-b000-v000-p071.md) through a
+WiNet-S2: tracker 1 from 445 V to 306 V ([the reading](../sources/sh25t-b000v000p071-3p-adam-grieger-anon-542140-battery-sungrow-winet-lan-summary.md)). On an SH15T on P069 through a
 WiNet-S no tracker left its range in the 10 s after the write, which through a dongle's cache says nothing
-([the reading](../sources/sh15t-b000v000p069-3p-jusmop-anon-40178079973-battery-sbr224-winet-wlan-2-summary.md)).
+([the reading](../sources/sh15t-b000v000p069-3p-jusmop-anon-401780-battery-sbr224-winet-wlan-2-summary.md)).
 
 The same check on two more SH-T firmwares: on [P071](firmware-pearl-h-b000-v000-p071.md) over RS485, tracker 2 from
-656 V to 323 V ([oliver-graf](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-rs485-summary.md)), and on [P073](firmware-pearl-h-b000-v000-p073.md) through a WiNet-S2, tracker 1
-from 608 V to 222 V ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-40053399714-battery-sbh200-winet-lan-summary.md)).
+656 V to 323 V ([oliver-graf](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-112917-battery-sbh400-meter-rs485-summary.md)), and on [P073](firmware-pearl-h-b000-v000-p073.md) through a WiNet-S2, tracker 1
+from 608 V to 222 V ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan-summary.md)).
 
 Not measured: a scan with the battery charging or discharging hard, or on any other firmware.
 

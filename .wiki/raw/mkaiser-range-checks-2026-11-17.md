@@ -1,6 +1,6 @@
 # The maintainer's SH10RT: which write bounds the inverter enforces, 2026-11-17
 
-From run 3 of *Extended test (auto repeat)* at `anon-37323352958`
+From run 3 of *Extended test (auto repeat)* at `anon-373233`
 (SAPPHIRE-H_B001.V000.P020, third-party battery), over the inverter's own LAN port, started by
 auto repeat itself at 09:39 local with the battery at about 22 % after a forced charge. The run's
 own record is the capability ledger's third block (`outcome 3`, "ran, but checks were skipped or

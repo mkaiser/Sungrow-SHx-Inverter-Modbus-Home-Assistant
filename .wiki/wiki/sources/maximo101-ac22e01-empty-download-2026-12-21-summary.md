@@ -21,7 +21,7 @@ A wallbox entry's download on 0.1.75, at [Maximo101](../entities/installation-ma
   no answer, as against a refusal. The entry's own poll had read the wallbox 45 s before.
 - **Why: another poller.** The owner's own Sungrow integration read the wallbox beside this one (the owner, #786, 2026-12-21
   22:53 UTC); with it off, the next download on 0.1.87 read everything
-  ([that one](ac22e01-maximo101-anon-93060401442-wallbox-tls-summary.md)). In 0.1.75 the download also did not hold the entry's
+  ([that one](ac22e01-maximo101-anon-930604-wallbox-tls-summary.md)). In 0.1.75 the download also did not hold the entry's
   own polling off.
 - **0.1.75 let it pass**: it counted answered words before the mask, so the one masked word passed for a reading and the owner got
   a file that looks whole. The count is taken after the mask now (`custom_components/sungrow_modbus/device_diagnosis.py`): such a

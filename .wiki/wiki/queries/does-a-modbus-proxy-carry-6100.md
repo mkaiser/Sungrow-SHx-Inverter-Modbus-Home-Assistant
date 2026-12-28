@@ -22,15 +22,15 @@ The evidence from before, which this fits: a short probe of its own got the answ
 **For it.** An anonymous SH10RT-V112 read through a modbus-proxy add-on
 answered [register 6100](../entities/register-6100.md), so transport
 detection saw the cable behind it
-([the reading](../sources/sh10rt-v112-b001v000p020-3p-anonymous-anon-33472554127-battery-thirdparty-meter-direct-lan-summary.md)).
+([the reading](../sources/sh10rt-v112-b001v000p020-3p-anonymous-anon-334725-battery-thirdparty-meter-direct-lan-summary.md)).
 **Both of [swo14](../entities/installation-swo14.md)'s cluster inverters** answer it through a
 proxy as well, each on a port of its own, and on the entry's ordinary polling connection rather
 than a probe of its own -- which is the case mkaiser's entry could not get an answer for
-([the host](../sources/sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-summary.md),
-[the slave](../sources/sh10rt-20-3p-sw14-anon-25617150722-battery-none-direct-lan-summary.md)).
+([the host](../sources/sh10rt-20-3p-swo14-anon-005410-battery-thirdparty-meter-direct-lan-summary.md),
+[the slave](../sources/sh10rt-20-3p-sw14-anon-256171-battery-none-direct-lan-summary.md)).
 Both answered again a week later, with evcc and the YAML package polling beside
-([host](../sources/sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-3-summary.md), [slave](../sources/sh10rt-20-3p-swo14-anon-25617150722-battery-none-direct-lan-summary.md)).
-[firetribe](../entities/installation-firetribe.md)'s proxy carries it to the entry too ([the reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)).
+([host](../sources/sh10rt-20-3p-swo14-anon-005410-battery-thirdparty-meter-direct-lan-3-summary.md), [slave](../sources/sh10rt-20-3p-swo14-anon-256171-battery-none-direct-lan-summary.md)).
+[firetribe](../entities/installation-firetribe.md)'s proxy carries it to the entry too ([the reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-2-summary.md)).
 At [mkaiser](../entities/installation-mkaiser.md) the config flow's own probe
 of the proxy's address answered too, which is why the search labelled the
 proxy "the inverter's own LAN port"

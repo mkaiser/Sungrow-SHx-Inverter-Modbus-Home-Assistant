@@ -10,11 +10,11 @@ protocol address is one lower. Midday, overcast winter light, 500-650 W of PV on
 
 | Inverter | Path | Firmware | 30230 before | Trackers before | After the write | Back at full PV | 30230 after |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| bar12, SH10RT-20, `anon-81257679535` | cable, 192.168.22.33:502 unit 1 | `SAPPHIRE-H_B001.V000.P023` | 0x0055 | MPPT1 470-478 V, MPPT2 450-459 V, DC 510-529 W | MPPT1 381-535 V, MPPT2 283-538 V, DC 0 W three times | about 1.4 s | 0x0055 |
+| bar12, SH10RT-20, `anon-812576` | cable, 192.168.22.33:502 unit 1 | `SAPPHIRE-H_B001.V000.P023` | 0x0055 | MPPT1 470-478 V, MPPT2 450-459 V, DC 510-529 W | MPPT1 381-535 V, MPPT2 283-538 V, DC 0 W three times | about 1.4 s | 0x0055 |
 | bar12, the same inverter | WiNet-S, 192.168.22.34:502 unit 1 | P023 | 0x0055 | MPPT1 464-467 V, MPPT2 474-488 V, DC 522 W | MPPT1 298-506 V, MPPT2 476-538 V, DC 0 W for about 0.7 s | about 1.9 s | 0x0055 |
-| fwitten master, SH10RT-V112, `anon-86493117545` | cable, 192.168.205.247:502 unit 1 | P023 | 0x0055 | MPPT1 551-563 V, MPPT2 427-436 V, DC 625-641 W | MPPT1 406-636 V, MPPT2 416-498 V, DC 0 W once | about 1.9 s | 0x0055 |
-| fwitten slave, SH10RT-V112, `anon-33442450531` | cable, 192.168.205.140:502 unit 2 | P023 | 0x0055 | MPPT1 547-558 V, MPPT2 347-350 V, DC 562-583 W | MPPT1 560-636 V, MPPT2 338-391 V, DC 0 W twice | about 1.7 s | 0x0055 |
-| gerd, SH8.0RT-V112, `anon-00267885816` | cable, through the modbus-proxy on the owner's Home Assistant host, unit 1 | `SAPPHIRE-H_B001.V000.P022` | 0x0055 | MPPT1 569-579 V, MPPT2 437-444 V, DC 591-607 W | MPPT1 466-652 V, MPPT2 398-511 V, DC 0 W twice | about 2.2 s | 0x0055 |
+| fwitten master, SH10RT-V112, `anon-864931` | cable, 192.168.205.247:502 unit 1 | P023 | 0x0055 | MPPT1 551-563 V, MPPT2 427-436 V, DC 625-641 W | MPPT1 406-636 V, MPPT2 416-498 V, DC 0 W once | about 1.9 s | 0x0055 |
+| fwitten slave, SH10RT-V112, `anon-334424` | cable, 192.168.205.140:502 unit 2 | P023 | 0x0055 | MPPT1 547-558 V, MPPT2 347-350 V, DC 562-583 W | MPPT1 560-636 V, MPPT2 338-391 V, DC 0 W twice | about 1.7 s | 0x0055 |
+| gerd, SH8.0RT-V112, `anon-002678` | cable, through the modbus-proxy on the owner's Home Assistant host, unit 1 | `SAPPHIRE-H_B001.V000.P022` | 0x0055 | MPPT1 569-579 V, MPPT2 437-444 V, DC 591-607 W | MPPT1 466-652 V, MPPT2 398-511 V, DC 0 W twice | about 2.2 s | 0x0055 |
 
 - Every write was taken (no exception response). Every inverter's state 13000 read 0x0040 (Running) before and after;
   through the WiNet-S it read 0x0000, the dongle's re-encoding.

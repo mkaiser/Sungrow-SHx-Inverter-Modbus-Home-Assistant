@@ -23,14 +23,14 @@ By the committed register dumps (asserted in `tests/test_pv_generation_cut.py`):
 | [B001.V000.P023](firmware-sapphire-h-b001-v000-p023.md) | 0x55 |
 | [PEARL-H_B000.V000.P067](firmware-pearl-h-b000-v000-p067.md) | 0x55 |
 | [PEARL-H_B000.V000.P071](firmware-pearl-h-b000-v000-p071.md) | 0x55 |
-| [PEARL-H 01011.01.31](firmware-pearl-h-01011-01-31.md) | 0x55; one cut at 734 W of PV did nothing, through a WiNet-S ([brucesm](installation-brucesm.md), [the reading](../sources/sh15t-3p-brucesm-anon-30767206110-battery-sbh400-winet-wlan-summary.md)) |
+| [PEARL-H 01011.01.31](firmware-pearl-h-01011-01-31.md) | 0x55; one cut at 734 W of PV did nothing, through a WiNet-S ([brucesm](installation-brucesm.md), [the reading](../sources/sh15t-3p-brucesm-anon-307672-battery-sbh400-winet-wlan-summary.md)) |
 | [PEARL-H_B001.V001.P038](firmware-pearl-h-b001-v001-p038.md) | 0x55 |
 | [PEARL-H_B001.V001.P041](firmware-pearl-h-b001-v001-p041.md) | 0x55 |
 | [SUNSTONE-H_B000.V001.P070](firmware-sunstone-h-b000-v001-p070.md) | 0x55 |
 | [SUNSTONE-H_B000.V001.P068](firmware-sunstone-h-b000-v001-p068.md) | 0x55 |
 | [SUNSTONE-H_B000.V001.P066](firmware-sunstone-h-b000-v001-p066.md) | 0x55 |
 | [SUNSTONE-H_B000.V002.P065](firmware-sunstone-h-b000-v002-p065.md) | 0x55 |
-| [PEARL-H_B000.V000.P073](firmware-pearl-h-b000-v000-p073.md) | 0x55; the cut confirmed, 1838 W, 1 W, 1133 W through a WiNet-S2 ([an anonymous SH15T](../sources/sh15t-b000v000p073-3p-anonymous-anon-40053399714-battery-sbh200-winet-lan-summary.md)) |
+| [PEARL-H_B000.V000.P073](firmware-pearl-h-b000-v000-p073.md) | 0x55; the cut confirmed, 1838 W, 1 W, 1133 W through a WiNet-S2 ([an anonymous SH15T](../sources/sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan-summary.md)) |
 | [PEARL-H_B000.V000.P069](firmware-pearl-h-b000-v000-p069.md) | 0x55; the cut confirmed, 7580 W, 30 W, 7411 W through a WiNet-S ([jusmop](installation-jusmop.md)) |
 | [SUNSTONE-H_B000.V002.P067](firmware-sunstone-h-b000-v002-p067.md) | 0x55 |
 | [SUNSTONE-H_B000.V002.P073](firmware-sunstone-h-b000-v002-p073.md) | 0x55 |
@@ -52,22 +52,22 @@ decides is 13250, not 2582.
 `CONFIRMED_ON_FIRMWARE` holds P022 and P023 on the SH-RT, each confirmed by a capability test
 over the inverter's own LAN port: P023 on fwitten's master (1213 W, 0 W,
 1199 W), P022 on [gerd's](installation-gerd.md) SH8.0RT-V112 (2938 W, 0 W,
-1913 W; [the diagnosis](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan-summary.md)).
-P023 again on [firetribe](installation-firetribe.md)'s SH6.0RT-V112 (1121 W, 0 W, 1119 W; [the diagnosis](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)).
+1913 W; [the diagnosis](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-summary.md)).
+P023 again on [firetribe](installation-firetribe.md)'s SH6.0RT-V112 (1121 W, 0 W, 1119 W; [the diagnosis](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-2-summary.md)).
 It also holds the SH-RS's P065, confirmed through a WiNet-S at
 [Jam3s97](installation-jam3s97.md)'s (3465 W, 0 W, 3092 W): the dongle forwards the write, and
 the behaviour is the evidence a dongle cannot spoil. **And the SH-RS's P067**, confirmed the same
 way at [bigz2012](installation-bigz2012.md)'s through a WiNet-S2 (3467 W, 0 W, 3641 W;
-[the diagnosis](../sources/sh10rs-b000v002p067-1p-bigz2012-anon-10002952285-battery-sungrow-winet-lan-summary.md)),
+[the diagnosis](../sources/sh10rs-b000v002p067-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md)),
 where the owner ran the test in daylight with the restart left out. **And the SH-RS's P066**, over
 RS485 through a Waveshare converter at [icefest](installation-icefest.md)'s (811 W, 0 W, 576 W;
-[the diagnosis](../sources/sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-2-summary.md)). And the SH-T's P071, through a
+[the diagnosis](../sources/sh60rs-b000v001p066-1p-icefest-anon-857531-battery-sbr192-meter-direct-lan-2-summary.md)). And the SH-T's P071, through a
 dongle again at [ra1k-0](installation-ra1k-0.md)'s SH20T (20421 W, 28 W, 20395 W;
-[the diagnosis](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-2-summary.md)). And the SH-T's P067, through a
-WiNet-S2 at [Mike Grant](installation-mike-grant.md)'s SH15T (1828 W, 2 W, 1762 W; [the diagnosis](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md)). And the SH-T's [P038](firmware-pearl-h-b001-v001-p038.md), through a WiNet-S2 at [BiergitKraft](installation-biergitkraft.md)'s SH10T (1344 W, 1 W, 1338 W; [the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)). And the SH-RS's [P070](firmware-sunstone-h-b000-v001-p070.md), through a WiNet-S at [adelin](installation-adelin.md)'s SH6.0RS (976 W, 0 W, 819 W; [the diagnosis](../sources/sh60rs-b000v001p070-1p-adelin-anon-71313193521-battery-sungrow-winet-lan-summary.md)). The cut stops all PV, whatever the house draws. See [firmware gating](../concepts/firmware-gating.md).
+[the diagnosis](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-941258-battery-sbh400-winet-wlan-2-summary.md)). And the SH-T's P067, through a
+WiNet-S2 at [Mike Grant](installation-mike-grant.md)'s SH15T (1828 W, 2 W, 1762 W; [the diagnosis](../sources/sh15t-b000v000p067-3p-mike-grant-anon-880830-battery-sbh200-winet-lan-summary.md)). And the SH-T's [P038](firmware-pearl-h-b001-v001-p038.md), through a WiNet-S2 at [BiergitKraft](installation-biergitkraft.md)'s SH10T (1344 W, 1 W, 1338 W; [the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-384313-battery-sbh100-winet-lan-2-summary.md)). And the SH-RS's [P070](firmware-sunstone-h-b000-v001-p070.md), through a WiNet-S at [adelin](installation-adelin.md)'s SH6.0RS (976 W, 0 W, 819 W; [the diagnosis](../sources/sh60rs-b000v001p070-1p-adelin-anon-713131-battery-sungrow-winet-lan-summary.md)). The cut stops all PV, whatever the house draws. See [firmware gating](../concepts/firmware-gating.md).
 
 P071 again, without a module, on [oliver-graf](installation-oliver-graf.md)'s SH25T (2274 W, 0 W, 2396.5 W;
-[the diagnosis](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md)).
+[the diagnosis](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-112917-battery-sbh400-meter-direct-lan-2-summary.md)).
 
 **The cut is a ramp.** After `0xAA`, DC power holds for about 6 s and reaches
 0 W about 20 s after the write. After `0x55` it returns about 8 s later and is

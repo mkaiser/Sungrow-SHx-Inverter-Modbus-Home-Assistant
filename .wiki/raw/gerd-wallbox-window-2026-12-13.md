@@ -13,7 +13,7 @@ back, and put everything back, so `EV_CHARGER_WINDOW_CONTROL` can be confirmed o
 
 ## 17:35 as found
 
-- The host proven by its SSH key; the inverter proven by its stand-in, `anon-00267885816` (gerd's
+- The host proven by its SSH key; the inverter proven by its stand-in, `anon-002678` (gerd's
   SH8.0RT-V112).
 - Block 33538-33550: `[85, 161, 85, 160, 19, 29188, 27392, 160, 9472, 27398, 30336, 27399, 170]`:
   access port 161 (RS485-1, coupled), charging **off** (85), mode **160 fast**, user current 16.0 A,

@@ -131,10 +131,11 @@ should have to attach their name to contribute.
 ### The serial numbers here are not real
 
 Every published file carries a **stand-in** serial, in a field whose name is
-the explanation: `serial_anonymized_hashed`. It is `anon-` followed by digits
-derived from the real serial by hash, as many as the serial had. One device
-always maps to one stand-in, so files stay diffable across reads and two
-setups stay distinguishable — and the prefix means it can never be mistaken
+the explanation: `serial_anonymized_hashed`. It is `anon-` followed by six
+digits derived from the real serial by hash; a diagnosis older than this
+wrote as many digits as the serial had, of which today's are the first six.
+One device always maps to one stand-in, so files stay diffable across reads
+and two setups stay distinguishable — and the prefix means it can never be mistaken
 for a serial, which no Sungrow serial starts with.
 
 The rest of what is removed before anything is published:
@@ -148,9 +149,9 @@ The rest of what is removed before anything is published:
   21211-21214 that only its own address answers, and the twenty digits at
   holding 21250-21259, masked the same way: the serial with a stand-in from
   the same hash in `wallbox.serial_anonymized_hashed`, and from schema 32 each
-  of the other two with a short stand-in (eight digits) in
+  of the other two with a stand-in of its own in
   `wallbox.masked_stand_ins`, keyed like the dump, so two wallboxes' documents
-  say whether a block tells one unit from another. Eight digits are too few
+  say whether a block tells one unit from another. Six digits are too few
   to search back to a short code; a block that read all 0 (a dongle) or
   lacks a word gets none;
 * a meter's serial at unit 3 (input 4097-4106, schema 33), masked the same
@@ -304,15 +305,15 @@ instance. The download leaves it out.
         "instance": "WiNet-WebServer",
         "type": "_http._tcp.local.",
         "port": 80,
-        "server": "SUNGROWanon-68311414753",
+        "server": "SUNGROWanon-683114",
         "properties": {
-          "board": "SUNGROW;1;WiNet-S;anon-68311414753;1;",
-          "inverter": "1;3598;anon-00267885816;1;516;SH8.0RT;1;4;"
+          "board": "SUNGROW;1;WiNet-S;anon-683114;1;",
+          "inverter": "1;3598;anon-002678;1;516;SH8.0RT;1;4;"
         }
       }
     ]
   },
-  "reverse_dns_label": "SUNGROWanon-68311414753",
+  "reverse_dns_label": "SUNGROWanon-683114",
   "mac_vendor_prefix": "A4:CF:12",
   "on_device_segment": true
 }
@@ -729,7 +730,7 @@ builds it, and `tests/test_document_filenames.py` holds every committed
 document to the name it derives.
 
 ```
-sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan
+sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan
 │           │            │  │    │                │              │     └ the inverter's own LAN port
 │           │            │  │    │                │              └ the meter's phase registers (5741) answered
 │           │            │  │    │                └ see below
@@ -761,10 +762,10 @@ that changes. It comes before everything attached, so every document from
 one *machine* shares a prefix and sorts together:
 
 ```
-sh10rt-v112-3p-fwitten-anon-33442450531-battery-none-direct-lan             a slave, read directly
-sh10rt-v112-3p-fwitten-anon-33442450531-battery-none-winet                  the same slave, via its dongle
-sh10rt-v112-3p-fwitten-anon-86493117545-battery-sbr096-meter-direct-lan     its master, read directly
-sh10rt-v112-3p-fwitten-anon-86493117545-battery-sbr096-winet                the same master, via its dongle
+sh10rt-v112-3p-fwitten-anon-334424-battery-none-direct-lan             a slave, read directly
+sh10rt-v112-3p-fwitten-anon-334424-battery-none-winet                  the same slave, via its dongle
+sh10rt-v112-3p-fwitten-anon-864931-battery-sbr096-meter-direct-lan     its master, read directly
+sh10rt-v112-3p-fwitten-anon-864931-battery-sbr096-winet                the same master, via its dongle
 ```
 
 The contributor name is lowercased and anything outside `a-z0-9-` becomes a

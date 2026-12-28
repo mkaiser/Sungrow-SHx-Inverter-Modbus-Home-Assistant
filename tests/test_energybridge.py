@@ -76,7 +76,7 @@ def bridge_words(channel_2: bool = True) -> dict[int, int]:
 DIAGNOSIS = (
     Path(__file__).parent.parent
     / "device-diagnosis/results/inverter"
-    / "sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan.json"
+    / "sh10rs-b000v002p073-1p-kuzoncode-anon-290017-battery-sbh300-winet-wlan.json"
 )
 
 

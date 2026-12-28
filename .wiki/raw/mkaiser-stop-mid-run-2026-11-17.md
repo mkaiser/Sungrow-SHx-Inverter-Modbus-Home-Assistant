@@ -1,7 +1,7 @@
 # The maintainer's SH10RT: Diagnosis: stop pressed mid part B, 2026-11-17
 
 Until now only the simulator had seen *Diagnosis: stop* pressed while a capability test was
-writing. This is the first run on hardware, at `anon-37323352958`
+writing. This is the first run on hardware, at `anon-373233`
 (SAPPHIRE-H_B001.V000.P020), over the inverter's own LAN port, from the repository's dev Home
 Assistant. The owner gave leave for the run.
 

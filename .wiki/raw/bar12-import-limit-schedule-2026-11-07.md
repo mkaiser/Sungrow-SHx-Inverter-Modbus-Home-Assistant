@@ -1,6 +1,6 @@
 # bar12's SH10RT-20: the site import limit against a scheduled charge, 2026-11-07
 
-A one-off script (not the capability test's engine) on bar12's SH10RT-20 (`anon-81257679535`,
+A one-off script (not the capability test's engine) on bar12's SH10RT-20 (`anon-812576`,
 SAPPHIRE-H_B001.V000.P023, SBR096), over the inverter's own LAN port, unit 1, at 22:44-22:53
 local time, after dark (PV 0 W). Nothing else polled the inverter. The owner allows any test,
 writes included. It follows the evening's runs in `bar12-import-limit-2026-11-07.md`, where a

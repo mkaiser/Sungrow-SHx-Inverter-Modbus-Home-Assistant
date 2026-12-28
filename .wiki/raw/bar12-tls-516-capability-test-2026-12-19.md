@@ -1,6 +1,6 @@
 # bar12's SH10RT-20: the full capability test over TLS 516, and a window the dongle hid, 2026-12-19
 
-The maintainer's session, over a VPN to bar12, times CET. SH10RT-20 (`anon-81257679535`,
+The maintainer's session, over a VPN to bar12, times CET. SH10RT-20 (`anon-812576`,
 SAPPHIRE-H_B001.V000.P023, SBR096). The stand-in was read and matched on the cable (502) and on the WiNet-S (516)
 before the first write. The owner allows any test. Every holding word of the dump (487) was read over the cable
 before and after.

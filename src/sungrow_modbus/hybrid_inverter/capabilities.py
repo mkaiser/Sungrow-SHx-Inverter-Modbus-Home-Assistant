@@ -514,8 +514,8 @@ ABSENT_ON_FIRMWARE: dict[str, frozenset[Capability]] = {
     # connection 3 of 3 while their neighbours answered in the same session
     # (`src/sungrow_modbus/hybrid_inverter/layout.py` says what it cost). Both
     # machines identically.
-    #   sh10rt-v112-3p-fwitten-anon-33442450531-battery-none-direct-lan.json
-    #   sh10rt-v112-3p-fwitten-anon-86493117545-battery-sbr096-meter-direct-lan.json
+    #   sh10rt-v112-3p-fwitten-anon-334424-battery-none-direct-lan.json
+    #   sh10rt-v112-3p-fwitten-anon-864931-battery-sbr096-meter-direct-lan.json
     # The same model reads all four on 95.13 (gerd's SH8.0RT-V112), as do an
     # SH10RT on 95.12 and an SH10RT-20 on 95.14, so it is the firmware.
     #
@@ -528,30 +528,30 @@ ABSENT_ON_FIRMWARE: dict[str, frozenset[Capability]] = {
     # Behind a retrying Modbus proxy the silent 13250 cost the next read too,
     # and the #813 entry never set up. The YAML package's reports of 13250-13280
     # missing on 51.0x (#660, #673) name the series; only 51.05 is measured.
-    #   sh80rt-3p-oliver-schlecht-anon-12107613165-battery-sbr096-meter-direct-lan.json
+    #   sh80rt-3p-oliver-schlecht-anon-121076-battery-sbr096-meter-direct-lan.json
     "SAPPHIRE-H_01011.95.01": frozenset(
         {Capability.FIRMWARE_VERSIONS, Capability.METER_CHANNEL_2}
     ),
-    #   sh10rt-v112-3p-anonymous-anon-01395416727-battery-sbr128-meter-direct-lan.json
+    #   sh10rt-v112-3p-anonymous-anon-013954-battery-sbr128-meter-direct-lan.json
     "SAPPHIRE-H_01011.51.05": frozenset(
         {Capability.FIRMWARE_VERSIONS, Capability.METER_CHANNEL_2}
     ),
     # The same four blocks once more, on an SH10RT-V112 over its own LAN port
     # behind a Modbus proxy (2026-12-25): none answered in 3 of 3 rounds.
-    #   sh10rt-v112-3p-thesimplez-anon-55803554530-battery-sbr128-meter-direct-lan.json
+    #   sh10rt-v112-3p-thesimplez-anon-558035-battery-sbr128-meter-direct-lan.json
     "SAPPHIRE-H_01011.71.21": frozenset(
         {Capability.FIRMWARE_VERSIONS, Capability.METER_CHANNEL_2}
     ),
     # And on 51.04, the version before 51.05: JP's SH10RT-V112 over its own
     # LAN port behind a Modbus proxy (2026-12-27), each timed out 3 of 3
     # rounds, every other block answering.
-    #   sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan.json
+    #   sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan.json
     "SAPPHIRE-H_01011.51.04": frozenset(
         {Capability.FIRMWARE_VERSIONS, Capability.METER_CHANNEL_2}
     ),
     # And on an SH15T, the oldest PEARL-H read, over RS485 through a Modbus
     # server (2026-12-26): each dropped the connection in 3 of 3 rounds.
-    #   sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan.json
+    #   sh15t-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan.json
     "PEARL-H_01011.01.30": frozenset(
         {Capability.FIRMWARE_VERSIONS, Capability.METER_CHANNEL_2}
     ),
@@ -659,17 +659,17 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # 2026-12-19, the same check: over 38 to 40 s later
     # (wiki raw: gerd-ems-heartbeat-2026-12-19). adelin's SH6.0RS through a
     # WiNet-S, 2026-12-21, the same check: over 40 to 42 s later.
-    #   sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan.json
+    #   sh60rs-b000v001p070-1p-adelin-anon-524876-battery-sungrow-winet-lan.json
     # An anonymous SH15T on PEARL-H 01.30 over RS485, 2026-12-26, the same
     # check: a 1249 W charge ended 40 to 43 s later, EMS mode set to 0.
-    #   sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan.json
+    #   sh15t-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan.json
     # JP's SH10RT-V112 on 51.04 over the cable behind a Modbus proxy,
     # 2026-12-27, the same check: a 1255 W charge ended 39 to 41 s later, EMS
     # mode set to 0.
-    #   sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan.json
+    #   sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan.json
     # brucesm's SH15T on PEARL-H 01.31 through a WiNet-S, 2026-12-26, the same
     # check: a 1249 W charge ended 42 to 44 s later.
-    #   sh15t-3p-brucesm-anon-30767206110-battery-sbh400-winet-wlan.json
+    #   sh15t-3p-brucesm-anon-307672-battery-sbh400-winet-wlan.json
     Capability.EMS_HEARTBEAT_CONTROL: frozenset(
         {
             "PEARL-H_01011.01.30",
@@ -684,38 +684,38 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # fwitten's SH10RT-V112 master over its own LAN port, 2026-10-29: DC power
     # 1213 W before, 0 W during, 1199 W after. A trace showed the ramp: 0 W
     # 20 s after 0xAA, back 8 s after 0x55.
-    #   sh10rt-v112-b001v000p023-3p-fwitten-anon-86493117545-battery-sbr096-meter-direct-lan.json  # noqa: E501
+    #   sh10rt-v112-b001v000p023-3p-fwitten-anon-864931-battery-sbr096-meter-direct-lan.json  # noqa: E501
     # gerd's SH8.0RT-V112 over its own LAN port, 2026-10-30: 2938 W before,
     # 0 W during, 1913 W after, judged by its bracket (`STOP_BRACKET_W`).
-    #   sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan.json  # noqa: E501
+    #   sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan.json  # noqa: E501
     # Jam3s97's SH10RS through a WiNet-S, 2026-11-01: 3465 W before, 0 W
     # during, 3092 W after; the behavioural leg, which a dongle cannot spoil.
-    #   sh10rs-b000v002p065-1p-jam3s97-anon-35122522532-battery-sbh300-winet-lan.json
+    #   sh10rs-b000v002p065-1p-jam3s97-anon-351225-battery-sbh300-winet-lan.json
     # ra1k_0's SH20T through a WiNet-S, 2026-11-01: 20421 W before, 28 W
     # during, 20395 W after; the behavioural leg again.
-    #   sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-2.json
+    #   sh20t-b000v000p071-3p-ra1k-0-anon-941258-battery-sbh400-winet-wlan-2.json
     # bigz2012's SH10RS through a WiNet-S2, 2026-11-17: 3467 W before, 0 W
     # during, 3641 W after. The dongle's readback is a stale cache there, so
     # the behavioural leg is the whole evidence -- which is what it is for.
-    #   sh10rs-b000v002p067-1p-bigz2012-anon-10002952285-battery-sungrow-winet-lan.json
+    #   sh10rs-b000v002p067-1p-bigz2012-anon-100029-battery-sungrow-winet-lan.json
     # icefest's SH6.0RS over RS485 through a Waveshare converter, 2026-11-20:
     # 811 W before, 0 W during, 576 W after; 31211 read 0x55 after each run.
-    #   sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-2.json  # noqa: E501
+    #   sh60rs-b000v001p066-1p-icefest-anon-857531-battery-sbr192-meter-direct-lan-2.json  # noqa: E501
     # Mike Grant's SH15T through a WiNet-S2, 2026-11-29: 1828 W before, 2 W
     # during, 1762 W after; the behavioural leg again.
-    #   sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan.json
+    #   sh15t-b000v000p067-3p-mike-grant-anon-880830-battery-sbh200-winet-lan.json
     # BiergitKraft's SH10T through a WiNet-S2, 2026-11-21: 1344 W before, 1 W
     # during, 1338 W after; the behavioural leg again.
-    #   sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2.json  # noqa: E501
+    #   sh10t-b001v001p038-3p-biergitkraft-anon-384313-battery-sbh100-winet-lan-2.json
     # adelin's SH6.0RS through a WiNet-S, 2026-12-22: 976 W before, 0 W
     # during, 819 W after; the behavioural leg again.
-    #   sh60rs-b000v001p070-1p-adelin-anon-71313193521-battery-sungrow-winet-lan.json
+    #   sh60rs-b000v001p070-1p-adelin-anon-713131-battery-sungrow-winet-lan.json
     # jusmop's SH15T through a WiNet-S, 2026-12-24: 7580 W before, 30 W
     # during, 7411 W after; the behavioural leg again.
-    #   sh15t-b000v000p069-3p-jusmop-anon-40178079973-battery-sbr224-winet-wlan.json
+    #   sh15t-b000v000p069-3p-jusmop-anon-401780-battery-sbr224-winet-wlan.json
     # An anonymous SH15T on P073 through a WiNet-S, 2026-12-27: 1838 W
     # before, 1 W during, 1133 W after; the behavioural leg again.
-    #   sh15t-b000v000p073-3p-anonymous-anon-40053399714-battery-sbh200-winet-lan.json
+    #   sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan.json
     Capability.PV_GENERATION_CUT_CONTROL: frozenset(
         {
             "PEARL-H_B000.V000.P067",
@@ -737,7 +737,7 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # BiergitKraft's SH10T through a WiNet-S2 at a low battery, 2026-11-30:
     # out of standby 52 s after 0xAA, running after 166 s, back in standby
     # 12 s after 0x55.
-    #   sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2.json  # noqa: E501
+    #   sh10t-b001v001p038-3p-biergitkraft-anon-384313-battery-sbh100-winet-lan-2.json
     Capability.FORCED_STARTUP_CONTROL: frozenset(
         {
             "PEARL-H_B001.V001.P038",
@@ -752,22 +752,22 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # cap held each time (wiki: register-32998). And icefest's SH6.0RS on P066
     # over RS485, 2026-11-20: a 520 W cap took import from 1040 W to 528 W,
     # 1029 W after, the house's 10.0 kW read back after each run.
-    #   sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-2.json  # noqa: E501
+    #   sh60rs-b000v001p066-1p-icefest-anon-857531-battery-sbr192-meter-direct-lan-2.json  # noqa: E501
     # BiergitKraft's SH10T through a WiNet-S2, 2026-12-01: a 1190 W cap took
     # import from 1787 W to 1021 W, 1798 W after.
-    #   sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2.json  # noqa: E501
+    #   sh10t-b001v001p038-3p-biergitkraft-anon-384313-battery-sbh100-winet-lan-2.json
     # Mike Grant's SH15T through a WiNet-S2, 2026-12-09: a 12720 W cap took
     # import from 13339 W to 12132 W, 13366 W after.
-    #   sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-5.json  # noqa: E501
+    #   sh15t-b000v000p067-3p-mike-grant-anon-880830-battery-sbh200-winet-lan-5.json
     # adelin's SH6.0RS through a WiNet-S, 2026-12-21: a 720 W cap took import
     # from 1347 W to 728 W, 1346 W after.
-    #   sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan.json
+    #   sh60rs-b000v001p070-1p-adelin-anon-524876-battery-sungrow-winet-lan.json
     # An anonymous SH15T on PEARL-H 01.30 over RS485, 2026-12-26: a 510 W cap
     # took import from 1035 W to 405 W, 1068 W after.
-    #   sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan.json
+    #   sh15t-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan.json
     # JP's SH10RT-V112 on 51.04 over the cable behind a Modbus proxy,
     # 2026-12-27: a 1650 W cap took import from 2279 W to 1604 W, 2302 W after.
-    #   sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan.json
+    #   sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan.json
     Capability.SITE_IMPORT_LIMIT_CONTROL: frozenset(
         {
             "PEARL-H_01011.01.30",
@@ -786,24 +786,24 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # "the discharge window works on P020, P022, P023 and P067"):
     # gerd's SH8.0RT on P022 over the cable, 2026-10-30: 3799 W discharging,
     # 0 W while the windows were away, 3800 W after.
-    #   sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan-3.json  # noqa: E501
+    #   sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-3.json  # noqa: E501
     # the maintainer's SH10RT on P020 over the cable, 2026-11-04: 722.5 W,
     # 0 W, 719 W, on a third-party battery at night; every schedule word read
     # back original afterwards.
     # firetribe's SH6.0RT-V112 on P023 over the cable, with an SBR096,
     # 2026-11-25: 958.5 W, 0 W, 993.5 W.
-    #   sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2.json  # noqa: E501
+    #   sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-2.json  # noqa: E501
     # All restored whole.
     # Mike Grant's SH15T through a WiNet-S2, 2026-11-29: 1889 W, 0 W, 1996 W.
     # The dongle cannot read the restored words back; the behaviour is the
     # evidence, and the battery discharged normally after (1524 W, 12-01).
-    #   sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan.json
+    #   sh15t-b000v000p067-3p-mike-grant-anon-880830-battery-sbh200-winet-lan.json
     # BiergitKraft's SH10T through a WiNet-S2, 2026-12-02: 549.5 W, 0 W,
     # 628 W; the behaviour is the evidence, as at Mike Grant's.
-    #   sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2.json  # noqa: E501
+    #   sh10t-b001v001p038-3p-biergitkraft-anon-384313-battery-sbh100-winet-lan-2.json
     # JP's SH10RT-V112 on 51.04 over the cable behind a Modbus proxy,
     # 2026-12-27: 1754.5 W, 0 W, 1069.5 W.
-    #   sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan.json
+    #   sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan.json
     Capability.DISCHARGE_SCHEDULE_CONTROL: frozenset(
         {
             "PEARL-H_B000.V000.P067",
@@ -819,15 +819,15 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # on P020, P022 and P023"); every SH-T and SH-RS firmware tried refused it.
     # The maintainer's SH10RT on P020 over the cable, 2026-11-08: 4499 W while
     # the window was open, seven runs, every word restored.
-    #   sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-3.json  # noqa: E501
+    #   sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-3.json  # noqa: E501
     # gerd's SH8.0RT on P022 over the cable, 2026-11-21: 645 W, 4399 W, 532 W.
-    #   sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan-4.json  # noqa: E501
+    #   sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-4.json  # noqa: E501
     # firetribe's SH6.0RT-V112 on P023 over the cable, 2026-11-25: 0 W,
     # 5394 W, 969 W.
-    #   sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2.json  # noqa: E501
+    #   sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-2.json  # noqa: E501
     # JP's SH10RT-V112 on 51.04 over the cable behind a Modbus proxy,
     # 2026-12-27: -694 W (discharging), 7295 W, -2137.5 W.
-    #   sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan.json
+    #   sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan.json
     Capability.FORCED_CHARGING_CONTROL: frozenset(
         {
             "SAPPHIRE-H_01011.51.04",
@@ -844,15 +844,15 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # Every one swept both trackers and was back at full PV within 2.2 s.
     # An anonymous SH15T on PEARL-H 01.30 over RS485, 2026-12-26, the
     # capability test's check: tracker 2 swept from 81 V to 839 V.
-    #   sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan.json
+    #   sh15t-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan.json
     # The same check, 2026-12-27: Oliver Graf's SH25T on P071 over RS485,
     # tracker 2 from 656 V to 323 V, and an anonymous SH15T on P073 through a
     # WiNet-S, tracker 1 from 608 V to 222 V.
-    #   sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-rs485.json  # noqa: E501
-    #   sh15t-b000v000p073-3p-anonymous-anon-40053399714-battery-sbh200-winet-lan.json
+    #   sh25t-b000v000p071-3p-oliver-graf-anon-112917-battery-sbh400-meter-rs485.json
+    #   sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan.json
     # And brucesm's SH15T on PEARL-H 01.31 through a WiNet-S, 2026-12-26:
     # tracker 1 from 327 V to 780 V.
-    #   sh15t-3p-brucesm-anon-30767206110-battery-sbh400-winet-wlan.json
+    #   sh15t-3p-brucesm-anon-307672-battery-sbh400-winet-wlan.json
     Capability.GLOBAL_MPP_SCAN_CONTROL: frozenset(
         {
             "PEARL-H_01011.01.30",

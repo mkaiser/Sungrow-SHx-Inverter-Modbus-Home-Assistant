@@ -13,5 +13,5 @@ inverter's own LAN port with a WiNet-S fitted but not in the path, and an
 
 ## Diagnoses
 
-- [SH8.0RT-V112, B001.V000.P023, tristangrichard, the inverter's own LAN port](../sources/sh80rt-v112-b001v000p023-3p-tristangrichard-anon-04477133025-battery-sbr096-meter-direct-lan-summary.md):
+- [SH8.0RT-V112, B001.V000.P023, tristangrichard, the inverter's own LAN port](../sources/sh80rt-v112-b001v000p023-3p-tristangrichard-anon-044771-battery-sbr096-meter-direct-lan-summary.md):
   read only; every block answered, 12 link drops over the run outside the block read test.

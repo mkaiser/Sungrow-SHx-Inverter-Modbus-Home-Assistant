@@ -13,34 +13,34 @@ Sungrow lists the WiNet-S2 alone for the SH8.0/10RS and the SH5.0/6.0RS-20, and 
 The single-phase hybrids, SH3.0RS to SH10RS, on firmware family `SUNSTONE-H`. Thirteen diagnoses in
 the corpus, nine of them named for a [WiNet-S](device-winet-s.md), two more measured behind
 one and two over RS485: an anonymous
-[SH10RS](../sources/sh10rs-b000v002p059-1p-anonymous-anon-27241675299-battery-sungrow-winet-lan-summary.md) on
+[SH10RS](../sources/sh10rs-b000v002p059-1p-anonymous-anon-272416-battery-sungrow-winet-lan-summary.md) on
 [`SUNSTONE-H_B000.V002.P059`](firmware-sunstone-h-b000-v002-p059.md) with an SBR, an
-[SH6.0RS](../sources/sh60rs-b000v001p068-1p-anonymous-anon-17579213881-battery-sbr192-winet-summary.md)
+[SH6.0RS](../sources/sh60rs-b000v001p068-1p-anonymous-anon-175792-battery-sbr192-winet-summary.md)
 on [`SUNSTONE-H_B000.V001.P068`](firmware-sunstone-h-b000-v001-p068.md) with an
 [SBR192](device-sbr-battery.md), and [Jam3s97](installation-jam3s97.md)'s
-[SH10RS](../sources/sh10rs-b000v002p065-1p-jam3s97-anon-35122522532-battery-sbh300-winet-lan-summary.md)
+[SH10RS](../sources/sh10rs-b000v002p065-1p-jam3s97-anon-351225-battery-sbh300-winet-lan-summary.md)
 on [`SUNSTONE-H_B000.V002.P065`](firmware-sunstone-h-b000-v002-p065.md) with an
 [SBH](device-sbh-battery.md), and [bleughb](installation-bleughb.md)'s AC-coupled
-[SH10RS](../sources/sh10rs-b000v002p057-1p-bleughb-anon-92100523190-battery-sungrow-winet-wlan-summary.md) on
+[SH10RS](../sources/sh10rs-b000v002p057-1p-bleughb-anon-921005-battery-sungrow-winet-wlan-summary.md) on
 [`SUNSTONE-H_B000.V002.P057`](firmware-sunstone-h-b000-v002-p057.md) with an SBH250, and [brendan](installation-brendan.md)'s
-[SH10RS](../sources/sh10rs-b000v002p067-1p-brendan-anon-01362170354-battery-sungrow-winet-lan-summary.md) on
+[SH10RS](../sources/sh10rs-b000v002p067-1p-brendan-anon-013621-battery-sungrow-winet-lan-summary.md) on
 [`SUNSTONE-H_B000.V002.P067`](firmware-sunstone-h-b000-v002-p067.md) with two SBR224, and
 [Maximo101](installation-maximo101.md)'s
-[SH10RS](../sources/sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-summary.md)
+[SH10RS](../sources/sh10rs-b000v002p067-1p-maximo101-anon-096514-battery-sungrow-direct-lan-summary.md)
 on the same firmware with two SBR192, read
-[again two days later](../sources/sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-2-summary.md), and [bigz2012](installation-bigz2012.md)'s
-[SH10RS](../sources/sh10rs-b000v002p067-1p-bigz2012-anon-10002952285-battery-sungrow-winet-lan-summary.md)
+[again two days later](../sources/sh10rs-b000v002p067-1p-maximo101-anon-096514-battery-sungrow-direct-lan-2-summary.md), and [bigz2012](installation-bigz2012.md)'s
+[SH10RS](../sources/sh10rs-b000v002p067-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md)
 on the same firmware again with two SBR224 and the PV cut confirmed. And
 [icefest](installation-icefest.md)'s SH6.0RS on
 [`SUNSTONE-H_B000.V001.P066`](firmware-sunstone-h-b000-v001-p066.md) with an SBR192, read twice
-in ten minutes: through a [WiNet-S](../sources/sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-winet-lan-summary.md) and
-[over RS485](../sources/sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-summary.md), the first SH-RS read on a direct link.
+in ten minutes: through a [WiNet-S](../sources/sh60rs-b000v001p066-1p-icefest-anon-857531-battery-sbr192-winet-lan-summary.md) and
+[over RS485](../sources/sh60rs-b000v001p066-1p-icefest-anon-857531-battery-sbr192-meter-direct-lan-summary.md), the first SH-RS read on a direct link.
 And [KuzonCode](installation-kuzoncode.md)'s
-[SH10RS](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) on
+[SH10RS](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-290017-battery-sbh300-winet-wlan-summary.md) on
 [`SUNSTONE-H_B000.V002.P073`](firmware-sunstone-h-b000-v002-p073.md) with an SBH300, its meter an
 [EnergyBridge](device-energybridge.md) with a SolaX AC-coupled on channel 2, where 13008, the load, leaves
 channel 2 out and reads negative while the SolaX charges the battery. And
-[adelin](installation-adelin.md)'s [SH6.0RS](../sources/sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan-summary.md) on
+[adelin](installation-adelin.md)'s [SH6.0RS](../sources/sh60rs-b000v001p070-1p-adelin-anon-524876-battery-sungrow-winet-lan-summary.md) on
 [`SUNSTONE-H_B000.V001.P070`](firmware-sunstone-h-b000-v001-p070.md) with three [SBS050](device-sbs-battery.md).
 
 ## What is established
@@ -65,11 +65,11 @@ channel 2 out and reads negative while the SolaX charges the battery. And
 - **Neither start-power register answers on any SH-RS**: 33149 and 33150 are absent, which is
   what #743 concluded and what the P067 capability test states outright.
 - [13074](register-13074.md) **stores a written word as handed** on P065, P057 and P066.
-- **The PV cut is watched on P065, P066, P067 and P070** ([adelin](../sources/sh60rs-b000v001p070-1p-adelin-anon-71313193521-battery-sungrow-winet-lan-summary.md)), and the site import limit (32998) on P066
-  ([icefest](../sources/sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-2-summary.md))
-  and P070 ([adelin](../sources/sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan-summary.md)), whose heartbeat (13080) was watched too.
+- **The PV cut is watched on P065, P066, P067 and P070** ([adelin](../sources/sh60rs-b000v001p070-1p-adelin-anon-713131-battery-sungrow-winet-lan-summary.md)), and the site import limit (32998) on P066
+  ([icefest](../sources/sh60rs-b000v001p066-1p-icefest-anon-857531-battery-sbr192-meter-direct-lan-2-summary.md))
+  and P070 ([adelin](../sources/sh60rs-b000v001p070-1p-adelin-anon-524876-battery-sungrow-winet-lan-summary.md)), whose heartbeat (13080) was watched too.
 - **The daily import counter (13036) may stand still.** On P070 it read 0 through a night in which the lifetime one rose
-  5 kWh ([the reading](../sources/sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan-summary.md)). It reads 0 in every other SH-RS document as well except
+  5 kWh ([the reading](../sources/sh60rs-b000v001p070-1p-adelin-anon-524876-battery-sungrow-winet-lan-summary.md)). It reads 0 in every other SH-RS document as well except
   icefest's on P066, where it counts; one reading each, so 0 proves nothing there. The integration watches for it and
   then counts the day from the total (`src/sungrow_modbus/hybrid_inverter/grid_day.py`).
 - **[Register 32998](register-32998.md) limits grid import**, at 0.01 kW, on Jam3s97's SH10RS by
@@ -78,7 +78,7 @@ channel 2 out and reads negative while the SolaX charges the battery. And
 - **13250 answers on every SH-RS read**, so the firmware strings are available here, against
   V1.1.16's remark that SH3.0-10RS does not support 13250-13369. The model table keeps
   `FIRMWARE_VERSIONS` in the RS family's absent set and the probe overrides it on every machine
-  ([Maximo101](../sources/sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-summary.md)
+  ([Maximo101](../sources/sh10rs-b000v002p067-1p-maximo101-anon-096514-battery-sungrow-direct-lan-summary.md)
   names the override; every SH-RS source page above reads the strings).
 - **The SH8RS and SH10RS have four MPPTs**, and all four answer. The table excludes the RS family
   from `MPPT4`'s absent set for that reason but leaves it in `MPPT3`'s, which the probe then
@@ -88,7 +88,7 @@ channel 2 out and reads negative while the SolaX charges the battery. And
   [Maximo101](installation-maximo101.md)'s, `mppt4` reads 39.5 V to 53.6 V with **0.0 A** in every
   download, at 3.8 kW of PV and at 10.5 kW alike, while the other three account for
   `total_dc_power` to within 1 %
-  ([that reading](../sources/sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-2-summary.md)).
+  ([that reading](../sources/sh10rs-b000v002p067-1p-maximo101-anon-096514-battery-sungrow-direct-lan-2-summary.md)).
   A floating input drifts above 50 V, which the
   [capability test](../concepts/capability-test.md)'s `mppt4 carries a string` check once took as
   evidence on its own; since 2026-11-19 it asks for the tracker's current with the voltage, which

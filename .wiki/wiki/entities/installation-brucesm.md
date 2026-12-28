@@ -13,8 +13,8 @@ polled by one Home Assistant. Posted in #786 by StepsInTime as a diagnostics dow
 
 - 37 capability-test runs in two days: the heartbeat, the global MPP scan, forced charge and discharge and the export
   limit under a discharge confirmed; the site import limit capped more than asked three times; one PV cut in weak
-  light did nothing ([the diagnosis](../sources/sh15t-3p-brucesm-anon-30767206110-battery-sbh400-winet-wlan-summary.md)).
+  light did nothing ([the diagnosis](../sources/sh15t-3p-brucesm-anon-307672-battery-sbh400-winet-wlan-summary.md)).
 
 ## Diagnoses
 
-- [SH15T on PEARL-H 01011.01.31, brucesm, an SBH400 through a WiNet-S](../sources/sh15t-3p-brucesm-anon-30767206110-battery-sbh400-winet-wlan-summary.md)
+- [SH15T on PEARL-H 01011.01.31, brucesm, an SBH400 through a WiNet-S](../sources/sh15t-3p-brucesm-anon-307672-battery-sbh400-winet-wlan-summary.md)

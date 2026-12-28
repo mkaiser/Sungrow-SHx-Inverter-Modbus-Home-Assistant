@@ -13,4 +13,4 @@ reports all house circuits on the backup side.
 
 ## Diagnoses
 
-- [SH15T, B000.V000.P071, jm493, a WiNet-S on Ethernet](../sources/sh15t-b000v000p071-3p-jm493-anon-00578206904-battery-sbh200-winet-lan-summary.md)
+- [SH15T, B000.V000.P071, jm493, a WiNet-S on Ethernet](../sources/sh15t-b000v000p071-3p-jm493-anon-005782-battery-sbh200-winet-lan-summary.md)

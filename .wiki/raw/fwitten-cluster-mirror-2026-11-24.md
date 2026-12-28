@@ -1,7 +1,7 @@
 # fwitten's cluster: 13050 on the slave, and registers 33500-33502, 2026-11-24
 
-fwitten's cluster, master SH10RT-V112 (`anon-86493117545`, unit 1) and slave SH10RT-V112
-(`anon-33442450531`, unit 2), both SAPPHIRE-H_B001.V000.P023, over each one's own cable port.
+fwitten's cluster, master SH10RT-V112 (`anon-864931`, unit 1) and slave SH10RT-V112
+(`anon-334424`, unit 2), both SAPPHIRE-H_B001.V000.P023, over each one's own cable port.
 Stand-ins proved before the write; nothing else was seen writing. Times CET. The maintainer gave
 the go for the write. Battery 77.6 %, PV 0 W.
 

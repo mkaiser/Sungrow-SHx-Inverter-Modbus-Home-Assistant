@@ -11,7 +11,7 @@ results_count: 1
 
 **Answered: not always 3.** An AC011E-01 answers at unit **4** behind a WiNet-S, measured
 2026-11-16
-([the diagnosis](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-14076202309-battery-unknown-winet-summary.md)),
+([the diagnosis](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-140762-battery-unknown-winet-summary.md)),
 where the AC22E-01 at [gerd](../entities/installation-gerd.md) answers at **3**
 ([wallbox registers](../sources/wallbox-registers-summary.md)). Two wallboxes, two units, so the
 unit is a property of the installation and not of the dongle, and nothing read so far says which

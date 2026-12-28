@@ -1,6 +1,6 @@
 # Block writes (0x10) to the schedules at the maintainer's SH10RT, 2026-12-03
 
-The maintainer's SH10RT (`anon-37323352958`), SAPPHIRE-H_B001.V000.P020, over TCP port 502 at the
+The maintainer's SH10RT (`anon-373233`), SAPPHIRE-H_B001.V000.P020, over TCP port 502 at the
 address the dev instance's entry (`config-real/`) holds, wired, unit 1, from the dev container with pymodbus; the maintainer asked for the test
 (T-155 (Forced-charging schedule gate)). Question: does this firmware take function 0x10 on the
 forced-charging schedule (33208-33219) and the weekday discharge windows (33151-33158), as it takes

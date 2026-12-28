@@ -1,6 +1,6 @@
 # bar12's SH10RT-20: the capability test's restore through the WiNet-S, checked over the cable, 2026-12-19
 
-The maintainer at bar12's, times CET. SH10RT-20 (`anon-81257679535`, SAPPHIRE-H_B001.V000.P023, SBR096), the same
+The maintainer at bar12's, times CET. SH10RT-20 (`anon-812576`, SAPPHIRE-H_B001.V000.P023, SBR096), the same
 inverter on its own LAN port and on its WiNet-S, both port 502, unit 1. The stand-in was read and matched on the
 cable before the first write. The owner allows any test; the maintainer gave leave for this one. After dark, PV 0 W.
 

@@ -10,8 +10,8 @@ tags: [register-32998, import-limit, forced-charge, sh10rt-v112, sapphire-h-b001
 # The site import limit at fwitten's cluster, by master, slave and both, 2026-11-24
 
 `.wiki/raw/fwitten-import-limit-cluster-2026-11-24.md` records a script run over both inverters' cable ports at
-[fwitten](../entities/installation-fwitten.md)'s cluster: master (`anon-86493117545`, SBR096) and
-slave (`anon-33442450531`, no battery), both [SH10RT-V112](../entities/device-sh-rt.md) on
+[fwitten](../entities/installation-fwitten.md)'s cluster: master (`anon-864931`, SBR096) and
+slave (`anon-334424`, no battery), both [SH10RT-V112](../entities/device-sh-rt.md) on
 [P023](../entities/firmware-sapphire-h-b001-v000-p023.md), after dark, the charge commanded on the
 master through 13050, 13051 and 13052.
 

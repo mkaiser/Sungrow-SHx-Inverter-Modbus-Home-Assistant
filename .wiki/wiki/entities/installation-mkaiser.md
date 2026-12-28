@@ -50,12 +50,12 @@ a scene is not atomic and this link drops, so three of seven presses needed a se
 ([the scenes](../sources/mkaiser-scenes-2026-11-19-summary.md)). In self-consumption below about
 10 % this inverter charges the pack **from the grid** rather than covering the load with it.
 The forced-charging window took charging from -633 W to 4499 W and back, did as it was told
-([third reading](../sources/sh10rt-b001v000p020-3p-anonymous-anon-37323352958-battery-unknown-meter-summary.md)).
+([third reading](../sources/sh10rt-b001v000p020-3p-anonymous-anon-373233-battery-unknown-meter-summary.md)).
 A night of *Extended test (auto repeat)*, 19 runs, did it seven times more, held the site import
 limit seven times, sat out five hours of low-SoC Standby without writing, and in the morning
 established the forced discharge and the charge ceiling; restarts took 367 s after dark and 186 s
-in daylight ([fourth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-3-summary.md)). The development instance's run
-repeated the ceiling ([fifth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-4-summary.md)).
+in daylight ([fourth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-3-summary.md)). The development instance's run
+repeated the ceiling ([fifth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-4-summary.md)).
 Its Pylontech Force H1 is the one installed pack in the diagnoses that **reports no capacity**: 5639 reads 0
 ([zero means absent](../concepts/zero-means-absent.md)), and battery firmware is all NUL; everything else the inverter
 says of it -- level, power, voltage, health, temperature, the BMS limits -- reads.
@@ -66,7 +66,7 @@ A short auto-repeat collection on 2026-11-15 (three runs, 0.1.0a40) passed the f
 window and brought the house's first [plausibility](../concepts/capability-test.md) block (power
 balance, tracker V×I, both meter checks matched; the battery idle, so its V×I could not tell), and
 stored five battery-power settings above their maximum, the bound unenforced
-([sixth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-5-summary.md)).
+([sixth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-5-summary.md)).
 The production Home Assistant polls it **through a modbus-proxy on its own machine**, so the
 house answers as one inverter at two addresses, one serial and one route note at both; the
 search from the dev container found both and could name neither as the proxy
@@ -134,7 +134,7 @@ that a one-minute cadence catches a transient state by luck. Together they take 
 **39 of 54** ([the day of polls](../sources/mkaiser-day-of-polls-2026-11-18-summary.md)).
 **The production instance's auto repeat finished the collection on 2026-11-23: 56 of 56 established,
 0 failed**, 26 runs, five bounds not enforced, everything put back each time
-([seventh reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-6-summary.md)): the export limit held 1247.5 W for 1250 W, 13059 refused 51 %, and the
+([seventh reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-6-summary.md)): the export limit held 1247.5 W for 1250 W, 13059 refused 51 %, and the
 daily counters reset together at two more midnights.
 Its [energy history](../concepts/energy-history.md) reads implausible 2024 slots.
 
@@ -157,11 +157,11 @@ Function 0x10 is taken on both schedules there, and a refused block is stored up
 
 ## Diagnoses
 
-- [SH10RT, B001.V000.P020, mkaiser, seventh reading: every check established](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-6-summary.md)
+- [SH10RT, B001.V000.P020, mkaiser, seventh reading: every check established](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-6-summary.md)
 - [The heartbeat number set from Home Assistant](../sources/mkaiser-ems-heartbeat-number-2026-12-19-summary.md), 2026-12-19, the inverter ended the charge
-- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-summary.md)
-- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, second reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-2-summary.md)
-- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, third reading](../sources/sh10rt-b001v000p020-3p-anonymous-anon-37323352958-battery-unknown-meter-summary.md)
-- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, fourth reading: a night of auto repeat](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-3-summary.md)
-- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, fifth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-4-summary.md)
-- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, sixth reading: auto repeat with plausibility](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-5-summary.md)
+- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-summary.md)
+- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, second reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-2-summary.md)
+- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, third reading](../sources/sh10rt-b001v000p020-3p-anonymous-anon-373233-battery-unknown-meter-summary.md)
+- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, fourth reading: a night of auto repeat](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-3-summary.md)
+- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, fifth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-4-summary.md)
+- [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, sixth reading: auto repeat with plausibility](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-5-summary.md)

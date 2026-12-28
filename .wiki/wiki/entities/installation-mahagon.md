@@ -15,14 +15,14 @@ owner's YAML package was polling the LAN port during the first two runs.
 
 ## Diagnoses
 
-- [SH5.0RT-V112, B001.V000.P023, mahagon, the inverter's own LAN port](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-meter-direct-lan-summary.md)
-- [SH5.0RT-V112, B001.V000.P023, mahagon, a WiNet-S2 on WiFi](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-winet-wlan-summary.md)
-- [SH5.0RT-V112, B001.V000.P023, mahagon, the inverter's own LAN port, second reading](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-meter-direct-lan-2-summary.md)
+- [SH5.0RT-V112, B001.V000.P023, mahagon, the inverter's own LAN port](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-111870-battery-sbr096-meter-direct-lan-summary.md)
+- [SH5.0RT-V112, B001.V000.P023, mahagon, a WiNet-S2 on WiFi](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-111870-battery-sbr096-winet-wlan-summary.md)
+- [SH5.0RT-V112, B001.V000.P023, mahagon, the inverter's own LAN port, second reading](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-111870-battery-sbr096-meter-direct-lan-2-summary.md)
 
 ## What it shows
 
 - The first SH5.0RT-V112, and the first 5 kW inverter on `.95.14`: [register 13074](register-13074.md)
-  writes ten watts per count, and 13088 is a share of its 6020 W maximum, not of the 5000 W rating ([second reading](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-meter-direct-lan-2-summary.md)).
+  writes ten watts per count, and 13088 is a share of its 6020 W maximum, not of the 5000 W rating ([second reading](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-111870-battery-sbr096-meter-direct-lan-2-summary.md)).
 - Forced charge, the forced-charging window, the site import limit and the EMS heartbeat act as commanded; a restart
   took 341 s. With the battery empty, discharge and the export limit are still unwatched.
 - [31211](register-31211.md) reads 0x55; the PV cut is not yet watched on this size.

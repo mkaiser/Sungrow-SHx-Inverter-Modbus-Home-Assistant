@@ -26,7 +26,7 @@ written. Source: `raw/mkaiser-modbus-proxy-2026-11-16.md`.
 | addresses swept | 1270 |
 | answered the port scan | 3 |
 | identified as a Sungrow | 2: the inverter's own LAN port, and the proxy |
-| serial | one, `anon-37323352958`, at both |
+| serial | one, `anon-373233`, at both |
 
 - **The proxy and the inverter are one card each, and read alike.** Both
   carried the route note "the inverter's own LAN port": the flow's probe of

@@ -17,4 +17,4 @@ read over the inverter's own LAN port while the YAML package's polling was pause
 
 ## Diagnoses
 
-- [SH8.0RT on 01011.95.01, Oliver Schlecht, the inverter's own LAN port](../sources/sh80rt-3p-oliver-schlecht-anon-12107613165-battery-sbr096-meter-direct-lan-summary.md)
+- [SH8.0RT on 01011.95.01, Oliver Schlecht, the inverter's own LAN port](../sources/sh80rt-3p-oliver-schlecht-anon-121076-battery-sbr096-meter-direct-lan-summary.md)

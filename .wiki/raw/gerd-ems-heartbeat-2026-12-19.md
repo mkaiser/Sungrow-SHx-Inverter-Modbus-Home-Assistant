@@ -1,6 +1,6 @@
 # gerd's SH8.0RT-V112: the capability test watches 13080 end a charge on P022, 2026-12-19
 
-The capability test's EMS heartbeat check at gerd's SH8.0RT-V112 (`anon-00267885816`, SAPPHIRE-H_B001.V000.P022,
+The capability test's EMS heartbeat check at gerd's SH8.0RT-V112 (`anon-002678`, SAPPHIRE-H_B001.V000.P022,
 SBR096), over its own LAN port through his Modbus proxy and a VPN, unit 1, in daylight, his Home Assistant polling the
 same inverter. Times CET. The owner allows any test; the stand-in was read and matched before the first write. Options:
 `--ems-heartbeat --no-restart`. Every holding word of the dump (487) was read before and after.

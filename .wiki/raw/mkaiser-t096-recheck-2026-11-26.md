@@ -1,6 +1,6 @@
 # The forced discharge and the charge ceiling again, at the maintainer's SH10RT, 2026-11-26
 
-Production Home Assistant at the maintainer's SH10RT (`anon-37323352958`), SAPPHIRE-H_B001.V000.P020, cable
+Production Home Assistant at the maintainer's SH10RT (`anon-373233`), SAPPHIRE-H_B001.V000.P020, cable
 through the modbus-proxy add-on, integration 0.1.0a57, Pylontech Force H1. Read over the websocket; the
 maintainer gave the go for the test run. Times CET.
 

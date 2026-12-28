@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 import hashlib
 from typing import Any
 
-from ..document_privacy import STAND_IN_PREFIX, stand_in
+from ..document_privacy import STAND_IN_DIGITS, STAND_IN_PREFIX, stand_in
 from ..dump import WALLBOX_MASKED, decoded_fields
 from .discovery import _printable
 from .registers import CODES, COMPONENTS, CONFIDENCE, LOCAL_CLOCK, MODELS
@@ -47,13 +47,6 @@ def serial(dump: Mapping[str, Any]) -> str | None:
     return _printable(words) or None
 
 
-#: Digits in a masked block's stand-in. Few on purpose: enough that two units
-#: with different words almost never share one (1 in 10^8), too few to undo
-#: by trying every value -- a short code of four words has many values per
-#: stand-in, where a full hash of it could be searched back to the code.
-BLOCK_STAND_IN_DIGITS = 8
-
-
 def block_stand_ins(dump: Mapping[str, Any]) -> dict[str, dict[str, str]]:
     """Return a stand-in per masked block but the serial, from an **unmasked** dump.
 
@@ -62,6 +55,9 @@ def block_stand_ins(dump: Mapping[str, Any]) -> dict[str, dict[str, str]]:
     say whether a block differs between two wallboxes -- an identifier, kept
     masked -- or matches, a model constant that could be published, without
     either revealing the words. The serial has its own, `serial_stand_in`.
+    As short as a serial's (`STAND_IN_DIGITS`), for the same reason: a short
+    code of four words has many values per stand-in, where a full hash of it
+    could be searched back to the code.
 
     A block gets none unless every word answered and one is not 0: a WiNet-S
     answers 0 where only the wallbox's own address has a value, and a stand-in
@@ -78,7 +74,7 @@ def block_stand_ins(dump: Mapping[str, Any]) -> dict[str, dict[str, str]]:
         digest = hashlib.sha256(data).hexdigest()
         digits = "".join(str(int(c, 16) % 10) for c in digest)
         out.setdefault(space, {})[str(start)] = (
-            f"{STAND_IN_PREFIX}{digits[:BLOCK_STAND_IN_DIGITS]}"
+            f"{STAND_IN_PREFIX}{digits[:STAND_IN_DIGITS]}"
         )
     return out
 

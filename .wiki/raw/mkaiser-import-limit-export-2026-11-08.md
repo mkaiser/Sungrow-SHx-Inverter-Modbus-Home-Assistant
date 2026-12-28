@@ -1,7 +1,7 @@
 # The maintainer's SH10RT: the site import limit with PV surplus and export, 2026-11-08
 
 One-off scripts (not the capability test's engine) on the maintainer's SH10RT
-(`anon-37323352958`, SAPPHIRE-H_B001.V000.P020, read from 13250 before the runs, third-party
+(`anon-373233`, SAPPHIRE-H_B001.V000.P020, read from 13250 before the runs, third-party
 battery), over its own LAN port, unit 1, at 10:38-10:47 local time, with ~900-1240 W of PV. The
 house's Home Assistant kept polling; seven reads in each run lost the connection and were
 retried. The owner gave leave for the runs.

@@ -1,7 +1,7 @@
 # The maintainer's SH10RT: the site import limit against a lowered discharge limit, 2026-11-08
 
 A one-off script (not the capability test's engine) on the maintainer's SH10RT
-(`anon-37323352958`, SAPPHIRE-H_B001.V000.P020, third-party battery), over its own LAN port,
+(`anon-373233`, SAPPHIRE-H_B001.V000.P020, third-party battery), over its own LAN port,
 unit 1, at 17:27-17:32 local time, after dark (PV 0 W). The house's Home Assistant kept polling;
 six reads lost the connection and were retried. The owner gave leave for the run.
 

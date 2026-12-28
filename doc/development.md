@@ -281,6 +281,7 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | `influx_copy.py` | Copy InfluxDB history from changed entity ids to their new ones (1.x and 2.x, HTTP API, standard library only); read-only without `--write`, only points older than the new series' first point |
 | `review_names.py` | Lay the entity names out for review -- grouped by subject, each with the entity id it produces and its legacy name. `--markdown` prints the name table (redirect it into `doc/entity_names.md`), `--texts` the other texts of `strings.json` in English and German (into `doc/text_translation_review.md`), `--ids` each new entity id beside the YAML package's, for migrating users (into `doc/entity_ids.md`); `--check` fails when any of the three has drifted |
 | `diagnosis_issue_body.py` | Build the body of the pinned diagnosis issue (#786) from `device-diagnosis/diagnosis-issue.md` and `devices-wanted.md`, links made absolute; `.github/workflows/diagnosis-issue.yml` runs it. Prints to stdout |
+| `shorten_stand_ins.py` | Cut the stand-ins of a diagnosis from an older version to six digits, in its text and file name; the ingest runs it before committing such a file |
 | `make_brand_icon.py` | Regenerate the integration's `brand/` icons and wide logos, light and dark (`--preview` also renders a check sheet of the icons, at the sizes they are shown at and on both backgrounds, to `build/brand_preview.png`) |
 
 What a contributor is handed, `device-diagnosis/scripts/`, is described in

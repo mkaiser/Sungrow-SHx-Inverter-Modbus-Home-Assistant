@@ -1,7 +1,7 @@
 # bar12's SH10RT-20: the capability test watches 13080 end a charge, 2026-12-18
 
 The capability test's EMS heartbeat check, its first run on an inverter, at bar12's SH10RT-20
-(`anon-81257679535`, SAPPHIRE-H_B001.V000.P023, SBR096), over its own LAN port through a VPN,
+(`anon-812576`, SAPPHIRE-H_B001.V000.P023, SBR096), over its own LAN port through a VPN,
 unit 1, after dark (PV 0 W), battery 0.0 %. Times CET. The owner allows any test, writes included;
 the stand-in was read and matched before the first write. Options: `--ems-heartbeat --allow-dark
 --no-restart`.

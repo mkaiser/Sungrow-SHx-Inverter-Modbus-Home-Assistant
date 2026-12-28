@@ -612,7 +612,7 @@ grid at its charge limit, reporting 0x8000. So P020 is confirmed for the forced 
 32998 is the number *Grid import limit* on P020, P022 and P023. Updated register-32998,
 register-13017, P020, installation-mkaiser, the index.
 
-## [2026-11-08] ingested | sh10rt-b001v000p020-3p-anonymous-anon-37323352958-battery-unknown-meter
+## [2026-11-08] ingested | sh10rt-b001v000p020-3p-anonymous-anon-373233-battery-unknown-meter
 
 mkaiser's SH10RT (P020) from the Marketplace testbed (preview 0.1.0a30, this tree's library), two
 extended runs, everything restored. The forced-charging window did as it was told, now established
@@ -995,7 +995,7 @@ device's silence and the reader's.
 Install type, where it is wanted for support, belongs in Home Assistant's own
 `diagnostics.py` download, which nothing publishes.
 
-## [2026-11-16] ingested | sh10rt-v112-b001v000p023-3p-anonymous-anon-14076202309-battery-unknown-winet
+## [2026-11-16] ingested | sh10rt-v112-b001v000p023-3p-anonymous-anon-140762-battery-unknown-winet
 
 A Home Assistant diagnostics download posted to issue #786: an SH10RT-V112 on
 P023 through a WiNet-S, with a wallbox behind the dongle. The diagnosis
@@ -1544,8 +1544,8 @@ What changed:
 
 Two more readings of [peter-sm](entities/installation-peter-sm.md)'s SH10RT-V112 on P023, 79
 minutes apart on 2026-11-16, posted by Korsberg
-([the twenty-first](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-19-summary.md),
-[the twenty-second](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-20-summary.md)).
+([the twenty-first](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-19-summary.md),
+[the twenty-second](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-20-summary.md)).
 The second is the first committed document written by **schema 28**, and names integration
 0.1.0a43.
 
@@ -1572,7 +1572,7 @@ A read-only diagnostics download from an Australian house with an
 [SH10RS](entities/device-sh-rs.md) on [P067](entities/firmware-sunstone-h-b000-v002-p067.md), two
 [SBR192](entities/device-sbr-battery.md), an [iHomeManager](entities/device-ihomemanager.md) and an
 AC22E-01 [wallbox](entities/device-wallbox.md) on its own entry
-([the reading](sources/sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-summary.md)).
+([the reading](sources/sh10rs-b000v002p067-1p-maximo101-anon-096514-battery-sungrow-direct-lan-summary.md)).
 Six downloads were posted, three pairs of the same entry seconds apart; all six agree on what they
 establish, so the one taken after the owner answered the diagnosis's questions is committed.
 
@@ -1597,9 +1597,9 @@ and device rows and stops -- so three downloads of it hold nothing to read. Note
 ## [2026-11-18] ingested | swo14's cluster: two SH10RT-20 on 01011.95.03, a BYD pack, a proxy (#786)
 
 Three readings from a **second master/slave cluster**, each with a capability test
-([the host](sources/sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-summary.md),
-[the host again](sources/sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-2-summary.md),
-[the slave](sources/sh10rt-20-3p-sw14-anon-25617150722-battery-none-direct-lan-summary.md)). Both
+([the host](sources/sh10rt-20-3p-swo14-anon-005410-battery-thirdparty-meter-direct-lan-summary.md),
+[the host again](sources/sh10rt-20-3p-swo14-anon-005410-battery-thirdparty-meter-direct-lan-2-summary.md),
+[the slave](sources/sh10rt-20-3p-sw14-anon-256171-battery-none-direct-lan-summary.md)). Both
 inverters are on the older [`SAPPHIRE-H_01011.95.03`](entities/firmware-sapphire-h-01011-95-03.md),
 reached through a Modbus proxy on a port each, with a **third-party BYD HVM 11 kWh** pack on the
 host and none on the slave.
@@ -1634,7 +1634,7 @@ What changed:
 A read-only run after dark on 2026-11-16 with a **daylight capability test merged into the same
 document** on 2026-11-17, through a wired WiNet-S2, the inverter restart deliberately left out --
 the owner has servers on the backup circuit
-([the reading](sources/sh10rs-b000v002p067-1p-bigz2012-anon-10002952285-battery-sungrow-winet-lan-summary.md)).
+([the reading](sources/sh10rs-b000v002p067-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md)).
 
 **[Register 31211](entities/register-31211.md) cuts PV on
 [P067](entities/firmware-sunstone-h-b000-v002-p067.md)**: 3467 W before, 0 W during, 3641 W
@@ -1711,8 +1711,8 @@ What changed:
 [Maximo101](wiki/entities/installation-maximo101.md) posted four downloads of their
 [SH10RS](wiki/entities/device-sh-rs.md) entry to #786, two on 0.1.0a43 and two on 0.1.0a44, plus
 two of the AC22E-01 entry. The 0.1.0a44 inverter download is committed as
-`device-diagnosis/results/inverter/sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-2.json`
-([the reading](wiki/sources/sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-2-summary.md));
+`device-diagnosis/results/inverter/sh10rs-b000v002p067-1p-maximo101-anon-096514-battery-sungrow-direct-lan-2.json`
+([the reading](wiki/sources/sh10rs-b000v002p067-1p-maximo101-anon-096514-battery-sungrow-direct-lan-2-summary.md));
 the other three say nothing about the hardware that it does not.
 
 **The first `plausibility` block from a contributor's machine**, and it runs two minutes, so only
@@ -1954,10 +1954,10 @@ mode 163 as one four-word write; the block put back as found. Test 4 did not run
 `suggested_object_id`; the claim now renames onto a free legacy id. Area-prefixed device-scoped ids still
 switch to legacy ids. [Adopting the legacy entity ids](concepts/legacy-id-adoption.md).
 
-## [2026-11-20] ingested | sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-2
+## [2026-11-20] ingested | sh60rs-b000v001p066-1p-icefest-anon-857531-battery-sbr192-meter-direct-lan-2
 
 icefest's third reading, over RS485 through a Waveshare converter, a diagnostics download posted on #786
-([the source](sources/sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-2-summary.md)).
+([the source](sources/sh60rs-b000v001p066-1p-icefest-anon-857531-battery-sbr192-meter-direct-lan-2-summary.md)).
 The PV cut (811 W, 0 W, 576 W) and the site import limit (1040 W, 528 W at 520 W, 1029 W) watched on
 `SUNSTONE-H_B000.V001.P066`; the forced-charging window refused again. `installation-icefest.md`,
 `firmware-sunstone-h-b000-v001-p066.md`, `register-31211.md`, `register-32998.md` and `device-sh-rs.md`
@@ -2079,10 +2079,10 @@ restart needs one start command: the night boot waits ~4.5 min in Standby before
 `installation-gerd.md` and the P022 page say so; the code grants the switch on P022 and stops
 re-sending into Standby.
 
-## [2026-11-22] ingested | sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan-4
+## [2026-11-22] ingested | sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-4
 
 gerd's fourth cable reading, downloaded from his own Home Assistant
-([the source](sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan-4-summary.md)): the kept capability run of 2026-11-21 evening and the
+([the source](sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-4-summary.md)): the kept capability run of 2026-11-21 evening and the
 plausibility checks over 1706 polls; every established check matches, export-side checks still wait.
 
 ## [2026-11-22] updated | auto repeat runs the forced startup; a stuck daily counter is named
@@ -2093,10 +2093,10 @@ check, *daily counters keep up with the totals*, names a daily counter that stan
 lifetime counter rises 1 kWh -- what #797 reports, and what the pair checks cannot see, since their
 trails start only when the daily counter steps (`doc/capability_tests.md`).
 
-## [2026-11-22] ingested | sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-21
+## [2026-11-22] ingested | sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-21
 
 peter_sm's twenty-third reading, posted by Korsberg to #786
-([the source](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-21-summary.md)).
+([the source](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-21-summary.md)).
 Its run of 2026-11-18 after dark ended in **outcome 5**, the one code that means a house may be
 left changed, and on reading it is a false alarm: every setting read back, no poll was refused,
 and the restart's "the link dropped" is an inverter that stayed in Standby with its pack at 1.0 %,
@@ -2123,17 +2123,17 @@ Auto repeat's fixed 30-minute slots became a wait by what the last run settled, 
 backup reserve readbacks wait for a battery above 15 %. At mkaiser's on 2026-11-22 seventeen runs were due
 for those two alone, at 0 to 3.7 %, where they have no safe probe value, and none settled a check.
 
-## [2026-11-23] ingested | sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2
+## [2026-11-23] ingested | sh15t-b000v000p071-3p-galkar-anon-301953-battery-sbh150-winet-lan-2
 
 GalKar's second reading (#786), a capability test while exporting in daylight
-([the source](sources/sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2-summary.md)). Word 125 to 13074 held export at 106.5 W, so **P071 stores the word as
+([the source](sources/sh15t-b000v000p071-3p-galkar-anon-301953-battery-sbh150-winet-lan-2-summary.md)). Word 125 to 13074 held export at 106.5 W, so **P071 stores the word as
 handed**, by one watched limit; `register-13074.md`, which called P071 undetermined, the P071 and SH-T pages and
 `installation-galkar.md` say so, with what is not exact (no readback, 13088 at 0.5 %). Outcome 5 on 33208, a
 busy dongle's refusal of the value held.
 
-## [2026-11-23] ingested | sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-6
+## [2026-11-23] ingested | sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-6
 
-The maintainer's completed auto-repeat collection, 56 of 56 over 26 runs ([the source](sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-6-summary.md)).
+The maintainer's completed auto-repeat collection, 56 of 56 over 26 runs ([the source](sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-6-summary.md)).
 New on P020: 13059 refuses 51 %, the export limit holds, the forced discharge acts. `installation-mkaiser.md`
 and the P020 page say so.
 
@@ -2150,8 +2150,8 @@ The run's second half already had PV above the load with a bracket after the cap
 
 ## [2026-11-24] ingested | four readings of swo14's cluster
 
-Host and slave, without and with the car charging (#786): [host](sources/sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-3-summary.md), [host, car](sources/sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-4-summary.md),
-[slave](sources/sh10rt-20-3p-swo14-anon-25617150722-battery-none-direct-lan-summary.md), [slave, car](sources/sh10rt-20-3p-swo14-anon-25617150722-battery-none-direct-lan-2-summary.md). The slave's second run ended in
+Host and slave, without and with the car charging (#786): [host](sources/sh10rt-20-3p-swo14-anon-005410-battery-thirdparty-meter-direct-lan-3-summary.md), [host, car](sources/sh10rt-20-3p-swo14-anon-005410-battery-thirdparty-meter-direct-lan-4-summary.md),
+[slave](sources/sh10rt-20-3p-swo14-anon-256171-battery-none-direct-lan-summary.md), [slave, car](sources/sh10rt-20-3p-swo14-anon-256171-battery-none-direct-lan-2-summary.md). The slave's second run ended in
 **outcome 5** and nothing is left changed; a query opened on a slave mirroring the master's EMS mode. 13022 is signed on
 01011.95.03, which overturns "never signed". Two cluster masters now miss the export limit under a manufactured
 discharge. The earlier host page's "communication module: none fitted" is corrected: both inverters have a WiNet-S.
@@ -2229,7 +2229,7 @@ A query for what `doc/evcc.md` claims and nobody has watched. No measurement was
 
 ## [2026-11-25] ingested | firetribe's SH6.0RT-V112 on P023, second cable reading (#786)
 
-The first capability test on this model ([the source](sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)). 13074 is 10 W per count, not 0.1 % of the rating; the discharge windows obey on P023,
+The first capability test on this model ([the source](sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-2-summary.md)). 13074 is 10 W per count, not 0.1 % of the rating; the discharge windows obey on P023,
 so it joins `CONFIRMED_ON_FIRMWARE`; the import limit holds there with backup mode on. The forced charge verdict is spoiled by a charge the run did not command.
 
 ## [2026-11-26] ingested | mkaiser-t096-recheck-2026-11-26
@@ -2295,7 +2295,7 @@ source, not on hardware; the pages' rules stand as the intended behaviour.
 ## [2026-11-28] ingested | nicklas-la's SG15RT (#786)
 
 nicklas-la's SG15RT, no battery, read through its WiNet-S from Home Assistant's diagnosis entry at night with the
-panels under snow ([the source](sources/sg15rt-3p-nicklas-la-anon-40465845536-summary.md)). Type code `0x2435`, the
+panels under snow ([the source](sources/sg15rt-3p-nicklas-la-anon-404658-summary.md)). Type code `0x2435`, the
 SG10RT's BERYL-S firmware; the SG read block answers through the dongle as on the SG10RT; holding 5007 / 5008 read the
 power limitation on at 110.0 %, where every other SG read 100.0 %. Every tracker and the meter block read 0, so the
 SG15RT's tracker count of 2 stays unmeasured. The owner answered *direct LAN*; the mDNS record marks the address read
@@ -2354,7 +2354,7 @@ controls without a wallbox entry named; a port or a wallbox at unit 3 behind the
 T094: the forced charge and discharge answer "not measured" when the battery already stood at or above the
 command and held there, and their revisions are raised to 2, so firetribe's established `NO_EFFECT` is asked
 again. Updated [the capability test](concepts/capability-test.md) and
-[firetribe's run](sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md).
+[firetribe's run](sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-2-summary.md).
 
 ## [2026-11-29] decided | every RFC 1918 address may stand in the tree
 
@@ -2364,7 +2364,7 @@ link-local and carrier-grade addresses, and its list of exceptions is empty. Upd
 
 ## [2026-11-29] ingested | firetribe's SH6.0RT-V112, third cable reading: eight runs
 
-[The reading](sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md),
+[The reading](sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-3-summary.md),
 #786: the forced charge (1248 W for 1250 W) and discharge (1251 W), the export limit's effect and the charge ceiling
 did as told on P023, nothing left unrestored. Every plausibility check matched but the battery level, which fell
 while 1 kWh went in, twice: [an open query](queries/does-the-battery-level-fall-while-charging-near-empty.md).
@@ -2374,7 +2374,7 @@ Updated [firetribe](entities/installation-firetribe.md), [the SH-RT](entities/de
 
 ## [2026-11-29] ingested | Omar's SH10T on P041: two capability tests, outcome 5
 
-[The diagnosis](sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md), #786,
+[The diagnosis](sources/sh10t-b001v001p041-3p-omar-anon-609050-battery-sbh100-direct-lan-summary.md), #786,
 through a WiNet-S2 behind a proxy. New [P041](entities/firmware-pearl-h-b001-v001-p041.md): 13074 stored as handed;
 the battery's live ceiling enforced on [33047, 33048](entities/register-33047-and-33048.md) and 13052, so the house's
 15000 W and 5000 W could not be written back (run 1's outcome 5; run 2 left them alone); run 2's outcome 5 is
@@ -2384,13 +2384,13 @@ the battery's live ceiling enforced on [33047, 33048](entities/register-33047-an
 
 ## [2026-11-29] ingested | Omar's AC22E-01 over TLS
 
-[The diagnosis](sources/ac22e01-omar-anon-81163592049-wallbox-tls-summary.md), #786: the third AC22E-01 on
+[The diagnosis](sources/ac22e01-omar-anon-811635-wallbox-tls-summary.md), #786: the third AC22E-01 on
 `LE-01.1E1.001.901.25`; control pilot against status matched over a day; cabled but reachable only over WLAN, and
 not coupled to the inverter. Updated [the wallbox](entities/device-wallbox.md).
 
 ## [2026-11-29] ingested | an SH15T through an iHomeManager, anonymous
 
-[The diagnosis](sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md), #786, a
+[The diagnosis](sources/unknown-1p-anonymous-anon-223557-battery-sbh150-direct-lan-summary.md), #786, a
 diagnostics download from 0.1.0a43: through the iHomeManager the inverter answered with no identity and zeros at
 night, its rating, capacity and pack right. Narrows "not a gateway" on [the iHomeManager](entities/device-ihomemanager.md);
 updated [the SH-T](entities/device-sh-t.md).
@@ -2519,7 +2519,7 @@ owners' answers (`failed-read-is-not-refusal`, `installation-mkaiser`).
 
 ## [2026-12-02] ingested | Mike Grant's SH15T on P067 (#786)
 
-The first capability test on P067 (`sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan`),
+The first capability test on P067 (`sh15t-b000v000p067-3p-mike-grant-anon-880830-battery-sbh200-winet-lan`),
 31 runs through a WiNet-S2: the PV cut acts on P067 (now in `CONFIRMED_ON_FIRMWARE`), and so do the forced
 charge and discharge, the discharge windows and a restart. Writes 100 W over the battery's ceiling to 33047,
 33048 and 13052 are taken there, where P041 refuses them; 13074 stores as handed by the no-op probe; 33209
@@ -2584,7 +2584,7 @@ refused, by 0x10. Pages: `register-33209`, `capability-test`, `installation-mkai
 ## [2026-12-03] ingested | nicklas-la's SG15RT across a recorded sunny day
 
 nicklas-la's diagnostics download on #786: the diagnosis section, read after sunset, committed as
-`sg15rt-3p-nicklas-la-anon-40465845536-2.json`, and the day's recording taken into
+`sg15rt-3p-nicklas-la-anon-404658-2.json`, and the day's recording taken into
 `raw/nicklas-la-sg15rt-recording-2026-12-03.md`. MPPT1 and MPPT2 produce and MPPT3-12 read 0 all day,
 which measures the SG15RT's two trackers; the peak, 1058 W, stayed under the extended test's 20 %
 floor, so the power limitation is still unwatched on any SG. Pages: `installation-nicklas-la`,
@@ -2601,7 +2601,7 @@ limit is put back, so a cloud falling with the limit reads INCONCLUSIVE. Pages: 
 ## [2026-12-04] ingested | nicklas-la's SG15RT across a second recorded day
 
 nicklas-la's diagnostics download on 0.1.65 (#786): the reading after sunset committed as
-`sg15rt-3p-nicklas-la-anon-40465845536-3.json`, the day's recording taken into
+`sg15rt-3p-nicklas-la-anon-404658-3.json`, the day's recording taken into
 `raw/nicklas-la-sg15rt-recording-2026-12-04.md`. Two trackers again; peak 1273 W, 8.5 % of the
 rating, so 0.1.65's 20 % floor kept the limitation check from running. Pages:
 `installation-nicklas-la`, two source pages.
@@ -2696,7 +2696,7 @@ their words are gone. Pages: `serial-anonymization`.
 
 ## [2026-12-06] ingest | gerd's wallbox over TLS, the first document on schema 32
 
-`ac22e01-gerd-anon-41346964423-wallbox-tls-3.json`, read by the maintainer over the container's
+`ac22e01-gerd-anon-413469-wallbox-tls-3.json`, read by the maintainer over the container's
 WireGuard tunnel, idle, on this tree's library. Verifies T-161 (Masked block stand-ins) on
 hardware: `wallbox.masked_stand_ins` carries both blocks, their words `null`, the serial's
 stand-in unchanged. The first of the two readings T-040 (Wallbox unit identity) needs. The
@@ -2705,7 +2705,7 @@ source page, `installation-gerd`.
 
 ## [2026-12-06] ingest | anonymous SH10RT on B001.V000.P023, direct LAN, with capability test
 
-`sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan.json`, read from
+`sh10rt-b001v000p023-3p-anonymous-anon-725337-battery-unknown-meter-direct-lan.json`, read from
 Home Assistant diagnostics (schema 31) with a register dump, block read test (39/39 blocks, 0
 reconnects), `export_scale` probe, schema-3 capability test (outcome 0), and plausibility block,
 from #786. First original `SH10RT` (`0x0E03`) on `SAPPHIRE-H_B001.V000.P023`, completing the
@@ -2725,7 +2725,7 @@ reading. Pages: `device-sh-rt`, `register-32998`.
 
 ## [2026-12-08] ingested | BiergitKraft's SH10T, second reading, 40 capability test runs
 
-`sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2.json`, the
+`sh10t-b001v001p038-3p-biergitkraft-anon-384313-battery-sbh100-winet-lan-2.json`, the
 `data.diagnosis` section of a 0.1.65 download posted in #786 (schema 31, no dump). Through a WiNet-S2,
 by the behavioural leg: the PV cut (1344 → 1 → 1338 W), forced startup at a low battery, the site import
 limit (1190 W cap, 1787 → 1021 W) and the discharge windows (549.5 → 0 → 628 W) did as they were told,
@@ -2779,7 +2779,7 @@ a host's load power leaves the slave out. Pages: `external-generator`.
 
 ## [2026-12-10] ingested | Mike Grant's SH15T, fifth reading, four runs on 0.1.68
 
-`sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-5.json` (#786, schema 32). Everything put
+`sh15t-b000v000p067-3p-mike-grant-anon-880830-battery-sbh200-winet-lan-5.json` (#786, schema 32). Everything put
 back. The site import limit held (13339, 12132, 13366 W under 12720 W), so `CONFIRMED_ON_FIRMWARE` gains
 `PEARL-H_B000.V000.P067` for it. 33210 reads the owner's 3: the fourth reading's outcome 5 had changed nothing. **The
 forced discharge read 0 W at the backup reserve**, as in the fourth reading; set beside firetribe's and mkaiser's runs,
@@ -2791,7 +2791,7 @@ a computed ceiling of 2023 W, which is the charge limit: T-168 (Battery discharg
 
 ## [2026-12-10] ingested | nicklas-la's SG15RT, fourth and fifth readings and a third recorded day
 
-`sg15rt-3p-nicklas-la-anon-40465845536-4.json` and `-5.json` (#786, schema 32), and
+`sg15rt-3p-nicklas-la-anon-404658-4.json` and `-5.json` (#786, schema 32), and
 `raw/nicklas-la-sg15rt-recording-2026-12-08.md`. The power limitation is still unwatched. An SG's download leaves its kept
 test runs out, so the absent results of this day and of 2026-12-04 say nothing: T-165 (SG download runs). Pages: the
 three source pages, `installation-nicklas-la`, `device-sg-rt`.
@@ -2998,11 +2998,11 @@ design is `doc/architecture.md`'s.
 
 ## [2026-12-13] ingest | Mike Grant's sixth reading and an anonymous SH20T
 
-`sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-6.json` (#786): 45 capability test runs on auto repeat. P067's export cap is watched now, 1225 W and 1251 W under
+`sh15t-b000v000p067-3p-mike-grant-anon-880830-battery-sbh200-winet-lan-6.json` (#786): 45 capability test runs on auto repeat. P067's export cap is watched now, 1225 W and 1251 W under
 1250 W, so 13074 stores as handed there by watching, not by the probe alone; the forced charge, the forced discharge
 and the PV cut did as told by day. The battery power limits stay unwritten, the house's 15000 W above the live limits.
 No code change: the scale is probed per device and P067 is already confirmed for what was watched.
-`sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan.json` (#786): read only, the first SBH100 on an SH20T; it answers and refuses as ra1k_0's SH20T. Its WiNet-S2 came
+`sh20t-b000v000p071-3p-anonymous-anon-313924-battery-sbh100-winet-lan.json` (#786): read only, the first SBH100 on an SH20T; it answers and refuses as ra1k_0's SH20T. Its WiNet-S2 came
 with only 516 on, which neither the diagnosis nor the integration reads for an inverter: T-189 (Inverter over TLS 516).
 Pages: `register-13074`, `firmware-pearl-h-b000-v000-p067`, `firmware-pearl-h-b000-v000-p071`, `installation-mike-grant`,
 the two source summaries, the wanted list's row 3.
@@ -3017,7 +3017,7 @@ no iHomeManager house has seen it. Pages: none; `doc/energy_dashboard.md` and `d
 
 ## [2026-12-14] ingest | KuzonCode's SH10RS and the first EnergyBridge reading
 
-`sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan.json` (#786, for #806): read only, schema 33, the first document with a meter section. The EB80S at unit 3
+`sh10rs-b000v002p073-1p-kuzoncode-anon-290017-battery-sbh300-winet-wlan.json` (#786, for #806): read only, schema 33, the first document with a meter section. The EB80S at unit 3
 decodes every field the integration maps from the point table as the table says; its maker reads `LAZZEN`; 4179
 and 4190 read as currents at 0.01 A and 4193 as reactive power, unmapped (T-191 (EnergyBridge currents)); the window
 ends at 4250. The inverter, on the new P073, leaves meter channel 2 (an AC-coupled SolaX) out of 13008, so its load
@@ -3095,7 +3095,7 @@ The first diagnosis of [ulfben](entities/installation-ulfben.md)'s SH10RT-V112 m
 after dark with nothing else polling: the site import limit (1330 W cap, ~1960 W import) and the export limit (1250 W
 cap, 2540 W export) did nothing, every word read back; forced charge and discharge obeyed exactly. The owner's report
 now measured: three cluster masters fail, every single inverter obeys, all three with backup mode on. Pages: the
-[source](sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-35703533520-battery-sbr256-meter-direct-lan-summary.md),
+[source](sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-357035-battery-sbr256-meter-direct-lan-summary.md),
 [register 32998](entities/register-32998.md), [the query](queries/does-the-import-limit-hold-during-a-forced-charge.md),
 [register 13074](entities/register-13074.md), [P023](entities/firmware-sapphire-h-b001-v000-p023.md),
 [SBR](entities/device-sbr-battery.md). No code change: a cluster member already keeps 32998 read-only.
@@ -3105,7 +3105,7 @@ now measured: three cluster masters fail, every single inverter obeys, all three
 The first download from 0.1.75 carries the SG's 13 kept extended-test runs: on 2026-12-04 a 2.1 % limit took 627 W
 to 295 W and the output came back, the first power limitation watched on any SG. The owner's "finished almost
 immediately" on 2026-12-16 was a run at 12 W with nothing left open. Pages: the
-[source](sources/sg15rt-3p-nicklas-la-anon-40465845536-6-summary.md), [SG-RT](entities/device-sg-rt.md),
+[source](sources/sg15rt-3p-nicklas-la-anon-404658-6-summary.md), [SG-RT](entities/device-sg-rt.md),
 [nicklas-la](entities/installation-nicklas-la.md).
 
 ## [2026-12-18] ingested | owners' reports from #786, #806 and #808
@@ -3147,7 +3147,7 @@ linked are linked now.
 bar12 (P023) and gerd (P022) through their WiNet-S on 516: the same five blocks refused as on 502, packs and wallbox
 answered. At bar12 13017 was written and restored over TLS, awake and asleep again in the times the maintainer's P020
 took on 2026-11-16, and the cable confirmed the restore. The standalone diagnosis now reads an inverter there where 502 found none. Pages:
-[bar12's](sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-3-summary.md), [gerd's](sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-4-summary.md),
+[bar12's](sources/sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-winet-wlan-3-summary.md), [gerd's](sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-wallbox-winet-wlan-4-summary.md),
 [WiNet-S](entities/device-winet-s.md).
 
 ## [2026-12-18] change | 13080 is a writable number on P020 (T-200, #808)
@@ -3514,7 +3514,7 @@ which blueprint took over what they found. Pages: [the scenes](sources/mkaiser-s
 
 From #786, posted by Korsberg. The inverter was in Stop since 07:00 local, together with three settings changing, not by the
 capability test; the import limit held a third time; 33213 lost the connection again, and 33154 without it. Pages:
-[the source](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-22-summary.md), [peter-sm](entities/installation-peter-sm.md),
+[the source](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-22-summary.md), [peter-sm](entities/installation-peter-sm.md),
 [P023](entities/firmware-sapphire-h-b001-v000-p023.md), [register 32998](entities/register-32998.md),
 [the 33213 query](queries/does-writing-33213-drop-the-link-at-peter-sm.md).
 
@@ -3526,7 +3526,7 @@ T-228 (Battery modes as blueprints): all six modes and bypass at mkaiser's SH10R
 ## [2026-12-21] ingested | the first SH-T without a module, Oliver Graf's SH25T over RS485
 
 From #786, posted by oligraf. 33149/33150 and the energy history are not on the T; 0x8100 is its own word; the SBH400 reads its
-cells at unit 200; the inverter's battery counters say 102 % came out. Pages: [the source](sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-summary.md),
+cells at unit 200; the inverter's battery counters say 102 % came out. Pages: [the source](sources/sh25t-b000v000p071-3p-oliver-graf-anon-112917-battery-sbh400-meter-direct-lan-summary.md),
 [oliver-graf](entities/installation-oliver-graf.md), [P071](entities/firmware-pearl-h-b000-v000-p071.md),
 [SH-T](entities/device-sh-t.md), [SBH](entities/device-sbh-battery.md), [register 13000](entities/register-13000.md).
 
@@ -3541,25 +3541,25 @@ called honest, is one wrap too high. Pages: [the comparison](concepts/battery-en
 
 From #786. The wallbox announces two addresses and its entry follows both, readable 55 % of the time (T-234 (Wallbox address flipping)); its
 short masked code is gerd's too, its twenty digits are not. Consumption is unavailable by design where the iHomeManager
-holds the meter. The iHomeManager answers as the other three. Pages: [the wallbox](sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md),
-[the inverter](sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-2-summary.md), [the iHomeManager](sources/ihomemanager-ihomemanager-sv930-001-00-p014-anonymous-port503-summary.md),
+holds the meter. The iHomeManager answers as the other three. Pages: [the wallbox](sources/ac22e01-omar-anon-811635-wallbox-tls-2-summary.md),
+[the inverter](sources/sh10t-b001v001p041-3p-omar-anon-609050-battery-sbh100-winet-lan-2-summary.md), [the iHomeManager](sources/ihomemanager-ihomemanager-sv930-001-00-p014-anonymous-port503-summary.md),
 [Omar](entities/installation-omar.md), [wallbox](entities/device-wallbox.md), [iHomeManager](entities/device-ihomemanager.md),
 [P041](entities/firmware-pearl-h-b001-v001-p041.md), [13080](entities/register-13080.md).
 
 ## [2026-12-21] updated | a wallbox's entry keeps the address that works
 
 T-234 (Wallbox address flipping): an announcement is remembered, and followed only once the entry's own address is silent. Pages:
-[wallbox](entities/device-wallbox.md), [Omar's second AC22E-01 reading](sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md),
+[wallbox](entities/device-wallbox.md), [Omar's second AC22E-01 reading](sources/ac22e01-omar-anon-811635-wallbox-tls-2-summary.md),
 [Omar](entities/installation-omar.md).
 
 ## [2026-12-21] updated | Omar's wallbox gone for stretches of up to 42 minutes
 
 From the screenshot of #786: the entry was not loaded, rather than polls lost. Page:
-[the wallbox](sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md).
+[the wallbox](sources/ac22e01-omar-anon-811635-wallbox-tls-2-summary.md).
 
 ## [2026-12-21] ingested | the first capability test of an SH-T without a dongle
 
-oligraf's SH25T on P071 over RS485 (#786): [the reading](sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md). P071 stores 13074 as handed, 33209's refusal is the
+oligraf's SH25T on P071 over RS485 (#786): [the reading](sources/sh25t-b000v000p071-3p-oliver-graf-anon-112917-battery-sbh400-meter-direct-lan-2-summary.md). P071 stores 13074 as handed, 33209's refusal is the
 firmware's, and a forced charge stood at 0 W for its whole window. Pages: [oliver-graf](entities/installation-oliver-graf.md),
 [P071](entities/firmware-pearl-h-b000-v000-p071.md), [SH-T](entities/device-sh-t.md), [13074](entities/register-13074.md), [13052](entities/register-13052.md),
 [31211](entities/register-31211.md), [33209](entities/register-33209.md), [33047 and 33048](entities/register-33047-and-33048.md),
@@ -3573,20 +3573,20 @@ From 0 W the first write of 13074 above a tenth of the maximum measures the writ
 
 From #786, posted by Korsberg: the changing settings are the owner's automations, and a YAML package polls the same port. The battery
 charged at its limit while the state read Stop; a run lost no write. Omar answered too: `select.charger_mode` is another integration's, and the
-wallbox seems to stay available on 0.1.85. Pages: [the source](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md), [peter-sm](entities/installation-peter-sm.md),
+wallbox seems to stay available on 0.1.85. Pages: [the source](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-23-summary.md), [peter-sm](entities/installation-peter-sm.md),
 [P023](entities/firmware-sapphire-h-b001-v000-p023.md), [register 13000](entities/register-13000.md), [33047 and 33048](entities/register-33047-and-33048.md),
 [the 33213 query](queries/does-writing-33213-drop-the-link-at-peter-sm.md), [Omar](entities/installation-omar.md).
 
 ## [2026-12-21] ingested | peter-sm's SH10RT-V112, twenty-sixth reading
 
 From #786, posted by Korsberg: the run before repeated, the forced-charging end hour left alone, and a restart of 530 s, the longest measured. Pages:
-[the source](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-24-summary.md), [peter-sm](entities/installation-peter-sm.md), [P023](entities/firmware-sapphire-h-b001-v000-p023.md),
+[the source](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-24-summary.md), [peter-sm](entities/installation-peter-sm.md), [P023](entities/firmware-sapphire-h-b001-v000-p023.md),
 [capability test](concepts/capability-test.md).
 
 ## [2026-12-21] updated | the restore leaves alone what someone else changed
 
 Over a cable too, a setting the run never wrote is not written back, and is named in the report. Pages: [the restore](concepts/capability-test-restore.md),
-[peter-sm's twenty-fifth reading](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md).
+[peter-sm's twenty-fifth reading](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-23-summary.md).
 
 ## [2026-12-21] corrected | 33539 was only ever offered a value it does not know
 
@@ -3622,8 +3622,8 @@ Page: [the wallbox](entities/device-wallbox.md).
 
 The first `.95.15`, under the package name P023: holding 31248-31252 answer, unnamed. The test was refused in Standby once; the run minutes after the
 update saw no forced charge while the inverter was not settled, which the test records as an answer (T-241 (Forced charge while starting)). 33213 lost the
-connection a fifteenth time. Pages: [the twenty-seventh](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-25-summary.md),
-[the twenty-eighth](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md), [peter-sm](entities/installation-peter-sm.md),
+connection a fifteenth time. Pages: [the twenty-seventh](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-25-summary.md),
+[the twenty-eighth](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-26-summary.md), [peter-sm](entities/installation-peter-sm.md),
 [P023](entities/firmware-sapphire-h-b001-v000-p023.md), [register 13000](entities/register-13000.md),
 [the capability test](concepts/capability-test.md), [the 33213 query](queries/does-writing-33213-drop-the-link-at-peter-sm.md).
 
@@ -3647,7 +3647,7 @@ Maximo101's four Home Assistant downloads on 0.1.87 (hand-trimmed; their diagnos
 
 ## [2026-12-22] updated | a meter probe without an answer, the panel's grid limits
 
-A file name keeps `meter` where 5741's probe got no answer and the poll read the meter; peter-sm's twenty-ninth reading is committed under the series' name. The panel's export and import limits are typed into a box, and the forced-charging targets read *Target SoC*. Pages: [a failed read is not a refusal](concepts/failed-read-is-not-refusal.md), [the reading](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-27-summary.md).
+A file name keeps `meter` where 5741's probe got no answer and the poll read the meter; peter-sm's twenty-ninth reading is committed under the series' name. The panel's export and import limits are typed into a box, and the forced-charging targets read *Target SoC*. Pages: [a failed read is not a refusal](concepts/failed-read-is-not-refusal.md), [the reading](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-27-summary.md).
 
 ## [2026-12-22] updated | Omar's wallbox drops out after 0.1.85 too
 
@@ -3677,7 +3677,7 @@ T-248 (Padded YAML serial): the two-inverter slot lookup cuts the YAML serial se
 
 ## [2026-12-22] ingest | adelin's second SH6.0RS reading: the PV cut on P070
 
-[The reading](sources/sh60rs-b000v001p070-1p-adelin-anon-71313193521-battery-sungrow-winet-lan-summary.md): the PV cut watched on P070 through a WiNet-S (976 W, 0 W, 819 W), so P070 is confirmed for it; every stand-in changed for the same device (T-249 (Stand-in drift)). Pages: [installation adelin](entities/installation-adelin.md), [P070](entities/firmware-sunstone-h-b000-v001-p070.md), [register 31211](entities/register-31211.md), [SH-RS](entities/device-sh-rs.md).
+[The reading](sources/sh60rs-b000v001p070-1p-adelin-anon-713131-battery-sungrow-winet-lan-summary.md): the PV cut watched on P070 through a WiNet-S (976 W, 0 W, 819 W), so P070 is confirmed for it; every stand-in changed for the same device (T-249 (Stand-in drift)). Pages: [installation adelin](entities/installation-adelin.md), [P070](entities/firmware-sunstone-h-b000-v001-p070.md), [register 31211](entities/register-31211.md), [SH-RS](entities/device-sh-rs.md).
 
 ## [2026-12-22] updated | the iHomeManager's charger power settles a wallbox's management
 
@@ -3685,15 +3685,15 @@ T-238 (Wallbox under iHomeManager): 8594 against 21308 during a charge turns pro
 
 ## [2026-12-23] ingest | four readings: an SH8.0RT on 95.01, an SH10RT-V112 on 51.05, an SH25T on P073, a sixth iHomeManager
 
-[Oliver Schlecht's SH8.0RT](sources/sh80rt-3p-oliver-schlecht-anon-12107613165-battery-sbr096-meter-direct-lan-summary.md) on 95.01 and [an anonymous SH10RT-V112](sources/sh10rt-v112-3p-anonymous-anon-01395416727-battery-sbr128-meter-direct-lan-summary.md) on 51.05 (#813): 13200 and 13250-13280 time out on both, as the blocks 95.03 fails; neither version is in `ABSENT_ON_FIRMWARE` yet. [WS's SH25T](sources/sh25t-b000v000p073-3p-ws-anon-05990242001-battery-sungrow-winet-lan-summary.md) on P073 (#817): 13074 took the integration's write with feed-in limitation off and stored it as handed, so the divide-by-ten fallback set a tenth. [A sixth iHomeManager](sources/ihomemanager-ihomemanager-sv930-001-00-p023-anonymous-port503-summary.md) (#815): 8031 holds the app's 60 % while 8028 reads off. Pages: [95.01](entities/firmware-sapphire-h-01011-95-01.md), [51.05](entities/firmware-sapphire-h-01011-51-05.md), [95.03](entities/firmware-sapphire-h-01011-95-03.md), [P073](entities/firmware-pearl-h-b000-v000-p073.md), [register 13074](entities/register-13074.md), [SH-RT](entities/device-sh-rt.md), [SH-T](entities/device-sh-t.md), [iHomeManager](entities/device-ihomemanager.md), [Oliver Schlecht](entities/installation-oliver-schlecht.md), [WS](entities/installation-ws.md).
+[Oliver Schlecht's SH8.0RT](sources/sh80rt-3p-oliver-schlecht-anon-121076-battery-sbr096-meter-direct-lan-summary.md) on 95.01 and [an anonymous SH10RT-V112](sources/sh10rt-v112-3p-anonymous-anon-013954-battery-sbr128-meter-direct-lan-summary.md) on 51.05 (#813): 13200 and 13250-13280 time out on both, as the blocks 95.03 fails; neither version is in `ABSENT_ON_FIRMWARE` yet. [WS's SH25T](sources/sh25t-b000v000p073-3p-ws-anon-059902-battery-sungrow-winet-lan-summary.md) on P073 (#817): 13074 took the integration's write with feed-in limitation off and stored it as handed, so the divide-by-ten fallback set a tenth. [A sixth iHomeManager](sources/ihomemanager-ihomemanager-sv930-001-00-p023-anonymous-port503-summary.md) (#815): 8031 holds the app's 60 % while 8028 reads off. Pages: [95.01](entities/firmware-sapphire-h-01011-95-01.md), [51.05](entities/firmware-sapphire-h-01011-51-05.md), [95.03](entities/firmware-sapphire-h-01011-95-03.md), [P073](entities/firmware-pearl-h-b000-v000-p073.md), [register 13074](entities/register-13074.md), [SH-RT](entities/device-sh-rt.md), [SH-T](entities/device-sh-t.md), [iHomeManager](entities/device-ihomemanager.md), [Oliver Schlecht](entities/installation-oliver-schlecht.md), [WS](entities/installation-ws.md).
 
 ## [2026-12-23] updated | 95.01 and 51.05 gated: 13200 and 13250-13280 are not asked
 
-On the SH8.0RT and SH10RT-V112 readings, both versions join `ABSENT_ON_FIRMWARE` (#813). Pages: [firmware gating](concepts/firmware-gating.md), [95.01](entities/firmware-sapphire-h-01011-95-01.md), [51.05](entities/firmware-sapphire-h-01011-51-05.md), [the SH8.0RT](sources/sh80rt-3p-oliver-schlecht-anon-12107613165-battery-sbr096-meter-direct-lan-summary.md), [the SH10RT-V112](sources/sh10rt-v112-3p-anonymous-anon-01395416727-battery-sbr128-meter-direct-lan-summary.md).
+On the SH8.0RT and SH10RT-V112 readings, both versions join `ABSENT_ON_FIRMWARE` (#813). Pages: [firmware gating](concepts/firmware-gating.md), [95.01](entities/firmware-sapphire-h-01011-95-01.md), [51.05](entities/firmware-sapphire-h-01011-51-05.md), [the SH8.0RT](sources/sh80rt-3p-oliver-schlecht-anon-121076-battery-sbr096-meter-direct-lan-summary.md), [the SH10RT-V112](sources/sh10rt-v112-3p-anonymous-anon-013954-battery-sbr128-meter-direct-lan-summary.md).
 
 ## [2026-12-23] updated | 13074: no more divide-by-ten guess when the probe cannot answer
 
-`export_scale.fallback`: the factor measured on the exact firmware (`WRITE_SCALE_ON_FIRMWARE`), else as handed while feed-in limitation is off, else the write is refused (#817). Pages: [register 13074](entities/register-13074.md), [WS's SH25T](sources/sh25t-b000v000p073-3p-ws-anon-05990242001-battery-sungrow-winet-lan-summary.md).
+`export_scale.fallback`: the factor measured on the exact firmware (`WRITE_SCALE_ON_FIRMWARE`), else as handed while feed-in limitation is off, else the write is refused (#817). Pages: [register 13074](entities/register-13074.md), [WS's SH25T](sources/sh25t-b000v000p073-3p-ws-anon-059902-battery-sungrow-winet-lan-summary.md).
 
 ## [2026-12-23] updated | the capability test writes the feed-in ratio (13088)
 
@@ -3723,7 +3723,7 @@ run is in flight; filed as a task. Pages: the source, [installation peter-sm](en
 
 An unavailable entity reads as a fault in Home Assistant's health dialog, so Start, Stop and the two clear buttons no
 longer grey themselves out; a press with nothing to do is refused with a translated error, and the dashboard's run card
-greys Start and Clear from the run's step. Page: the thirtieth reading's [source](sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-2-summary.md).
+greys Start and Clear from the run's step. Page: the thirtieth reading's [source](sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-914778-battery-sbr160-meter-direct-lan-2-summary.md).
 
 ## [2026-12-23] updated | the iHomeManager document a user attached is V1.0.2 under a V1.0.1 cover (#815)
 
@@ -3733,9 +3733,9 @@ Its change list and tables match the map; page: [iHomeManager](entities/device-i
 
 Every unit refused 8031 while 8028 was off, so the readback also runs switch first, the cap is written switch first, and where the house does not export the battery is paused or discharged for it; the forced charge consent is on by default. Page: [iHomeManager](entities/device-ihomemanager.md).
 
-## [2026-12-24] ingested | sh15t-b000v000p069-3p-jusmop-anon-40178079973-battery-sbr224-winet-wlan
+## [2026-12-24] ingested | sh15t-b000v000p069-3p-jusmop-anon-401780-battery-sbr224-winet-wlan
 
-jusmop's SH15T, the first reading on [P069](entities/firmware-pearl-h-b000-v000-p069.md), through a WiNet-S `P032` (#786). **Daily import (13036) and daily export (13045) stand at 0 while their totals rise** -- the owner's two zero entities, and *daily counters keep up with the totals* named five 1 kWh steps of 13046-13047 with 13045 at 0; export from PV counts. The PV cut was confirmed (7580 W, 30 W, 7411 W), so P069 joins `CONFIRMED_ON_FIRMWARE`; 13074 stores 1:1, so it joins `WRITE_SCALE_ON_FIRMWARE`; 33209 refused its own word. Pages: [the diagnosis](sources/sh15t-b000v000p069-3p-jusmop-anon-40178079973-battery-sbr224-winet-wlan-summary.md), [jusmop](entities/installation-jusmop.md), [P069](entities/firmware-pearl-h-b000-v000-p069.md), [SH-T](entities/device-sh-t.md), [13074](entities/register-13074.md), [31211](entities/register-31211.md), [33209](entities/register-33209.md).
+jusmop's SH15T, the first reading on [P069](entities/firmware-pearl-h-b000-v000-p069.md), through a WiNet-S `P032` (#786). **Daily import (13036) and daily export (13045) stand at 0 while their totals rise** -- the owner's two zero entities, and *daily counters keep up with the totals* named five 1 kWh steps of 13046-13047 with 13045 at 0; export from PV counts. The PV cut was confirmed (7580 W, 30 W, 7411 W), so P069 joins `CONFIRMED_ON_FIRMWARE`; 13074 stores 1:1, so it joins `WRITE_SCALE_ON_FIRMWARE`; 33209 refused its own word. Pages: [the diagnosis](sources/sh15t-b000v000p069-3p-jusmop-anon-401780-battery-sbr224-winet-wlan-summary.md), [jusmop](entities/installation-jusmop.md), [P069](entities/firmware-pearl-h-b000-v000-p069.md), [SH-T](entities/device-sh-t.md), [13074](entities/register-13074.md), [31211](entities/register-31211.md), [33209](entities/register-33209.md).
 
 ## [2026-12-24] ingested | mkaiser-global-mpp-scan-2026-12-24
 
@@ -3761,13 +3761,13 @@ On firmware measured not to answer 13250 (95.03, 95.01, 51.05) the download's pr
 
 The integration now counts the day's import and export from the totals once 13036 or 13045 is seen at 0 while its total rises 1 kWh. Pages: [SH-T](entities/device-sh-t.md), [SH-RS](entities/device-sh-rs.md).
 
-## [2026-12-24] ingested | sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-meter-direct-lan-2
+## [2026-12-24] ingested | sh50rt-v112-b001v000p023-3p-mahagon-anon-111870-battery-sbr096-meter-direct-lan-2
 
-mahagon's SH5.0RT-V112, the first capability test on 5 kW (#786). [13074](entities/register-13074.md) writes ten watts per count there too, and 13088 is a share of 13074's maximum (6020 W), not of the rating: the check had called a write that worked "nothing measurable happened", and is corrected. Page: [the diagnosis](sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-meter-direct-lan-2-summary.md).
+mahagon's SH5.0RT-V112, the first capability test on 5 kW (#786). [13074](entities/register-13074.md) writes ten watts per count there too, and 13088 is a share of 13074's maximum (6020 W), not of the rating: the check had called a write that worked "nothing measurable happened", and is corrected. Page: [the diagnosis](sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-111870-battery-sbr096-meter-direct-lan-2-summary.md).
 
-## [2026-12-24] ingested | sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-3
+## [2026-12-24] ingested | sh10rt-v112-b001v000p023-3p-anonymous-anon-914778-battery-sbr160-meter-direct-lan-3
 
-The thirty-first reading of that SH10RT-V112 (#786): the first effects watched on version 1 `.95.15`, all as commanded. Page: [the diagnosis](sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-3-summary.md).
+The thirty-first reading of that SH10RT-V112 (#786): the first effects watched on version 1 `.95.15`, all as commanded. Page: [the diagnosis](sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-914778-battery-sbr160-meter-direct-lan-3-summary.md).
 
 ## [2026-12-25] updated | copying InfluxDB history across an id move
 
@@ -3803,7 +3803,7 @@ A standalone wallbox test's snapshot on a wallbox the inverter manages again cou
 
 ## [2026-12-25] ingested | two SH10RT-V112 on P023 (#826, #822)
 
-peter-sm's thirty-second reading, signed anonymous: every block answered three rounds with the polling held off, while the owner's log on 1.0.7 loses one read and the session every 6 to 16 minutes with nothing else polling, so the second Home Assistant the installation page blamed is no longer the explanation; riding a lone reset out filed as T-265 (Ride out session resets). An anonymous SH10RT-V112 from a diagnostics download (#822): an SBR128's four modules' cell extremes over the cable (#827 asks for them; whether they start enabled is T-266 (Module cells by default)), and 13074's maximum 18000 W with 13088 a share of it. Pages: [the thirty-second reading](sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-4-summary.md), [the SBR128 reading](sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-37645774452-battery-sbr128-meter-direct-lan-summary.md), [peter-sm](entities/installation-peter-sm.md), [contention](concepts/contention.md), [register 13074](entities/register-13074.md), [SBR](entities/device-sbr-battery.md).
+peter-sm's thirty-second reading, signed anonymous: every block answered three rounds with the polling held off, while the owner's log on 1.0.7 loses one read and the session every 6 to 16 minutes with nothing else polling, so the second Home Assistant the installation page blamed is no longer the explanation; riding a lone reset out filed as T-265 (Ride out session resets). An anonymous SH10RT-V112 from a diagnostics download (#822): an SBR128's four modules' cell extremes over the cable (#827 asks for them; whether they start enabled is T-266 (Module cells by default)), and 13074's maximum 18000 W with 13088 a share of it. Pages: [the thirty-second reading](sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-914778-battery-sbr160-meter-direct-lan-4-summary.md), [the SBR128 reading](sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-376457-battery-sbr128-meter-direct-lan-summary.md), [peter-sm](entities/installation-peter-sm.md), [contention](concepts/contention.md), [register 13074](entities/register-13074.md), [SBR](entities/device-sbr-battery.md).
 
 ## [2026-12-25] updated | pairs from before the list, and the preview switch's step zero
 
@@ -3825,9 +3825,9 @@ The copy of gerd's YAML-package series to his device-scoped ids ran beside Influ
 
 The paced resume (`--since`, `--max-heap-mb 700`) wrote 2023-11 to 2025-03-13 without a kill of InfluxDB, then gerd's 3.8 GB host ran out of memory and stopped answering; added to [gerd-influx-copy-2026-12-26.md](sources/gerd-influx-copy-2026-12-26-summary.md).
 
-## [2026-12-25] ingested | sh10rt-v112-3p-thesimplez-anon-55803554530-battery-sbr128-meter-direct-lan
+## [2026-12-25] ingested | sh10rt-v112-3p-thesimplez-anon-558035-battery-sbr128-meter-direct-lan
 
-[TheSimpleZ](entities/installation-thesimplez.md)'s SH10RT-V112 on `SAPPHIRE-H_01011.71.21`, the first reading of that version: 13200, 13250, 13265 and 13280 never answer, as on 95.03, 95.01 and 51.05. Pages: [the diagnosis](sources/sh10rt-v112-3p-thesimplez-anon-55803554530-battery-sbr128-meter-direct-lan-summary.md), [71.21](entities/firmware-sapphire-h-01011-71-21.md).
+[TheSimpleZ](entities/installation-thesimplez.md)'s SH10RT-V112 on `SAPPHIRE-H_01011.71.21`, the first reading of that version: 13200, 13250, 13265 and 13280 never answer, as on 95.03, 95.01 and 51.05. Pages: [the diagnosis](sources/sh10rt-v112-3p-thesimplez-anon-558035-battery-sbr128-meter-direct-lan-summary.md), [71.21](entities/firmware-sapphire-h-01011-71-21.md).
 
 ## [2026-12-25] updated | 71.21 gated off 13200 and 13250-13280
 
@@ -3835,7 +3835,7 @@ On that reading `SAPPHIRE-H_01011.71.21` joins `ABSENT_ON_FIRMWARE`. Pages: [fir
 
 ## [2026-12-26] ingested | bleughb's SG5.0RS pair, second readings (#786)
 
-Two diagnostics downloads: South's eight-day recording shows the output following every power limitation (5008) the owner's export-limiting automation set, 17 to 92 %, within 4 %, with work state 0x8200 (dispatch run) while limited. North carries the first SG capability test on an SG-RS: the readback matched, and the effect runs said "nothing measurable" and "could not tell" while the same automation moved 5008 from 23 to 26 %. The documented-device engine now reads its written controls after the watch and calls a run whose value moved inconclusive. Pages: [the recording](sources/bleughb-sg-limit-recording-2026-12-26-summary.md), [North](sources/sg5-0rs-1p-bleughb-anon-91627862515-2-summary.md), [South](sources/sg5-0rs-1p-bleughb-anon-85541281016-2-summary.md), [SG-RS](entities/device-sg-rs.md), [bleughb](entities/installation-bleughb.md), [the capability test](concepts/capability-test.md).
+Two diagnostics downloads: South's eight-day recording shows the output following every power limitation (5008) the owner's export-limiting automation set, 17 to 92 %, within 4 %, with work state 0x8200 (dispatch run) while limited. North carries the first SG capability test on an SG-RS: the readback matched, and the effect runs said "nothing measurable" and "could not tell" while the same automation moved 5008 from 23 to 26 %. The documented-device engine now reads its written controls after the watch and calls a run whose value moved inconclusive. Pages: [the recording](sources/bleughb-sg-limit-recording-2026-12-26-summary.md), [North](sources/sg5-0rs-1p-bleughb-anon-916278-2-summary.md), [South](sources/sg5-0rs-1p-bleughb-anon-855412-2-summary.md), [SG-RS](entities/device-sg-rs.md), [bleughb](entities/installation-bleughb.md), [the capability test](concepts/capability-test.md).
 
 ## [2026-12-26] ingested | gerd's InfluxDB copy finished while the host was unreachable
 
@@ -3851,7 +3851,7 @@ The iHomeManager diagnosis asks each of 502-504 on a second connection (T-244 (i
 
 ## [2026-12-26] ingested | an SH15T on PEARL-H 01011.01.30 over RS485 (#786)
 
-The oldest PEARL-H read, anonymous, through a Modbus server on the inverter's RS485 port, with two capability-test runs. 13250-13280 and 13200 drop the connection as on the old SH-RT versions: 01.30 is gated in `ABSENT_ON_FIRMWARE`, and its watched heartbeat, site import limit and global MPP scan put it in `CONFIRMED_ON_FIRMWARE`. RS485 reads as direct again; no transport answer fits it, T-270 (RS485 transport answer). Pages: [the reading](sources/sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan-summary.md), [01.30](entities/firmware-pearl-h-01011-01-30.md), [SH-T](entities/device-sh-t.md), [firmware gating](concepts/firmware-gating.md), [13080](entities/register-13080.md), [30230](entities/register-30230.md), [32998](entities/register-32998.md).
+The oldest PEARL-H read, anonymous, through a Modbus server on the inverter's RS485 port, with two capability-test runs. 13250-13280 and 13200 drop the connection as on the old SH-RT versions: 01.30 is gated in `ABSENT_ON_FIRMWARE`, and its watched heartbeat, site import limit and global MPP scan put it in `CONFIRMED_ON_FIRMWARE`. RS485 reads as direct again; no transport answer fits it, T-270 (RS485 transport answer). Pages: [the reading](sources/sh15t-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md), [01.30](entities/firmware-pearl-h-01011-01-30.md), [SH-T](entities/device-sh-t.md), [firmware gating](concepts/firmware-gating.md), [13080](entities/register-13080.md), [30230](entities/register-30230.md), [32998](entities/register-32998.md).
 
 ## [2026-12-27] code | MPPT3 kept through a night's zeros (#831)
 
@@ -3880,7 +3880,7 @@ New concept from T-093 (EMHASS for Sungrow) at the maintainer's house (EMHASS 0.
 
 ## [2026-12-27] ingested | five readings: an SH15T on P073, oliver-graf's third, the #815 iHomeManager's extended test, an SH10RT-V112 on 51.04, the #831 download
 
-Four from #786 and #815, one from #831. **P073's first capability test** (anonymous SH15T, WiNet-S2): the PV cut and the global MPP scan act and join `CONFIRMED_ON_FIRMWARE`; the EMS heartbeat did not end a charge within 66 s, the first such result, cause open (wanted list item 16). **oliver-graf's SH25T on P071 over RS485, in sunshine**: forced charge and discharge at the power asked at once, export 1253 W under a 1250 W cap (not judged, PV moved), 13088 written and 13074 following, a global MPP scan (P071 confirmed for it); items 14 and 20 narrowed. **The sixth iHomeManager's extended test** (#815): 8031 refuses while 8028 is off and stores the write once 8028 is switched on first; the cap's effect still unwatched. **JP's SH10RT-V112 on SAPPHIRE-H 01011.51.04**, a new firmware: 13200 and 13250-13280 time out, so 51.04 is gated in `ABSENT_ON_FIRMWARE`; heartbeat, site import limit, charge window and discharge windows watched and confirmed; its document's transport verdict *not determined* is the probe order behind a proxy, T-314 (Transport probe order). **The #831 download** (anonymous SH15T on P069, after dark): four trackers at 0 and no `mppt3` capability, which is what T-271 (MPPT3 kept at night) fixed; its daily import and export count, unlike jusmop's on the same firmware and dongle. Pages: [P073 reading](sources/sh15t-b000v000p073-3p-anonymous-anon-40053399714-battery-sbh200-winet-lan-summary.md), [oliver-graf's third](sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-rs485-summary.md), [the iHomeManager run](sources/ihomemanager-ihomemanager-sv930-001-00-p023-anonymous-port503-2-summary.md), [JP's reading](sources/sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan-summary.md), [the #831 download](sources/sh15t-b000v000p069-3p-anonymous-anon-82050831012-battery-sbh150-winet-lan-summary.md), [51.04](entities/firmware-sapphire-h-01011-51-04.md), [JP](entities/installation-jp.md), [P073](entities/firmware-pearl-h-b000-v000-p073.md), [P071](entities/firmware-pearl-h-b000-v000-p071.md), [P069](entities/firmware-pearl-h-b000-v000-p069.md), [iHomeManager](entities/device-ihomemanager.md), [13080](entities/register-13080.md), [30230](entities/register-30230.md), [32998](entities/register-32998.md), [31211](entities/register-31211.md), [13074](entities/register-13074.md), [firmware gating](concepts/firmware-gating.md), [zero means absent](concepts/zero-means-absent.md), [the capability test](concepts/capability-test.md).
+Four from #786 and #815, one from #831. **P073's first capability test** (anonymous SH15T, WiNet-S2): the PV cut and the global MPP scan act and join `CONFIRMED_ON_FIRMWARE`; the EMS heartbeat did not end a charge within 66 s, the first such result, cause open (wanted list item 16). **oliver-graf's SH25T on P071 over RS485, in sunshine**: forced charge and discharge at the power asked at once, export 1253 W under a 1250 W cap (not judged, PV moved), 13088 written and 13074 following, a global MPP scan (P071 confirmed for it); items 14 and 20 narrowed. **The sixth iHomeManager's extended test** (#815): 8031 refuses while 8028 is off and stores the write once 8028 is switched on first; the cap's effect still unwatched. **JP's SH10RT-V112 on SAPPHIRE-H 01011.51.04**, a new firmware: 13200 and 13250-13280 time out, so 51.04 is gated in `ABSENT_ON_FIRMWARE`; heartbeat, site import limit, charge window and discharge windows watched and confirmed; its document's transport verdict *not determined* is the probe order behind a proxy, T-314 (Transport probe order). **The #831 download** (anonymous SH15T on P069, after dark): four trackers at 0 and no `mppt3` capability, which is what T-271 (MPPT3 kept at night) fixed; its daily import and export count, unlike jusmop's on the same firmware and dongle. Pages: [P073 reading](sources/sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan-summary.md), [oliver-graf's third](sources/sh25t-b000v000p071-3p-oliver-graf-anon-112917-battery-sbh400-meter-rs485-summary.md), [the iHomeManager run](sources/ihomemanager-ihomemanager-sv930-001-00-p023-anonymous-port503-2-summary.md), [JP's reading](sources/sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-summary.md), [the #831 download](sources/sh15t-b000v000p069-3p-anonymous-anon-820508-battery-sbh150-winet-lan-summary.md), [51.04](entities/firmware-sapphire-h-01011-51-04.md), [JP](entities/installation-jp.md), [P073](entities/firmware-pearl-h-b000-v000-p073.md), [P071](entities/firmware-pearl-h-b000-v000-p071.md), [P069](entities/firmware-pearl-h-b000-v000-p069.md), [iHomeManager](entities/device-ihomemanager.md), [13080](entities/register-13080.md), [30230](entities/register-30230.md), [32998](entities/register-32998.md), [31211](entities/register-31211.md), [13074](entities/register-13074.md), [firmware gating](concepts/firmware-gating.md), [zero means absent](concepts/zero-means-absent.md), [the capability test](concepts/capability-test.md).
 
 ## [2026-12-27] page | emhass-plans-the-integration-applies: the count-down is the car's, in wallbox.yaml
 
@@ -3997,3 +3997,11 @@ T-279 (Device package duplication): `energybridge.async_probe` read a dongle's 0
 ## [2026-12-28] ingested | four readings from #786: the first K (an SH5K-30), an SH25T behind a wired WiNet-S2, jusmop's second, an SH15T on PEARL-H 01011.01.31
 
 **ScotchlineHome's SH5K-30 over its own LAN port, read-only, the first reading of the K family** (`device-sh-k`): version 1 is `LCD_SH5K-30_V01_V01_U`; 5720 for 27, 13200, 13250, 13265 and 13280 time out three rounds of three, and every fast input field is empty in the reading and in 1030 recorded polls while the dump holds the trackers and the phase, so the integration grants no battery and shows no forced-charge controls there; 0xFFFF decodes as 655350 W at 33047 and 33048. Read from the document, not reproduced: T-321 (K family silent block). **Adam Grieger's SH25T on P071 through a wired WiNet-S2, two SBR192 and an EnergyBridge EB80T**: the PV cut (13878 W to 53 W and back) and the global MPP scan (445 V to 306 V) act, both already confirmed on P071; forced discharge could not tell, 13074 was not written (its scale undetermined at 15000 W), 33209 refuses 0x04. The file is committed under the name the document derives (`battery-sungrow`), not the uploaded `battery-sbr192`. **jusmop's second reading of the SH15T on P069, on 1.0.9**: its outcome 4 is a forced discharge of 1250 W commanded and 10 W measured at 100 % state of charge, judged *off by a decade*; a battery that did not move settles nothing, which `capability_test/effects_bracket.py` already asks for on main (`EFFECT_FLOOR_W`), unreleased. 13088 written at 99 % with 13074 following from 15000 to 14850 W; the daily import and export counters still stand at 0. **brucesm's SH15T on PEARL-H 01011.01.31, a new firmware, from a Home Assistant diagnostics download** (posted by StepsInTime, 37 kept runs, SBH400, WiNet-S over WiFi): the EMS heartbeat ended a charge 42 to 44 s after the last write and the global MPP scan moved tracker 1 from 327 V to 780 V, so 01.31 joins `CONFIRMED_ON_FIRMWARE` for both (`capabilities.py`); the site import limit could not tell three times and is not added; 13250 is refused, so the document names its firmware by 2582 alone, and `scripts/generate/firmware_readings.py` now takes version 1 from the reading where there is no dump (which also places swo14's seven dumpless SH10RT-20 readings in the firmware table). Wanted list: items 1 and 16 reworded.
+
+## [2026-12-28] concept | a sum over members has no statistics
+
+The Site's lifetime totals lose their state class: the sum steps by a whole counter when an inverter joins, leaves or is swapped, which Home Assistant's statistics book as energy, and a moved `last_reset` books the whole value (1900 kWh plus a named 1 MWh sensor gave a row with sum 2900, measured in a throwaway test). New page `concepts/a-sum-over-members-has-no-statistics`.
+
+## [2026-12-28] convention | a stand-in has six digits
+
+Every stand-in in the tree is cut to its first six digits, file names and wiki page names included (150 stand-ins, none sharing its six digits; 340 files renamed), and both producers make six (`document_privacy.STAND_IN_DIGITS`, the wallbox's block stand-ins with it). As long as its serial, a stand-in left one or two candidates to anyone hashing every serial. The raw sources in `device-diagnosis/results/` and `.wiki/raw/` were changed for this once, by the maintainer's decision. Git history and the files posted in issues keep the long form. Page: `concepts/serial-anonymization`.

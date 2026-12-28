@@ -244,7 +244,7 @@ COUNTER_CONTAINMENTS: tuple[tuple[str, str, str], ...] = (
 #: fraction of the whole.
 #:
 #: Measured over the diagnosis corpus, not chosen. Four machines cross the
-#: line honestly and all of them by a little: anonymous-33472554127 by 0.03 %,
+#: line honestly and all of them by a little: anonymous-334725 by 0.03 %,
 #: sisu70 by 0.70 %, icefest by 2.06 %, and biergitkraft by 4.17 % of a
 #: counter that has barely started. The two SH-RS on
 #: SUNSTONE-H_B000.V002.P067 whose high word is a wrap short are out by
@@ -333,7 +333,7 @@ def _clock_said(clock: datetime | None, at: datetime) -> tuple[datetime, str]:
     inverter's time **at this poll** (`DailyResets`), not its last reading:
     a reading 600 s old printed beside Home Assistant's time read as an
     eleven-minute offset at Omar's SH10T that was only the clock block's poll
-    (`.wiki/wiki/sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-summary.md`).
+    (`.wiki/wiki/sources/sh10t-b001v001p041-3p-omar-anon-609050-battery-sbh100-winet-lan-summary.md`).
     """
     if clock is None:
         return at, f"{at:%H:%M} by Home Assistant's clock, the inverter's unread"

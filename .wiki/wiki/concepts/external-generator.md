@@ -22,7 +22,7 @@ a probed fact.
 A master/slave cluster's slave is a generator its master's figures leave out
 in the same way, measured at [swo14](../entities/installation-swo14.md): the
 host's load read -1650 W while the slave made 2450 W
-([the reading](../sources/sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-3-summary.md)).
+([the reading](../sources/sh10rt-20-3p-swo14-anon-005410-battery-thirdparty-meter-direct-lan-3-summary.md)).
 The slave has no meter, so its own load says nothing of the house either.
 
 `custom_components/sungrow_modbus/site.py` adds the cluster up once the owner

@@ -17,12 +17,12 @@ It is the likely cause of swo14's outcome 5, on another firmware. At [swo14](../
 [01011.95.03](../entities/firmware-sapphire-h-01011-95-03.md), the slave's capability test found 13050 at 2
 where its snapshot held 0, wrote 0 five times and read 2 each time, and ended in outcome 5. It had not
 written 13050 itself. The host's test was running at the same time, and 13050 read 0 on both inverters
-minutes later ([the slave](../sources/sh10rt-20-3p-swo14-anon-25617150722-battery-none-direct-lan-2-summary.md), [the host](../sources/sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-4-summary.md)).
+minutes later ([the slave](../sources/sh10rt-20-3p-swo14-anon-256171-battery-none-direct-lan-2-summary.md), [the host](../sources/sh10rt-20-3p-swo14-anon-005410-battery-thirdparty-meter-direct-lan-4-summary.md)).
 
 - **For it**: the overlap, and that the slave held 2 against five writes and gave it up by itself.
 - **Not excluded**: evcc or the YAML package writing 13050 while the car charged; a proxy handing the
   host's answer to the slave's port.
 - **Against a plain always-mirror**: the slave's first run, the host's running beside it, restored cleanly
-  ([first run](../sources/sh10rt-20-3p-swo14-anon-25617150722-battery-none-direct-lan-summary.md)); which check the host was in is not known.
+  ([first run](../sources/sh10rt-20-3p-swo14-anon-256171-battery-none-direct-lan-summary.md)); which check the host was in is not known.
 
 Still untried: 0 written to the slave while the master holds 2, and the same on 01011.95.03. Test one inverter of a cluster at a time.

@@ -59,7 +59,7 @@ anywhere, unlike a [wallbox](device-wallbox.md)'s own 516
 ([the comparison](../sources/bar12-tls-516-inverter-2026-12-18-summary.md)); a whole diagnosis inside TLS
 ran at bar12 and at [gerd](installation-gerd.md) (P022), the battery at unit 2 and the wallbox at unit 3 included, and
 [register 13017](register-13017.md) was written and restored there, the cable confirming it
-([bar12](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-3-summary.md), [gerd](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-4-summary.md)). It
+([bar12](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-winet-wlan-3-summary.md), [gerd](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-wallbox-winet-wlan-4-summary.md)). It
 exhausts under rapid reconnects the same way, and shares 502's limit of three connections at once
 ([the count](../sources/bar12-winet-connections-2026-12-19-summary.md)). The full capability test, its restart included, ran inside it
 ([the run](../sources/bar12-tls-516-capability-test-2026-12-19-summary.md)). The certificate is
@@ -79,7 +79,7 @@ certificate of their own, which is one more reason not to verify it.
 `sungrow_diagnosis.py` asks 516 for a wallbox at unit 248 and a Logger at unit 247, then reads the inverter there where 502
 found none, or with `--port 516` (`probe_link.link_params`). **A WiNet-S2 can come with 502 off and only
 516 on**: s-hamann's SH20T did, and the owner switched 502 on to run the diagnosis
-([the diagnosis](../sources/sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan-summary.md)).
+([the diagnosis](../sources/sh20t-b000v000p071-3p-anonymous-anon-313924-battery-sbh100-winet-lan-summary.md)).
 The integration reads an inverter there inside TLS where no wallbox and no plain port answered (`custom_components/sungrow_modbus/config_flow_search.py`,
 `links.link_params`); that path has not run at a house yet.
 
@@ -105,13 +105,13 @@ behind it with its serial**: the inverter (unit, device type code 4999, model), 
 ([the reading](../sources/gerd-mdns-2026-11-11-summary.md)). Anyone on the LAN can read them.
 A multicast browse on a LAN heard the same layout at [peter-sm](installation-peter-sm.md), on
 `WINET-SV200.001.00.P045`, from Home Assistant's own zeroconf
-([twentieth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-18-summary.md));
+([twentieth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-18-summary.md));
 other firmware and what `ethinfo` says are
 [open](../queries/does-a-winet-s-advertise-over-mdns.md).
 
 Its web page is **HTTPS on port 443** under a self-signed Sungrow certificate; port 80, which
 its own mDNS record names, refuses ([gerd](../sources/gerd-mdns-2026-11-11-summary.md); 443
-also answers at [bar12](../sources/sh10rt-20-b001v000p020-3p-bar12-anon-81257679535-battery-sbr096-winet-lan-summary.md)).
+also answers at [bar12](../sources/sh10rt-20-b001v000p020-3p-bar12-anon-812576-battery-sbr096-winet-lan-summary.md)).
 The device page's *Visit* link opens `https://` and the entry's host
 (`custom_components/sungrow_modbus/route.py`).
 
@@ -121,14 +121,14 @@ V1.1.16's inputs from 6196 hold PV, direct-consumption and export history:
 daily, monthly and yearly yields. Inputs 6196-6198 answer on every cable reading in the corpus, on P020, P022, P023
 and firmware the document did not report, and are refused on every dongle
 reading, SH-RT, SH-T and SH-RS alike, for example
-[gerd on the cable](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan-summary.md)
-against [gerd through the dongle](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-summary.md).
+[gerd on the cable](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-summary.md)
+against [gerd through the dongle](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-wallbox-winet-wlan-summary.md).
 V1.1.16 says the same of the whole block, registers 6100-6826: "WiNet-S/S2
 and Logger is not supported", "Applicable types: SH5.0-10.0RT". That is why
 the YAML package dropped its monthly and yearly sensors: most of its users
 read through a dongle. From 0.1.0a23 the diagnosis's dump reads the whole block
 (`src/sungrow_modbus/dump.py`). Over the cable at
-[peter-sm](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-3-summary.md)
+[peter-sm](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-3-summary.md)
 every address of it answered, and the monthly PV generation (6227-6238), direct consumption
 (6417-6428) and export (6596-6607) hold values up to October and 0 for the months to come.
 
@@ -143,7 +143,7 @@ registers hold the current calendar year only and are cleared at the new year. O
 Through [ra1k-0](installation-ra1k-0.md)'s WiNet-S on P071 the monthly PV generation (6227) and
 export (6596) blocks are refused, but the monthly direct consumption (6417) answers, **all 0**,
 beside a daily direct consumption of 118.1 kWh: a dongle's zero, not the inverter's history
-([the reading](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-3-summary.md)).
+([the reading](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-941258-battery-sbh400-winet-wlan-3-summary.md)).
 
 The integration reads the block over the cable, a sensor for each month and for each year that holds something
 ([energy history](../concepts/energy-history.md)), gated on `Capability.ENERGY_HISTORY` (`src/sungrow_modbus/hybrid_inverter/capabilities.py`).

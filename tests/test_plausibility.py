@@ -626,8 +626,8 @@ def test_the_check_finds_exactly_the_two_machines_that_read_plausibly() -> None:
         if verdict not in (MATCH, None)
     }
     assert sorted(found) == [
-        "sh10rs-b000v002p067-1p-bigz2012-anon-10002952285-battery-sungrow-winet-lan.json",
-        "sh10rs-b000v002p067-1p-brendan-anon-01362170354-battery-sungrow-winet-lan.json",
+        "sh10rs-b000v002p067-1p-bigz2012-anon-100029-battery-sungrow-winet-lan.json",
+        "sh10rs-b000v002p067-1p-brendan-anon-013621-battery-sungrow-winet-lan.json",
     ], found
 
 

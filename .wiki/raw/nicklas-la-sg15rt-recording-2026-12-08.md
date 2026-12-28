@@ -6,7 +6,7 @@ From the recordings in two Home Assistant diagnostics downloads posted to issue 
 and on 2026-12-09 at 07:45 UTC, integration 0.1.68
 ([comment](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786#issuecomment-7544137409)).
 The diagnosis sections are committed as
-`device-diagnosis/results/string_inverter/sg15rt-3p-nicklas-la-anon-40465845536-4.json` and `-5.json`;
+`device-diagnosis/results/string_inverter/sg15rt-3p-nicklas-la-anon-404658-4.json` and `-5.json`;
 the recordings are not committed, and these figures were taken from them at ingest.
 
 Both recordings (schema 1, `string_inverter`): a sample every 60 s, a register dump every 900 s. The first runs

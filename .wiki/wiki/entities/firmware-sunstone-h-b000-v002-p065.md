@@ -20,4 +20,4 @@ created: '2026-11-01'
 
 ## Diagnoses
 
-- [SH10RS, B000.V002.P065, Jam3s97, a WiNet-S on Ethernet, with a capability test](../sources/sh10rs-b000v002p065-1p-jam3s97-anon-35122522532-battery-sbh300-winet-lan-summary.md)
+- [SH10RS, B000.V002.P065, Jam3s97, a WiNet-S on Ethernet, with a capability test](../sources/sh10rs-b000v002p065-1p-jam3s97-anon-351225-battery-sbh300-winet-lan-summary.md)

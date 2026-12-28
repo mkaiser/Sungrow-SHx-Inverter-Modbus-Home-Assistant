@@ -25,6 +25,6 @@ no PV, a third-party battery at 28 %.
 
 The second run on hardware, after [gerd](../entities/installation-gerd.md)'s cable run
 (3799, 0, 3800 W on P022, in the
-[third reading](sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan-3-summary.md)),
+[third reading](sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-3-summary.md)),
 and the first on P020, on a third-party battery and at night. See
 [the capability test](../concepts/capability-test.md).

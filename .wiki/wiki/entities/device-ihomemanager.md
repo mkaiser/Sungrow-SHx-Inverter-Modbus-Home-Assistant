@@ -106,14 +106,14 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   that, in part**, and a user's report agrees that something is passed on (Jellyneck, on Discord,
   2026-12-10, no document: an iHomeManager typed by its address and port 504 was added as an
   inverter and a battery): an SH15T "connected with IHomemanager", read in 0.1.0a43, anonymous
-  ([the diagnosis](../sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md)). Units 1 and 2 answered through it, but the inverter's identity did not
+  ([the diagnosis](../sources/unknown-1p-anonymous-anon-223557-battery-sbh150-direct-lan-summary.md)). Units 1 and 2 answered through it, but the inverter's identity did not
   (5000 0xFFFF, no firmware block), and at night its live values read 0 or 0xFFFF, phase voltages
   included; the nominal power (150, 15 kW), the battery capacity (1520) and the SBH150's cells
   at unit 2 were right. One alpha reading at night, through a proxy, so it narrows the claim
   rather than settles it: something answers for the inverter behind it, and what it answers is
   not a reading to trust.
 - **It announces itself over mDNS**: `iHomeManager-WebServer`, `_http._tcp`, port 502, `board=SUNGROW;8;iHomeManager;<serial>;`, at
-  [Omar](installation-omar.md)'s, at [kev-wegn](installation-kev-wegn.md)'s ([the SG's diagnosis](../sources/sg15rt-p2-3p-kev-wegn-anon-53567807193-summary.md))
+  [Omar](installation-omar.md)'s, at [kev-wegn](installation-kev-wegn.md)'s ([the SG's diagnosis](../sources/sg15rt-p2-3p-kev-wegn-anon-535678-summary.md))
   and at [Maximo101](../sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md)'s, where a second record, `PowerCore-instance` on port 80, carries the same serial. Home
   Assistant offers it from the first record and adds it at the first of ports 502 to 505 where unit 247 answers, or says where to open one
   (`_async_add_announced_ihomemanager` in `custom_components/sungrow_modbus/config_flow.py`); the second record is left alone.

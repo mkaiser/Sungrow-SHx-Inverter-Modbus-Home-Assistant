@@ -111,7 +111,7 @@ inverter. Measured at [gerd](installation-gerd.md) on 2026-11-14
   block's factory state, not a report of a wallbox, and `Capability.EV_CHARGER`
   (`src/sungrow_modbus/hybrid_inverter/capabilities.py`), which grants itself on a named code,
   is granted where there is nothing to charge. The one reading that differs is the house with
-  the [AC011E-01](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-14076202309-battery-unknown-winet-summary.md):
+  the [AC011E-01](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-140762-battery-unknown-winet-summary.md):
   163 (*user defined*) at 10.0 A. **What does tell**: [33539](register-33539.md) other than 85 (161 at gerd's, 85 on every other
   SH-RT and SH-RS that dumps it), a wallbox answering at unit 3 through the WiNet-S (only while 33539 is 161 at gerd's),
   the app showing EV charger settings under the inverter, and 21203 moving with nothing writing
@@ -224,7 +224,7 @@ so the defaults sit on that edge and a shorter fast tier would cross it.
 
 **An owner may type the address instead**, in *Add integration* or the entry's *Reconfigure*; the serial is checked
 there. **A wallbox on LAN and WLAN may announce both addresses**, as two mDNS records whose `info` ends in `;1;` and `;2;`
-([Omar](installation-omar.md)'s, [the reading](../sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md)). An announcement is only remembered: the entry
+([Omar](installation-omar.md)'s, [the reading](../sources/ac22e01-omar-anon-811635-wallbox-tls-2-summary.md)). An announcement is only remembered: the entry
 moves to the other address when its own stays silent for three polls or a setup fails, and back the same way, so a wallbox that got
 a new address is still followed. One whose address was typed never moves (`CONF_HOST_TYPED`,
 `custom_components/sungrow_modbus/wallbox_address.py`, `tests/test_wallbox_two_addresses.py`). A setup that cannot read the serial says what the link did, after one retry, and
@@ -258,9 +258,9 @@ The register map, with how strongly each row is held:
 ## Measured
 
 One AC22E-01 at [gerd](installation-gerd.md): through the dongle in the
-[WiNet-S diagnosis](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-summary.md),
+[WiNet-S diagnosis](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-wallbox-winet-wlan-summary.md),
 and at its own address in the
-[wallbox document](../sources/ac22e01-gerd-anon-41346964423-wallbox-tls-summary.md).
+[wallbox document](../sources/ac22e01-gerd-anon-413469-wallbox-tls-summary.md).
 Read directly again on 2026-10-29: holding 21250-21259 is a constant
 20-digit ASCII number, shaped like an identifier, and is masked like the serial;
 input 21267 ticks about once per 5 s whatever a client reads or writes,
@@ -271,11 +271,11 @@ session energy in Wh; see
 [the portal cross-check](../sources/gerd-wallbox-isolarcloud-2026-10-30-summary.md).
 After a 7854 Wh session that ended at 11:33 on 2026-11-01, input 21310 still held the session's
 energy, input 21313 read 0 and the start mode 3
-([the dongle reading](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-2-summary.md)).
+([the dongle reading](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-wallbox-winet-wlan-2-summary.md)).
 During a session on 2026-11-03, read over TLS and through the dongle, input 21313 read **527**
 in both, the start mode 3, and **input 21320 held the time of the reading** rather than an end
-([TLS](../sources/ac22e01-gerd-anon-41346964423-wallbox-tls-2-summary.md),
-[dongle](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-3-summary.md)). Over the whole session
+([TLS](../sources/ac22e01-gerd-anon-413469-wallbox-tls-2-summary.md),
+[dongle](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-wallbox-winet-wlan-3-summary.md)). Over the whole session
 ([the log](../sources/gerd-wallbox-charging-session-2026-11-03-summary.md))
 21313 fell to 0 when the charging ended, 94 s after the power did, as the
 status went 3, 5 (suspended by the vehicle), 6 (completed). Whether 21308/21310
@@ -290,17 +290,17 @@ standalone wallbox entry in Home Assistant on 2026-11-10, answered the same 279 
 TLS. With a session completed that morning, **21320 held the session's end**, 07:30:00 on the
 wallbox's clock, 3574 s after its start, hours before the reading; 21313 read 0, the start mode 3,
 and the phase voltages 0 with no charge
-([the diagnosis](../sources/ac22e01-anonymous-anon-12522147000-wallbox-tls-summary.md)).
+([the diagnosis](../sources/ac22e01-anonymous-anon-125221-wallbox-tls-summary.md)).
 
 A third AC22E-01 on `LE-01.1E1.001.901.25`, at [Omar](installation-omar.md), read over TLS on 2026-11-29 with a
 day of plausibility: control pilot against status matched in 553 events, 21313 read 0 throughout with status 1. It
 is cabled to the LAN but answers only over WLAN, by the owner's account, and nothing couples it to the SH10T beside
-it, whose [33539](register-33539.md) reads 0xFFFF ([the diagnosis](../sources/ac22e01-omar-anon-81163592049-wallbox-tls-summary.md)).
+it, whose [33539](register-33539.md) reads 0xFFFF ([the diagnosis](../sources/ac22e01-omar-anon-811635-wallbox-tls-summary.md)).
 Three weeks later all five checks of the wallbox alone matched, and 21313 stood at 262-264 while the vehicle had suspended the session
-([the second reading](../sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md)).
+([the second reading](../sources/ac22e01-omar-anon-811635-wallbox-tls-2-summary.md)).
 
 **The short code at input 21211-21214 is not the unit's; the twenty digits at holding 21250-21259 may be.** Omar's and
-[gerd's](../sources/ac22e01-gerd-anon-41346964423-wallbox-tls-3-summary.md), on one firmware, share the first stand-in and differ in
+[gerd's](../sources/ac22e01-gerd-anon-413469-wallbox-tls-3-summary.md), on one firmware, share the first stand-in and differ in
 the second. Two units, so both blocks stay masked.
 
 The [capability test's dry run](../sources/gerd-wallbox-dry-run-2026-11-06-summary.md) on
@@ -312,7 +312,7 @@ per count before any write ([the session](../sources/gerd-wallbox-inverter-contr
 The map that reads 21203 as 0.01 A is AC011E-based, so the disagreement stood until an
 **AC011E-01** was read: one at unit 4 behind a WiNet-S, idle, reads 6.0 A at 0.1 A per count --
 the minimum a wallbox offers, where 0.01 A would make it 0.6 A
-([the diagnosis](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-14076202309-battery-unknown-winet-summary.md)).
+([the diagnosis](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-140762-battery-unknown-winet-summary.md)).
 
 ## The first AC011E-01
 

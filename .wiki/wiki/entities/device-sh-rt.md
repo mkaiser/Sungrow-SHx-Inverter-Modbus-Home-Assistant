@@ -8,7 +8,7 @@ created: '2026-10-29'
 # SH-RT hybrid inverters
 
 Sungrow's three-phase residential hybrids: SH10RT, SH10RT-20, SH10RT-V112,
-SH8.0RT-V112 (`0x0E0E`; on P023 at [tristangrichard](installation-tristangrichard.md)), SH6.0RT-V112 (`0x0E0D`), SH5.0RT-V112 (`0x0E0C`, [one house](installation-mahagon.md)) and SH6.0RT-20 (`0x0E11`, two houses: [one on P023](../sources/sh60rt-20-b001v000p023-3p-anonymous-anon-43053121526-battery-sbr064-meter-direct-lan-summary.md), [read again](../sources/sh60rt-20-b001v000p023-3p-anonymous-anon-43053121526-battery-sbr064-meter-direct-lan-2-summary.md), [the other on P022](../sources/sh60rt-20-b001v000p022-3p-anonymous-anon-45132049665-battery-sbr128-meter-direct-lan-summary.md)) in this corpus. The firmware family is `SAPPHIRE-H`. Most of what
+SH8.0RT-V112 (`0x0E0E`; on P023 at [tristangrichard](installation-tristangrichard.md)), SH6.0RT-V112 (`0x0E0D`), SH5.0RT-V112 (`0x0E0C`, [one house](installation-mahagon.md)) and SH6.0RT-20 (`0x0E11`, two houses: [one on P023](../sources/sh60rt-20-b001v000p023-3p-anonymous-anon-430531-battery-sbr064-meter-direct-lan-summary.md), [read again](../sources/sh60rt-20-b001v000p023-3p-anonymous-anon-430531-battery-sbr064-meter-direct-lan-2-summary.md), [the other on P022](../sources/sh60rt-20-b001v000p022-3p-anonymous-anon-451320-battery-sbr128-meter-direct-lan-summary.md)) in this corpus. The firmware family is `SAPPHIRE-H`. Most of what
 the integration knows was measured on these.
 
 ## What is established
@@ -42,7 +42,7 @@ the integration knows was measured on these.
 - **The site import limit, [register 32998](register-32998.md), reads 2000 (20.00 kW)** on every
   SH-RT diagnosed but three: [peter-sm](installation-peter-sm.md), whose owner sets it, and, at 1000 (10.00 kW),
   [ulfben](installation-ulfben.md)'s master and
-  [an anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md);
+  [an anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-725337-battery-unknown-meter-direct-lan-summary.md);
   who set those is not on record. On P020 it holds during a forced charge
   ([the run](../sources/mkaiser-import-limit-2026-11-07-summary.md)); at [fwitten](installation-fwitten.md)'s cluster on P023 it
   does not, on either unit ([the run](../sources/fwitten-import-limit-cluster-2026-11-24-summary.md)), and on one SH10RT-V112 it does not, by its owner's report;
@@ -68,7 +68,7 @@ The ones with a capability test:
 [mkaiser](installation-mkaiser.md), [gerd](installation-gerd.md),
 [bar12](installation-bar12.md), [fwitten](installation-fwitten.md),
 [peter-sm](installation-peter-sm.md), [firetribe](installation-firetribe.md), whose SH6.0RT-V112 obeyed the
-forced charge (1248 W for 1250 W) and discharge over eight runs ([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)), and an [anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md) (outcome 0: forced discharge 1246 W, watched 1250 W export cap 2502.5 → 1243.5 W, discharge windows obeyed, 13052 refused 10100 W). Read only:
+forced charge (1248 W for 1250 W) and discharge over eight runs ([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-3-summary.md)), and an [anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-725337-battery-unknown-meter-direct-lan-summary.md) (outcome 0: forced discharge 1246 W, watched 1250 W export cap 2502.5 → 1243.5 W, discharge windows obeyed, 13052 refused 10100 W). Read only:
 [mahagon](installation-mahagon.md), [robbensonmio](installation-robbensonmio.md),
 [Oliver Schlecht](installation-oliver-schlecht.md) (an SH8.0RT, `0x0E02`, on [95.01](firmware-sapphire-h-01011-95-01.md)),
 [TheSimpleZ](installation-thesimplez.md) (an SH10RT-V112 on [71.21](firmware-sapphire-h-01011-71-21.md)),

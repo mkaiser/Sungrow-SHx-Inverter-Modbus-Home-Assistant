@@ -60,5 +60,5 @@ Find out where the daily import and export counters (13036, 13045) stand at 0 wh
 
 2026-12-24 15:51 CET. 1.0.6 is out: PyPI and the GitHub release, pin-check green. Reply drafts in tmp/replies.md, not posted.
 
-2026-12-27 23:15 CET (T-061 (Ingest new diagnoses) run): a second SH15T on P069 behind a WiNet-S P032 (the #831 download, wiki source `sh15t-b000v000p069-3p-anonymous-anon-82050831012-battery-sbh150-winet-lan-summary`) reads 13036 = 38.6 kWh and 13045 = 0.1 kWh at 18:22 UTC: the daily counters count there, on the firmware and dongle version where jusmop's stood at 0. So neither P069 nor WiNet-S P032 alone is the cause. Uncommitted: this note.
+2026-12-27 23:15 CET (T-061 (Ingest new diagnoses) run): a second SH15T on P069 behind a WiNet-S P032 (the #831 download, wiki source `sh15t-b000v000p069-3p-anonymous-anon-820508-battery-sbh150-winet-lan-summary`) reads 13036 = 38.6 kWh and 13045 = 0.1 kWh at 18:22 UTC: the daily counters count there, on the firmware and dongle version where jusmop's stood at 0. So neither P069 nor WiNet-S P032 alone is the cause. Uncommitted: this note.
 <!-- SECTION:NOTES:END -->

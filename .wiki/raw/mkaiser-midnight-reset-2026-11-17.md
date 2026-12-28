@@ -1,7 +1,7 @@
 # The maintainer's SH10RT: the midnight-reset check fails on a clock, not on the inverter, 2026-11-17
 
 Read at 14:40 UTC on 2026-11-17 out of the development instance's plausibility store, written by
-*Extended test (auto repeat)* at `anon-37323352958` (SAPPHIRE-H_B001.V000.P020), over the
+*Extended test (auto repeat)* at `anon-373233` (SAPPHIRE-H_B001.V000.P020), over the
 inverter's own LAN port. The run that produced it is not a run at all: the readings checks observe
 between runs, and this one answered overnight.
 

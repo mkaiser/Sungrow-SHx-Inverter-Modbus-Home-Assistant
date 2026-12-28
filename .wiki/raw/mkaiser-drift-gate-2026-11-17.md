@@ -1,6 +1,6 @@
 # The maintainer's SH10RT: what a lived-in house costs the capability test, 2026-11-17
 
-From runs 3 and 4 of *Extended test (auto repeat)* at `anon-37323352958`
+From runs 3 and 4 of *Extended test (auto repeat)* at `anon-373233`
 (SAPPHIRE-H_B001.V000.P020), over the inverter's own LAN port, on a dull November day with the
 battery between 12 % and 25 %.
 

@@ -1,7 +1,7 @@
 # The maintainer's SH10RT: the forced startup mode (13017) on P020, 2026-11-16
 
 The capability test engine's own forced startup mode (`forced_startup`), run from Home Assistant
-on the maintainer's SH10RT (`anon-37323352958`, SAPPHIRE-H_B001.V000.P020, third-party battery),
+on the maintainer's SH10RT (`anon-373233`, SAPPHIRE-H_B001.V000.P020, third-party battery),
 over its own LAN port, unit 1, after 23:00 local time, in the dark. The engine's mode had never
 run on an inverter before this; earlier starts were watched by one-off scripts. The owner gave
 leave for the run.

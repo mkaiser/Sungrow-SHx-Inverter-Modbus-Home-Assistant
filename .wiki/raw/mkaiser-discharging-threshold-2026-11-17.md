@@ -1,6 +1,6 @@
 # The maintainer's SH10RT: the discharging start threshold, settled, 2026-11-17
 
-The companion to the charging start threshold, settled an hour later at `anon-37323352958`
+The companion to the charging start threshold, settled an hour later at `anon-373233`
 (SAPPHIRE-H_B001.V000.P020), in a run auto repeat started by itself at 12:05 local. The battery
 was at 11 %, discharging a couple of hundred watts into the house under a thin sky.
 

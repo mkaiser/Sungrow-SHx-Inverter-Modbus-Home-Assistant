@@ -37,7 +37,7 @@ BYD 12.8 kWh battery and an SG15RT-P2 (the owner's comment).
   08:24 on, when the SG15RT-P2 had woken (10 + 15 kW).
 - **The masked texts are the managed inverters' serials, one slot each**: 8645 (six registers) holds the
   SH10RT-20's and 8658 the SG15RT-P2's, by their stand-ins (`masked_text`), which are the ones the dongles
-  announce for the same inverters over mDNS in the [SG's diagnosis](sg15rt-p2-3p-kev-wegn-anon-53567807193-summary.md).
+  announce for the same inverters over mDNS in the [SG's diagnosis](sg15rt-p2-3p-kev-wegn-anon-535678-summary.md).
 - **8031 refuses writes while 8028 is off**: the readback's write of 1000 (100.0 %) was refused with 0x04 on all
   six runs, and so was the restore's write of its own 0, which then read back unchanged (restored, nothing
   changed). Direct on the iHomeManager's own port, so the refusal is the device's answer. Whether 8031 takes a

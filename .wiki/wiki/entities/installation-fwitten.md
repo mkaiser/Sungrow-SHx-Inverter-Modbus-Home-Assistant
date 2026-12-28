@@ -8,8 +8,8 @@ created: '2026-10-29'
 # Installation fwitten
 
 Two [SH10RT-V112](device-sh-rt.md) in a **master/slave cluster**, each reachable at its own LAN
-port and through its own [WiNet-S](device-winet-s.md). The master (`anon-86493117545`) has an
-[SBR096](device-sbr-battery.md) and the meter. The slave (`anon-33442450531`) has no battery and
+port and through its own [WiNet-S](device-winet-s.md). The master (`anon-864931`) has an
+[SBR096](device-sbr-battery.md) and the meter. The slave (`anon-334424`) has no battery and
 answers on **unit 2** at its own port; see [identify by what answers](../concepts/identify-by-what-answers.md).
 
 Read on [01011.95.03](firmware-sapphire-h-01011-95-03.md) and again on
@@ -35,12 +35,12 @@ On P023 the **slave's 13050 follows the master's** within a sample, and [registe
 
 ## Diagnoses
 
-- [SH10RT-V112, pre-B001 firmware, fwitten slave, the inverter's own LAN port](../sources/sh10rt-v112-3p-fwitten-anon-33442450531-battery-none-direct-lan-summary.md)
-- [SH10RT-V112, pre-B001 firmware, fwitten slave, a WiNet-S (medium not reported)](../sources/sh10rt-v112-3p-fwitten-anon-33442450531-battery-none-winet-summary.md)
-- [SH10RT-V112, pre-B001 firmware, fwitten master, the inverter's own LAN port](../sources/sh10rt-v112-3p-fwitten-anon-86493117545-battery-sbr096-meter-direct-lan-summary.md)
-- [SH10RT-V112, pre-B001 firmware, fwitten master, a WiNet-S (medium not reported)](../sources/sh10rt-v112-3p-fwitten-anon-86493117545-battery-sbr096-winet-summary.md)
-- [SH10RT-V112, B001.V000.P023, fwitten slave, the inverter's own LAN port](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-33442450531-battery-none-direct-lan-summary.md)
-- [SH10RT-V112, B001.V000.P023, fwitten slave, a WiNet-S (medium not reported)](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-33442450531-battery-none-winet-summary.md)
-- [SH10RT-V112, B001.V000.P023, fwitten master, the inverter's own LAN port](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-86493117545-battery-sbr096-meter-direct-lan-summary.md)
-- [SH10RT-V112, B001.V000.P023, fwitten master, the inverter's own LAN port, second reading](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-86493117545-battery-sbr096-meter-direct-lan-2-summary.md)
-- [SH10RT-V112, B001.V000.P023, fwitten master, a WiNet-S (medium not reported)](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-86493117545-battery-sbr096-winet-summary.md)
+- [SH10RT-V112, pre-B001 firmware, fwitten slave, the inverter's own LAN port](../sources/sh10rt-v112-3p-fwitten-anon-334424-battery-none-direct-lan-summary.md)
+- [SH10RT-V112, pre-B001 firmware, fwitten slave, a WiNet-S (medium not reported)](../sources/sh10rt-v112-3p-fwitten-anon-334424-battery-none-winet-summary.md)
+- [SH10RT-V112, pre-B001 firmware, fwitten master, the inverter's own LAN port](../sources/sh10rt-v112-3p-fwitten-anon-864931-battery-sbr096-meter-direct-lan-summary.md)
+- [SH10RT-V112, pre-B001 firmware, fwitten master, a WiNet-S (medium not reported)](../sources/sh10rt-v112-3p-fwitten-anon-864931-battery-sbr096-winet-summary.md)
+- [SH10RT-V112, B001.V000.P023, fwitten slave, the inverter's own LAN port](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-334424-battery-none-direct-lan-summary.md)
+- [SH10RT-V112, B001.V000.P023, fwitten slave, a WiNet-S (medium not reported)](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-334424-battery-none-winet-summary.md)
+- [SH10RT-V112, B001.V000.P023, fwitten master, the inverter's own LAN port](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-864931-battery-sbr096-meter-direct-lan-summary.md)
+- [SH10RT-V112, B001.V000.P023, fwitten master, the inverter's own LAN port, second reading](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-864931-battery-sbr096-meter-direct-lan-2-summary.md)
+- [SH10RT-V112, B001.V000.P023, fwitten master, a WiNet-S (medium not reported)](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-864931-battery-sbr096-winet-summary.md)

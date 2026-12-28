@@ -45,7 +45,7 @@ A block that answered before and gets no answer once (a 10 s timeout, the sessio
   raises *No register block answered* and every entity of that tier blinks unavailable. Seen on every release since
   1.0.2 (#786), 59 resets in 15 h on 1.0.6. The owner says nothing else polls (the YAML package and their second Home
   Assistant included), so the contention explanation on the wiki (installation-peter-sm) no longer holds.
-- The thirty-second reading (`...-91477823483-battery-sbr160-meter-direct-lan-4.json`, 2026-12-25 18:25 UTC): with
+- The thirty-second reading (`...-914778-battery-sbr160-meter-direct-lan-4.json`, 2026-12-25 18:25 UTC): with
   the entry's polling held off, every block answered three rounds of three, no reconnect. The block is not the problem;
   a session under steady polling is.
 - A second owner on #826: an SH10RT-V112 on P023 `.95.14` on its LAN port (port 5020, a proxy or a port map, unasked)

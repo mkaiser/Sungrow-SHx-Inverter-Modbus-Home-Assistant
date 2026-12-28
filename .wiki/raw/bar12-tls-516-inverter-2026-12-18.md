@@ -1,7 +1,7 @@
 # bar12's inverter read over its WiNet-S's 516 and 502, 2026-12-18
 
 Read by the maintainer's session over a VPN to bar12, 20:27 to 20:29 CET, with this tree's library and nothing
-written. The inverter (SH10RT-20, stand-in `anon-81257679535`) was proven by its serial on each port before the
+written. The inverter (SH10RT-20, stand-in `anon-812576`) was proven by its serial on each port before the
 rest. One session at a time: first Modbus inside TLS on 516 (certificate not verified), then plain Modbus TCP
 on 502, both to the WiNet-S (WiFi), unit 1.
 

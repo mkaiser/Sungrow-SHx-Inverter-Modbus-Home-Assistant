@@ -17,7 +17,7 @@ something Sungrow itself shows.
 
 | Fact | Evidence |
 | --- | --- |
-| **Input 21201-21206 is the serial** | the portal's S/N hashes to `anon-41346964423`, the stand-in derived from those words |
+| **Input 21201-21206 is the serial** | the portal's S/N hashes to `anon-413469`, the stand-in derived from those words |
 | **The serial's first four characters are this unit's**, not a model prefix the tests may carry | the same S/N |
 | **21300 counts lifetime energy in Wh** | 635310 read, 635.28 kWh shown |
 | **21310 counts session energy in Wh** | 279 read, 0.28 kWh shown |

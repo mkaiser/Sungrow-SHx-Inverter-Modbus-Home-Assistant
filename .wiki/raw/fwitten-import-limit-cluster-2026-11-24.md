@@ -1,7 +1,7 @@
 # fwitten's cluster: the site import limit (32998) by master, slave and both, 2026-11-24
 
 A script over both inverters' own cable ports at fwitten's cluster: master SH10RT-V112
-(`anon-86493117545`, unit 1, SBR096, the meter) and slave SH10RT-V112 (`anon-33442450531`,
+(`anon-864931`, unit 1, SBR096, the meter) and slave SH10RT-V112 (`anon-334424`,
 unit 2, no battery), both on SAPPHIRE-H_B001.V000.P023 (read on both after the run). The maintainer gave the go for the writes; the owner's standing leave covers them.
 Both stand-ins were proved before the first write. After dark, PV 0 W on both.
 

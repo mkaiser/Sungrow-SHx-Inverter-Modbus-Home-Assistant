@@ -3,7 +3,7 @@
 Does an inverter flip [register 13017](../wiki/entities/register-13017.md)'s `0xAA` back to `0x55`
 by itself, or when PV arrives? Issue #444 reports a flip-back ~20 minutes after the write, firmware
 not stated; at bar12 it had not after 23 minutes. This is a longer watch, at
-`anon-37323352958` (SAPPHIRE-H_B001.V000.P020), over the inverter's own LAN port, from the
+`anon-373233` (SAPPHIRE-H_B001.V000.P020), over the inverter's own LAN port, from the
 repository's dev Home Assistant (`config-real`).
 
 Not the capability test: a plain write of the owner's switch *Forced startup under low SoC*, then

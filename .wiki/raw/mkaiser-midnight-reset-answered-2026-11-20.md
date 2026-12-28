@@ -1,7 +1,7 @@
 # The maintainer's SH10RT: eight daily counters reset in one poll, 2026-11-20
 
 Read at 00:25 CET (23:25 UTC) on 2026-11-20 out of the development instance's plausibility store,
-written by *Extended test (auto repeat)* at `anon-37323352958` (SAPPHIRE-H_B001.V000.P020), over
+written by *Extended test (auto repeat)* at `anon-373233` (SAPPHIRE-H_B001.V000.P020), over
 the inverter's own LAN port, on 0.1.0a44 (`e8f1c84`). The third night of observing, and the first
 on the corrected check: `daily counters reset at midnight` at **revision 2**, which judges the
 fall on the inverter's own clock.

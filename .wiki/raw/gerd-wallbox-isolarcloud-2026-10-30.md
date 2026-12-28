@@ -24,7 +24,7 @@ Passed on by the maintainer. Device model AC22E-01, "Data update time:
 | Commissioning date | 09/Jun/2026 |
 
 **The serial number it shows** is 11 characters long. Hashed with
-`survey_document.stand_in`, it gives `anon-41346964423`, the stand-in the
+`survey_document.stand_in`, it gives `anon-413469`, the stand-in the
 wallbox document derives from input 21201-21206.
 
 ## 2. Direct read, unit 248 over TLS on port 516
@@ -32,7 +32,7 @@ wallbox document derives from input 21201-21206.
 Read-only (function code 4), one session, 2026-10-30T13:20:31Z, about five
 minutes after the portal's update time. Identity proven before reading
 anything else: model name AC22E-01 at input 21216, and the stand-in of the
-serial words equal to `anon-41346964423`.
+serial words equal to `anon-413469`.
 
 | Register | Raw | Decoded |
 | --- | --- | --- |

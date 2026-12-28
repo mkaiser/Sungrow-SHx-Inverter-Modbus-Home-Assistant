@@ -509,10 +509,10 @@ def test_wallbox_section_carries_only_what_was_read() -> None:
         "readings": {"state": {"value": 1}},
     }
     section = wallbox_section(
-        248, readings={}, serial_stand_in="anon-12345678901", path="tls"
+        248, readings={}, serial_stand_in="anon-123456", path="tls"
     )
     assert section["path"] == "tls"
-    assert section["serial_anonymized_hashed"] == "anon-12345678901"
+    assert section["serial_anonymized_hashed"] == "anon-123456"
     assert "register_dump" not in section
 
 

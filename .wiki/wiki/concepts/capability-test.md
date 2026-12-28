@@ -61,7 +61,7 @@ reads such runs so, and a run's outcome 4 stands only while one of
 its findings, measured with current logic, still does
 (`src/sungrow_modbus/capability_test/ledger.py`); at
 [BiergitKraft](../entities/installation-biergitkraft.md)'s SH10T that turns 4
-into 3 ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)).
+into 3 ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-384313-battery-sbh100-winet-lan-2-summary.md)).
 
 ## Rules the procedure turns on
 
@@ -163,7 +163,7 @@ into 3 ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431
 
 A Modbus stop is nearly instant, and the recovery is not. It takes about
 2 s to stop. The return to `0x0040 Running` takes 3 to 4 minutes in daylight
-and over six at night, once 530 s in the dark on an empty pack ([peter-sm](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-24-summary.md)), then up to 20 s more to generate. Much of the wait is
+and over six at night, once 530 s in the dark on an empty pack ([peter-sm](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-24-summary.md)), then up to 20 s more to generate. Much of the wait is
 `0x0020 Starting` ([register 13000](../entities/register-13000.md)). The
 deadline is fifteen minutes, with five each for the stop and for generation. The
 terminal prints a dot every `WAIT_TICK` (10 s) while it waits.
@@ -171,7 +171,7 @@ terminal prints a dot every `WAIT_TICK` (10 s) while it waits.
 **A forced charge or discharge that did nothing counts only on an inverter still running.** The state is read before the run and again at the end
 of that check's window; without a running state the verdict is `INCONCLUSIVE`. Before, a run
 begun minutes after a firmware update recorded "nothing measurable happened" for a forced charge, and found the inverter in Starting at its end
-([peter-sm](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md)). That verdict counted as an answer, never asked again.
+([peter-sm](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-26-summary.md)). That verdict counted as an answer, never asked again.
 
 **Only an inverter that still runs is stopped.** At
 [peter-sm](../entities/installation-peter-sm.md), a restart after dark with the pack at 1.0 %, under
@@ -179,15 +179,15 @@ its 5 % minimum, read `0x0008 Standby` 2 ms after the stop went out, where every
 a stop word after 2 s: the inverter had gone to standby by itself during the run, and it stayed
 there past the deadline. The run reported outcome 5 and "the link dropped", though no poll was
 refused and every setting read back; the inverter ran again in the days after
-([twenty-third reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-21-summary.md)).
+([twenty-third reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-21-summary.md)).
 So the running state is read just before the stop, and an inverter that is not running, or whose
 state does not read, gets no restart (`capability_test/restore.py`, `_restart`).
 
 **A nearly empty pack after dark is no reason to leave it out**: with the inverter still running,
 it came back at 0.0 % in 271 s
-([the twelfth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-10-summary.md))
+([the twelfth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-10-summary.md))
 and at 1.4 % in 363 s
-([the nineteenth](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-17-summary.md)),
+([the nineteenth](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-17-summary.md)),
 both with no PV. A restart that still ends in Standby at the deadline is outcome 5 all the same,
 since the run stopped an inverter that ran; its result names the state last read, and says "the
 link dropped" only where none could be read.
@@ -210,11 +210,11 @@ window was open (battery charge power before, during, after):
 
 | Run | Before | During | After | Verdict |
 | --- | --- | --- | --- | --- |
-| [fwitten master, P023, cable](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-86493117545-battery-sbr096-meter-direct-lan-2-summary.md) | 3258.5 W | 3599 W | 3339.5 W | did as it was told |
-| [gerd, P022, WiNet-S](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-2-summary.md) | 1656 W | 4400 W | 1681.5 W | did as it was told |
-| [gerd, P022, cable](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan-2-summary.md) | 2218 W | 4399.5 W | 1875 W | could not tell |
-| [mkaiser, P020, cable](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-2-summary.md) | 772 W | 4499 W | -245.5 W | could not tell |
-| [JP, SH10RT-V112 on 51.04, cable behind a proxy](../sources/sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan-summary.md) | -694 W | 7295 W | -2137.5 W | did as it was told |
+| [fwitten master, P023, cable](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-864931-battery-sbr096-meter-direct-lan-2-summary.md) | 3258.5 W | 3599 W | 3339.5 W | did as it was told |
+| [gerd, P022, WiNet-S](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-wallbox-winet-wlan-2-summary.md) | 1656 W | 4400 W | 1681.5 W | did as it was told |
+| [gerd, P022, cable](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-2-summary.md) | 2218 W | 4399.5 W | 1875 W | could not tell |
+| [mkaiser, P020, cable](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-2-summary.md) | 772 W | 4499 W | -245.5 W | could not tell |
+| [JP, SH10RT-V112 on 51.04, cable behind a proxy](../sources/sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-summary.md) | -694 W | 7295 W | -2137.5 W | did as it was told |
 
 The two "could not tell" were the rule's, not the inverter's. A [2 s trace](../sources/mkaiser-charge-window-trace-2026-11-01-summary.md) at mkaiser shows
 the window starting a flat 4499 W charge within 4 s and stopping within 2 s of the enable going
@@ -227,7 +227,7 @@ confirmed live.
 **A rise over before confirms even a battery already charging**; only a window that raised nothing
 meets the floor, a battery already at `WINDOW_START_W` or more, and is then not measured rather
 than `NO_EFFECT`: at mkaiser a battery charging 2747 W from PV close to its ceiling had about
-90 W left for the window to add ([fifth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-4-summary.md)).
+90 W left for the window to add ([fifth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-4-summary.md)).
 The floor is fixed rather than set under the battery's estimated ceiling, which can be wrong both
 ways: the same house's estimate was 2835 W, and a window there charged at 4499 W. Placed too high,
 it would make a battery at its real limit a `NO_EFFECT`, which a run never asks again
@@ -237,12 +237,12 @@ discharge and the restore brought it back (battery discharge power before, durin
 
 | Run | Before | During | After | Verdict |
 | --- | --- | --- | --- | --- |
-| [gerd, P022, cable](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan-3-summary.md) | 3799 W | 0 W | 3800 W | did as it was told |
+| [gerd, P022, cable](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-3-summary.md) | 3799 W | 0 W | 3800 W | did as it was told |
 | [mkaiser, P020, cable](../sources/mkaiser-discharge-window-2026-11-04-summary.md) | 722.5 W | 0 W | 719 W | did as it was told |
-| [firetribe, P023, cable through a proxy](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md) | 958.5 W | 0 W | 993.5 W | did as it was told |
-| [Mike Grant, SH15T on P067, through a WiNet-S2](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md) | 1889 W | 0 W | 1996 W | did as it was told; the restored words cannot be read back through the dongle |
-| [BiergitKraft, SH10T on P038, through a WiNet-S2](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md) | 549.5 W | 0 W | 628 W | did as it was told; the same |
-| [JP, SH10RT-V112 on 51.04, cable behind a proxy](../sources/sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan-summary.md) | 1754.5 W | 0 W | 1069.5 W | did as it was told |
+| [firetribe, P023, cable through a proxy](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-2-summary.md) | 958.5 W | 0 W | 993.5 W | did as it was told |
+| [Mike Grant, SH15T on P067, through a WiNet-S2](../sources/sh15t-b000v000p067-3p-mike-grant-anon-880830-battery-sbh200-winet-lan-summary.md) | 1889 W | 0 W | 1996 W | did as it was told; the restored words cannot be read back through the dongle |
+| [BiergitKraft, SH10T on P038, through a WiNet-S2](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-384313-battery-sbh100-winet-lan-2-summary.md) | 549.5 W | 0 W | 628 W | did as it was told; the same |
+| [JP, SH10RT-V112 on 51.04, cable behind a proxy](../sources/sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-summary.md) | 1754.5 W | 0 W | 1069.5 W | did as it was told |
 
 The check needs the battery discharging at least 500 W: a first mkaiser run at 495 W skipped it,
 naming the floor, and a run with the house load raised passed. The snapshot's windows were 00:00
@@ -328,7 +328,7 @@ restart. Every run it starts leaves out what the kept runs established, the
 inverter restart included, so a restart is measured once per collection, and what no run there
 will settle (`ledger.futile`): a check tried three times in vain, and one noted as waiting cannot
 change it, such as an upper bound a dongle took. Before that a run started for another check wrote
-them again: at [Mike Grant's](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md) SH15T through a WiNet-S2 the forced-charging window was refused
+them again: at [Mike Grant's](../sources/sh15t-b000v000p067-3p-mike-grant-anon-880830-battery-sbh200-winet-lan-summary.md) SH15T through a WiNet-S2 the forced-charging window was refused
 in 31 runs and 13052's upper bound written in 24, in three days. They are recorded in
 `conditions.skipped_futile`, apart from `skipped_established`.
 The three tries are one rule for all three ledgers (`src/sungrow_modbus/attempts.py`); what counts as a try is each
@@ -351,7 +351,7 @@ quiet after a run, no daily cap, and it switches itself off when nothing a
 moment can answer is left (`custom_components/sungrow_modbus/continuous.py`).
 A night of runs at [mkaiser](../entities/installation-mkaiser.md) showed why it
 waits on the running state: ten runs started into low-SoC Standby, and each was
-refused (the [fourth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-3-summary.md)). A check the options
+refused (the [fourth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-3-summary.md)). A check the options
 refuse is never waited for.
 
 ## Write paths and readings
@@ -383,9 +383,9 @@ The write paths were first run on hardware at [peter-sm](../entities/installatio
 over the cable, and at [ra1k-0](../entities/installation-ra1k-0.md), through a WiNet-S. Every
 write path took its own word at both. **The upper bounds are the firmware's only in part**:
 on P023, 13058 and 13059 refuse a step past their maximum, while 33047, 33048, 13052, 33149
-and 33150 store it ([peter-sm](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-14-summary.md)), and P022 splits the
+and 33150 store it ([peter-sm](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-14-summary.md)), and P022 splits the
 same way ([gerd](../sources/gerd-auto-repeat-2026-11-21-summary.md)); on P071, 33048 refuses it
-([ra1k-0](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-3-summary.md)).
+([ra1k-0](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-941258-battery-sbh400-winet-wlan-3-summary.md)).
 A value the device stores is not one it will always take back: 13052 refuses anything above the
 inverter's rated power, and at gerd it held 10000 W on an 8 kW model, which no restore could return.
 So a control whose own value lies outside its bounds is written back to itself before the run touches
@@ -393,7 +393,7 @@ it, and left out if refused ([the day](../sources/gerd-auto-repeat-2026-11-21-su
 
 **The readings checks have run at [mkaiser](../entities/installation-mkaiser.md)**, over a night
 and a day of observing. The six ratio checks and the lifetime-counter check hold there
-([the sixth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-5-summary.md)),
+([the sixth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-5-summary.md)),
 and one check had **failed**: `daily counters reset at midnight`, on a clock rather than on the
 inverter. A daily counter resets on the **inverter's** clock, while the observation was stamped
 and judged with Home Assistant's local time (`dt_util.as_local`), so an hour of timezone
@@ -435,16 +435,16 @@ the PV cut shares the branch but PV power is never negative. The forced charge a
 since 2026-11-29: a battery already charging at or above the command, and holding there, is now not
 measured rather than `NO_EFFECT`. At firetribe it charged 5244 W before a 1250 W forced charge and
 5303 W during, which revision 1 recorded as established
-([the run](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)).
+([the run](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-2-summary.md)).
 A later run there, from -209.5 W, landed on 1248 W: the inverter obeys, and that is the kept verdict
-([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)). Landing on the command still confirms, and a clear move to a decade is still the decade finding.
+([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-3-summary.md)). Landing on the command still confirms, and a clear move to a decade is still the decade finding.
 The forced discharge went to 3 on 2026-12-10, for the backup reserve above. On 2026-12-21 the charge went to 3 and the discharge to 4, then to 4
 and 5 for the running state. Since 3 and 4
 the window opens once the battery is at the command, or after `FORCED_START_WAIT` (60 s), and `NO_EFFECT` is said only when 13050 and 13051
 are read back holding the command, which its detail quotes; a read-back that fails is *could not tell* (`effects_bracket.py`). Every check a bracket judges (the charge ceiling, the PV cut, both export limits, the windows, the start thresholds, the site import limit) reads the running state at the end of its window and says `NO_EFFECT` only of an inverter that was running; each went up one revision for it. The site import limit also first looks whether its own forced charge took, at half the accepted power or more, and is not run where it did not (`effects_grid.py`, `tests/test_capability_test_import_limit.py`, `tests/test_capability_test_windows.py`). At 5 and 6
 a decade or a sign finding needs the battery to have moved by more than the house moves by itself: one that stayed where it was, a tenth of
 the command or its size the other way, is "nothing moved", which is asked again. An SH25T stood at 0 W for the whole window, and nothing would have asked it again
-([the run](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md)). While no run has the
+([the run](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-112917-battery-sbh400-meter-direct-lan-2-summary.md)). While no run has the
 current revision, only the newest older one speaks, so a raise does not bring back a verdict an
 earlier raise had retired (`fold`, `ledger.py`).
 
@@ -479,7 +479,7 @@ observed.
 `mppt4 carries a string` returned *matched* after three daylight polls, and `mppt4` is a floating
 input: 39.5 V to 53.6 V with **0.0 A**, while the three live trackers account for
 `total_dc_power` to within 1 %
-([that reading](../sources/sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-2-summary.md)).
+([that reading](../sources/sh10rs-b000v002p067-1p-maximo101-anon-096514-battery-sungrow-direct-lan-2-summary.md)).
 `TrackerCheck` took any voltage above `TRACKER_LIVE_V`, 50 V, as a string, and an unloaded
 tracker on this model drifts past that. The current is the discriminator and it answers on the
 same block -- a reading of 0.0 A, not an absent register, so

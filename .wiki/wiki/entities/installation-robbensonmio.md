@@ -21,5 +21,5 @@ the SBR cell block.
 
 ## Sources
 
-- [SH10RT, B001.V000.P020, robbensonmio, the inverter's own LAN port, SBR256](../sources/sh10rt-b001v000p020-3p-robbensonmio-anon-21004123443-battery-sbr256-direct-lan-summary.md)
+- [SH10RT, B001.V000.P020, robbensonmio, the inverter's own LAN port, SBR256](../sources/sh10rt-b001v000p020-3p-robbensonmio-anon-210041-battery-sbr256-direct-lan-summary.md)
 - [SBR direct BMS registers 10757-10788 on an SBR256 (issue #788)](../sources/robbensonmio-sbr-cell-registers-788-summary.md)

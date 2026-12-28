@@ -368,7 +368,7 @@ def test_the_simulator_seed_is_the_diagnosis_it_came_from() -> None:
         (
             repo
             / "device-diagnosis/results/string_inverter"
-            / "sg5-0rs-1p-bleughb-anon-85541281016.json"
+            / "sg5-0rs-1p-bleughb-anon-855412.json"
         ).read_text()
     )["string_inverter"]["register_dump"]
 

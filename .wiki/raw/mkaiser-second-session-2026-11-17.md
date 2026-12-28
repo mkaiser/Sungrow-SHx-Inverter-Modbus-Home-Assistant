@@ -4,7 +4,7 @@ The question [why did the search miss the maintainer's inverter](../wiki/queries
 left one explanation unmeasured: that the inverter's own LAN port refuses or stalls a second TCP
 connection from an address that already holds one. This is that measurement.
 
-Run at 06:35 local from the repository's dev container, on `anon-37323352958`
+Run at 06:35 local from the repository's dev container, on `anon-373233`
 (SAPPHIRE-H_B001.V000.P020), against the inverter's own LAN port. The container's **own** Home
 Assistant (`config-real`, this checkout's integration) had been polling the inverter without a
 break since 21:13 the previous evening -- confirmed from its log, a coordinator fetch every few

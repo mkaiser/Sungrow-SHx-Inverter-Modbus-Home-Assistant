@@ -10,7 +10,7 @@ tags: [recording, string-inverter, sg15rt, beryl-s, nicklas-la]
 # nicklas-la's SG15RT, recorded across a second day
 
 07:06 to 14:36 UTC on 2026-12-04 on 0.1.65, from the recording in the diagnostics download behind
-[the third reading](sg15rt-3p-nicklas-la-anon-40465845536-3-summary.md), posted to #786. Source:
+[the third reading](sg15rt-3p-nicklas-la-anon-404658-3-summary.md), posted to #786. Source:
 `raw/nicklas-la-sg15rt-recording-2026-12-04.md`. It repeats
 [the first recorded day](nicklas-la-sg15rt-recording-2026-12-03-summary.md).
 

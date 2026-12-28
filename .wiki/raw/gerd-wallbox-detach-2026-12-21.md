@@ -3,7 +3,7 @@
 Raw note. For T-239 (Detach wallbox by click). The maintainer started the session, with gerd's OK. A WireGuard tunnel
 from the devcontainer (the site's /24 only), through the modbus-proxy on the owner's Home Assistant host: the inverter's
 cable on one port, the WiNet-S (with the wallbox at unit 3) on the other; the wallbox also at its own address over TLS.
-The host proven by its SSH key, the inverter by its stand-in, `anon-00267885816`. Nobody on site, no car. Register
+The host proven by its SSH key, the inverter by its stand-in, `anon-002678`. Nobody on site, no car. Register
 numbers; the protocol address is one lower. Times are CET. Its firmware was not read again this session;
 `SAPPHIRE-H_B001.V000.P022` was read on 2026-12-13.
 

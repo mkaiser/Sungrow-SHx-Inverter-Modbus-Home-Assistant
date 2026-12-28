@@ -20,7 +20,7 @@ left the proxy and the inverter indistinguishable in the picker.
 
 - **The inverter's own LAN port answers `AC:19:9F`**, Sungrow's one IEEE
   prefix. The second reading of an inverter port's prefix, after
-  [peter_sm's eighteenth](sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-18-summary.md),
+  [peter_sm's eighteenth](sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-18-summary.md),
   and the first from another house.
 - **The proxy's address answers a locally administered prefix** -- first
   octet `02`, IEEE's U/L bit set -- because the production Home Assistant
