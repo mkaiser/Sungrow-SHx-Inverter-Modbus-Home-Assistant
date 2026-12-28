@@ -382,9 +382,12 @@ Each of these is verified in a container or against hardware.
 - **`core.fileMode` is off in a clone made on Windows**, so `chmod +x` on a
   new script changes the disk, not what Git records:
   `test_the_shell_scripts_are_executable` reads the disk and passes, CI reads
-  100644 and fails. Run `git update-index --chmod=+x <path>` and check
-  `git ls-files -s <path>` shows 100755. `git commit -- <path>` re-adds the
-  file from disk and drops that bit; commit through the index.
+  100644 and fails; `test_git_records_the_shell_scripts_as_executable` reads
+  what Git recorded and fails here too. `.agents/tools/commit.py` adds a path
+  from disk, so commit such a file with the setting on for that one call:
+  `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.filemode GIT_CONFIG_VALUE_0=true
+  python3 .agents/tools/commit.py ... -- <path>`, and check `git ls-files -s
+  <path>` shows 100755.
 - **A file moved or deleted but not yet staged fails the gate.** Several tests
   walk `git ls-files` and open each path, so `backlog task archive` before the
   commit reads as `FileNotFoundError` in `test_one_rule_one_home.py`. Run the

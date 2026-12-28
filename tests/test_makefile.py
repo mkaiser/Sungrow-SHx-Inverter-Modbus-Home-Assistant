@@ -23,7 +23,9 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import re
+import subprocess
 
+import pytest
 import yaml
 
 REPO = Path(__file__).resolve().parents[1]
@@ -106,6 +108,30 @@ def test_the_shell_scripts_are_executable() -> None:
     scripts = sorted((REPO / "scripts").rglob("*.sh"))
     assert scripts, "no shell scripts found"
     assert not [path.name for path in scripts if not os.access(path, os.X_OK)]
+
+
+def test_git_records_the_shell_scripts_as_executable() -> None:
+    """The disk's bit is not the commit's where `core.fileMode` is off.
+
+    A clone made on Windows keeps it off, so `chmod +x` changes the disk and
+    the test above passes while CI checks out 100644 and fails: a release
+    stopped on exactly that. This one reads what git recorded.
+    """
+    listed = subprocess.run(
+        ["git", "ls-files", "-s", "--", "scripts"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if listed.returncode:
+        pytest.skip("not a git checkout")
+    recorded = [line.split(None, 3) for line in listed.stdout.splitlines()]
+    assert not [
+        path
+        for mode, _, _, path in recorded
+        if path.endswith(".sh") and mode != "100755"
+    ]
 
 
 def test_the_makefile_is_reachable_from_the_workflow_path_filter() -> None:
