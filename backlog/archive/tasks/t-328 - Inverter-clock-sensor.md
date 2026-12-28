@@ -1,12 +1,13 @@
 ---
 id: T-328
 title: Inverter clock sensor
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-28T16:00:39Z'
-updated_date: '2026-12-28T20:44:22Z'
+updated_date: '2026-12-28T21:39:31Z'
 field_updated_at:
-  content: '2026-12-28T20:44:22.464Z'
+  content: '2026-12-28T21:39:31.145Z'
+  status: '2026-12-28T21:39:31.145Z'
 labels:
   - integration
   - agent
@@ -18,6 +19,9 @@ ordinal: 183000
 workflow_history:
   - at: '2026-12-28T16:00:39Z'
     status: Ready
+  - at: '2026-12-28T21:39:31Z'
+    from: Ready
+    status: Done
 ---
 
 ## Description
@@ -36,4 +40,6 @@ Not in this task: a button to set the clock from Home Assistant. It writes 5000-
 2026-12-28 17:54 CET: evidence from the published diagnoses, the clock against read_at with whole and half hours taken out: of 52 SH inverters 17 within 1 min, 6 at 1-2, 14 at 2-5, 15 above 5 (read_at may be later than the reading, so an upper bound for some). SG: an SG10RT and an SG15RT within 0.1 min, an SG5.0RS within 1 min of a half hour; one SG5.0RS dump lacks the month, one SG15RT answers none of the six, so there the entity is made only where all six answered. A time-zone or daylight-saving error shows as a whole hour, so the offset is against Home Assistant's local time and not folded. Decisions asked.
 
 2026-12-28 21:44 CET: decided by the maintainer: the time and the offset, and the clock writable; asked whether it can be synchronised by NTP.
+
+2026-12-28 22:45 CET: built: Clock and Clock offset (SH and SG, disabled by default), the capability test's inverter clock check (permission off by default) and the Set clock button. No NTP register in any Sungrow inverter document. Unproven: no clock has been written on hardware; asked for as item 22 of devices-wanted.md.
 <!-- SECTION:NOTES:END -->

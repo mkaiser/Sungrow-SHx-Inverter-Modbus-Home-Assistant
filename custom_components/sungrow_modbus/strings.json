@@ -318,6 +318,9 @@
       },
       "look_for_new_devices": {
         "name": "Look for new devices"
+      },
+      "set_inverter_clock": {
+        "name": "Set clock"
       }
     },
     "number": {
@@ -1189,6 +1192,12 @@
       },
       "inverter_alarm": {
         "name": "Active alarms"
+      },
+      "inverter_clock": {
+        "name": "Clock"
+      },
+      "inverter_clock_offset": {
+        "name": "Clock offset"
       },
       "inverter_firmware_version": {
         "name": "Firmware version"
@@ -2514,7 +2523,7 @@
           },
           "capability_test": {
             "name": "What the capability test may do",
-            "description": "An extended test, started on the device page with \"Diagnosis: start\", writes each setting, reads it straight back against Sungrow's specification and puts your value back: the only way to catch a value written at ten times what you asked. Anything that could not be put back becomes a repair that restores it. The switches below go further, and each is on until you switch it off: pressing Start in an extended mode is your consent. What you switch off stays off.",
+            "description": "An extended test, started on the device page with \"Diagnosis: start\", writes each setting, reads it straight back against Sungrow's specification and puts your value back: the only way to catch a value written at ten times what you asked. Anything that could not be put back becomes a repair that restores it. The switches below go further, and each is on until you switch it off, except the last, which moves the inverter's clock: pressing Start in an extended mode is your consent. What you switch off stays off.",
             "data": {
               "capability_test_restart": "Stop and restart the inverter",
               "capability_test_export_limit": "Switch feed-in limitation on",
@@ -2523,6 +2532,7 @@
               "capability_test_discharge_window": "Move the discharge windows away from now",
               "capability_test_import_limit": "Limit grid import during a short forced charge",
               "capability_test_ems_heartbeat": "Charge under External EMS until its heartbeat runs out",
+              "capability_test_clock": "Set the inverter's clock a minute ahead and back",
               "capability_test_sg_limitation": "Switch the power limitation on and change it",
               "capability_test_sg_start_stop": "Stop the string inverter and start it again"
             },
@@ -2534,6 +2544,7 @@
               "capability_test_discharge_window": "On unless you switch it off. With this on, and where your inverter answers the discharge schedules (registers 33151-33187), the test moves every weekday and weekend discharge window away from now, checks that the battery stops discharging, and puts every window back. For a minute or two the house imports instead of using the battery.\n\nThese registers are not in Sungrow's documentation, which is why they are offered only as readings. A run on yours is the evidence that writing them does what it should.",
               "capability_test_import_limit": "On unless you switch it off. With this on, and where your inverter answers register 32998, the grid import limit, the test force-charges the battery, sets the limit halfway between what the house then imports and what it would import without the charge, checks that grid import comes down to it, and puts your limit back. It then writes three limits at the ends of the range once each, to record which ones the inverter refuses. The battery charges for about two minutes, from the grid if there is no sun.\n\nThis register is not in Sungrow's documentation, which is why it is offered only as a reading. A run on yours is the evidence that writing it does what it should.",
               "capability_test_ems_heartbeat": "On unless you switch it off. With this on, the test puts the inverter in External EMS mode, charges the battery and sets the heartbeat, register 13080, to 40 seconds. It then writes nothing more and checks that the inverter ends the charge by itself when the heartbeat runs out. The battery charges for about 40 seconds, from the grid if there is no sun; the charge is then stopped in any case and your EMS mode put back. Skipped where the inverter is already in External EMS or VPP, because another controller is running it.\n\nThe **External EMS heartbeat** can be set only on firmware where this was watched; elsewhere it is only a reading. A run on yours is how your firmware gets on that list.",
+              "capability_test_clock": "Off until you switch it on. With this on, the test sets the inverter's own clock a minute ahead for about 15 seconds, checks that it runs on from there, and then gives it back exactly the offset it had. The inverter's schedules and its daily counters run on that clock, so nothing is written in the hour either side of its midnight.\n\n**Set clock** is offered only on an inverter where this was watched.",
               "capability_test_sg_limitation": "On unless you switch it off. Only on an SG string inverter. With this on, the test switches the power limitation on, writes a setting and reads it back; in daylight it also limits the output to about half of what it makes for half a minute and watches it follow. Your switch and setting are put back afterwards, the setting first.",
               "capability_test_sg_start_stop": "Off unless you switch it on. Only on an SG string inverter, and only while it is running in daylight. With this on, the test sends the stop command, waits until the inverter reports stopped, then starts it again and waits until it feeds in again. Generation pauses for a few minutes. If it is not seen running, the test keeps sending the start and tells you in Repairs."
             }

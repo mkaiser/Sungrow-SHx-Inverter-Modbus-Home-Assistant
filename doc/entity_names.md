@@ -1,6 +1,6 @@
 # The entity names
 
-**539 entities** that modern mode can create (Hybrid inverter 323, Site 16, SBR battery 34, Wallbox 25, EnergyBridge 15, SG string inverter 86, iHomeManager 40).
+**544 entities** that modern mode can create (Hybrid inverter 326, Site 16, SBR battery 34, Wallbox 25, EnergyBridge 15, SG string inverter 88, iHomeManager 40).
 
 The **entity id**
 column is what a dashboard and years of history are keyed to, and a name supplies
@@ -34,7 +34,7 @@ end. Their ids are the YAML package's, kept so that history keyed to them
 carries on, and modern mode replaces each with something better.
 
 
-## Hybrid inverter (323)
+## Hybrid inverter (326)
 
 The inverter's own device, named after the model unless the owner named it. Ids shown for `SH10RT`.
 
@@ -92,10 +92,12 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 |  |  | Weekend discharge window 1 | Entladefenster Wochenende 1 | `sensor.sh10rt_weekend_discharge_window_1` |  |  |
 |  |  | Weekend discharge window 2 | Entladefenster Wochenende 2 | `sensor.sh10rt_weekend_discharge_window_2` |  |  |
 
-### Everything else (41)
+### Everything else (44)
 
 | Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
 | --- | --- | --- | --- | --- | --- | --- |
+|  |  | Clock | Uhr | `sensor.sh10rt_clock` |  |  |
+|  |  | Clock offset | Uhr, Abweichung | `sensor.sh10rt_clock_offset` |  |  |
 |  |  | Connection | Verbindung | `sensor.sh10rt_connection` |  |  |
 |  |  | Diagnosis: controls held by test | Diagnose: Steuerung vom Test belegt | `binary_sensor.sh10rt_diagnosis_controls_held_by_test` |  |  |
 |  |  | Diagnosis: current step | Diagnose: aktueller Schritt | `sensor.sh10rt_diagnosis_current_step` |  |  |
@@ -124,6 +126,7 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 | Power factor (5035) | Power factor | Power factor | Leistungsfaktor | `sensor.sh10rt_power_factor` | `sensor.power_factor` |  |
 | Power Flow Status (13001) | Power Flow Status **←** | Power flow bitmask | Leistungsfluss-Bitmaske | `sensor.sh10rt_power_flow_bitmask` | `sensor.power_flow_status` |  |
 |  | Sungrow inverter state **←** | Running state | Betriebszustand | `sensor.sh10rt_running_state` | `sensor.sungrow_inverter_state` |  |
+|  |  | Set clock | Uhr stellen | `button.sh10rt_set_clock` |  |  |
 |  |  | Shutdown inverter when limited to 0 % power | Abschalten bei Begrenzung auf 0 % Leistung | `binary_sensor.sh10rt_shutdown_inverter_when_limited_to_0_power` |  |  |
 | *not in the datasheet* (30230) |  | Start global MPP scan | Globalen MPP-Scan starten | `button.sh10rt_start_global_mpp_scan` |  |  |
 | *not in the datasheet* (33540) |  | Wallbox charge | Wallbox laden | `switch.sh10rt_wallbox_charge` |  |  |
@@ -552,15 +555,17 @@ A device of its own under the inverter, read only, named after the model it repo
 |  |  | Grid frequency | Netzfrequenz | `sensor.eb80s_grid_frequency` |  | Hz |
 |  |  | Switch status | Schalterstatus | `sensor.eb80s_switch_status` |  |  |
 
-## SG string inverter (86)
+## SG string inverter (88)
 
 An entry of its own, never beside a hybrid. Trackers and phases exist only where the model serves them, so this is every one a model can have. Ids shown for `SG5.0RS`.
 
-### Everything (86)
+### Everything (88)
 
 | Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
 | --- | --- | --- | --- | --- | --- | --- |
 | Bus voltage (5147) |  | Bus voltage | Zwischenkreisspannung | `sensor.sg5_0rs_bus_voltage` |  | V |
+|  |  | Clock | Uhr | `sensor.sg5_0rs_clock` |  |  |
+|  |  | Clock offset | Uhr, Abweichung | `sensor.sg5_0rs_clock_offset` |  |  |
 | Daily power yields (5003) |  | Daily PV generation | Tägliche PV-Erzeugung | `sensor.sg5_0rs_daily_pv_generation` |  | kWh |
 | Daily direct energy consumption (5101) |  | Daily direct energy consumption | Täglicher Direktverbrauch | `sensor.sg5_0rs_daily_direct_energy_consumption` |  | kWh |
 | Daily export energy (5093) |  | Daily exported energy | Täglich eingespeiste Energie | `sensor.sg5_0rs_daily_exported_energy` |  | kWh |

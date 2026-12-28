@@ -124,6 +124,18 @@ EMS_HEARTBEAT_WATCH_S = 65.0
 """How long the charge is watched: the word, and 25 s for a battery, or a
 dongle's reading of it, to follow."""
 
+#: The clock check (`Options.clock`).
+CLOCK_BUDGET = 40.0
+CLOCK_SHIFT_S = 60.0
+"""How far the clock is moved: well past the tolerance, and short enough that
+a schedule running on the inverter's clock starts or ends a minute early."""
+CLOCK_WATCH_S = 12.0
+"""Between the two readings after the write. Longer than twice the tolerance,
+so a clock that holds the written time and does not run is told apart."""
+CLOCK_TOLERANCE_S = 3.0
+"""The clock shows whole seconds, and a read or a write takes up to one more
+on a slow link."""
+
 EFFECT_FLOOR_W = 200.0
 SIGNIFICANCE = 3.0
 

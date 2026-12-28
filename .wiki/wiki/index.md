@@ -109,6 +109,7 @@ page is worth less than nothing. Name the project and link the page:
 - [Registers 33047 and 33048 \(battery charge and discharge power limits\)](entities/register-33047-and-33048.md) — The battery's live ceiling stored over on SH-RT P022/P023, enforced on SH-T P041; a held value above it cannot be written back #register #holding #write #battery #restore
 - [Register 33209 \(forced-charging days\)](entities/register-33209.md) — Refuses writes on SH-RS P066, SH-T P071 and P041; through a dongle a refused restore is an outcome 5 #register #holding #write #forced-charging #restore
 - [Register 6100 \(transport probe\)](entities/register-6100.md) — Answers on a cable, refused through a dongle: the transport question #register #input #transport
+- [Registers 5000-5005 \(the inverter's clock\)](entities/register-5000-to-5005.md) — Documented read-write, no write watched yet; no NTP over Modbus; how far off clocks are #register #holding #clock #ntp
 
 - [Sungrow WiFi dongle (RAK-based)](entities/device-rak-wifi-module.md) — Sungrow's older WiFi dongle (model WiFi, EyeM4): a web page on 80 behind a vendor login, no Modbus, DHCP name rakmodule-*; the integration does not link it #rak-module #dongle #discovery
 

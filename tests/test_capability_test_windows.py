@@ -18,11 +18,7 @@ from modbus_connection.mock import MockModbusUnit
 import pytest
 
 from sungrow_modbus.capability_test import CONFIRMED, CapabilityTest
-from sungrow_modbus.capability_test.choosing import (
-    inverter_clock,
-    window_around,
-    window_away,
-)
+from sungrow_modbus.capability_test.choosing import window_around, window_away
 from sungrow_modbus.capability_test.probes import CHARGE_WINDOW, DISCHARGE_WINDOW
 from sungrow_modbus.capability_test.records import EffectResult, Sample
 from sungrow_modbus.capability_test.verdicts import (
@@ -77,6 +73,8 @@ def house(sungrow_unit: MockModbusUnit) -> MockModbusUnit:
 
 
 def test_the_inverter_clock_decodes_and_refuses_a_non_date() -> None:
+    from sungrow_modbus.clock import decode as inverter_clock
+
     assert inverter_clock([2026, 10, 31, 14, 5, 9]) == datetime(2026, 10, 31, 14, 5, 9)  # noqa: DTZ001
     assert inverter_clock([2026, 13, 31, 14, 5, 9]) is None
     assert inverter_clock([2026, 10]) is None

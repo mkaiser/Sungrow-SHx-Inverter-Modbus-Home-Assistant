@@ -61,6 +61,7 @@ from .external_descriptions import EXTERNAL_SENSORS
 from .history_descriptions import HISTORY_DESCRIPTIONS, YEAR_OF
 from .ihomemanager import SungrowIHomeManagerSensor
 from .ihomemanager_descriptions import IHOMEMANAGER_DESCRIPTIONS
+from .inverter_clock import clock_sensors
 from .route import ROUTE_TEXTS, address
 from .sensor_descriptions import SENSOR_DESCRIPTIONS
 from .site import NotReporting, Site
@@ -182,6 +183,9 @@ async def async_setup_entry(
     # not offered to a new entry; the ones that have it load like this.
     if diagnostics_only(entry):
         return
+
+    # The inverter's clock and its offset, whichever kind it is.
+    async_add_entities(clock_sensors(runtime_data))
 
     # An SG: its own map, and nothing else on this entry. An entity only for
     # a field the machine serves, because tracker and phase counts differ by

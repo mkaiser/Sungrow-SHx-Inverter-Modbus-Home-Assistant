@@ -723,7 +723,7 @@ automation the owner made from one, can edit and can delete.
   (admins only by default); the capability test has an audience of its own, and
   its permissions -- the restart, the export limit, the PV cut, the charge and
   discharge windows, the import limit and the EMS heartbeat -- are each granted until the owner
-  switches them off (`CAPABILITY_TEST_PERMISSION_DEFAULT`); the wallbox's,
+  switches them off (`const.capability_test_default`); setting the clock, which no owner has had watched yet, the wallbox's,
   an SG's stop and start and an iHomeManager's forced power are off until switched on. The YAML's danger-mode toggle and automations are not
   ported; the dashboard's lock replaces the toggle (below).
 - **The dashboard is a strategy the integration serves**

@@ -33,6 +33,7 @@ from typing import Any
 from modbus_connection.model import Component, gauge, int32, integer, uint32
 
 from ..addresses import reg
+from ..clock import SystemClock
 from ..model import energy_counter, string
 from . import ev_charger
 
@@ -1038,32 +1039,6 @@ class InverterSubControllerFirmware(Component):
     """
 
 
-class InverterClock(Component):
-    """6 holding fields, polled every 600s, read only.
-
-    The inverter's own clock, registers 5000-5005. Read for the day the grid
-    counters belong to (`grid_day`) and for the energy history: which of its
-    twelve monthly registers is "this month" is the
-    inverter's calendar, not Home Assistant's, and the two can disagree for
-    a few minutes either side of midnight on the first.
-    """
-
-    register_space = "holding"
-
-    system_clock_year = integer(reg(5000), signed=False, nan=65535)
-    """System clock: year, 2000-2099."""
-    system_clock_month = integer(reg(5001), signed=False, nan=65535)
-    """System clock: month, 1-12."""
-    system_clock_day = integer(reg(5002), signed=False, nan=65535)
-    """System clock: day, 1-31."""
-    system_clock_hour = integer(reg(5003), signed=False, nan=65535)
-    """System clock: hour, 0-23."""
-    system_clock_minute = integer(reg(5004), signed=False, nan=65535)
-    """System clock: minute, 0-59."""
-    system_clock_second = integer(reg(5005), signed=False, nan=65535)
-    """System clock: second, 0-59."""
-
-
 #: The first year the yearly history registers hold, and how many they hold.
 #: V1.1.16 gives twenty U32 slots and says "valid for 15 years"; which year
 #: the first is, it does not say. peter-sm's dump (2026-10-31) settles it: the
@@ -1158,7 +1133,7 @@ COMPONENTS: dict[str, type[Component]] = {
     "firmware_block_communication_module": InverterFirmwareBlockCommunicationModule,
     "firmware_block_inverter": InverterFirmwareBlockInverter,
     "sub_controller_firmware": InverterSubControllerFirmware,
-    "clock": InverterClock,
+    "clock": SystemClock,
     "cluster_mode": InverterClusterMode,
     "pv_generation_history": InverterPvGenerationHistory,
     "direct_consumption_history": InverterDirectConsumptionHistory,

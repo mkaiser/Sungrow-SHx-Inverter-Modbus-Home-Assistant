@@ -36,6 +36,7 @@ CONFIRMS: dict[str, Capability] = {
     "global MPP scan": Capability.GLOBAL_MPP_SCAN_CONTROL,
     "site import limit": Capability.SITE_IMPORT_LIMIT_CONTROL,
     "EMS heartbeat": Capability.EMS_HEARTBEAT_CONTROL,
+    "inverter clock": Capability.CLOCK_CONTROL,
     "forced startup under low SoC": Capability.FORCED_STARTUP_CONTROL,
     "forced-charging window": Capability.FORCED_CHARGING_CONTROL,
     "discharge windows away from now": Capability.DISCHARGE_SCHEDULE_CONTROL,

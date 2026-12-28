@@ -1,6 +1,6 @@
 # The texts, for review
 
-**648 texts**: everything in `strings.json` that is not an entity name, by its
+**650 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -2958,7 +2958,7 @@ and bold are kept.
 > Der Hinweis verschwindet, sobald ein späteres Schreiben der Einspeisebegrenzung sauber durchläuft, oder beim Neustart von Home Assistant.
 
 
-## Options flow (162)
+## Options flow (164)
 
 ### `options.step.init.title`
 
@@ -3368,9 +3368,9 @@ and bold are kept.
 
 ### `options.step.init.sections.capability_test.description`
 
-> **EN** An extended test, started on the device page with "Diagnosis: start", writes each setting, reads it straight back against Sungrow's specification and puts your value back: the only way to catch a value written at ten times what you asked. Anything that could not be put back becomes a repair that restores it. The switches below go further, and each is on until you switch it off: pressing Start in an extended mode is your consent. What you switch off stays off.
+> **EN** An extended test, started on the device page with "Diagnosis: start", writes each setting, reads it straight back against Sungrow's specification and puts your value back: the only way to catch a value written at ten times what you asked. Anything that could not be put back becomes a repair that restores it. The switches below go further, and each is on until you switch it off, except the last, which moves the inverter's clock: pressing Start in an extended mode is your consent. What you switch off stays off.
 
-> **DE** Ein erweiterter Test, auf der Geräteseite mit „Diagnose: starten“ gestartet, schreibt jede Einstellung, liest sie sofort gegen Sungrows Spezifikation zurück und setzt deinen Wert wieder ein: die einzige Möglichkeit, einen Wert zu finden, der mit dem Zehnfachen des Gewünschten geschrieben wurde. Alles, was nicht zurückgesetzt werden konnte, wird zu einer Reparatur, die es wiederherstellt. Die Schalter unten gehen weiter, und jeder ist an, bis du ihn ausschaltest: Starten in einem erweiterten Modus ist deine Zustimmung. Was du ausschaltest, bleibt aus.
+> **DE** Ein erweiterter Test, auf der Geräteseite mit „Diagnose: starten“ gestartet, schreibt jede Einstellung, liest sie sofort gegen Sungrows Spezifikation zurück und setzt deinen Wert wieder ein: die einzige Möglichkeit, einen Wert zu finden, der mit dem Zehnfachen des Gewünschten geschrieben wurde. Alles, was nicht zurückgesetzt werden konnte, wird zu einer Reparatur, die es wiederherstellt. Die Schalter unten gehen weiter, und jeder ist an, bis du ihn ausschaltest, außer dem letzten, der die Uhr des Wechselrichters verstellt: Starten in einem erweiterten Modus ist deine Zustimmung. Was du ausschaltest, bleibt aus.
 
 ### `options.step.init.sections.capability_test.data.capability_test_restart`
 
@@ -3413,6 +3413,12 @@ and bold are kept.
 > **EN** Charge under External EMS until its heartbeat runs out
 
 > **DE** Laden im Modus „Externes EMS“, bis der Heartbeat abläuft
+
+### `options.step.init.sections.capability_test.data.capability_test_clock`
+
+> **EN** Set the inverter's clock a minute ahead and back
+
+> **DE** Uhr des Wechselrichters eine Minute vor- und zurückstellen
 
 ### `options.step.init.sections.capability_test.data.capability_test_sg_limitation`
 
@@ -3491,6 +3497,16 @@ and bold are kept.
 > **DE** An, sofern du es nicht ausschaltest. Mit dieser Einstellung versetzt der Test den Wechselrichter in den Modus „Externes EMS“, lädt die Batterie und setzt den Heartbeat, Register 13080, auf 40 Sekunden. Danach schreibt er nichts mehr und prüft, dass der Wechselrichter die Ladung von selbst beendet, wenn der Heartbeat abläuft. Die Batterie lädt etwa 40 Sekunden, aus dem Netz, wenn keine Sonne scheint; danach wird die Ladung in jedem Fall gestoppt und dein EMS-Modus zurückgesetzt. Übersprungen, wo der Wechselrichter schon in „Externes EMS“ oder „VPP“ läuft, weil ihn dann eine andere Steuerung führt.
 >
 > Der **Heartbeat externes EMS** lässt sich nur auf Firmware einstellen, auf der das beobachtet wurde; sonst ist er nur ein Messwert. Ein Lauf auf deiner ist der Weg, wie deine Firmware auf diese Liste kommt.
+
+### `options.step.init.sections.capability_test.data_description.capability_test_clock`
+
+> **EN** Off until you switch it on. With this on, the test sets the inverter's own clock a minute ahead for about 15 seconds, checks that it runs on from there, and then gives it back exactly the offset it had. The inverter's schedules and its daily counters run on that clock, so nothing is written in the hour either side of its midnight.
+>
+> **Set clock** is offered only on an inverter where this was watched.
+
+> **DE** Aus, bis du es einschaltest. Mit dieser Einstellung stellt der Test die eigene Uhr des Wechselrichters für etwa 15 Sekunden eine Minute vor, prüft, dass sie von dort weiterläuft, und gibt ihr dann genau die Abweichung zurück, die sie vorher hatte. Die Zeitpläne und Tageszähler des Wechselrichters laufen nach dieser Uhr, deshalb wird in der Stunde vor und nach ihrer Mitternacht nichts geschrieben.
+>
+> **Uhr stellen** gibt es nur an einem Wechselrichter, an dem das beobachtet wurde.
 
 ### `options.step.init.sections.capability_test.data_description.capability_test_sg_limitation`
 

@@ -250,6 +250,7 @@ diagnosis is recorded in the wiki and shows only as the W in *Settings*.
 | Behaviour: discharge windows away from now |  |  | ? 3 | ✓ 1, ? 2 |  |  |  | ? 1 |  |  | ✓ 1 |  | ✓ 1 |  |  |  | ✓ 1, ✗ 1, ? 1 |  | ✓ 1, ? 3 |  | ✓ 2 |  | ✓ 3, ? 11 |  |  |  |  |  |  |  |  |  |  |
 | Behaviour: site import limit |  | ✓ 1, ? 1 | ? 3 | ✓ 1, ✗ 2, ? 1 |  |  |  |  | ✓ 1 | ? 1 | ✓ 1 |  | ✓ 1 |  |  |  | ✗ 1 |  | ✓ 9 |  | ✓ 1 |  | ✓ 7, ✗ 1 |  | ✓ 1 |  |  | ✓ 2 |  |  |  |  |  |
 | Behaviour: EMS heartbeat |  | ✓ 1 | ✓ 1 |  |  |  |  |  | ✓ 1 | ✓ 1, ✗ 1 |  |  | ✓ 1 |  |  |  |  |  |  |  |  |  | ✓ 2, ? 1 |  |  |  |  | ✓ 2 |  |  |  |  |  |
+| Behaviour: inverter clock |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Behaviour: forced startup under low SoC |  |  |  |  |  |  |  |  |  |  | ✓ 1 |  |  |  |  |  |  |  | ✓ 1 |  |  |  |  | ✓ 1 |  |  |  |  |  |  |  |  |  |
 | Behaviour: charging start threshold |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✗ 1 |  | ✓ 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Behaviour: discharging start threshold |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ 1, ? 1 |  | ✓ 1 |  | ✓ 2 |  |  |  |  |  |  |  |  |  |  |

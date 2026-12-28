@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING
 
 from modbus_connection import ModbusConnectionError, ModbusError
 
+from ..clock import SystemClock
 from ..device import MappedDevice
 from ..identity import InverterIdentity
 from ..model import UpdateReport
@@ -48,7 +49,7 @@ TIER_COMPONENTS: dict[str, tuple[str, ...]] = {
     "realtime": ("sg_realtime",),
     "fast": ("sg_meter",),
     "medium": ("sg_trackers",),
-    "slowest": ("sg_precision", "sg_power_limit"),
+    "slowest": ("sg_precision", "sg_power_limit", "sg_clock"),
 }
 
 
@@ -61,6 +62,7 @@ class SungrowStringInverter(MappedDevice):
     sg_trackers: SgTrackers
     sg_precision: SgPrecision
     sg_power_limit: SgPowerLimit
+    sg_clock: SystemClock
 
     lost_link_fails_the_poll = True
 

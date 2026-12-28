@@ -161,6 +161,7 @@ NOTE_PREFIXES: tuple[tuple[str, str], ...] = (
     ("no discharge window check", "discharge windows away from now"),
     ("no import limit check", "site import limit"),
     ("no EMS heartbeat check", "EMS heartbeat"),
+    ("no inverter clock check", "inverter clock"),
     ("no charging threshold check", "charging start threshold"),
     ("no discharging threshold check", "discharging start threshold"),
     # The write-path checks start their notes with their own name.
@@ -942,6 +943,7 @@ NEEDS: dict[str, tuple[str, Callable[[Live], bool]]] = {
         f"the battery under {_ROOM:.0f} % and not charging",
         lambda live: _below(live.soc, _ROOM) and _above(live.battery, -EFFECT_FLOOR_W),
     ),
+    "inverter clock": ("a run away from midnight", lambda live: True),
     **dict.fromkeys(WRITE_PATH_CHECKS, ("a run", lambda live: True)),
     # Readback fields, which otherwise need nothing but a run.
     **dict.fromkeys(

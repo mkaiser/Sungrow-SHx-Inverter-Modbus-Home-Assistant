@@ -19,7 +19,7 @@ created, under the name it had then, can differ from the left-hand column; its
 settings' *Recreate entity ID* gives it the current one.
 
 
-## Hybrid inverter (323)
+## Hybrid inverter (326)
 
 Ids shown for `SH10RT`.
 
@@ -85,6 +85,8 @@ Ids shown for `SH10RT`.
 | Battery state of health<br>`sensor.sh10rt_battery_state_of_health` | Battery state of health<br>`sensor.battery_state_of_health` |
 | Battery temperature<br>`sensor.sh10rt_battery_temperature` | Battery temperature<br>`sensor.battery_temperature` |
 | Battery voltage<br>`sensor.sh10rt_battery_voltage` | Battery voltage<br>`sensor.battery_voltage` |
+| Clock<br>`sensor.sh10rt_clock` |  |
+| Clock offset<br>`sensor.sh10rt_clock_offset` |  |
 | Communication module firmware version<br>`sensor.sh10rt_communication_module_firmware_version` | Communication Module Firmware Version<br>`sensor.communication_module_firmware_version` |
 | Connection<br>`sensor.sh10rt_connection` |  |
 | Cut PV generation<br>`switch.sh10rt_cut_pv_generation` |  |
@@ -308,6 +310,7 @@ Ids shown for `SH10RT`.
 | Running state<br>`sensor.sh10rt_running_state` | Sungrow inverter state<br>`sensor.sungrow_inverter_state` |
 | Self-consumption of today<br>`sensor.sh10rt_self_consumption_of_today` |  |
 | Serial number<br>`sensor.sh10rt_serial_number` | Sungrow inverter serial<br>`sensor.sungrow_inverter_serial` |
+| Set clock<br>`button.sh10rt_set_clock` |  |
 | Shutdown inverter when limited to 0 % power<br>`binary_sensor.sh10rt_shutdown_inverter_when_limited_to_0_power` |  |
 | Start global MPP scan<br>`button.sh10rt_start_global_mpp_scan` |  |
 | Total PV generation<br>`sensor.sh10rt_total_pv_generation` | Total PV generation<br>`sensor.total_pv_generation` |
@@ -467,13 +470,15 @@ Ids shown for `EB80S`.
 | Grid frequency<br>`sensor.eb80s_grid_frequency` |  |
 | Switch status<br>`sensor.eb80s_switch_status` |  |
 
-## SG string inverter (86)
+## SG string inverter (88)
 
 Ids shown for `SG5.0RS`.
 
 | New | YAML |
 | --- | --- |
 | Bus voltage<br>`sensor.sg5_0rs_bus_voltage` |  |
+| Clock<br>`sensor.sg5_0rs_clock` |  |
+| Clock offset<br>`sensor.sg5_0rs_clock_offset` |  |
 | Daily PV generation<br>`sensor.sg5_0rs_daily_pv_generation` |  |
 | Daily direct energy consumption<br>`sensor.sg5_0rs_daily_direct_energy_consumption` |  |
 | Daily exported energy<br>`sensor.sg5_0rs_daily_exported_energy` |  |

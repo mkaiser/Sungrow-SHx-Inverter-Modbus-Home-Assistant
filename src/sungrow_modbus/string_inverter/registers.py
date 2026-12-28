@@ -37,6 +37,7 @@ from __future__ import annotations
 from modbus_connection.model import Component, gauge, int32, integer, uint32
 
 from ..addresses import reg
+from ..clock import SystemClock
 from ..model import STRING_INVERTER_CEILING_KWH, energy_counter, meaning
 
 #: The protocol's "unavailable" for an unsigned double word.
@@ -850,4 +851,6 @@ COMPONENTS: dict[str, type[Component]] = {
     "sg_trackers": SgTrackers,
     "sg_precision": SgPrecision,
     "sg_power_limit": SgPowerLimit,
+    # The inverter's clock, read only here: an SG's was never written.
+    "sg_clock": SystemClock,
 }

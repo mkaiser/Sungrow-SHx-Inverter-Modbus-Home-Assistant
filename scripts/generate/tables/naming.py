@@ -126,6 +126,11 @@ OVERRIDES: dict[str, str] = {
     # battery and a wallbox, and this reloads the entry so it looks again
     # (`button.LookForNewDevicesButton`).
     "look_for_new_devices": "Look for new devices",
+    # The inverter's own clock (`inverter_clock.py`): the time, how far it is
+    # ahead of Home Assistant's, and setting it.
+    "inverter_clock": "Clock",
+    "inverter_clock_offset": "Clock offset",
+    "set_inverter_clock": "Set clock",
     # A command (`writes.BUTTONS`): a press starts one scan, so the name says
     # what the press does.
     "global_mpp_scan": "Start global MPP scan",
@@ -911,6 +916,9 @@ GERMAN: dict[str, str] = {
     # -- the diagnosis -------------------------------------------------------
     "connection": "Verbindung",
     "look_for_new_devices": "Nach neuen Geräten suchen",
+    "inverter_clock": "Uhr",
+    "inverter_clock_offset": "Uhr, Abweichung",
+    "set_inverter_clock": "Uhr stellen",
     "diagnosis_mode": "Diagnose: Modus",
     "diagnosis_continuous": "Diagnose: Modus, fortlaufend",
     "diagnosis_what_follows": "Diagnose: Modus, wie es weitergeht",

@@ -249,6 +249,14 @@ class Options:
     minute. A run with this is the watched write that would let the
     integration offer the heartbeat as a control on another firmware."""
 
+    clock: bool = False
+    """Set the inverter's clock (5000-5005) a minute ahead for some seconds,
+    watch it run on from there, and give it its own offset back.
+
+    Off by default because everything the inverter does by time -- its
+    schedules, its daily counters -- runs on that clock. A run with this is the
+    watched write that would let the integration offer setting it."""
+
     forced_startup: bool = False
     """Run **only** the forced startup check: write 0xAA to register 13017 and
     watch an inverter in low-SoC standby start, then write 0x55 and watch it go

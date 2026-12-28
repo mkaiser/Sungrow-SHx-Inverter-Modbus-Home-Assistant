@@ -1,12 +1,13 @@
 ---
 id: T-327
 title: Area renames legacy ids
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-28T15:44:55Z'
-updated_date: '2026-12-28T20:56:26Z'
+updated_date: '2026-12-28T21:39:30Z'
 field_updated_at:
-  content: '2026-12-28T20:56:26.425Z'
+  content: '2026-12-28T21:39:30.358Z'
+  status: '2026-12-28T21:39:30.358Z'
 labels:
   - migration
   - agent
@@ -20,6 +21,9 @@ ordinal: 182000
 workflow_history:
   - at: '2026-12-28T15:44:56Z'
     status: Decision
+  - at: '2026-12-28T21:39:30Z'
+    from: Ready
+    status: Done
 ---
 
 ## Description
@@ -52,4 +56,6 @@ Options, for the maintainer:
 2026-12-28 21:44 CET: decided by the maintainer: as proposed (the preset id, the one-step recovery in the options, the id list follows a rename).
 
 2026-12-28 21:56 CET: built. Entities on an adopted id preset it (runtime_data.adopted_ids); the options page tells a renamed entry by its raw sensors, because a majority over all entities misread a house with only part of the package; id_changes keeps each entity's key and follows renames. 183 tests of ids and migration green; not tried in a running Home Assistant with the real screen.
+
+2026-12-28 22:45 CET: built in 23afb0a, full gate green. Not tried in a running Home Assistant with the real Name and assign screen.
 <!-- SECTION:NOTES:END -->

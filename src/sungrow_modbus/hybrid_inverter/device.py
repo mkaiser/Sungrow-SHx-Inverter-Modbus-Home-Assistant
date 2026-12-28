@@ -6,7 +6,7 @@ Python attributes; nothing here knows about Home Assistant.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC
 import logging
 import time
 from typing import TypeGuard
@@ -20,6 +20,7 @@ from modbus_connection import (
 from modbus_connection.model import Component
 
 from ..addresses import Address, field_address, read
+from ..clock import SystemClock
 from ..const import model_for
 from ..device import RefusalMemory, async_link_back
 from ..identity import InverterIdentity
@@ -82,6 +83,7 @@ class SungrowInverter(RefusalMemory):
         self.control = InverterControl(unit)
         for attribute, component in COMPONENTS.items():
             setattr(self, attribute, component(unit))
+        self.clock: SystemClock
         self.derived = Derived(self)
         #: The day's import and export, where 13036 and 13045 stand still.
         self.grid_day = GridDay()
@@ -142,17 +144,10 @@ class SungrowInverter(RefusalMemory):
 
     def _note_counters(self, updated: set[str]) -> None:
         """Feed `grid_day` with the clock and the counters a poll just read."""
-        if "clock" in updated:
-            parts = [
-                self.field(f"system_clock_{part}")
-                for part in ("year", "month", "day", "hour", "minute", "second")
-            ]
-            try:
-                clock = datetime(*parts, tzinfo=UTC)  # type: ignore[arg-type,misc]
-            except (TypeError, ValueError):
-                pass  # Not read, or no time of day: the last offset stands.
-            else:
-                self.grid_day.note_clock(time.time(), clock)
+        # Not read, or no time of day: the last offset stands.
+        if "clock" in updated and (reading := self.clock.reading) is not None:
+            clock, at = reading
+            self.grid_day.note_clock(at, clock.replace(tzinfo=UTC))
         if "energy_input" in updated:
             self.grid_day.update(time.time(), self.field)
 

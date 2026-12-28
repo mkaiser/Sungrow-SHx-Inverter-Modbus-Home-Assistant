@@ -153,6 +153,7 @@ WATCHED_IN_DIAGNOSES: dict[Capability, str] = {
     Capability.SITE_IMPORT_LIMIT_CONTROL: "site import limit",
     Capability.EMS_HEARTBEAT_CONTROL: "EMS heartbeat",
     Capability.GLOBAL_MPP_SCAN_CONTROL: "global MPP scan",
+    Capability.CLOCK_CONTROL: "inverter clock",
 }
 
 #: The other place a watched write is recorded: the wiki's raw notes of one-off

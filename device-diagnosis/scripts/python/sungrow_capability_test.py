@@ -796,6 +796,7 @@ async def _run(args: argparse.Namespace) -> int:
 
         options = Options(
             ems_heartbeat=getattr(args, "ems_heartbeat", False),
+            clock=getattr(args, "clock", False),
             allow_dark=args.allow_dark,
             enable_export_limit=args.enable_export_limit,
             cut_pv=args.cut_pv,
@@ -1071,6 +1072,12 @@ def _parser() -> argparse.ArgumentParser:
         "grid if there is no sun, and watch the inverter end the charge by "
         "itself when register 13080, the heartbeat, runs out; the EMS mode, "
         "the command and the power are put back afterwards",
+    )
+    parser.add_argument(
+        "--clock",
+        action="store_true",
+        help="set the inverter's clock (5000-5005) a minute ahead for about 15 "
+        "seconds, watch it run on from there, and give it its own offset back",
     )
     restart = parser.add_mutually_exclusive_group()
     restart.add_argument(

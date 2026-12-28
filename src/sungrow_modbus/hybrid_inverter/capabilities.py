@@ -312,6 +312,17 @@ class Capability(StrEnum):
     does that.
     """
 
+    CLOCK = "clock"
+    """The inverter's own clock, 5000-5005, read. Setting it is `CLOCK_CONTROL`."""
+
+    CLOCK_CONTROL = "clock_control"
+    """The clock may be set, because it was watched run on from a written time.
+
+    Never probed: granted by `resolve` only where `CLOCK` answered and the
+    device's own capability test watched it (`capability_test.unlock`), or on a
+    firmware in `CONFIRMED_ON_FIRMWARE`.
+    """
+
     GLOBAL_MPP_SCAN = "global_mpp_scan"
     """Register 30230 answers with a mode code, 0xAA or 0x55.
 
@@ -874,6 +885,8 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
             "SAPPHIRE-H_B001.V000.P023",
         }
     ),
+    # No clock has been watched being set yet.
+    Capability.CLOCK_CONTROL: frozenset(),
 }
 
 #: The read a confirmed write also needs, so a firmware entry can never grant
@@ -890,6 +903,7 @@ CONTROL_REQUIRES: dict[Capability, Capability] = {
     Capability.FORCED_CHARGING_CONTROL: Capability.FORCED_CHARGING,
     Capability.DISCHARGE_SCHEDULE_CONTROL: Capability.DISCHARGE_SCHEDULE,
     Capability.GLOBAL_MPP_SCAN_CONTROL: Capability.GLOBAL_MPP_SCAN,
+    Capability.CLOCK_CONTROL: Capability.CLOCK,
 }
 
 
@@ -938,7 +952,8 @@ def awaiting_test(
 ) -> frozenset[Capability]:
     """Return the controls this device lacks only for want of a watched write.
 
-    Each is in `CONFIRMED_ON_FIRMWARE` on some other firmware, and `resolve`
+    Each is in `CONFIRMED_ON_FIRMWARE` on some other firmware (one with none
+    yet is not awaited: nothing says the write works anywhere), and `resolve`
     would grant it here -- the read it acts on answered, nothing withholds
     it -- were this firmware among those a test watched it work on. What the
     dashboard counts when it asks for the extended test.
@@ -946,8 +961,9 @@ def awaiting_test(
     confirmed = confirmed_on_firmware(firmware)
     return frozenset(
         capability
-        for capability in CONFIRMED_ON_FIRMWARE
-        if capability not in confirmed
+        for capability, versions in CONFIRMED_ON_FIRMWARE.items()
+        if versions
+        and capability not in confirmed
         and CONTROL_REQUIRES.get(capability) in resolved
         and WITHHELD_FROM.get(capability) not in resolved
     )
@@ -992,6 +1008,10 @@ PROBES: dict[Capability, tuple[str, ...]] = {
     Capability.FORCED_CHARGING: ("forced_charging_raw",),
     Capability.DISCHARGE_SCHEDULE: ("weekend_discharge_raw",),
     Capability.GLOBAL_MPP_SCAN: ("global_mpp_scan_raw",),
+    Capability.CLOCK: tuple(
+        f"system_clock_{part}"
+        for part in ("year", "month", "day", "hour", "minute", "second")
+    ),
     Capability.ENERGY_HISTORY: tuple(
         f"pv_generation_month_{month:02d}" for month in range(1, 13)
     ),
@@ -1070,6 +1090,8 @@ ZERO_MEANS_ABSENT: frozenset[Capability] = frozenset(
         Capability.METER_PHASE_MEASUREMENTS,
         # Every month of this year at 0 kWh is a block that is not there.
         Capability.ENERGY_HISTORY,
+        # There is no month 0.
+        Capability.CLOCK,
         # 32998 refuses 0, so a 0 never came from the inverter.
         Capability.SITE_IMPORT_LIMIT,
     }

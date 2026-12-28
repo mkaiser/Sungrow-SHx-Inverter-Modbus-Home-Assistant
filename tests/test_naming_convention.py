@@ -65,6 +65,7 @@ from custom_components.sungrow_modbus.history_descriptions import HISTORY_DESCRI
 from custom_components.sungrow_modbus.ihomemanager_descriptions import (
     IHOMEMANAGER_DESCRIPTIONS,
 )
+from custom_components.sungrow_modbus.inverter_clock import CLOCK_ENTITIES
 from custom_components.sungrow_modbus.number_descriptions import NUMBER_DESCRIPTIONS
 from custom_components.sungrow_modbus.select_descriptions import SELECT_DESCRIPTIONS
 from custom_components.sungrow_modbus.sensor_descriptions import SENSOR_DESCRIPTIONS
@@ -168,6 +169,7 @@ ENTRY_ENTITIES = (
     ("sensor", "connection"),
     ("binary_sensor", "controls_held_by_test"),
     *ENTRY_BUTTONS,
+    *CLOCK_ENTITIES,
 )
 
 

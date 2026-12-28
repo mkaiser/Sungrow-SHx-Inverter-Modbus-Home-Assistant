@@ -252,6 +252,7 @@ def _named_entities() -> tuple[tuple[Device, str, str], ...]:
     """
     from custom_components.sungrow_modbus.button import ENTRY_BUTTONS
     from custom_components.sungrow_modbus.diagnosis_entities import DIAGNOSIS_ENTITIES
+    from custom_components.sungrow_modbus.inverter_clock import CLOCK_ENTITIES
     from custom_components.sungrow_modbus.route import ROUTE_ENTITIES
     from custom_components.sungrow_modbus.site_diagnosis import SITE_DIAGNOSIS_ENTITIES
     from custom_components.sungrow_modbus.time import WINDOW_ENTITIES
@@ -265,12 +266,18 @@ def _named_entities() -> tuple[tuple[Device, str, str], ...]:
                 *ROUTE_ENTITIES,
                 *CONTROL_ENTITIES,
                 *ENTRY_BUTTONS,
+                *CLOCK_ENTITIES,
                 *WINDOW_ENTITIES,
             )
         ),
         *((SITE, domain, key) for domain, key in SITE_DIAGNOSIS_ENTITIES),
         (STRING_INVERTER, "button", "diagnosis_start"),
         (STRING_INVERTER, "button", "diagnosis_stop"),
+        *(
+            (STRING_INVERTER, domain, key)
+            for domain, key in CLOCK_ENTITIES
+            if domain == "sensor"
+        ),
     )
 
 

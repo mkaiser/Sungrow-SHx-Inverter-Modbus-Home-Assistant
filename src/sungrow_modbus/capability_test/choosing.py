@@ -5,7 +5,7 @@ And where the owner's settings stop a discharge. Pure functions of what was read
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable
 from datetime import datetime
 import math
 
@@ -127,22 +127,6 @@ def choose_probe(
                 return candidate, visibility(candidate, lo, hi)
             candidate -= step
     return None, DECADE_OUT_OF_RANGE
-
-
-def inverter_clock(words: Sequence[int]) -> datetime | None:
-    """Decode holding 5000-5005, the inverter's own clock, or None.
-
-    Year, month, day, hour, minute, second, local time. A window is judged by
-    this clock, not by the machine running the test, so a window placed by the
-    wrong one could miss now entirely. A word that makes no date is None.
-    """
-    if len(words) < 6:
-        return None
-    year, month, day, hour, minute, second = (int(word) for word in words[:6])
-    try:
-        return datetime(year, month, day, hour, minute, second)  # noqa: DTZ001
-    except ValueError:
-        return None
 
 
 def window_around(

@@ -20,8 +20,8 @@ from sungrow_modbus.document_transport import PROXY_CLAIMS, TRANSPORT_CLAIMS
 from . import testimony
 from .const import (
     CAPABILITY_TEST_OPTIONS,
-    CAPABILITY_TEST_PERMISSION_DEFAULT,
     CONF_CAPABILITY_TEST_CHARGE_WINDOW,
+    CONF_CAPABILITY_TEST_CLOCK,
     CONF_CAPABILITY_TEST_DISCHARGE_WINDOW,
     CONF_CAPABILITY_TEST_EMS_HEARTBEAT,
     CONF_CAPABILITY_TEST_EXPORT,
@@ -55,6 +55,7 @@ from .const import (
     UNIT_247_KINDS,
     WALLBOX_TLS_PORT,
     WALLBOX_TLS_UNIT,
+    capability_test_default,
 )
 from .coordinator import SungrowConfigEntry
 
@@ -79,9 +80,9 @@ _SAID: dict[str, Field] = {
 _WALLBOX_SAID: dict[str, Field] = {
     key: _SAID[key] for key in (CONF_REPORTER, CONF_DIAGNOSIS_COMMENT)
 }
-_ALLOWED: dict[str, Field] = dict.fromkeys(
-    CAPABILITY_TEST_OPTIONS, ("boolean", CAPABILITY_TEST_PERMISSION_DEFAULT)
-)
+_ALLOWED: dict[str, Field] = {
+    key: ("boolean", capability_test_default(key)) for key in CAPABILITY_TEST_OPTIONS
+}
 _WALLBOX_ALLOWED: dict[str, Field] = {
     CONF_CAPABILITY_TEST_WALLBOX: ("boolean", DEFAULT_CAPABILITY_TEST_WALLBOX),
     CONF_WALLBOX_STANDALONE: ("boolean", DEFAULT_WALLBOX_STANDALONE),
@@ -99,13 +100,14 @@ class Permissions(TypedDict):
     discharge_window: bool
     import_limit: bool
     ems_heartbeat: bool
+    clock: bool
 
 
 def permissions(options: Mapping[str, Any]) -> Permissions:
     """Return what part B has leave to do, from an entry's options."""
 
     def allowed(key: str) -> bool:
-        return bool(options.get(key, CAPABILITY_TEST_PERMISSION_DEFAULT))
+        return bool(options.get(key, capability_test_default(key)))
 
     return Permissions(
         restart=allowed(CONF_CAPABILITY_TEST_RESTART),
@@ -115,6 +117,7 @@ def permissions(options: Mapping[str, Any]) -> Permissions:
         discharge_window=allowed(CONF_CAPABILITY_TEST_DISCHARGE_WINDOW),
         import_limit=allowed(CONF_CAPABILITY_TEST_IMPORT_LIMIT),
         ems_heartbeat=allowed(CONF_CAPABILITY_TEST_EMS_HEARTBEAT),
+        clock=allowed(CONF_CAPABILITY_TEST_CLOCK),
     )
 
 

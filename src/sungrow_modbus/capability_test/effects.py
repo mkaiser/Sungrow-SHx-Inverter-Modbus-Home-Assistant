@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 
 from ..hybrid_inverter.capabilities import Capability
+from .effects_clock import ClockEffect
 from .effects_grid import GridSteps
 from .effects_modes import ModeSteps
 from .effects_scan import ScanSteps
@@ -37,7 +38,7 @@ from .verdicts import UNCURABLE
 _LOGGER = logging.getLogger(__name__)
 
 
-class EffectSteps(ScanSteps, ScheduleSteps, GridSteps, ModeSteps):
+class EffectSteps(ClockEffect, ScanSteps, ScheduleSteps, GridSteps, ModeSteps):
     """Watch the inverter's power answer a write, while the sun is up."""
 
     async def _effects(self) -> list[EffectResult]:
@@ -73,6 +74,7 @@ class EffectSteps(ScanSteps, ScheduleSteps, GridSteps, ModeSteps):
             results.extend(await self._start_power_effects())
             results.extend(await self._import_limit_effect())
             results.extend(await self._ems_heartbeat_effect())
+        results.extend(await self._clock_effect())
         if self._expired("effect"):
             self._worst(3)
             self._note("the behavioural phase ran out of time before every check ran")

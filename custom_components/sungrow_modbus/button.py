@@ -17,7 +17,8 @@ the guards in `sungrow_modbus.capability_test`, not a missing entity.
 capability only a watched write grants: a register that holds no state worth
 a switch, so a press writes one word and the device page shows nothing else.
 The global MPP scan is one (`writes.BUTTONS`); 13017 holds its state, so
-forced startup is a switch.
+forced startup is a switch. *Set clock* (`inverter_clock.py`) is
+another, of six words written together.
 A diagnostics-only entry and an SG get none of them: the first writes nothing
 but the capability test's own probes, and nothing here writes to an SG at all.
 
@@ -51,6 +52,7 @@ from .diagnosis_entities import (
     recording_entities,
 )
 from .entity import EnglishEntityId, SungrowButtonDescription, SungrowEntity
+from .inverter_clock import clock_buttons
 from .write_owner import refuse_while_test_writes
 
 # One at a time, as on every platform that writes (see `number.py`):
@@ -115,6 +117,7 @@ async def async_setup_entry(
         return
 
     async_add_entities([LookForNewDevicesButton(entry)])
+    async_add_entities(clock_buttons(runtime_data))
     async_add_entities(
         SungrowButton(runtime_data, description)
         for description in BUTTON_DESCRIPTIONS

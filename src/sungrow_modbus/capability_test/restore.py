@@ -14,7 +14,7 @@ from modbus_connection import ModbusError
 from ..hybrid_inverter import export_scale
 from ..hybrid_inverter.derived import RUNNING_STATES
 from ..hybrid_inverter.device import PV_POWER
-from .base import CapabilityTestBase
+from .clock_steps import CLOCK_OFFSET, ClockSteps
 from .probes import (
     CHARGE_ENABLE,
     EMS_MODE,
@@ -114,7 +114,7 @@ def soc_pair_order(
     return (low, high)
 
 
-class RestoreSteps(CapabilityTestBase):
+class RestoreSteps(ClockSteps):
     """Restore the snapshot, and make sure the inverter is left running."""
 
     #: The running state the wait for a start read last, None where it was lost.
@@ -183,7 +183,7 @@ class RestoreSteps(CapabilityTestBase):
             self.export_write_scale = snapshot.export_write_scale
         results: list[RestoreResult] = []
         for name in snapshot.values:
-            if self._probe_for(name) is not None:
+            if name == CLOCK_OFFSET or self._probe_for(name) is not None:
                 continue
             # A leftover saved under a name this version no longer has: there
             # is no register to write it to, and that is not a restore.
@@ -200,9 +200,15 @@ class RestoreSteps(CapabilityTestBase):
                     detail="unknown to this version: no register to write it back to",
                 )
             )
+        if CLOCK_OFFSET in snapshot.values:
+            order.append(CLOCK_OFFSET)
         for name in order:
             try:
-                result = await self._restore_field(snapshot, name)
+                result = (
+                    await self._restore_clock(snapshot)
+                    if name == CLOCK_OFFSET
+                    else await self._restore_field(snapshot, name)
+                )
             except Exception as err:
                 # Whatever it is, the fields after this one still go back.
                 _LOGGER.exception("capability test: restoring %s failed", name)

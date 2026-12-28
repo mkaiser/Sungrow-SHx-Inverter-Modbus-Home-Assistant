@@ -7,9 +7,9 @@ import logging
 
 from modbus_connection import ModbusError
 
-from ..addresses import reg
+from ..clock import CLOCK_ADDRESS, CLOCK_WORDS, decode
 from .base import refused
-from .choosing import inverter_clock, window_around, window_away
+from .choosing import window_around, window_away
 from .effects_bracket import BracketSteps
 from .probes import (
     CHARGE_ENABLE,
@@ -41,11 +41,13 @@ class ScheduleSteps(BracketSteps):
     async def _inverter_now(self) -> datetime | None:
         """Read the inverter's own clock, holding 5000-5005, or None."""
         try:
-            words = await self.inverter.async_read_words("holding", reg(5000), 6)
+            words = await self.inverter.async_read_words(
+                "holding", CLOCK_ADDRESS, CLOCK_WORDS
+            )
         except (ModbusError, TimeoutError, OSError) as err:
             _LOGGER.debug("capability test: the inverter's clock did not read: %s", err)
             return None
-        return inverter_clock(words)
+        return decode(words)
 
     async def _charge_window_effect(self) -> list[EffectResult]:
         """Write a forced-charging window around now and watch a charge start.

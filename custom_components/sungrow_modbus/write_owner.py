@@ -58,6 +58,8 @@ from homeassistant.core import HassJob, async_get_hass_or_none, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.util import dt as dt_util
+from sungrow_modbus.capability_test.clock_steps import CLOCK_OFFSET
+from sungrow_modbus.clock import CLOCK_ADDRESS
 from sungrow_modbus.hybrid_inverter import ev_charger as ev
 from sungrow_modbus.hybrid_inverter.capabilities import Capability
 from sungrow_modbus.hybrid_inverter.registers import COMPONENTS
@@ -413,6 +415,9 @@ async def async_owner_wrote(
 
 def _address_of(device: Any, name: str) -> int | None:
     """Return the protocol address of an inverter field, or None."""
+    if name == CLOCK_OFFSET:
+        # The clock, kept as an offset: set by the owner, it is not put back.
+        return CLOCK_ADDRESS
     for attribute in COMPONENTS:
         resolved = device.component(attribute).resolved_fields.get(name)
         if resolved is not None:

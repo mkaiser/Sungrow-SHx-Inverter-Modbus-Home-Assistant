@@ -4057,3 +4057,7 @@ Built for #834: the preset id, the way back in the options in one step, and the 
 ## [2026-12-28] updated | Joining the years the YAML package left behind
 
 Built: a repair that puts the plain id's older hours in front of the adopted `_2` series, and how Home Assistant counts a series' first hour. Page: [Adopting the legacy entity ids](concepts/legacy-id-adoption.md).
+
+## [2026-12-28] updated | The inverter's clock
+
+Two sensors, a check and a button for 5000-5005, restored by offset; no document names NTP over Modbus. Pages: [Registers 5000-5005](entities/register-5000-to-5005.md), [The capability test's restore](concepts/capability-test-restore.md), [The capability test](concepts/capability-test.md).

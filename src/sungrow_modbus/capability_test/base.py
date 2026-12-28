@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 import logging
 import math
+import time
 from typing import Any
 
 from modbus_connection import ModbusError, ModbusExceptionError, ServerDeviceBusyError
@@ -27,6 +28,7 @@ from .records import (
     Snapshot,
 )
 from .thresholds import (
+    CLOCK_BUDGET,
     EFFECT_BUDGET,
     EMS_HEARTBEAT_BUDGET,
     IMPORT_LIMIT_BUDGET,
@@ -81,6 +83,8 @@ class CapabilityTestBase:
         self.inverter = inverter
         self.options = options or Options()
         self.clock = clock or RealClock()
+        self.wall_time: Callable[[], float] = time.time
+        """This machine's time (epoch), what the inverter's clock is compared with."""
         self._progress = on_progress
         self._on_wait = on_wait
         self._last_tick = 0.0
@@ -185,6 +189,7 @@ class CapabilityTestBase:
         )
         effect += IMPORT_LIMIT_BUDGET if self.options.import_limit else 0.0
         effect += EMS_HEARTBEAT_BUDGET if self.options.ems_heartbeat else 0.0
+        effect += CLOCK_BUDGET if self.options.clock else 0.0
         for name, budget in (
             ("preflight", PREFLIGHT_BUDGET),
             ("readback", READBACK_BUDGET),

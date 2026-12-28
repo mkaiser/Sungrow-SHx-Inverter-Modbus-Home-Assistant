@@ -77,6 +77,9 @@ exist so that a house is never left changed without anyone knowing.
   (`async_charge_is_back` in `wallbox/capability_test.py`). A car that stays off is exit 5 and the repair, with the snapshot
   kept; one unplugged meanwhile, by the control pilot, is no alarm. Seen on hardware for the managed test only
   ([gerd](../entities/installation-gerd.md)); the standalone one is proven with synthetic tests.
+- **The clock goes back by its offset, not its words.** The snapshot keeps [5000-5005](../entities/register-5000-to-5005.md)
+  as `system_clock_offset`, seconds from UTC, because the time it held has passed when the restore runs; a repair hours later
+  writes what that offset gives then (`src/sungrow_modbus/capability_test/clock_steps.py`, `tests/test_inverter_clock.py`).
 - **A restore writes the snapshot's raw word, and checks it by raw read.**
   Writing the *value* back goes through the scale under test, which can leave
   a register a decade off. The scaled write is only the fallback, for

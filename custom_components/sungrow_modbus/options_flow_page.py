@@ -49,7 +49,6 @@ from .const import (
     AUDIENCE_ADMINS,
     AUDIENCE_USERS,
     CAPABILITY_TEST_OPTIONS,
-    CAPABILITY_TEST_PERMISSION_DEFAULT,
     CHANNEL_2_CHOICES,
     CHANNEL_2_NOISE,
     CHANNEL_2_NOT_SET,
@@ -76,6 +75,7 @@ from .const import (
     SECTION_PERMISSIONS,
     SECTION_POLLING,
     SG_CAPABILITY_TEST_OPTIONS,
+    capability_test_default,
 )
 from .coordinator import diagnostics_only
 from .options_flow_ids import SungrowIdSteps
@@ -379,12 +379,12 @@ class SungrowOptionsPage(SungrowIdSteps):
     # What the capability test is allowed to do, which is a different question
     # from whether to run it. Running it is a button; these decide how far it
     # may go when somebody presses that button. Each is granted until
-    # switched off (`CAPABILITY_TEST_PERMISSION_DEFAULT`). Their descriptions
+    # switched off (`const.capability_test_default`). Their descriptions
     # carry the consequences, because a checkbox label has no room for them
     # and this is the only place any is explained.
 
     def _capability_test_section(self) -> Any:
-        """Return the permissions part B needs, each on until switched off.
+        """Return the permissions part B needs, on until switched off but the clock.
 
         They are separate flags rather than one level because they are not
         ordered: somebody who will allow a restart is not thereby somebody who
@@ -409,7 +409,7 @@ class SungrowOptionsPage(SungrowIdSteps):
                 {
                     probatio.Required(
                         key,
-                        default=options.get(key, CAPABILITY_TEST_PERMISSION_DEFAULT),
+                        default=options.get(key, capability_test_default(key)),
                     ): BooleanSelector()
                     for key in CAPABILITY_TEST_OPTIONS
                 }

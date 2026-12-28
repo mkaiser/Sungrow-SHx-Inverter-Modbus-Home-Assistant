@@ -97,6 +97,41 @@ of its own, and it repeats on its days until the switch goes off: for a
 one-off charge, turn the switch off in an automation after the window's end.
 The SH-T and SH-RS refuse these writes, so the entities are not there.
 
+## Keeping the inverter's clock right
+
+The inverter's schedules and daily counters run on its own clock, which can be
+minutes off. Two sensors show it, both disabled until you enable them on the
+device page: *Clock*, the time it last showed, and *Clock offset*, how many seconds it is ahead of Home Assistant (below 0: behind). An
+offset of 3600 or -3600 is a missed change to or from daylight-saving time.
+Both are read with the slowest group, every 10 minutes by default. An SG has
+them too.
+
+**Sungrow documents no time server setting over Modbus**, so the integration
+cannot switch the inverter to NTP. A WiNet-S may offer it in its own web page. What works over
+Modbus is setting the clock: *Set clock* writes Home Assistant's local
+time, which on most systems comes from a time server. The button is there only
+on a hybrid whose own capability test watched its clock being set: switch on
+*Set the inverter's clock a minute ahead and back*
+([options](integration_options.md#what-the-capability-test-may-do)) and run an
+extended test. An automation then keeps the two together:
+
+```yaml
+triggers:
+  - trigger: time
+    at: "12:00:00"   # well away from midnight, where the day's counters reset
+conditions:
+  - condition: template   # more than a minute off; your own ids
+    value_template: >
+      {{ states('sensor.sh10rt_clock_offset') | float(0) | abs > 60 }}
+actions:
+  - action: button.press
+    target:
+      entity_id: button.sh10rt_set_clock
+```
+
+If the offset comes back within minutes, something else sets the clock too:
+the WiNet-S or iSolarCloud. Correct the time or its time zone there instead.
+
 ## Known limitations
 
 - **Few connections.** A Sungrow accepts very few Modbus sessions at once and

@@ -33,7 +33,7 @@ from typing import Any
 
 from .addresses import field_address
 from .capability_test import probes, verdicts
-from .capability_test.coverage import effect_check
+from .capability_test.coverage import CLOCK_FIELDS, effect_check
 from .diagnosis_document import capability_test_block
 from .hybrid_inverter.capabilities import Capability
 from .model import SETTLES_NOTHING
@@ -218,6 +218,13 @@ FEATURE_SETS: tuple[FeatureSet, ...] = (
         (probes.EMS_HEARTBEAT.field,),
         Capability.BATTERY,
         ("EMS heartbeat",),
+    ),
+    FeatureSet(
+        "clock",
+        "Inverter clock",
+        CLOCK_FIELDS,
+        Capability.CLOCK,
+        ("inverter clock",),
     ),
     FeatureSet(
         "forced_startup",

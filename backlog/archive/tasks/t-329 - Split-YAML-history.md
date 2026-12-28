@@ -1,12 +1,13 @@
 ---
 id: T-329
 title: Split YAML history
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-28T16:03:02Z'
-updated_date: '2026-12-28T21:07:04Z'
+updated_date: '2026-12-28T21:39:31Z'
 field_updated_at:
-  content: '2026-12-28T21:07:04.605Z'
+  content: '2026-12-28T21:39:31.925Z'
+  status: '2026-12-28T21:39:31.925Z'
 labels:
   - migration
   - agent
@@ -18,6 +19,9 @@ ordinal: 184000
 workflow_history:
   - at: '2026-12-28T16:03:02Z'
     status: Ready
+  - at: '2026-12-28T21:39:31Z'
+    from: Ready
+    status: Done
 ---
 
 ## Description
@@ -38,4 +42,6 @@ To decide: only a line in doc/integration_migration.md and the migration skill, 
 2026-12-28 21:44 CET: decided by the maintainer: B, the notice and the join in Home Assistant's statistics.
 
 2026-12-28 22:07 CET: built as custom_components/sungrow_modbus/split_history.py: a repair names each pair and joins on confirmation; the pair goes into id_changes (why split_by_yaml) without raising the ids repair again. Differs from the join done by hand: the older sums start at 0 and the living sums move by one constant, because Home Assistant shows a series' first hour as its whole sum. Tested against a real recorder with synthetic values; not tried on a real installation's database.
+
+2026-12-28 22:45 CET: built in c8b124d, full gate green. Not tried on a real installation's database.
 <!-- SECTION:NOTES:END -->

@@ -57,6 +57,7 @@ CONTROLS: dict[str, Label] = {
     "global_mpp_scan_control": _label("Global MPP scan", "Globaler MPP-Scan"),
     "forced_startup_control": _label("Forced startup", "Zwangsstart"),
     "site_import_limit_control": _label("Site import limit", "Bezugsgrenze"),
+    "clock_control": _label("Set inverter clock", "Uhr des Wechselrichters stellen"),
     "forced_charging_control": _label("Forced charging", "Zwangsladung"),
     "discharge_schedule_control": _label("Discharge schedule", "Entladeplan"),
 }
@@ -118,6 +119,10 @@ CHECKS: dict[str, Label] = {
     ),
     "EMS heartbeat": _label(
         "A charge ends with its heartbeat", "Eine Ladung endet mit ihrem Heartbeat"
+    ),
+    "inverter clock": _label(
+        "The inverter's clock can be set",
+        "Die Uhr des Wechselrichters lässt sich stellen",
     ),
     "forced startup under low SoC": _label(
         "Wakes from low-SoC standby", "Wacht aus dem Standby bei leerer Batterie auf"
@@ -370,6 +375,7 @@ NEEDS_DE: dict[str, str] = {
     "a house load of 500 W": "500 W Hausverbrauch",
     "a midnight": "eine Mitternacht",
     "a run": "ein Lauf",
+    "a run away from midnight": "ein Lauf, der nicht um Mitternacht liegt",
     "a session that delivers 0.5 kWh": "ein Ladevorgang mit 0,5 kWh",
     "any state": "jeder Zustand",
     "dark (PV under 200 W), the battery under 85 %": (

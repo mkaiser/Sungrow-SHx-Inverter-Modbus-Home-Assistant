@@ -211,6 +211,12 @@ CONF_CAPABILITY_TEST_IMPORT_LIMIT = "capability_test_import_limit"
 #: offers the heartbeat as a control there.
 CONF_CAPABILITY_TEST_EMS_HEARTBEAT = "capability_test_ems_heartbeat"
 
+#: Let the capability test set the inverter's clock a minute ahead and back
+#: (#833). **Off until switched on**: the inverter's schedules and daily
+#: counters run on that clock, and no owner has had it moved yet. A run with
+#: this on is the watched write the *Set clock* button waits for.
+CONF_CAPABILITY_TEST_CLOCK = "capability_test_clock"
+
 #: The capability test's permissions above, in the order the options page
 #: shows them.
 CAPABILITY_TEST_OPTIONS = (
@@ -221,7 +227,14 @@ CAPABILITY_TEST_OPTIONS = (
     CONF_CAPABILITY_TEST_DISCHARGE_WINDOW,
     CONF_CAPABILITY_TEST_IMPORT_LIMIT,
     CONF_CAPABILITY_TEST_EMS_HEARTBEAT,
+    CONF_CAPABILITY_TEST_CLOCK,
 )
+
+
+def capability_test_default(option: str) -> bool:
+    """Return whether a permission above is on until the owner says otherwise."""
+    return option != CONF_CAPABILITY_TEST_CLOCK and CAPABILITY_TEST_PERMISSION_DEFAULT
+
 
 #: Let the capability test write to the wallbox (21203, 21204 and 21212, never
 #: the enable at 21211) and put each setting back. **Off until switched on**,

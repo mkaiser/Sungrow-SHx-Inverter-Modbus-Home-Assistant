@@ -34,6 +34,12 @@ from .probes import (
     bounded_probes,
 )
 
+#: The clock's six words, written together (`effects_clock`).
+CLOCK_FIELDS = tuple(
+    f"system_clock_{part}"
+    for part in ("year", "month", "day", "hour", "minute", "second")
+)
+
 #: The forced charge and discharge write the EMS mode, the command and the
 #: forced power; every battery check below runs through them.
 _FORCED = (
@@ -83,6 +89,7 @@ EFFECT_FIELDS: dict[str, tuple[str, ...]] = {
     "discharge windows away from now": tuple(probe.field for probe in DISCHARGE_WINDOW),
     "site import limit": (*_FORCED, IMPORT_LIMIT.field),
     "EMS heartbeat": (*_FORCED, EMS_HEARTBEAT.field),
+    "inverter clock": CLOCK_FIELDS,
     "forced startup under low SoC": (FORCED_STARTUP.field,),
     "charging start threshold": ("battery_charging_start_power",),
     "discharging start threshold": ("battery_discharging_start_power",),
@@ -216,6 +223,7 @@ CHECK_REVISIONS: dict[str, int] = {
     # last two are `INCONCLUSIVE` now.
     "feed-in ratio write": 2,
     "global MPP scan": 2,
+    "inverter clock": 1,
 }
 
 #: Every field the readback walk writes and checks by raw word.
