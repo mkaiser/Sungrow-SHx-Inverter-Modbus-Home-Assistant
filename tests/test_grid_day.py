@@ -1,7 +1,8 @@
-"""The day's import and export from the totals, where 13036 and 13045 stand still.
+"""The day's import and export from the totals, where 13036 and 13045 fall behind.
 
 jusmop's SH15T read 0 at both all afternoon while the totals beside them rose
-(#786). What must not happen is the same to an inverter whose counters work.
+(#786), and an SH15T on P073 let 13036 stand at whatever it had reached (#832).
+What must not happen is the same to an inverter whose counters work.
 """
 
 from __future__ import annotations
@@ -98,9 +99,61 @@ def test_a_night_offline_counts_from_the_first_total_read(stuck: _House) -> None
     assert stuck.value == 0.3
 
 
-def test_a_register_that_moves_again_is_believed_at_once(stuck: _House) -> None:
-    stuck.poll(_at(2, 9), daily=0.1, rise=0.1)
+def test_a_register_that_moves_again_has_not_made_up_what_it_missed(
+    stuck: _House,
+) -> None:
+    """The day fell from 4.8 to 0.9 kWh when the register left 0 (#832)."""
+    stuck.poll(_at(1, 13), rise=3.6)
+    assert stuck.value == 4.8
+    stuck.poll(_at(1, 14), rise=0.1, daily=0.9)
+    assert stuck.value == 4.9
+
+
+def test_a_register_is_believed_again_after_a_day_it_kept_up(stuck: _House) -> None:
+    stuck.poll(_at(1, 23, 59))
+    stuck.poll(_at(2, 0, 0))
+    for minute in range(1, 21):
+        stuck.poll(_at(2, 12, minute), rise=0.1, daily=minute / 10)
+    assert stuck.value == 2.0
+    stuck.poll(_at(2, 23, 59), daily=2.0)
+    stuck.poll(_at(3, 0, 0))
     assert stuck.value is None
+
+
+def test_a_day_without_grid_energy_proves_no_register(stuck: _House) -> None:
+    stuck.poll(_at(2, 0, 0))
+    stuck.poll(_at(3, 0, 0))
+    assert stuck.value is not None
+
+
+def test_a_register_that_stands_above_zero_gives_way() -> None:
+    """It counted to 1.8 kWh, then stood there, one step in an hour."""
+    house = _House()
+    house.poll(_at(1, 9))
+    for minute in range(1, 19):
+        house.poll(_at(1, 9, minute), rise=0.1, daily=minute / 10)
+    assert house.value is None
+    for minute in range(20, 28):
+        house.poll(_at(1, 9, minute), rise=0.3, daily=1.8 if minute < 23 else 1.9)
+    assert house.value == 4.2
+
+
+def test_a_day_first_read_late_starts_from_what_the_register_holds() -> None:
+    house = _House()
+    house.poll(_at(1, 15), daily=3.0)
+    for minute in range(1, 5):
+        house.poll(_at(1, 15, minute), rise=0.5, daily=3.0)
+    assert house.value == 5.0
+
+
+def test_a_day_in_large_steps_is_not_falling_behind() -> None:
+    """Rare polls: each counter moves by several kWh between two of them."""
+    house = _House()
+    house.poll(_at(1, 8), daily=0.4)
+    for hour in range(9, 23):
+        house.poll(_at(1, hour), rise=3.0, daily=round(0.4 + (hour - 8) * 2.9, 1))
+    assert house.value is None
+    assert not house.day.worth_keeping
 
 
 @pytest.mark.parametrize("misread", [-1800.0, 900.0])
@@ -125,6 +178,29 @@ def test_a_restart_keeps_the_day(stuck: _House) -> None:
     stuck.day.restore(kept)
     stuck.poll(_at(1, 15), rise=1.0)
     assert stuck.value == 2.2
+
+
+def test_a_file_from_an_earlier_version_keeps_the_day() -> None:
+    house = _House()
+    house.day.restore(
+        {
+            "offset": 3600.0,
+            "counters": {
+                NAME: {
+                    "day": "2026-12-01",
+                    "baseline": 1888.1,
+                    "last": 1890.1,
+                    "at": _at(1, 12),
+                    "moved": False,
+                    "stuck": True,
+                    "proof": 3,
+                    "doubted": 0,
+                }
+            },
+        }
+    )
+    house.poll(_at(1, 13), rise=1.0)
+    assert house.value == 3.0
 
 
 def test_a_file_that_makes_no_sense_is_left_out() -> None:

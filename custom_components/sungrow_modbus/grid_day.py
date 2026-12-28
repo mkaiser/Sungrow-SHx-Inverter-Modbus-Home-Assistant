@@ -1,9 +1,9 @@
 """Keep the day's import and export over a restart, where they come from the totals.
 
 `sungrow_modbus.hybrid_inverter.grid_day` watches the daily registers and works
-the day out where one stands still. The total at midnight is known to nobody
-else, so it is kept in `.storage/`, only while a register is at 0 beside a
-rising total: an inverter whose counters work writes no file.
+the day out where one falls behind. The total at midnight is known to nobody
+else, so it is kept in `.storage/`, only while a total runs ahead of its
+register: an inverter whose counters work writes no file.
 """
 
 from __future__ import annotations

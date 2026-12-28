@@ -1,11 +1,14 @@
-"""The day's grid import and export, where the daily registers stand still.
+"""The day's grid import and export, where the daily registers fall behind.
 
 Some inverters keep 13036 (daily import) and 13045 (daily export) at 0 while
-the lifetime totals beside them count (wiki: `entities/device-sh-t.md`, *The
-export counters*). Nothing in one reading tells that from a day without grid
-energy, so it is watched: a daily register at 0 all day while its total rises
-by a kWh does not count, and from then on the day is the total now less the
-total when the day began.
+the lifetime totals beside them count, and some let them stand at any value
+for hours and move on short of what was missed (wiki:
+`entities/device-sh-t.md`, *The export counters*). Nothing in one reading
+tells that, so the two are watched: a daily register that rises by less than
+half of what its total does, over a kWh, has fallen behind, and from then on
+the day is the total now less the total when the day began. A register that
+moves again has not made up what it missed, so it is believed again only after
+a day in which it kept up.
 
 The day is the inverter's, not the host's: the other daily counters begin again
 by its clock, and a consumption computed from both must not see two midnights.
@@ -17,17 +20,17 @@ Home Assistant and no clock of its own.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields
 from datetime import UTC, datetime
 from typing import Any
 
-#: Each daily register that can stand still, and the total beside it.
+#: Each daily register that can fall behind, and the total beside it.
 GRID_COUNTERS: dict[str, str] = {
     "daily_imported_energy": "total_imported_energy",
     "daily_exported_energy": "total_exported_energy",
 }
 
-#: What a total has to rise, in kWh, with its daily register at 0 throughout:
+#: What a total has to rise, in kWh, before its daily register is judged by it:
 #: ten of the register's steps, as the plausibility check asks.
 _RISE = 1.0
 #: How many readings in a row have to say so, or have to stay implausible
@@ -45,14 +48,20 @@ class _Counter:
     """One daily register, watched against its total."""
 
     day: str
-    #: The total when the day began, or when it was first read that day.
+    #: The total when the day began; where the day was first read later, that
+    #: total less what the daily register held.
     baseline: float
     last: float
     at: float
-    #: Whether the daily register was above 0 at any time this day.
-    moved: bool = False
-    #: Whether it was seen to stand still; kept until it moves.
+    #: Both counters where the stretch they are compared over began.
+    from_total: float
+    from_daily: float
+    #: The daily register as last read.
+    daily: float
+    #: Whether the day is counted from the total.
     stuck: bool = False
+    #: Whether the register was seen to fall behind this day.
+    behind: bool = False
     proof: int = 0
     doubted: int = 0
 
@@ -65,22 +74,53 @@ class _Counter:
                 return
             # It stays there: the counter itself moved, and no energy did.
             self.baseline = total
+            self._compare_from(total, daily)
         self.doubted = 0
         if day > self.day:
-            self.day = day
-            self.baseline = self.last if gap <= _MAX_GAP else total
-            self.moved, self.proof = False, 0
-        self.last, self.at = total, at
-        if daily > 0:
-            self.moved, self.stuck, self.proof = True, False, 0
-        elif not self.moved and total - self.baseline >= _RISE - _STEP:
-            self.proof += 1
-            self.stuck = self.stuck or self.proof >= _READINGS
+            if not self.behind and self.today >= _RISE:
+                self.stuck = False
+            self.day, self.behind = day, False
+            if gap <= _MAX_GAP:
+                self.baseline = self.last
+                self._compare_from(self.last, 0.0)
+            else:
+                self.baseline = total - daily
+                self._compare_from(total, daily)
+        self.last, self.at, self.daily = total, at, daily
+        self._judge(daily)
+
+    def _compare_from(self, total: float, daily: float) -> None:
+        """Begin a new stretch here."""
+        self.from_total, self.from_daily, self.proof = total, daily, 0
+
+    def _judge(self, daily: float) -> None:
+        """Compare what both rose since the stretch began."""
+        if daily < self.from_daily:
+            # Zeroed, by its own midnight or a misread: nothing to compare with.
+            self._compare_from(self.last, daily)
+            return
+        rose = self.last - self.from_total
+        if rose < _RISE - _STEP:
+            return
+        if daily - self.from_daily >= rose / 2:
+            self._compare_from(self.last, daily)
+            return
+        self.proof += 1
+        if self.proof >= _READINGS:
+            self.stuck = self.behind = True
+
+    @property
+    def missed(self) -> float:
+        """What the total rose more than its daily register over the stretch."""
+        return self.last - self.from_total - (self.daily - self.from_daily)
 
     @property
     def today(self) -> float:
         """What the total rose since the day began."""
         return round(max(self.last - self.baseline, 0.0), 1)
+
+
+_KEPT = frozenset(field.name for field in fields(_Counter))
 
 
 class GridDay:
@@ -118,21 +158,27 @@ class GridDay:
                 continue
             if (counter := self._counters.get(name)) is None:
                 self._counters[name] = _Counter(
-                    day, float(total), float(total), at, moved=daily > 0
+                    day,
+                    baseline=float(total - daily),
+                    last=float(total),
+                    at=at,
+                    from_total=float(total),
+                    from_daily=float(daily),
+                    daily=float(daily),
                 )
             else:
                 counter.update(at, day, float(daily), float(total))
 
     def value(self, name: str) -> float | None:
-        """Return the day's energy of a register that stands still, else None."""
+        """Return the day's energy of a register that fell behind, else None."""
         counter = self._counters.get(name)
         return counter.today if counter is not None and counter.stuck else None
 
     @property
     def worth_keeping(self) -> bool:
-        """Whether a restart would lose something: a register at 0 beside a rise."""
+        """Whether a restart would lose something: a total running ahead."""
         return any(
-            counter.stuck or (not counter.moved and counter.today > 0)
+            counter.stuck or counter.missed >= _RISE / 2
             for counter in self._counters.values()
         )
 
@@ -147,16 +193,30 @@ class GridDay:
         """Take up what an earlier run kept; anything unreadable is left out."""
         counters: dict[str, _Counter] = {}
         for name, kept in (stored.get("counters") or {}).items():
-            if name in GRID_COUNTERS:
+            if name in GRID_COUNTERS and isinstance(kept, Mapping):
+                # A file from before 1.0.11 knows only a register at 0 since the
+                # day began, and holds a key that is gone.
+                known: dict[str, Any] = {
+                    "from_total": kept.get("baseline"),
+                    "from_daily": 0.0,
+                    "daily": 0.0,
+                } | {key: v for key, v in kept.items() if key in _KEPT}
                 try:
-                    counter = _Counter(**kept)
+                    counter = _Counter(**known)
                 except TypeError:
                     continue
                 # The right keys with a wrong value would fail in `update`,
                 # on every poll.
                 if isinstance(counter.day, str) and all(
                     isinstance(v, int | float) and not isinstance(v, bool)
-                    for v in (counter.baseline, counter.last, counter.at)
+                    for v in (
+                        counter.baseline,
+                        counter.last,
+                        counter.at,
+                        counter.from_total,
+                        counter.from_daily,
+                        counter.daily,
+                    )
                 ):
                     counters[name] = counter
         self._counters = counters

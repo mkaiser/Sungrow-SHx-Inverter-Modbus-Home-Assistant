@@ -129,8 +129,8 @@ class SungrowInverter(RefusalMemory):
     def shown(self, name: str) -> RegisterValue:
         """Return `field(name)`, or what stands in where that register does not report.
 
-        Each of `STOOD_IN_FOR`: the day's energy where a daily counter stands
-        still, the tracker sum where the PV power reads 0 beside trackers
+        Each of `STOOD_IN_FOR`: the day's energy where a daily counter falls
+        behind, the tracker sum where the PV power reads 0 beside trackers
         carrying current (`Derived.pv_power`). For whatever shows or computes
         with one of them. What judges the registers themselves -- the
         diagnosis, its plausibility checks -- reads `field`.

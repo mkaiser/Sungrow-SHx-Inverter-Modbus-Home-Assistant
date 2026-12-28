@@ -485,7 +485,7 @@ change to what a document *says* therefore belongs in `src/`, where both
 producers pick it up.
 
 Where time enters a polled value, in `hybrid_inverter/smoothing.py`, in
-`daily_cycle.py` beside it (when the inverter's day began), in `grid_day.py` (the day's import and export where 13036 and 13045 stand still) and in `energy_integral.py` (each tracker's energy, integrated from its power), it takes the
+`daily_cycle.py` beside it (when the inverter's day began), in `grid_day.py` (the day's import and export where 13036 and 13045 fall behind) and in `energy_integral.py` (each tracker's energy, integrated from its power), it takes the
 clock as an argument rather than reading one — which is what lets a
 sixty-second delay be tested without waiting sixty seconds.
 
@@ -561,11 +561,13 @@ automation the owner made from one, can edit and can delete.
   fresh, but consumption is computed from all of 13002-13046: read at
   different ages they would make it fall and rise, and Home Assistant would
   book that. They are one pooled read, so it costs one request a minute.
-- **A daily grid register that stands still is replaced only once seen to.**
+- **A daily grid register that falls behind is replaced only once seen to.**
   No reading tells a stuck 13036 or 13045 from a day without grid energy, and
   no firmware table can: the cause may be the dongle. `grid_day.GridDay`
-  waits for the total to rise 1 kWh beside a register at 0, and believes the
-  register again as soon as it moves. The day turns with the inverter's own
+  waits for the total to rise 1 kWh while the register, at 0 or anywhere
+  else, rises by less than half of that. A register that moves again has not
+  made up what it missed, so it is believed again only after a day in which it
+  kept up. The day turns with the inverter's own
   clock, as its other daily counters do.
 - **A PV power of 0 W is replaced by the tracker sum while a tracker carries
   current.** SH-RT firmware P023 reads 0 W at 5017 below about 100 W of PV and
