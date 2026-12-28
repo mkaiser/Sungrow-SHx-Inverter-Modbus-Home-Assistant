@@ -38,9 +38,9 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues",
   "requirements": [
-    "sungrow-modbus==1.0.9"
+    "sungrow-modbus==1.0.10"
   ],
-  "version": "1.0.9",
+  "version": "1.0.10",
   "zeroconf": [
     {
       "type": "_http._tcp.local.",
