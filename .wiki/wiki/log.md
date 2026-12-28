@@ -4045,3 +4045,11 @@ The maintainer found "guided steps" unclear; the feature is now *Interactive dia
 ## [2026-12-28] updated | The "Name and assign" screen renames the legacy ids
 
 #834: on Home Assistant 2026.12.3, an area set on the config flow's last screen made the frontend rename every entity of the device to its automatic id, the legacy ids setup had claimed included (0 of 269 left). Read in the frontend bundle (`_flowDone`, `get_automatic_entity_ids`). Page: [Adopting the legacy entity ids](concepts/legacy-id-adoption.md).
+
+## [2026-12-28] updated | An id preset by the entity outlives the area, and the package's split series
+
+A throwaway test: with `entity_id` set before the entity is added, Home Assistant's automatic id stays the legacy one after the device gets an area and a name. And the package's own history shows where it split a series at an update. Page: [Adopting the legacy entity ids](concepts/legacy-id-adoption.md).
+
+## [2026-12-28] updated | Adopted ids survive naming the device
+
+Built for #834: the preset id, the way back in the options in one step, and the list of changed ids following a rename. Page: [Adopting the legacy entity ids](concepts/legacy-id-adoption.md).

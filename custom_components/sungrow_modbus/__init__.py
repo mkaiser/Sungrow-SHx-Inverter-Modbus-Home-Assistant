@@ -96,6 +96,7 @@ from .entry_setup import (
 from .entry_subdevices import async_battery, async_energybridge, async_wallbox
 from .external_descriptions import EXTERNAL_SENSORS
 from .migration import (
+    async_adopted_ids,
     async_claim_legacy_ids,
     async_claim_needs_history,
     async_legacy_ids_with_history,
@@ -450,6 +451,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
     _async_remove_replaced_twins(hass, serial, capabilities)
 
     await _async_take_over_legacy_ids(hass, entry, serial, capabilities, style)
+    if entry.runtime_data.legacy_ids:
+        entry.runtime_data.adopted_ids = async_adopted_ids(hass, entry)
 
     # Every option changes something decided during setup -- which tiers get a
     # coordinator, how often each is polled, what a battery's maximum is -- so

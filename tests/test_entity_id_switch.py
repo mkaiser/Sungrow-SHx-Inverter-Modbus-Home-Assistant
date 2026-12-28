@@ -811,3 +811,108 @@ async def _switch_confirm(hass: HomeAssistant, confirm: dict) -> None:
     await hass.config_entries.options.async_configure(confirm["flow_id"], {})
     await hass.async_block_till_done()
     await async_wait_recording_done(hass)
+
+
+def _name_and_assign(
+    hass: HomeAssistant, entry: MockConfigEntry, registry: er.EntityRegistry
+) -> None:
+    """Do what Home Assistant's screen for a new device's name and area does.
+
+    It sets both and then renames every entity to its automatic id
+    (`config/entity_registry/get_automatic_entity_ids`).
+    """
+    area = ar.async_get(hass).async_get_or_create("Technik")
+    devices = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(devices, entry.entry_id):
+        devices.async_update_device(device.id, area_id=area.id, name_by_user="Mein WR")
+    for held in er.async_entries_for_config_entry(registry, entry.entry_id):
+        automatic = registry.async_regenerate_entity_id(held)
+        if automatic != held.entity_id:
+            registry.async_update_entity(held.entity_id, new_entity_id=automatic)
+
+
+@pytest.mark.parametrize("reloaded", [False, True])
+async def test_naming_the_device_keeps_the_adopted_ids(
+    hass: HomeAssistant,
+    recorder: None,
+    sungrow_unit: MockModbusUnit,
+    entity_registry: er.EntityRegistry,
+    reloaded: bool,
+) -> None:
+    """#834: an area and a name at the end of setup took every YAML id away."""
+    _yaml_package_was_here(entity_registry)
+    entry = await _setup(hass, sungrow_unit, ENTITY_IDS_MIGRATE)
+    if reloaded:
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+
+    _name_and_assign(hass, entry, entity_registry)
+
+    assert _where(entity_registry) == LEGACY_ID
+    # One the package never had here follows the device, as everywhere.
+    assert (
+        entity_registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{SERIAL}_daily_pv_generation"
+        )
+        == "sensor.technik_mein_wr_daily_pv_generation"
+    )
+
+
+async def test_device_scoped_ids_still_follow_the_device(
+    hass: HomeAssistant,
+    recorder: None,
+    sungrow_unit: MockModbusUnit,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Nothing is suggested for an entry on device-scoped ids."""
+    entry = await _setup(hass, sungrow_unit, ENTITY_IDS_NEW)
+    _name_and_assign(hass, entry, entity_registry)
+    assert _where(entity_registry) == "sensor.technik_mein_wr_total_pv_generation"
+
+
+async def test_the_way_back_after_naming_took_the_ids_is_one_step(
+    hass: HomeAssistant,
+    recorder: None,
+    sungrow_unit: MockModbusUnit,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """An entry an earlier release set up, renamed by naming its device."""
+    _yaml_package_was_here(entity_registry)
+    entry = await _setup(hass, sungrow_unit, ENTITY_IDS_MIGRATE)
+    await async_wait_recording_done(hass)
+    with patch("custom_components.sungrow_modbus.async_adopted_ids", return_value={}):
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+        _name_and_assign(hass, entry, entity_registry)
+        await hass.async_block_till_done()
+        await async_wait_recording_done(hass)
+    assert _where(entity_registry) == "sensor.technik_mein_wr_total_pv_generation"
+    assert entry.data[CONF_ENTITY_IDS] == ENTITY_IDS_MIGRATE
+
+    confirm = await _ask(hass, entry, ENTITY_IDS_MIGRATE)
+    assert confirm["step_id"] == "entity_ids_legacy"
+    result = await hass.config_entries.options.async_configure(confirm["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+
+    assert _where(entity_registry) == LEGACY_ID
+    # And they stay there now.
+    _name_and_assign(hass, entry, entity_registry)
+    assert _where(entity_registry) == LEGACY_ID
+
+
+async def test_a_german_system_still_leaves_for_english_ids(
+    hass: HomeAssistant,
+    recorder: None,
+    sungrow_unit: MockModbusUnit,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """A suggested id leaves no name in the registry to build another from."""
+    hass.config.language = "de"
+    _yaml_package_was_here(entity_registry)
+    entry = await _setup(hass, sungrow_unit, ENTITY_IDS_MIGRATE)
+    assert _where(entity_registry) == LEGACY_ID
+
+    await _switch(hass, entry, sungrow_unit, ENTITY_IDS_NEW)
+
+    assert _where(entity_registry) == MODERN_ID

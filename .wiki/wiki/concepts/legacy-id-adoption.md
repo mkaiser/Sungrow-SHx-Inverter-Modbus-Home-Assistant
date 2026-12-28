@@ -46,8 +46,22 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
   Assistant 2026.12.3's frontend (20261125.7, `_flowDone` in the create-entry step) asks
   `config/entity_registry/get_automatic_entity_ids` for each entity of that device and renames it, without asking, so
   the legacy ids setup had just claimed became `sensor.<area>_<device>_<entity>` (#834, 0 of 269 left; read in the
-  installed `hass_frontend` bundle). History moves with the rename. Re-choosing the stored id style in the options is
-  skipped, so recovery is a switch to device-scoped ids and back; T-327 (Area renames legacy ids).
+  installed `hass_frontend` bundle). History moves with the rename. So an entity on an adopted id suggests it (next point), and the
+  options page shows an entry's ids as device-scoped once its raw sensors, which exist for the legacy ids alone, are
+  on automatic ones: choosing the YAML ids is then a change again (`migration.async_renamed_off_legacy_ids`).
+- **An entity that sets its `entity_id` before it is added keeps that id as its automatic one**: Home Assistant 2026.12.3
+  stores it as `suggested_object_id` (`homeassistant/helpers/entity_platform.py`, `_async_derive_object_ids`), and
+  `async_regenerate_entity_id` answers it whatever area or device name is set; only a display name the owner gave wins.
+  Setup's claim alone does not last, because adding the entity overwrites it with none. The registry's
+  `object_id_base` is then empty, so the switch to device-scoped ids takes the English name itself, or a German system
+  would get German ids (`migration.async_adopted_ids`, `entity.SungrowEntity.add_to_platform_start`,
+  `tests/test_entity_id_switch.py`). Only on an entry that keeps the YAML ids.
+- **The list of changed ids follows a later rename** by the entity's key, because the same screen renames the ids a
+  move has just written down (`custom_components/sungrow_modbus/id_changes.py`, `_follow_renames`).
+- **The package left split series behind at its own updates**: a new unique id or platform under the same name gave the
+  newer sensor a number (`_2`) and the older years stayed under the plain id. By the package's git history (branch
+  `archive/2026-legacy`) this happened between 2023 and 2025 to the consumed energies, the meter's active powers, MPPT3
+  and the export limit mode. The integration takes over the living one: T-329 (Split YAML history).
 - **An id is built once, and an update leaves it.** A release that renames an entity, a device renamed or moved
   to another area: the id keeps what it was made from. So whether the owner chose an id is not asked of the id
   Home Assistant would give today, but of every name shipped so far (`custom_components/sungrow_modbus/shipped_names.py`)

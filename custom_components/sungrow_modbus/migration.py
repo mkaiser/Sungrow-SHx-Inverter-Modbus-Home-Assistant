@@ -958,14 +958,8 @@ async def async_plan_id_switch(
             platform, description, suffix
         )
         claimed = f"{platform}.{registry_entry.suggested_object_id}"
-        on_legacy = entity_id in (
-            legacy_id,
-            claimed,
-            *all_legacy_ids(platform, description, suffix),
-        ) or (
-            legacy_id is not None
-            and entity_id not in every_legacy_id
-            and _numbered(entity_id, legacy_id)
+        on_legacy = entity_id in (legacy_id, claimed) or _is_legacy_id(
+            entity_id, platform, description, suffix, every_legacy_id
         )
 
         given = entity_id == _automatic_id(registry, registry_entry) or bool(
@@ -1028,6 +1022,86 @@ async def async_plan_id_switch(
             if target in occupied if yaml is None else yaml.disabled_by is None:
                 plan.enable.add(entity_id)
     return plan
+
+
+def _is_legacy_id(
+    entity_id: str,
+    platform: str,
+    description: SungrowEntityDescription,
+    suffix: str,
+    every_legacy_id: frozenset[str],
+) -> bool:
+    """Whether this is an id the YAML package gave this entity in this slot."""
+    own = all_legacy_ids(platform, description, suffix)
+    return entity_id in own or (
+        entity_id not in every_legacy_id
+        and any(_numbered(entity_id, legacy_id) for legacy_id in own[:1])
+    )
+
+
+@callback
+def async_adopted_ids(
+    hass: HomeAssistant, entry: ConfigEntry
+) -> dict[tuple[str, str], str]:
+    """Return `{(platform, key): id}` for the entities that keep a YAML id.
+
+    For an entry that keeps the package's ids. The entity suggests its id when
+    it is added (`entity.SungrowEntity`), and Home Assistant then answers that
+    id wherever it offers automatic ones: naming a new device and giving it an
+    area renames every entity to them (#834). Without the suggestion the
+    adopted id is lost with the first name or area.
+
+    The id it is on now, where that is the package's; else what the registry
+    remembers from the claim, so an entity renamed since can be put back by
+    Home Assistant's own "recreate entity ids".
+    """
+    if (suffix := stored_legacy_slot(entry)) is None:
+        return {}
+    registry = er.async_get(hass)
+    every_legacy_id = legacy_entity_ids(suffix)
+    adopted: dict[tuple[str, str], str] = {}
+    for platform, description in DESCRIPTIONS:
+        entity_id = registry.async_get_entity_id(
+            platform, DOMAIN, f"{entry.unique_id}_{description.key}"
+        )
+        if (
+            entity_id is None
+            or (registry_entry := registry.async_get(entity_id)) is None
+        ):
+            continue
+        if _is_legacy_id(entity_id, platform, description, suffix, every_legacy_id):
+            adopted[platform, description.key] = entity_id
+        elif registry_entry.suggested_object_id is not None:
+            adopted[platform, description.key] = (
+                f"{platform}.{registry_entry.suggested_object_id}"
+            )
+    return adopted
+
+
+@callback
+def async_renamed_off_legacy_ids(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Whether an entry that adopted the YAML package's ids lost them since.
+
+    What naming the device leaves (#834). Told by the entities that exist for
+    those ids alone (`legacy_only`): they are created on them, while any other
+    entity may have had no YAML entity to take an id from. Ids the owner typed
+    do not count, only what Home Assistant would give the entity now.
+    """
+    registry = er.async_get(hass)
+    entities = automatic = 0
+    for platform, description in DESCRIPTIONS:
+        entity_id = registry.async_get_entity_id(
+            platform, DOMAIN, f"{entry.unique_id}_{description.key}"
+        )
+        if (
+            not getattr(description, "legacy_only", False)
+            or entity_id is None
+            or (registry_entry := registry.async_get(entity_id)) is None
+        ):
+            continue
+        entities += 1
+        automatic += entity_id == _automatic_id(registry, registry_entry)
+    return automatic * 2 > entities
 
 
 def _numbered(entity_id: str, legacy_id: str) -> bool:
@@ -1112,13 +1186,26 @@ def _automatic_id(
 ) -> str:
     """Return the id Home Assistant gives this entity when nobody chose one.
 
-    Without the claim's suggested object id, which pins it to the legacy id,
-    and without a display name the owner set, which Home Assistant would
+    Without the suggested object id, which pins it to the legacy id, and
+    without a display name the owner set, which Home Assistant would
     otherwise fold into the id -- renaming an entity's name leaves its id
     where it was, so a name is not an id somebody chose.
+
+    An entity that suggested its id has no base for another one in the
+    registry, and Home Assistant would fall back on its name in the system's
+    language, so the English name is given here (`entity.EnglishEntityId`).
+    Not to one no platform has added: without its device the name alone would
+    be the package's id again.
     """
+    base = registry_entry.object_id_base
+    if base is None and registry_entry.device_id is not None:
+        key = registry_entry.unique_id.split("_", 1)[1]
+        names = SHIPPED_NAMES.get((registry_entry.domain, key))
+        base = names[-1] if names else registry_entry.original_name
     return registry.async_regenerate_entity_id(
-        attr.evolve(registry_entry, suggested_object_id=None, name=None),
+        attr.evolve(
+            registry_entry, suggested_object_id=None, name=None, object_id_base=base
+        ),
         reserved_entity_ids=reserved,
     )
 

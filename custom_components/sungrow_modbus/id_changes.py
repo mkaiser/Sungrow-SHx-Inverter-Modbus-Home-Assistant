@@ -19,6 +19,9 @@ Ids change on three paths:
   the new entities do not continue those series. Looked for once per entry,
   after its platforms are up, so each pair is the id the entity really got.
 
+A later rename by the owner is followed (`_follow_renames`), so the list
+always ends at the ids the entities have now.
+
 A renamed entity name in a release changes no existing id -- an entity keeps
 the id it was created with -- so that is the changelog's to announce, not
 this module's.
@@ -31,7 +34,7 @@ from typing import Any
 
 from homeassistant.components.repairs import RepairsFlow, RepairsFlowResult
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -76,8 +79,54 @@ def _store(hass: HomeAssistant, entry: ConfigEntry) -> Store[dict[str, Any]]:
 
 async def async_load(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
     """Return the entry's record: every change, and whether it was seen."""
-    data = await _store(hass, entry).async_load()
-    return data or {"changes": [], "acknowledged": True, "fresh_checked": False}
+    data = await _async_stored(hass, entry)
+    _follow_renames(hass, entry, data["changes"])
+    return data
+
+
+async def _async_stored(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
+    """Return the record as it is on disk."""
+    return await _store(hass, entry).async_load() or {
+        "changes": [],
+        "acknowledged": True,
+        "fresh_checked": False,
+    }
+
+
+@callback
+def _follow_renames(
+    hass: HomeAssistant, entry: ConfigEntry, changes: list[dict[str, str]]
+) -> None:
+    """Bring each entity's last change up to the id the entity has now.
+
+    An owner can rename an entity afterwards, and Home Assistant's screen for
+    a new device's name and area renames them all; the list would then lead a
+    copy of an outside store into ids nothing writes to. The entity is
+    remembered by its key, which a rename leaves alone.
+    """
+    registry = er.async_get(hass)
+    prefix = f"{entry.unique_id}_"
+    followed: set[tuple[str, str]] = set()
+    for change in reversed(changes):
+        if not (new := change["new"]):
+            continue
+        if "key" not in change:
+            held = registry.async_get(new)
+            if (
+                held is None
+                or held.config_entry_id != entry.entry_id
+                or not held.unique_id.startswith(prefix)
+            ):
+                continue
+            change["key"] = held.unique_id.removeprefix(prefix)
+        platform = new.partition(".")[0]
+        if (entity := (platform, change["key"])) in followed:
+            continue
+        followed.add(entity)
+        change["new"] = (
+            registry.async_get_entity_id(platform, DOMAIN, prefix + change["key"])
+            or new
+        )
 
 
 async def async_record(
@@ -90,12 +139,15 @@ async def async_record(
     """
     if not pairs:
         return
-    data = await async_load(hass, entry)
+    # Renames are followed only once these are in: they have been carried out
+    # already, and would read as the owner's renames of the changes before.
+    data = await _async_stored(hass, entry)
     at = dt_util.utcnow().isoformat()
     data["changes"].extend(
         {"old": old, "new": new, "why": why, "at": at}
         for old, new in sorted(pairs.items())
     )
+    _follow_renames(hass, entry, data["changes"])
     data["acknowledged"] = False
     await _store(hass, entry).async_save(data)
     async_raise(hass, entry, data)
@@ -203,7 +255,12 @@ def async_raise(hass: HomeAssistant, entry: ConfigEntry, data: dict[str, Any]) -
 
 async def async_check(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """At setup: raise the repair again for changes not yet acknowledged."""
-    async_raise(hass, entry, await async_load(hass, entry))
+    data = await async_load(hass, entry)
+    if data["changes"]:
+        # With what a list from before the keys lacked, while its ids still
+        # name the entities.
+        await _store(hass, entry).async_save(data)
+    async_raise(hass, entry, data)
 
 
 async def async_check_fresh(

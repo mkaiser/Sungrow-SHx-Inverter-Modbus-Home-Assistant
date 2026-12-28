@@ -142,7 +142,8 @@ Things that do **not** follow the entity IDs automatically:
   between the YAML package's IDs and new ones under **Configure**, move to new ones in setup, or set it
   up fresh while the YAML package's history is still recorded -- a repair
   under **Settings → Repairs** names each one, and the entry's **Download
-  diagnostics** holds the full list (`id_changes`), which
+  diagnostics** holds the full list (`id_changes`, up to date when you
+  rename an entity later), which
   `influx_migration.py --pairs <download>` turns into the commands for your
   InfluxDB.
 - **Hand-built Lovelace cards that hard-code an entity ID**, if you chose
@@ -308,6 +309,11 @@ go with them.
 This is also the way onto the YAML package's IDs when your entities came up on
 device-scoped ones although you meant to migrate -- such as
 `sensor.<area>_<device>_load_power` where you had `sensor.load_power`.
+
+On the YAML package's IDs, naming the device or giving it an area leaves them
+as they are, and Home Assistant's own **Recreate entity IDs** puts an entity
+you renamed back on its YAML ID. An entity the package never had follows the
+device, and one you gave a name of your own gets an ID from that name.
 
 - **To device-scoped IDs**, each entity is renamed and its history and
   statistics move with it.

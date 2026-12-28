@@ -43,13 +43,15 @@ from custom_components.sungrow_modbus.diagnostics import (
 from custom_components.sungrow_modbus.id_changes import (
     WHY_FRESH,
     WHY_TO_LEGACY,
+    _store,
+    async_load,
     issue_id,
 )
 from custom_components.sungrow_modbus.repairs import async_create_fix_flow
 from homeassistant.components.recorder import Recorder
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.setup import async_setup_component
 
 from .conftest import SERIAL
@@ -235,3 +237,53 @@ async def test_a_recorder_without_an_answer_is_asked_again(
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert _issue(hass, entry) is not None
+
+
+async def test_the_list_follows_a_later_rename(
+    hass: HomeAssistant, recorder: None, entity_registry: er.EntityRegistry
+) -> None:
+    """Home Assistant's screen for a new device renames every entity after it."""
+    await _yaml_history(hass)
+    entry = await _setup(hass, ENTITY_IDS_NEW)
+    renamed = "sensor.technik_sh10rt_total_pv_generation"
+    entity_registry.async_update_entity(MODERN_ID, new_entity_id=renamed)
+    await hass.async_block_till_done()
+
+    pairs = {c["old"]: c["new"] for c in await _changes(hass, entry)}
+    assert pairs[LEGACY_ID] == renamed
+
+
+async def test_a_list_from_before_the_keys_is_completed(
+    hass: HomeAssistant, recorder: None, entity_registry: er.EntityRegistry
+) -> None:
+    await _yaml_history(hass)
+    entry = await _setup(hass, ENTITY_IDS_NEW)
+    data = await async_load(hass, entry)
+    for change in data["changes"]:
+        del change["key"]
+    await _store(hass, entry).async_save(data)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    entity_registry.async_update_entity(MODERN_ID, new_entity_id="sensor.pv")
+    await hass.async_block_till_done()
+    pairs = {c["old"]: c["new"] for c in await _changes(hass, entry)}
+    assert pairs[LEGACY_ID] == "sensor.pv"
+
+
+async def test_there_and_back_keeps_each_step(
+    hass: HomeAssistant, recorder: None, entity_registry: er.EntityRegistry
+) -> None:
+    """Only an entity's last change follows; the earlier ones are what happened."""
+    entry = await _setup(hass, ENTITY_IDS_NEW)
+    await async_wait_recording_done(hass)
+    await _switch(hass, entry, ENTITY_IDS_MIGRATE)
+    await _switch(hass, entry, ENTITY_IDS_NEW)
+    entity_registry.async_update_entity(MODERN_ID, new_entity_id="sensor.pv")
+
+    steps = [
+        (c["old"], c["new"])
+        for c in await _changes(hass, entry)
+        if c.get("key") == "total_pv_generation"
+    ]
+    assert steps == [(MODERN_ID, LEGACY_ID), (LEGACY_ID, "sensor.pv")]

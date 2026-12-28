@@ -4,9 +4,9 @@ title: Inverter clock sensor
 status: Ready
 assignee: []
 created_date: '2026-12-28T16:00:39Z'
-updated_date: '2026-12-28T16:54:14Z'
+updated_date: '2026-12-28T20:44:22Z'
 field_updated_at:
-  content: '2026-12-28T16:54:14.444Z'
+  content: '2026-12-28T20:44:22.464Z'
 labels:
   - integration
   - agent
@@ -34,4 +34,6 @@ Not in this task: a button to set the clock from Home Assistant. It writes 5000-
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-28 17:54 CET: evidence from the published diagnoses, the clock against read_at with whole and half hours taken out: of 52 SH inverters 17 within 1 min, 6 at 1-2, 14 at 2-5, 15 above 5 (read_at may be later than the reading, so an upper bound for some). SG: an SG10RT and an SG15RT within 0.1 min, an SG5.0RS within 1 min of a half hour; one SG5.0RS dump lacks the month, one SG15RT answers none of the six, so there the entity is made only where all six answered. A time-zone or daylight-saving error shows as a whole hour, so the offset is against Home Assistant's local time and not folded. Decisions asked.
+
+2026-12-28 21:44 CET: decided by the maintainer: the time and the offset, and the clock writable; asked whether it can be synchronised by NTP.
 <!-- SECTION:NOTES:END -->

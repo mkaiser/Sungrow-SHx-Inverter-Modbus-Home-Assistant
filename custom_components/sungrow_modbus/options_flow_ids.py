@@ -38,6 +38,7 @@ from .migration import (
     async_measured_slot,
     async_plain_slot_taken,
     async_plan_id_switch,
+    async_renamed_off_legacy_ids,
     async_resolve_legacy_slot,
     async_switch_entity_ids,
     stored_legacy_slot,
@@ -130,10 +131,20 @@ class SungrowIdSteps(OptionsFlow):
         return self.async_create_entry(data=options)
 
     def _entity_id_style(self) -> str:
-        """Return which ids this entry's entities are on now."""
-        if self.config_entry.data.get(CONF_ENTITY_IDS) == ENTITY_IDS_MIGRATE:
+        """Return which ids this entry's entities are on now.
+
+        Not the stored answer alone: naming the device can have renamed them
+        all, and the page then has to offer the way back as a change.
+        """
+        if self._keeps_legacy_ids() and not async_renamed_off_legacy_ids(
+            self.hass, self.config_entry
+        ):
             return ENTITY_IDS_MIGRATE
         return ENTITY_IDS_NEW
+
+    def _keeps_legacy_ids(self) -> bool:
+        """Whether the owner chose the YAML package's ids."""
+        return self.config_entry.data.get(CONF_ENTITY_IDS) == ENTITY_IDS_MIGRATE
 
     async def _async_slot(self) -> str | None:
         """Return the entry's YAML slot, measuring again where none is known.
@@ -148,7 +159,7 @@ class SungrowIdSteps(OptionsFlow):
         to fix it.
         """
         slot: str | None = self.config_entry.data.get(CONF_LEGACY_SLOT)
-        if self._entity_id_style() == ENTITY_IDS_MIGRATE:
+        if self._keeps_legacy_ids():
             slot = stored_legacy_slot(self.config_entry)
         if slot is None:
             slot = await async_resolve_legacy_slot(

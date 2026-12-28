@@ -4,9 +4,9 @@ title: Split YAML history
 status: Ready
 assignee: []
 created_date: '2026-12-28T16:03:02Z'
-updated_date: '2026-12-28T16:54:16Z'
+updated_date: '2026-12-28T20:44:22Z'
 field_updated_at:
-  content: '2026-12-28T16:54:16.162Z'
+  content: '2026-12-28T20:44:22.066Z'
 labels:
   - migration
   - agent
@@ -34,4 +34,6 @@ To decide: only a line in doc/integration_migration.md and the migration skill, 
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-28 17:54 CET: read from the package's git history: more than six. Same name and platform domain, new unique id or platform: daily and total consumed energy and the filtered one (2024-11-01), MPPT3 voltage and current and the meter's active power with its three phases (2025-11-14), export power limit mode (2024-09-30), the meter power once before (2023-02-06). So it is found by data, never by a list: an adopted id ending in a number (migration._numbered) whose plain id has statistics. A cheap middle way: add the pair plain id -> new id to id_changes with a why of its own. The repair then names it, and the InfluxDB copy, which reads that list, joins the older series there by itself. Joining in Home Assistant's own statistics writes to them; done once by hand, additive, only hours before the living series' first row. Decisions asked.
+
+2026-12-28 21:44 CET: decided by the maintainer: B, the notice and the join in Home Assistant's statistics.
 <!-- SECTION:NOTES:END -->

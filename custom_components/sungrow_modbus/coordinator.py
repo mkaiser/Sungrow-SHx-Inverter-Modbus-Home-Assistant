@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import timedelta
@@ -1203,6 +1203,9 @@ class SungrowRuntimeData:
     only what they are called: the `legacy_only` sensors are
     created for an entry carrying that history and for nothing else.
     """
+
+    adopted_ids: Mapping[tuple[str, str], str] = field(default_factory=dict)
+    """`{(platform, key): id}` of the entities keeping a YAML package's id."""
 
     diagnosis: Any = None
     """The `DiagnosisRunner` for this entry, or None before setup finishes.

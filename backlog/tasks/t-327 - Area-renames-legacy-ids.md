@@ -4,9 +4,9 @@ title: Area renames legacy ids
 status: Ready
 assignee: []
 created_date: '2026-12-28T15:44:55Z'
-updated_date: '2026-12-28T16:54:12Z'
+updated_date: '2026-12-28T20:56:26Z'
 field_updated_at:
-  content: '2026-12-28T16:54:12.961Z'
+  content: '2026-12-28T20:56:26.425Z'
 labels:
   - migration
   - agent
@@ -46,4 +46,10 @@ Options, for the maintainer:
 2026-12-28 17:18 CET (save): maintainer asked whether old ids should be supported on a fresh install; answered that #834 is not a fresh Home Assistant (YAML history, the flow asks only when it finds the package's entities), so it is the migration case. Recommended the minimal fix now (doc note, re-choosing the stored style moves again), the repair only if more reports come. Awaiting the decision. T-328 (Inverter clock sensor) filed; simulator and scratch HA stopped.
 
 2026-12-28 17:54 CET: a fix at the root, proven in a throwaway test: where an entity on entity_ids = migrate is registered on its legacy id, set entity.entity_id to it before the platform adds it. Home Assistant then stores it as suggested_object_id, and config/entity_registry/get_automatic_entity_ids (what 'Name and assign' and 'Recreate entity IDs' ask) answers the legacy id itself, whatever area or device name is set; without it sensor.total_pv_generation became sensor.<area>_<device>_total_pv_generation. A display name the owner sets still wins. To mind: object_id_base is then None, which migration._automatic_id, async_plan_id_switch(only=...) and id_changes.async_finish_move read, so a later switch to device-scoped ids must take the English name itself; only on 'migrate', never on 'move'. The device page asks before it recreates ids (read in frontend 20261125.7). Recovery for those already renamed: let the options page show what the entities are on instead of the stored word, so choosing the YAML ids is one step; no repair needed then. Second gap found by reading: on the default (move) the same screen renames the ids after id_changes was written, so the list in the diagnostics download names ids that no longer exist, and an InfluxDB copy skips them; the list should follow a rename. Decisions asked.
+
+2026-12-28 18:00 CET: pushed state bfc748e; the findings are on the wiki page legacy-id-adoption (uncommitted, with log.md). Waiting for the maintainer's four decisions on T-327 (Area renames legacy ids), T-329 (Split YAML history) and T-328 (Inverter clock sensor); then built in that order.
+
+2026-12-28 21:44 CET: decided by the maintainer: as proposed (the preset id, the one-step recovery in the options, the id list follows a rename).
+
+2026-12-28 21:56 CET: built. Entities on an adopted id preset it (runtime_data.adopted_ids); the options page tells a renamed entry by its raw sensors, because a majority over all entities misread a house with only part of the package; id_changes keeps each entity's key and follows renames. 183 tests of ids and migration green; not tried in a running Home Assistant with the real screen.
 <!-- SECTION:NOTES:END -->

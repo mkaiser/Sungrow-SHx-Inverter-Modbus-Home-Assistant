@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass
@@ -16,9 +17,10 @@ from homeassistant.components.select import SelectEntityDescription
 from homeassistant.components.sensor import SensorEntityDescription
 from homeassistant.components.switch import SwitchEntityDescription
 from homeassistant.components.time import TimeEntityDescription
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import Entity, EntityDescription
+from homeassistant.helpers.entity_platform import EntityPlatform
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import slugify
 from sungrow_modbus import Capability, RegisterValue, present
@@ -567,6 +569,26 @@ class SungrowEntity(WritingEntity, CoordinatorEntity[SungrowDataUpdateCoordinato
         ):
             watched = runtime_data.diagnosis.watched_here()
             self._attr_extra_state_attributes = {CONFIRMED_HERE: watched.get(requires)}
+
+    @callback
+    def add_to_platform_start(
+        self,
+        hass: HomeAssistant,
+        platform: EntityPlatform,
+        parallel_updates: asyncio.Semaphore | None,
+    ) -> None:
+        """Suggest the YAML package's id, where this entity adopted one.
+
+        Home Assistant reads a preset `entity_id` as the integration's
+        suggestion, and gives it back wherever it offers automatic ids
+        (`migration.async_adopted_ids`).
+        """
+        super().add_to_platform_start(hass, platform, parallel_updates)
+        adopted = self._runtime_data.adopted_ids.get(
+            (platform.domain, self.entity_description.key)
+        )
+        if adopted is not None:
+            self.entity_id = adopted
 
     @property
     def native_value_source(self) -> RegisterValue:
