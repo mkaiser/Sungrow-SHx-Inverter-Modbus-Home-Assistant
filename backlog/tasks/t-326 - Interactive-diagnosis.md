@@ -4,11 +4,11 @@ title: Interactive diagnosis
 status: Verify
 assignee: []
 created_date: '2026-12-28T13:57:21Z'
-updated_date: '2026-12-28T15:39:00Z'
+updated_date: '2026-12-28T15:48:12Z'
 field_updated_at:
   status: '2026-12-28T14:48:16.360Z'
   labels: '2026-12-28T14:02:56.745Z'
-  content: '2026-12-28T15:39:00.207Z'
+  content: '2026-12-28T15:48:12.086Z'
 labels:
   - diagnosis
   - agent
@@ -66,4 +66,6 @@ Not in this task: whether the app's limit holds while 8028 reads off; that needs
 2026-12-28 16:21 CET (save): committed (4374102, 54afd67), unpushed. Shown on the simulator: scratch HA on :8127 (/home/vscode/sungrow-scratch, dev/dev, started by SUNGROW_DEV_CONFIG=../../home/vscode/sungrow-scratch SUNGROW_DEV_PORT=8127 scripts/dev/develop.sh, log /tmp/scratch-ha.log) with an iHomeManager entry on make sim-ihm-bg (:5021); the step ran end to end in the browser (/tmp/stepsdemo/demo.py, screenshots there), app change played by writing 8029/8031 into the simulator. Both still running; asked the maintainer whether to stop them. The SG seed lacks 5010-5015, so its step cannot be shown on the simulator.
 
 2026-12-28 16:38 CET: renamed by the maintainer to Interactive diagnosis (Interaktive Diagnose), everywhere: modules interactive_diagnosis.py, InteractiveDiagnosisRunner, runtime_data.interactive_diagnosis, websocket sungrow_modbus/interactive_diagnosis*, document key interactive_diagnosis (schema 35, unreleased), store sungrow_modbus.interactive_diagnosis.<entry_id>, card frontend/interactive.js (layout type interactive), wiki concepts/interactive-diagnosis. Gate green (15433 passed).
+
+2026-12-28 16:48 CET (save): this task's commits squashed into 97767d9 (unpushed); scratch HA :8127 and sim-ihm still running.
 <!-- SECTION:NOTES:END -->

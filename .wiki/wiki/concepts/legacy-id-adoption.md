@@ -42,6 +42,12 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
 - **A device in an area gets the area in front of a device-scoped id**
   (`sensor.<area>_<device>_<entity>`) when its ids are recreated; the switch to
   legacy ids in the options still moves those (`tests/test_entity_id_switch.py`).
+- **The config flow's "Name and assign" screen renames every id of a device given an area or a name there**: Home
+  Assistant 2026.12.3's frontend (20261125.7, `_flowDone` in the create-entry step) asks
+  `config/entity_registry/get_automatic_entity_ids` for each entity of that device and renames it, without asking, so
+  the legacy ids setup had just claimed became `sensor.<area>_<device>_<entity>` (#834, 0 of 269 left; read in the
+  installed `hass_frontend` bundle). History moves with the rename. Re-choosing the stored id style in the options is
+  skipped, so recovery is a switch to device-scoped ids and back; T-327 (Area renames legacy ids).
 - **An id is built once, and an update leaves it.** A release that renames an entity, a device renamed or moved
   to another area: the id keeps what it was made from. So whether the owner chose an id is not asked of the id
   Home Assistant would give today, but of every name shipped so far (`custom_components/sungrow_modbus/shipped_names.py`)

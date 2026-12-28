@@ -4041,3 +4041,7 @@ T-326 (Guided steps): the dashboard's steps card has the owner change one settin
 ## [2026-12-28] renamed | Guided steps are the interactive diagnosis
 
 The maintainer found "guided steps" unclear; the feature is now *Interactive diagnosis* (*Interaktive Diagnose*) on the dashboard, and `interactive_diagnosis` in the code, the websocket commands and the document key, before any release carried the old name. The entries above name it as it was then. Page: [Interactive diagnosis](concepts/interactive-diagnosis.md).
+
+## [2026-12-28] updated | The "Name and assign" screen renames the legacy ids
+
+#834: on Home Assistant 2026.12.3, an area set on the config flow's last screen made the frontend rename every entity of the device to its automatic id, the legacy ids setup had claimed included (0 of 269 left). Read in the frontend bundle (`_flowDone`, `get_automatic_entity_ids`). Page: [Adopting the legacy entity ids](concepts/legacy-id-adoption.md).
