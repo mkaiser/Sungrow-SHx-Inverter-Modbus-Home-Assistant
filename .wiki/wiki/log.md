@@ -4017,3 +4017,11 @@ Every stand-in in the tree is cut to its first six digits, file names and wiki p
 ## [2026-12-28] updated | a run's hold of the connection names the link as setup did
 
 [The restore](concepts/capability-test-restore.md): on 1.0.10 every capability test and repair of a wallbox with an entry of its own was refused by core, "already in use with different link settings", before its first write. Seen confirming the wallbox repair at gerd's; nothing was written. Code: `links.link_of` is the one place setup and the runs take the link from.
+
+## [2026-12-28] ingested | Tobi's SH15T on P073 through a WiNet-S2: daily import falls behind its total
+
+`device-diagnosis/results/inverter/sh15t-b000v000p073-3p-tobi-anon-386851-battery-sbh100-winet-lan.json` from #786 and #832, its stand-in cut to six digits. 13036 stood at 0, 1.8 and 1.9 kWh while its total rose 1 kWh each time, so a register can stand still above 0 and count short. Code: `src/sungrow_modbus/hybrid_inverter/grid_day.py` compares what both rose over a kWh, not only a register at 0, and believes the register again only after a day it kept up. The EMS heartbeat ended a charge through a WiNet-S2, so the other P073 machine's miss was not the dongle as such. Two checks no run here can settle keep auto repeat going without end: a task. No other code change: the PV cut, the MPP scan, 13088 and 13074 act as P073 is listed. The wanted list is unchanged, every row it bears on names P073 already. Pages: the source summary and the installation (new), firmware P073, registers 13080, 30230 and 31211, device-sh-t, index.
+
+## [2026-12-28] updated | 5017's 0 W is not the inverter's own consumption
+
+[Register 5017](entities/register-5017.md): checked against the first-light recording of fwitten's pair. Where it answers it equals the tracker sum, and while it reads 0 the inverters feed out, so nothing is being subtracted.

@@ -71,12 +71,13 @@ ended a 1249 W charge between 42 and 44 s later ([the reading](../sources/sh15t-
 
 **On an SH15T on [P073](firmware-pearl-h-b000-v000-p073.md)**, over RS485, the same check: 40 written ended a 1249 W
 charge between 37 and 40 s later, EMS mode set to 0 ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md)).
-P073 is in `EMS_HEARTBEAT_CONTROL`.
+P073 is in `EMS_HEARTBEAT_CONTROL`. The same on a third SH15T on P073 through a WiNet-S2: a 1250 W charge ended between 39 and
+41 s ([Tobi](../sources/sh15t-b000v000p073-3p-tobi-anon-386851-battery-sbh100-winet-lan-summary.md)).
 
 **On another SH15T on P073, through a WiNet-S2, the check did not end the charge**:
 40 written under External EMS, and the battery still charged 1251 W 66 s later ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan-summary.md)). The default 20 s
 alone would have ended it sooner. The firmware falls back at 0 (above), so there the count was written up again by
 something else in the house (an iHomeManager wrote it on a third P073 machine, above), or the write of 13080
-never reached the inverter through the dongle.
+never reached the inverter through that dongle (at Tobi's one did).
 
 Measured on P020, P022, P023, the SH-RT's version 1 51.04, the SH-RS's P070 and the SH-T's P073 and version 1 01.30 and 01.31 only (VPP and the cloud's charge on P020 alone); the SH-T's other firmware, and the 330 and 599 in mode 0, are not.

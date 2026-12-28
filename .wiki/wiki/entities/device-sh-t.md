@@ -97,8 +97,12 @@ Both came through WiNet-S firmware P032, the others on P071 through P033: a hint
 **On P069 through a WiNet-S `P032` the daily registers were watched stand still**: at [jusmop](installation-jusmop.md),
 daily export (13045) read 0 while total export (13046-13047) rose 1 kWh five times in an afternoon, and daily import
 (13036) read 0 too, while export *from PV* (13005) kept up with its total
-([the diagnosis](../sources/sh15t-b000v000p069-3p-jusmop-anon-401780-battery-sbr224-winet-wlan-summary.md)). The totals are right, so the integration counts the day from them once a daily register is seen standing still
+([the diagnosis](../sources/sh15t-b000v000p069-3p-jusmop-anon-401780-battery-sbr224-winet-wlan-summary.md)). The totals are right, so the integration counts the day from them once a daily register is seen falling behind
 (`src/sungrow_modbus/hybrid_inverter/grid_day.py`); the diagnosis keeps reading the registers themselves.
+**On P073 at [Tobi](installation-tobi.md) daily import counts short**: it stood at 0, 1.8 and 1.9 kWh while its total rose
+1 kWh each time, through a WiNet-S2 and a proxy, with daily export keeping up ([the diagnosis](../sources/sh15t-b000v000p073-3p-tobi-anon-386851-battery-sbh100-winet-lan-summary.md)). So a register that
+leaves 0 has not made up what it missed, and the integration goes on counting from the total until a day in which the
+register kept up.
 ra1k-0's later readings, under an iHomeManager (13050 = 3), read 0 in every export register, and so does
 [an anonymous SH20T on P073](../sources/sh20t-b000v000p073-3p-anonymous-anon-502300-battery-sungrow-module-summary.md) under one, where export *from PV* still counts (27.1 kWh that day, 400.4 in all).
 

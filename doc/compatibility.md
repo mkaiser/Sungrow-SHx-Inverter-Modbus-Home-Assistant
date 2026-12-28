@@ -124,6 +124,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh15t-b000v000p071-3p-jm493-anon-005782-battery-sbh200-winet-lan` | jm493 | SH15T (`0x0E25`) | WiNet-S, wired (reported) | — | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh15t-b000v000p073-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan` | anonymous | SH15T (`0x0E25`) | direct LAN port, **via a Modbus proxy** | SBH100 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes | no | yes | yes | yes | yes | yes |
 | `sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan` | anonymous | SH15T (`0x0E25`) | WiNet-S, wired (reported) | Sungrow SBH200, 20kWh | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
+| `sh15t-b000v000p073-3p-tobi-anon-386851-battery-sbh100-winet-lan` | Tobi | SH15T (`0x0E25`) | WiNet-S, wired (reported), **via a Modbus proxy** | — | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh20t-b000v000p071-3p-anonymous-anon-313924-battery-sbh100-winet-lan` | anonymous | SH20T (`0x0E26`) | WiNet-S, wired (reported) | SBH100-V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh20t-b000v000p071-3p-ra1k-0-anon-941258-battery-sbh400-winet-wlan-004-005` | ra1k_0 | SH20T (`0x0E26`) | WiNet-S, WiFi (reported) | SBH400-V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh20t-b000v000p071-3p-ra1k-0-anon-941258-battery-sbh400-winet-wlan-2` | ra1k_0 | SH20T (`0x0E26`) | WiNet-S, WiFi (reported) | SBH400-V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
@@ -407,7 +408,7 @@ that has only one would make the next pair.
 | SH15T | winet_lan | B000.V000.P067 (6 readings) |
 | SH15T | winet_lan | B000.V000.P069 (1 reading) |
 | SH15T | winet_lan | B000.V000.P071 (4 readings) |
-| SH15T | winet_lan | B000.V000.P073 (1 reading) |
+| SH15T | winet_lan | B000.V000.P073 (2 readings) |
 | SH15T | winet_wlan | B000.V000.P069 (2 readings) |
 | SH15T | winet_wlan | unknown (1 reading) |
 | SH20T | module (measured) | B000.V000.P073 (2 readings) |

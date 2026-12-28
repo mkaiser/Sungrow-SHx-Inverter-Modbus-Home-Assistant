@@ -39,7 +39,8 @@ WiNet-S no tracker left its range in the 10 s after the write, which through a d
 
 The same check on two more SH-T firmwares: on [P071](firmware-pearl-h-b000-v000-p071.md) over RS485, tracker 2 from
 656 V to 323 V ([oliver-graf](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-112917-battery-sbh400-meter-rs485-summary.md)), and on [P073](firmware-pearl-h-b000-v000-p073.md) through a WiNet-S2, tracker 1
-from 608 V to 222 V ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan-summary.md)).
+from 608 V to 222 V ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan-summary.md)) and, on a second one,
+tracker 2 from 574 V to 324 V ([Tobi](../sources/sh15t-b000v000p073-3p-tobi-anon-386851-battery-sbh100-winet-lan-summary.md)).
 
 Not measured: a scan with the battery charging or discharging hard, or on any other firmware.
 

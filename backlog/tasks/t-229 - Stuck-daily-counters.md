@@ -5,12 +5,12 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-21T09:09:49Z'
-updated_date: '2026-12-27T22:14:44Z'
+updated_date: '2026-12-28T12:38:39Z'
 field_updated_at:
   status: '2026-12-24T12:46:52.947Z'
   assignee: '2026-12-24T12:28:20.936Z'
   labels: '2026-12-21T09:10:44.138Z'
-  content: '2026-12-27T22:14:44.283Z'
+  content: '2026-12-28T12:38:39.549Z'
 labels:
   - inverter
   - agent
@@ -63,4 +63,8 @@ Takes in T-072 (Daily import at night), the same registers: on an SH6.0RS the da
 2026-12-24 15:51 CET. 1.0.6 is out: PyPI and the GitHub release, pin-check green. Reply drafts in tmp/replies.md, not posted.
 
 2026-12-27 23:15 CET (T-061 (Ingest new diagnoses) run): a second SH15T on P069 behind a WiNet-S P032 (the #831 download, wiki source `sh15t-b000v000p069-3p-anonymous-anon-820508-battery-sbh150-winet-lan-summary`) reads 13036 = 38.6 kWh and 13045 = 0.1 kWh at 18:22 UTC: the daily counters count there, on the firmware and dongle version where jusmop's stood at 0. So neither P069 nor WiNet-S P032 alone is the cause. Uncommitted: this note.
+
+2026-12-28 13:38 CET: a third machine, an SH15T on P073 through a WiNet-S2 and a proxy (#832, wiki source sh15t-b000v000p073-3p-tobi-...-summary): 13036 stood at 0, 1.8 and 1.9 kWh while the total rose 1 kWh each time. The stand-in of 1.0.6 covered only a register at 0 and let go as soon as it moved, which fits the drop from 4.8 to 0.9 kWh its owner reported. grid_day.py now compares what both rose over a kWh and believes the register again only after a day it kept up; a file kept by an earlier version still loads. Next: the full gate, commit, a release; then the owner sees a figure that does not fall during the day.
+
+2026-12-28 13:38 CET: built, uncommitted, the full gate running (/tmp/gate.log, last line 'exit N'). On green commit: src/sungrow_modbus/hybrid_inverter/{grid_day,device}.py, custom_components/sungrow_modbus/grid_day.py, tests/test_grid_day.py, doc/architecture.md, and separately the ingest (the diagnosis json, .wiki, README.md, doc/compatibility.md, doc/firmware_support.md, devices-wanted.md, backlog). Release note draft: /tmp/release-1.0.11.txt; reply drafts for #832 and #786 in tmp/replies.md.
 <!-- SECTION:NOTES:END -->

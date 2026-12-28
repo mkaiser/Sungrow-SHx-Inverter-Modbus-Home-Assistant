@@ -31,10 +31,13 @@ machine was read on [01011.01.30](firmware-pearl-h-01011-01-30.md) ([the reading
   ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md)), so P073 is in
   `EMS_HEARTBEAT_CONTROL`. On the SH15T behind a WiNet-S2 the same check left 1251 W charging 66 s later
   ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan-summary.md)): the
-  dongle or that house, not the firmware.
+  that house, not the firmware, and not the dongle as such: at [Tobi](installation-tobi.md)'s SH15T, behind a WiNet-S2
+  too, a 1250 W charge ended between 39 and 41 s ([the reading](../sources/sh15t-b000v000p073-3p-tobi-anon-386851-battery-sbh100-winet-lan-summary.md)).
 - **The feed-in ratio (13088) stores as handed and 13074 follows**: 99 % written, 99.0 % read back, 13074 at 14850 W
   for 15000 W, over RS485 ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md)).
-- A restart: stopped in 2 s, running again 129 s after the start command.
+- A restart: stopped in 2 s, running again 129 s after the start command, 145 s at Tobi's.
+- **Daily import (13036) fell behind its total** at Tobi's, at 0 and above it ([the reading](../sources/sh15t-b000v000p073-3p-tobi-anon-386851-battery-sbh100-winet-lan-summary.md)). One machine; the
+  dongle, the proxy and the firmware are all still possible.
 - [33209](register-33209.md)'s days word (33208) refuses its own value, as on P067, P069 and P071.
 - **[13074](register-13074.md) stores a written word as handed, and takes it with feed-in limitation off**: at
   [WS](installation-ws.md)'s SH25T the integration wrote word 1060 for 10600 W, and 1060 is what the register held, with
@@ -47,3 +50,4 @@ machine was read on [01011.01.30](firmware-pearl-h-01011-01-30.md) ([the reading
 - [SH25T, B000.V000.P073, WS, an SBH250 under an iHomeManager](../sources/sh25t-b000v000p073-3p-ws-anon-059902-battery-sungrow-winet-lan-summary.md)
 - [SH15T, B000.V000.P073, anonymous, an SBH200 through a WiNet-S2, with a capability test](../sources/sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan-summary.md)
 - [SH15T, B000.V000.P073, anonymous, an SBH100 over RS485, with a capability test](../sources/sh15t-b000v000p073-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md)
+- [SH15T, B000.V000.P073, Tobi, an SBH100 through a WiNet-S2 and a proxy, with a capability test](../sources/sh15t-b000v000p073-3p-tobi-anon-386851-battery-sbh100-winet-lan-summary.md)

@@ -30,6 +30,13 @@ read. 13002 (daily PV) follows its integral at [mkaiser](installation-mkaiser.md
   [282 to 291 W](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-20-summary.md)).
 - **Where it answers, it agrees with the tracker sum** within the current's step: 13 to 15 W apart on average over
   361 polls of that morning.
+- **The 0 W is not the inverter's own consumption subtracted.** In the same recording, wherever 5017 answers it sits at
+  the tracker sum (8 to 15 W above it from 100 to 150 W, 2 to 9 W above from 200 to 300 W), where a consumption taken
+  off would leave it lower by the same amount throughout; and it jumps between 0 and the whole figure from one poll to
+  the next, not down to 0 by degrees. While it read 0 the inverters were feeding out: 109 W of AC output (13034) at a
+  tracker sum of 126 W on the master and 73 W at 118 W on the slave, both means, the battery at 0. With the consumption
+  covered and power left over, a net figure would not be 0. What is left is a floor below which this firmware does not
+  report, which fits P020 and P022 reporting the same power; Sungrow documents none.
 - **13002 leaves out what 5017 does not report on P023**: at both of fwitten's inverters the counter stepped to
   0.1 kWh when 5017's integral reached 0.100 to 0.104 kWh and to 0.2 kWh at 0.199 to 0.209 kWh, the integral with
   the tracker sum in place of each 0 W 0.025 to 0.03 kWh ahead both times. About 0.03 kWh a ramp.
