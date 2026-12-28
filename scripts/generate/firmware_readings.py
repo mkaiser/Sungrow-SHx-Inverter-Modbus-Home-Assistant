@@ -151,11 +151,19 @@ def _reader(dump: dict[str, dict[str, int | None]]) -> Callable[[str], object]:
 
 
 def version_1(document: Mapping[str, Any]) -> str:
-    """Return version 1 (2582) as the document's dump holds it, or nothing."""
+    """Return version 1 (2582) from the document's dump, else its reading.
+
+    A Home Assistant diagnostics download has no dump, and where 13250 is
+    refused the reading's 2582 is the only firmware it names.
+    """
     try:
         value = decode(document.get("register_dump") or {}, "sungrow_version_1")
     except (NotRead, KeyError):
-        return ""
+        value = None
+    if not value:
+        value = ((document.get("readings") or {}).get("values") or {}).get(
+            "sungrow_version_1"
+        )
     return str(value).strip() if value else ""
 
 

@@ -23,6 +23,7 @@ By the committed register dumps (asserted in `tests/test_pv_generation_cut.py`):
 | [B001.V000.P023](firmware-sapphire-h-b001-v000-p023.md) | 0x55 |
 | [PEARL-H_B000.V000.P067](firmware-pearl-h-b000-v000-p067.md) | 0x55 |
 | [PEARL-H_B000.V000.P071](firmware-pearl-h-b000-v000-p071.md) | 0x55 |
+| [PEARL-H 01011.01.31](firmware-pearl-h-01011-01-31.md) | 0x55; one cut at 734 W of PV did nothing, through a WiNet-S ([brucesm](installation-brucesm.md), [the reading](../sources/sh15t-3p-brucesm-anon-30767206110-battery-sbh400-winet-wlan-summary.md)) |
 | [PEARL-H_B001.V001.P038](firmware-pearl-h-b001-v001-p038.md) | 0x55 |
 | [PEARL-H_B001.V001.P041](firmware-pearl-h-b001-v001-p041.md) | 0x55 |
 | [SUNSTONE-H_B000.V001.P070](firmware-sunstone-h-b000-v001-p070.md) | 0x55 |

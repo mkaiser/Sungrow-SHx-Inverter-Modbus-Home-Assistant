@@ -63,6 +63,9 @@ under External EMS read 828 once ([the reading](../sources/sh10t-b001v001p041-3p
 **On an SH15T on [PEARL-H 01.30](firmware-pearl-h-01011-01-30.md)**, over RS485, the capability test's check: 40 written under External EMS ended
 a 1249 W charge 40 to 43 s later, and the inverter set its EMS mode to 0 ([the reading](../sources/sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan-summary.md)).
 
+**On an SH15T on [PEARL-H 01.31](firmware-pearl-h-01011-01-31.md)**, through a WiNet-S, the same check: 40 written
+ended a 1249 W charge between 42 and 44 s later ([the reading](../sources/sh15t-3p-brucesm-anon-30767206110-battery-sbh400-winet-wlan-summary.md)).
+
 **On an SH10RT-V112 on [51.04](firmware-sapphire-h-01011-51-04.md)**, over the cable behind a proxy, the same check: a
 1255 W charge ended 39 to 41 s after 40 was written, EMS mode set to 0 ([the reading](../sources/sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan-summary.md)).
 

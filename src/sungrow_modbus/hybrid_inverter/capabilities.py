@@ -667,9 +667,13 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # 2026-12-27, the same check: a 1255 W charge ended 39 to 41 s later, EMS
     # mode set to 0.
     #   sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan.json
+    # brucesm's SH15T on PEARL-H 01.31 through a WiNet-S, 2026-12-26, the same
+    # check: a 1249 W charge ended 42 to 44 s later.
+    #   sh15t-3p-brucesm-anon-30767206110-battery-sbh400-winet-wlan.json
     Capability.EMS_HEARTBEAT_CONTROL: frozenset(
         {
             "PEARL-H_01011.01.30",
+            "PEARL-H_01011.01.31",
             "SAPPHIRE-H_01011.51.04",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
@@ -846,9 +850,13 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # WiNet-S, tracker 1 from 608 V to 222 V.
     #   sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-rs485.json  # noqa: E501
     #   sh15t-b000v000p073-3p-anonymous-anon-40053399714-battery-sbh200-winet-lan.json
+    # And brucesm's SH15T on PEARL-H 01.31 through a WiNet-S, 2026-12-26:
+    # tracker 1 from 327 V to 780 V.
+    #   sh15t-3p-brucesm-anon-30767206110-battery-sbh400-winet-wlan.json
     Capability.GLOBAL_MPP_SCAN_CONTROL: frozenset(
         {
             "PEARL-H_01011.01.30",
+            "PEARL-H_01011.01.31",
             "PEARL-H_B000.V000.P071",
             "PEARL-H_B000.V000.P073",
             "SAPPHIRE-H_B001.V000.P020",

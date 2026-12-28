@@ -19,6 +19,8 @@ anonymous one, read only ([the download](../sources/sh15t-b000v000p069-3p-anonym
   (`src/sungrow_modbus/hybrid_inverter/export_scale.py`).
 - **[33209](register-33209.md) refuses even its own word**, as on P067 and P071, so the charge window cannot be written.
 - **Daily import (13036) and daily export (13045) stood at 0** while their totals rose at jusmop's, through the dongle.
+- **A write of 99 % to 13088 was taken** and 13074 followed, 15000 W to 14850 W, through the dongle
+  ([the second reading](../sources/sh15t-b000v000p069-3p-jusmop-anon-40178079973-battery-sbr224-winet-wlan-2-summary.md)).
   **On the second SH15T they count** (38.6 kWh and 0.1 kWh), on the same firmware behind the same WiNet-S `P032`
   ([the download](../sources/sh15t-b000v000p069-3p-anonymous-anon-82050831012-battery-sbh150-winet-lan-summary.md)), so neither the firmware nor that dongle version leaves them at 0 by itself.
 
@@ -26,3 +28,4 @@ anonymous one, read only ([the download](../sources/sh15t-b000v000p069-3p-anonym
 
 - [SH15T, B000.V000.P069, jusmop, an SBR224 through a WiNet-S](../sources/sh15t-b000v000p069-3p-jusmop-anon-40178079973-battery-sbr224-winet-wlan-summary.md)
 - [SH15T, B000.V000.P069, anonymous, an SBH150 through a WiNet-S, after dark](../sources/sh15t-b000v000p069-3p-anonymous-anon-82050831012-battery-sbh150-winet-lan-summary.md)
+- [SH15T, B000.V000.P069, jusmop, second reading: the feed-in ratio written](../sources/sh15t-b000v000p069-3p-jusmop-anon-40178079973-battery-sbr224-winet-wlan-2-summary.md)

@@ -110,6 +110,10 @@ in kW. The diagnosis's register dump reads it too.
   went the same way and could not tell: 2660, 1412, 2667 W under 2030 W.
 - **On an [SH15T](device-sh-t.md) on [PEARL-H 01.30](firmware-pearl-h-01011-01-30.md) it holds**, over RS485 through a Modbus server: a
   510 W cap took import from 1035 W to 405 W, 1068 W after ([the reading](../sources/sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan-summary.md)).
+- **On an SH15T on [PEARL-H 01.31](firmware-pearl-h-01011-01-31.md) it acts and its scale is not shown**, through a
+  WiNet-S, three times: import went from 3248 W to 1987 W under a 2670 W cap, from 2092 W to 1346 W under 2420 W and
+  from 2061 W to 818 W under 1420 W, each 600 to 1100 W under the cap, so each run could not tell
+  ([the reading](../sources/sh15t-3p-brucesm-anon-30767206110-battery-sbh400-winet-wlan-summary.md)).
 - **On an SH10RT-V112 on [51.04](firmware-sapphire-h-01011-51-04.md) it holds**, over the cable behind a proxy: a 1650 W
   cap took import from 2279 W to 1604 W, 2302 W after; 0 and 5001 refused with 0x04, 5000 taken ([the reading](../sources/sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan-summary.md)).
 - On an SH15T on [P073](firmware-pearl-h-b000-v000-p073.md), through a WiNet-S2, a 620 W cap could not be judged (import

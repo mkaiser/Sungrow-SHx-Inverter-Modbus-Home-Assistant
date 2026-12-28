@@ -64,3 +64,4 @@ created: '2026-10-29'
 - [SH25T, B000.V000.P071, Oliver Graf, over RS485](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-summary.md)
 - [SH25T, B000.V000.P071, Oliver Graf, over RS485, second reading: the extended test](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md)
 - [SH25T, B000.V000.P071, Oliver Graf, over RS485, third reading: the extended test in sunshine, with a recording](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-rs485-summary.md)
+- [SH25T, B000.V000.P071, Adam Grieger, two SBR192 through a WiNet-S2: the PV cut and the MPP scan watched](../sources/sh25t-b000v000p071-3p-adam-grieger-anon-54214095743-battery-sungrow-winet-lan-summary.md)
