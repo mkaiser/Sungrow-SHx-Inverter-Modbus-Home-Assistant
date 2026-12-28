@@ -1,12 +1,13 @@
 ---
 id: T-084
 title: Clean migration at gerd
-status: Hands
+status: Done
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-28T13:22:01Z'
+updated_date: '2026-12-28T16:19:06Z'
 field_updated_at:
-  content: '2026-12-28T13:22:01.362Z'
+  content: '2026-12-28T16:19:06.583Z'
+  status: '2026-12-28T16:19:06.583Z'
 labels:
   - migration
   - agent-live
@@ -15,6 +16,10 @@ milestone: m-4
 dependencies: []
 priority: medium
 ordinal: 4000
+workflow_history:
+  - at: '2026-12-28T16:19:06Z'
+    from: Hands
+    status: Done
 requires:
   - "hands: a full backup at gerd's and his consent"
 ---
@@ -57,4 +62,14 @@ Needs: a plan of the steps, a full backup and his consent.
 2026-12-28 13:38 CET: confirming the wallbox repair failed on 1.0.10, nothing written: T-323 (Wallbox run link); it needs the fixed release at his installation, then the confirmation again, with the maintainer's leave. The one-time leave for the call is spent. The copy of the November backup runs (/tmp/gerd/copy.sh, resumable, log /tmp/gerd/copy.log, 'finished' at the end; the config part verified, the database at 76 of 465 MB); the tunnel sg-gerd is up for it and comes down after it. Then: restore into the container's mariadb-server, Home Assistant with the integration against scripts/dev/simulate.sh, compare ids and statistics in the scratchpad only, delete /tmp/gerd, close.
 
 2026-12-28 14:21 CET: backup copy for the trial migration still running (/tmp/gerd/copy.sh, resumable, log /tmp/gerd/copy.log), database at 150 of 465 MB; tunnel stays up until it says finished, then down.
+
+2026-12-28 17:05 CET: at his site, with the maintainer's yes: the older years of the daily consumption, left under the old id since November, are joined onto the current sensor with a running sum rebuilt from the daily values; compared (every older day there, nothing of before changed), then the old series deleted. Trap: an import over a site link that drops is sent in small, resumable pieces; the same rows twice do no harm.
+
+2026-12-28 17:05 CET: the trial as a first-time user, on a copy of the backup from before the integration (its own MariaDB version, no config entries, the package not loaded, 1.0.11 against the simulator, every question left at its default): every series the integration takes over arrived in full under its new id, none shortened, none lost, no error in the log. Found: where the package itself had changed an entity's id at an update, the series of before that update stays behind under the plain id, and nothing tells the owner: T-329 (Split YAML history). Copy, database and trial deleted, tunnel down; the helper scripts without data are in /tmp/gerd-tools.
+
+2026-12-28 17:05 CET: left: 1.0.11 at his site and the wallbox repair confirmed there, with the maintainer's leave (T-323 (Wallbox run link)); then close.
+
+2026-12-28 17:04 CET: before the next push, b2a4394 is merged with 92148f5 (its version of this task holds counts from his system that are not to be published); other sessions' commits lie between them, so tell those sessions first. Asked, not answered: 1.0.11 with a restart at his site, then the wallbox repair confirmed. Uncommitted: this note.
+
+2026-12-28 17:19 CET: 1.0.11 at his site, the wallbox repair closed; tunnel down, helper scripts deleted. Left to him: the notice about changed ids in Settings, Repairs, which he can confirm.
 <!-- SECTION:NOTES:END -->

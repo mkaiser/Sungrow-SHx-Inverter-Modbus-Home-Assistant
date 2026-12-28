@@ -1,12 +1,13 @@
 ---
 id: T-323
 title: Wallbox run link
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-28T12:21:53Z'
-updated_date: '2026-12-28T13:22:00Z'
+updated_date: '2026-12-28T16:19:06Z'
 field_updated_at:
-  content: '2026-12-28T13:22:00.520Z'
+  content: '2026-12-28T16:19:06.162Z'
+  status: '2026-12-28T16:19:06.162Z'
 labels:
   - wallbox
   - agent
@@ -17,6 +18,9 @@ ordinal: 178000
 workflow_history:
   - at: '2026-12-28T12:21:53Z'
     status: Ready
+  - at: '2026-12-28T16:19:06Z'
+    from: Ready
+    status: Done
 ---
 
 ## Description
@@ -35,4 +39,10 @@ A run on a wallbox entry of its own asks core for plain TCP on the wallbox's TLS
 2026-12-28 13:44 CET: the maintainer: 1.0.11 also takes T-324 (Auto repeat without end) and T-325 (Auto repeat switch), the switch on by default; and before the release, check issues and pull requests again for new entries.
 
 2026-12-28 14:21 CET: issues and pull requests checked up to 13:15 UTC: no new entry, only the maintainer's own replies (#786, #813, #815, #816), which promise 1.0.11 for about 15:15 CET. Next: commit T-324 (Auto repeat without end) and T-325 (Auto repeat switch), show the commits and the release note (/tmp/release-1.0.11.txt), ask before push and tag.
+
+2026-12-28 14:43 CET: 1.0.11 pushed and tagged with the maintainer's yes (313600f, gate exit 0, hassfest clean). Release run 52306460489 stops at the pypi review, link given to the maintainer. Next: once approved, make pin-check and the GitHub release; then the wallbox repair at gerd's, with the maintainer's leave (T-084 (Clean migration at gerd)).
+
+2026-12-28 15:06 CET: 1.0.11 is on PyPI and GitHub, pin-check and CI green. Left: gerd's wallbox repair confirmed on 1.0.11, with the maintainer's leave.
+
+2026-12-28 17:19 CET: proven on a real wallbox: gerd's installation updated to 1.0.11 and restarted, no entity lost or unavailable, the wallbox repair confirmed once, closed, no wallbox setting changed. It ran the link that failed on 1.0.10; a full wallbox capability test on 1.0.11 has not been run there.
 <!-- SECTION:NOTES:END -->
