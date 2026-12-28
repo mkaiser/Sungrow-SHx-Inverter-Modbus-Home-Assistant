@@ -518,6 +518,10 @@ async def _async_settle_ids(
     from .energy_sums import async_setup as async_watch_energy_sums
 
     async_watch_energy_sums(hass, entry, serial)
+    # Years the package itself left under an older id, offered the same way.
+    from .split_history import async_setup as async_look_for_split_history
+
+    async_look_for_split_history(hass, entry)
 
 
 @callback

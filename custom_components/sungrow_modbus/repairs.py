@@ -25,7 +25,8 @@ confirming the repair *is* the action.
 
 Every issue's fix flow starts at `async_create_fix_flow` here; the one for an
 Energy dashboard sum restarted by a long migration gap is `energy_sums.py`, the
-one for changed entity ids `id_changes.py`.
+one for changed entity ids `id_changes.py`, the one for years the YAML package
+left under an older id `split_history.py`.
 """
 
 from __future__ import annotations
@@ -48,6 +49,7 @@ from sungrow_modbus.wallbox import capability_test as wct
 from .const import DOMAIN
 from .energy_sums import ISSUE_PREFIX as ENERGY_SUM_PREFIX
 from .id_changes import ISSUE_PREFIX as ID_CHANGES_PREFIX
+from .split_history import ISSUE_PREFIX as SPLIT_HISTORY_PREFIX
 from .texts import Texts, async_cached_texts, async_texts
 
 _LOGGER = logging.getLogger(__name__)
@@ -492,6 +494,10 @@ async def async_create_fix_flow(
         from .id_changes import IdChangesRepairFlow
 
         return IdChangesRepairFlow(entry)
+    if issue_id_.startswith(SPLIT_HISTORY_PREFIX):
+        from .split_history import SplitHistoryRepairFlow
+
+        return SplitHistoryRepairFlow(entry)
     if issue_id_.startswith(ENERGY_SUM_PREFIX):
         from .energy_sums import EnergySumRepairFlow
 

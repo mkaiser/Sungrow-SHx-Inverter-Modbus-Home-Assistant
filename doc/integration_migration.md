@@ -199,6 +199,32 @@ recorder only if that is the default SQLite database. Developer tools →
 Statistics also lists each statistic; whether its menu offers the same
 adjustment was not tried here.
 
+## Older years under an ID without `_2`
+
+*For anyone who kept the YAML package up to date for years.* Some of its
+updates gave a sensor a second entity: *Total consumed energy* became
+`sensor.total_consumed_energy_2`, and the years before stayed under
+`sensor.total_consumed_energy`. The integration takes over the newer one with
+its history, so the older years seem to be gone. They are not.
+
+With the YAML package's IDs taken over or moved, the integration looks for
+such a pair at every start and raises *Older years of … are still under another
+id* under Settings → System → Repairs, with each pair and the days it covers.
+Submitting it copies the older hours into Home Assistant's long-term statistics
+in front of the sensor's own:
+
+- no hour the sensor recorded itself is replaced, and the old series stays;
+- a counter's running sum is counted again from its hourly values, without
+  hours no house could have used, and the newer years' sums move by one fixed
+  amount to follow on, so every hour of them but the first shows what it
+  showed before;
+- only the long-term statistics are joined, not the detailed history of the
+  last days.
+
+Nothing is written before you submit; take a backup first. If you do not want
+it, choose *Ignore* on the repair. The pairs are in the entry's **Download
+diagnostics** as well (`id_changes`), so a copy inside InfluxDB joins them too.
+
 ## A reading the integration now refuses, that your history may still hold
 
 The integration refuses a lifetime energy counter above a million kWh: no

@@ -2256,6 +2256,17 @@
         }
       }
     },
+    "split_history": {
+      "title": "Older years of {name} are still under another id",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Join the older years",
+            "description": "An update of the YAML package once gave these sensors a new entity, with `_2` after its id, and the years before it stayed under the old id. The integration took over the newer one, so the older years are missing from its history:\n\n{series}\n\nSubmitting copies these years into the long-term statistics in front of the sensor's own, so the Energy dashboard and the statistics cards show one line. No hour the sensor recorded itself is replaced, and the old series stays where it is. A counter's running sum is counted again from its hourly values, leaving out hours no house could have used, and the sum of the newer years is moved by one fixed amount to follow on.\n\nThe detailed history of the last days, which Home Assistant deletes after a while anyway, is not joined. A copy to InfluxDB finds these pairs in **Download diagnostics** (`id_changes`).\n\nTake a backup first if you want to be able to go back. Nothing is changed until you submit. If you do not want it, choose *Ignore* on this repair."
+          }
+        }
+      }
+    },
     "capability_test_unfinished": {
       "title": "A capability test on {name} did not finish",
       "fix_flow": {

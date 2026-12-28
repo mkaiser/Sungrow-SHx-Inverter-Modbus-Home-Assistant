@@ -1,6 +1,6 @@
 # The texts, for review
 
-**645 texts**: everything in `strings.json` that is not an entity name, by its
+**648 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -2429,7 +2429,7 @@ and bold are kept.
 > **DE** Was er seit der Installation erzeugt hat. Bei einem Sungrow: Gesamte PV-Erzeugung. Die Gesamtwerte der Anlage steigen einmalig um diesen Betrag, wenn du ihn hinzufügst.
 
 
-## Repairs (55)
+## Repairs (58)
 
 ### `issues.energy_sum_restart.title`
 
@@ -2460,6 +2460,40 @@ and bold are kept.
 > „OK“ verschiebt jede dieser Reihen ab dieser Stunde um ihren Sprung, mit der Statistikanpassung von Home Assistant selbst, sodass sie dort weitergeht, wo das YAML-Paket aufgehört hat. Deine aufgezeichneten Messwerte bleiben unverändert, nur die Langzeitsummen ändern sich. Die während der Lücke erzeugte Energie steht in keiner Stunde, weil niemand sie gemessen hat.
 >
 > Erstelle vorher eine Sicherung, wenn du zurückkehren können willst. Vor dem Absenden wird nichts geändert.
+
+### `issues.split_history.title`
+
+> **EN** Older years of {name} are still under another id
+
+> **DE** Ältere Jahre von {name} stehen noch unter einer anderen ID
+
+### `issues.split_history.fix_flow.step.confirm.title`
+
+> **EN** Join the older years
+
+> **DE** Die älteren Jahre anfügen
+
+### `issues.split_history.fix_flow.step.confirm.description`
+
+> **EN** An update of the YAML package once gave these sensors a new entity, with `_2` after its id, and the years before it stayed under the old id. The integration took over the newer one, so the older years are missing from its history:
+>
+> {series}
+>
+> Submitting copies these years into the long-term statistics in front of the sensor's own, so the Energy dashboard and the statistics cards show one line. No hour the sensor recorded itself is replaced, and the old series stays where it is. A counter's running sum is counted again from its hourly values, leaving out hours no house could have used, and the sum of the newer years is moved by one fixed amount to follow on.
+>
+> The detailed history of the last days, which Home Assistant deletes after a while anyway, is not joined. A copy to InfluxDB finds these pairs in **Download diagnostics** (`id_changes`).
+>
+> Take a backup first if you want to be able to go back. Nothing is changed until you submit. If you do not want it, choose *Ignore* on this repair.
+
+> **DE** Ein Update des YAML-Pakets hat diesen Sensoren einmal eine neue Entität gegeben, mit `_2` hinter der ID, und die Jahre davor sind unter der alten ID geblieben. Die Integration hat die neuere übernommen, daher fehlen die älteren Jahre in ihrem Verlauf:
+>
+> {series}
+>
+> „OK“ kopiert diese Jahre in die Langzeitstatistik vor die eigenen des Sensors, sodass das Energie-Dashboard und die Statistikkarten eine durchgehende Linie zeigen. Keine Stunde, die der Sensor selbst aufgezeichnet hat, wird ersetzt, und die alte Reihe bleibt, wo sie ist. Die laufende Summe eines Zählers wird aus seinen Stundenwerten neu gezählt, ohne Stunden, die kein Haus verbraucht haben kann, und die Summe der neueren Jahre wird um einen festen Betrag verschoben, damit sie anschließt.
+>
+> Der genaue Verlauf der letzten Tage, den Home Assistant nach einer Weile ohnehin löscht, wird nicht angefügt. Eine Kopie nach InfluxDB findet diese Paare in **Diagnosedaten herunterladen** (`id_changes`).
+>
+> Erstelle vorher eine Sicherung, wenn du zurückkehren können willst. Vor dem Absenden wird nichts geändert. Wenn du das nicht willst, wähle bei dieser Reparatur *Ignorieren*.
 
 ### `issues.capability_test_unfinished.title`
 

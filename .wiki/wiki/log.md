@@ -4053,3 +4053,7 @@ A throwaway test: with `entity_id` set before the entity is added, Home Assistan
 ## [2026-12-28] updated | Adopted ids survive naming the device
 
 Built for #834: the preset id, the way back in the options in one step, and the list of changed ids following a rename. Page: [Adopting the legacy entity ids](concepts/legacy-id-adoption.md).
+
+## [2026-12-28] updated | Joining the years the YAML package left behind
+
+Built: a repair that puts the plain id's older hours in front of the adopted `_2` series, and how Home Assistant counts a series' first hour. Page: [Adopting the legacy entity ids](concepts/legacy-id-adoption.md).

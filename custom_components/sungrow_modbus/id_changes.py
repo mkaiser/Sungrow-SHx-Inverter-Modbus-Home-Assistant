@@ -59,6 +59,8 @@ WHY_TO_LEGACY = "switched_to_legacy"
 WHY_TO_MODERN = "switched_to_modern"
 WHY_FRESH = "fresh_beside_yaml"
 WHY_MOVED = "moved_from_yaml"
+#: Not a change of ours: older years the package left (`split_history`).
+WHY_SPLIT = "split_by_yaml"
 
 #: Pairs shown in the repair itself; the rest are in the download.
 SHOWN = 10
@@ -106,7 +108,7 @@ def _follow_renames(
     """
     registry = er.async_get(hass)
     prefix = f"{entry.unique_id}_"
-    followed: set[tuple[str, str]] = set()
+    followed: set[tuple[str, str, bool]] = set()
     for change in reversed(changes):
         if not (new := change["new"]):
             continue
@@ -120,7 +122,9 @@ def _follow_renames(
                 continue
             change["key"] = held.unique_id.removeprefix(prefix)
         platform = new.partition(".")[0]
-        if (entity := (platform, change["key"])) in followed:
+        # A split series leads to the entity beside its own change, not after it.
+        entity = (platform, change["key"], change["why"] == WHY_SPLIT)
+        if entity in followed:
             continue
         followed.add(entity)
         change["new"] = (
@@ -148,7 +152,9 @@ async def async_record(
         for old, new in sorted(pairs.items())
     )
     _follow_renames(hass, entry, data["changes"])
-    data["acknowledged"] = False
+    if why != WHY_SPLIT:
+        # The split series have a repair of their own, which names them.
+        data["acknowledged"] = False
     await _store(hass, entry).async_save(data)
     async_raise(hass, entry, data)
 
