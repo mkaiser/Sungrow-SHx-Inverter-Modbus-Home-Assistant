@@ -13,16 +13,10 @@ from datetime import timedelta
 import logging
 from typing import Any
 
-from modbus_connection import (
-    ModbusConnectionError,
-    ModbusError,
-    ModbusTcpParams,
-    ModbusTlsParams,
-    ModbusUnit,
-)
+from modbus_connection import ModbusConnectionError, ModbusError, ModbusUnit
 
 from homeassistant.components.modbus import async_get_unit
-from homeassistant.const import CONF_HOST, CONF_PORT, Platform
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr
@@ -41,7 +35,6 @@ from .const import (
     CONF_KIND,
     CONF_SEEN_TRACKERS,
     CONF_SILENT_UNITS,
-    CONF_TLS,
     DIAGNOSIS_ONLY_KINDS,
     DOMAIN,
     INTERVAL_NEVER,
@@ -52,7 +45,7 @@ from .const import (
 )
 from .coordinator import InverterCoordinator, SungrowConfigEntry, diagnostics_only
 from .diagnosis_settings import RUN_OPTIONS
-from .links import link_params
+from .links import link_of
 from .route import async_direct, connection_text, route_key, web_interface
 from .texts import async_cached_texts
 
@@ -152,28 +145,18 @@ def intervals_of(entry: SungrowConfigEntry) -> dict[str, int]:
     return {**DEFAULT_INTERVALS, **entry.options.get(CONF_INTERVALS, {})}
 
 
-def link_params_of(entry: SungrowConfigEntry) -> ModbusTcpParams | ModbusTlsParams:
-    """Return the endpoint an inverter entry talks to: plain, or inside TLS."""
-    return link_params(
-        entry.data[CONF_HOST],
-        entry.data[CONF_PORT],
-        tls=entry.data.get(CONF_TLS, False),
-    )
-
-
 @callback
 def async_open_unit(
-    hass: HomeAssistant,
-    entry: SungrowConfigEntry,
-    unit_id: int,
-    params: ModbusTcpParams | ModbusTlsParams | None = None,
+    hass: HomeAssistant, entry: SungrowConfigEntry, unit_id: int
 ) -> ModbusUnit:
-    """Return a unit on this entry's endpoint, or on `params`.
+    """Return a unit on this entry's endpoint.
 
     Every unit an entry's setup opens comes from here, so a test replaces one
     name.
     """
-    return async_get_unit(hass, entry, params or link_params_of(entry), unit_id)
+    link = link_of(entry.data)
+    assert link is not None, "only an entry with a device of its own opens a unit"
+    return async_get_unit(hass, entry, link, unit_id)
 
 
 @callback

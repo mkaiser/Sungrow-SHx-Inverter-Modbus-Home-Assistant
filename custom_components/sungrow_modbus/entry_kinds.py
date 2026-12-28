@@ -18,7 +18,6 @@ from homeassistant.config_entries import (
     ConfigEntry,
     ConfigEntryChange,
 )
-from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr
@@ -58,7 +57,6 @@ from .entry_setup import (
     refuse_another_device,
     refuse_nothing_to_poll,
 )
-from .links import wallbox_tls_params
 from .texts import async_texts
 
 _LOGGER = logging.getLogger(__name__)
@@ -133,8 +131,7 @@ async def async_setup_wallbox(hass: HomeAssistant, entry: SungrowConfigEntry) ->
 
 async def _async_setup_wallbox(hass: HomeAssistant, entry: SungrowConfigEntry) -> bool:
     """Set the wallbox up at the address its entry has now."""
-    host = entry.data[CONF_HOST]
-    unit = async_open_unit(hass, entry, WALLBOX_TLS_UNIT, wallbox_tls_params(host))
+    unit = async_open_unit(hass, entry, WALLBOX_TLS_UNIT)
     intervals = intervals_of(entry)
     coordinator = SungrowWallboxCoordinator(
         hass,

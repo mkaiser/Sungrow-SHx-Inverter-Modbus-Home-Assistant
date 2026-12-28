@@ -29,6 +29,9 @@ from custom_components.sungrow_modbus.const import (
     WALLBOX_TLS_PORT,
     WALLBOX_TLS_UNIT,
 )
+from custom_components.sungrow_modbus.links import wallbox_tls_params
+from custom_components.sungrow_modbus.write_owner import async_test_owns_writes, holder
+from homeassistant.components.modbus import async_get_unit
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
@@ -169,6 +172,21 @@ async def test_an_address_that_is_not_a_wallbox_is_not_offered(
         result = await finish_sweep(hass, result)
 
     assert result["step_id"] == "nothing_found"
+
+
+async def test_a_run_shares_the_link_the_entry_opened(hass: HomeAssistant) -> None:
+    """Core's shared connection refuses a second user with other settings.
+
+    The entry's data says nothing of TLS, and a run that took that for plain
+    TCP was refused before its first read: 1.0.10 could run no wallbox test and
+    put no leftover of one back. Core's own check, not a stand-in for it.
+    """
+    entry = await setup_wallbox_entry(hass)
+    async_get_unit(hass, entry, wallbox_tls_params(HOST), WALLBOX_TLS_UNIT)
+
+    async with async_test_owns_writes([entry], entry.title):
+        assert holder(entry.runtime_data) is not None
+    assert holder(entry.runtime_data) is None
 
 
 async def test_the_entry_is_the_wallbox_and_nothing_else(hass: HomeAssistant) -> None:

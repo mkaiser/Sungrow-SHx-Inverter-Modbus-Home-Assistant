@@ -26,7 +26,11 @@ exist so that a house is never left changed without anyone knowing.
   waits until it is let go (`write_owner.run_holds`), because entities set up
   meanwhile could write into the restore. A reload ten writes into part B
   puts every word back (`tests/test_capability_test_closed_link.py`; on the
-  code before, one stayed changed). **Home Assistant's stop is the limit**:
+  code before, one stayed changed). **That hold must name the link exactly as setup did**: core refuses a second holder
+  whose settings differ, and a wallbox entry stores no TLS setting, so a run that worked the link out by itself asked for
+  plain TCP on 516 and every wallbox test and repair was refused before its first write (1.0.10; seen at
+  [gerd](../entities/installation-gerd.md)). Both now ask `links.link_of`
+  (`tests/test_wallbox_entry.py`; not yet watched on a real wallbox). **Home Assistant's stop is the limit**:
   core closes every connection then, whoever holds it. A shutdown job asks
   the run to end and waits for it, and core gives shutdown jobs 20 s together
   (`STOPPING_STAGE_SHUTDOWN_TIMEOUT`); a stopped inverter's start is sent in a

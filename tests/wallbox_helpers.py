@@ -17,6 +17,7 @@ from custom_components.sungrow_modbus.const import (
     WALLBOX_TLS_PORT,
     WALLBOX_TLS_UNIT,
 )
+from custom_components.sungrow_modbus.links import link_of
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 
@@ -92,5 +93,6 @@ async def setup_wallbox_entry(hass: HomeAssistant) -> MockConfigEntry:
     # Over TLS at the wallbox's own address, never the inverter's endpoint.
     params = get_unit.call_args.args[2]
     assert (params.host, params.port) == (HOST, WALLBOX_TLS_PORT)
+    assert params == link_of(entry.data)
     assert get_unit.call_args.args[3] == WALLBOX_TLS_UNIT
     return entry

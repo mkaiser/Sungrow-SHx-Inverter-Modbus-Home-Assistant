@@ -54,7 +54,6 @@ from typing import TYPE_CHECKING, Any
 from modbus_connection.model import PackedBitsField, RegisterField
 
 from homeassistant.components.modbus import async_get_temporary_unit
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HassJob, async_get_hass_or_none, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import issue_registry as ir
@@ -63,8 +62,8 @@ from sungrow_modbus.hybrid_inverter import ev_charger as ev
 from sungrow_modbus.hybrid_inverter.capabilities import Capability
 from sungrow_modbus.hybrid_inverter.registers import COMPONENTS
 
-from .const import CONF_TLS, CONF_UNIT_ID, DOMAIN
-from .links import link_params
+from .const import CONF_UNIT_ID, DOMAIN
+from .links import link_of
 
 if TYPE_CHECKING:
     from modbus_connection.model import Component
@@ -158,14 +157,6 @@ def _notify(entry: SungrowConfigEntry) -> None:
         runner.async_notify()
 
 
-def _link_of(entry: SungrowConfigEntry) -> Any:
-    """Return the link an entry talks over, or None where it has none (a Site)."""
-    host, port = entry.data.get(CONF_HOST), entry.data.get(CONF_PORT)
-    if host is None or port is None:
-        return None
-    return link_params(host, port, tls=entry.data.get(CONF_TLS, False))
-
-
 @callback
 def run_holds(hass: HomeAssistant, entry: SungrowConfigEntry) -> bool:
     """Return whether a run of an earlier setup of this entry still holds its link.
@@ -240,7 +231,7 @@ async def async_test_owns_writes(
                 runtime.write_owners.append(owner)
                 held.append((entry, runtime))
                 holding[entry.entry_id] = holding.get(entry.entry_id, 0) + 1
-                link = _link_of(entry)
+                link = link_of(entry.data)
                 if hass is not None and link is not None:
                     await links.enter_async_context(
                         async_get_temporary_unit(
