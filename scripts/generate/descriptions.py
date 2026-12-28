@@ -45,6 +45,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from legacy_entities import ENTITIES
 from naming import (
     CONNECTION_LABELS,
+    DIAGNOSIS_FOLLOWS_LABELS,
     DIAGNOSIS_MODE_LABELS,
     DIAGNOSTIC,
     GERMAN,
@@ -1094,6 +1095,7 @@ def option_labels() -> dict[str, dict[str, str]]:
             for row in SELECTS
         },
         "diagnosis_mode": dict(DIAGNOSIS_MODE_LABELS),
+        "diagnosis_what_follows": dict(DIAGNOSIS_FOLLOWS_LABELS),
         "connection": dict(CONNECTION_LABELS),
         # The states a modern entry reports (`sensor.SungrowRunningStateSensor`).
         "sungrow_inverter_state": {

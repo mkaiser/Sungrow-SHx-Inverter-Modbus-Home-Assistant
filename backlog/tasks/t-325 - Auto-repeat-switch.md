@@ -4,9 +4,9 @@ title: Auto repeat switch
 status: Decision
 assignee: []
 created_date: '2026-12-28T12:37:09Z'
-updated_date: '2026-12-28T12:38:40Z'
+updated_date: '2026-12-28T13:22:00Z'
 field_updated_at:
-  content: '2026-12-28T12:38:40.993Z'
+  content: '2026-12-28T13:22:00.087Z'
 labels:
   - diagnosis
   - person
@@ -43,4 +43,10 @@ To decide: whether the switch starts on for a new entry (auto repeat is today's 
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-28 13:38 CET: proposal given to the maintainer, two answers open: build it after 1.0.11, and the switch off (recommended) or on for a new entry.
+
+2026-12-28 14:00 CET: the maintainer: build it now, on by default. Built, uncommitted: switch diagnosis_continuous and sensor diagnosis_what_follows on every entry with a test and on the Site; the mode keeps read_only and extended; an old single-run choice comes up with the switch off. Docs, dashboard, texts in both languages done. Left: the gate, a look at it in a real Home Assistant, new screenshots of the Start card (doc/images/HA-dashboard-diagnosis-start.png, HA-dashboard-site-diagnosis.png, HA-settings-device-start-diagnosis.png).
+
+2026-12-28 14:14: seen in a scratch Home Assistant against the simulator: a new entry has extended with the switch on; in a run, off reads 'last run' and on 'repeats', on the entity and the card; the Site view shows both (its run was not started there). Layout revision 21, three images retaken.
+
+2026-12-28 14:21 CET: uncommitted with T-324 (Auto repeat without end): custom_components, src/sungrow_modbus/capability_test, tests, doc with three images, scripts, skills/sungrow-install, device-diagnosis, backlog. Full gate running, log /tmp/gate2.log, last line 'exit N'. Next: exit 0, commit both, then the release (T-323 (Wallbox run link)).
 <!-- SECTION:NOTES:END -->

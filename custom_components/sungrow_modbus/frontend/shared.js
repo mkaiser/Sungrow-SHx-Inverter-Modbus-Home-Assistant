@@ -83,9 +83,9 @@ const TEXT = {
     hidden: "{n} controls are hidden on your firmware, because no test has watched them work there yet: {names}. The extended test can unlock them; best run in daylight with export.",
     download_failed: "The document is no longer there: it is kept until Home Assistant restarts. Download diagnostics on the device page has the results.",
     test_docs: "What the tests do",
-    measuring: "Measuring now: {what}", auto_waits: "Auto repeat is on, and no run is in progress.", starting: "Starting",
+    measuring: "Measuring now: {what}", auto_waits: "Continuous mode is on, and no run is in progress.", starting: "Starting",
     run_overall: "Overall", run_overall_value: "{n} of {total} checks", run_none: "no test kept yet", run_this: "This run",
-    run_next: "Next attempt", next_running: "after this run", next_house: "as soon as conditions fit, checked every minute", next_off: "auto repeat is off",
+    run_next: "Next attempt", next_running: "after this run", next_house: "as soon as conditions fit, checked every minute", next_last: "none, this is the last run", next_off: "none, nothing is waiting",
     start: "Start", start_anyway: "Start anyway", started: "Started.", action_failed: "That did not work: {error}",
     missing_extended: "Not started. The extended test needs these answers first (about {title}):",
     missing_read_only: "These answers about {title} are missing. The results are worth more with them:",
@@ -186,9 +186,9 @@ const TEXT = {
     hidden: "{n} Steuerungen sind auf deiner Firmware ausgeblendet, weil noch kein Test sie dort hat wirken sehen: {names}. Der erweiterte Test kann sie freischalten, am besten bei Tageslicht und Einspeisung.",
     download_failed: "Das Dokument ist nicht mehr da: es bleibt bis zum Neustart von Home Assistant. Diagnosedaten herunterladen auf der Geräteseite enthält die Ergebnisse.",
     test_docs: "Was die Tests tun",
-    measuring: "Wird gerade gemessen: {what}", auto_waits: "Die automatische Wiederholung ist an, gerade läuft kein Test.", starting: "Startet",
+    measuring: "Wird gerade gemessen: {what}", auto_waits: "Der fortlaufende Modus ist an, gerade läuft kein Test.", starting: "Startet",
     run_overall: "Insgesamt", run_overall_value: "{n} von {total} Prüfungen", run_none: "noch kein Test aufbewahrt", run_this: "Dieser Lauf",
-    run_next: "Nächster Versuch", next_running: "nach diesem Lauf", next_house: "sobald die Bedingungen passen, jede Minute geprüft", next_off: "automatische Wiederholung ist aus",
+    run_next: "Nächster Versuch", next_running: "nach diesem Lauf", next_house: "sobald die Bedingungen passen, jede Minute geprüft", next_last: "keiner, das ist der letzte Lauf", next_off: "keiner, es wartet nichts",
     start: "Starten", start_anyway: "Trotzdem starten", started: "Gestartet.", action_failed: "Das hat nicht geklappt: {error}",
     missing_extended: "Nicht gestartet. Der erweiterte Test braucht zuerst diese Angaben (zu {title}):",
     missing_read_only: "Diese Angaben zu {title} fehlen. Mit ihnen sind die Ergebnisse mehr wert:",
@@ -337,11 +337,11 @@ export const errorText = async (hass, err) => {
   return String(err?.message ?? err);
 };
 
-// What `sensor.diagnosis_step` starts with while auto repeat waits.
-export const WAITING = "auto repeat";
+// What `sensor.diagnosis_step` starts with while continuous mode waits.
+export const WAITING = "continuous mode";
 // Its earlier start, still in the recorded history the log is drawn from.
-const WAITING_BEFORE = "waiting for changed test conditions";
-export const isWaiting = (state) => state.startsWith(`${WAITING}: `) || state.startsWith(WAITING_BEFORE);
+const WAITING_BEFORE = ["auto repeat: ", "waiting for changed test conditions"];
+export const isWaiting = (state) => state.startsWith(`${WAITING}: `) || WAITING_BEFORE.some((before) => state.startsWith(before));
 // The same sensor's state, read: whether a run is in flight, and at what.
 export const readStep = (state) => {
   if (!state || ["unknown", "unavailable", "never run", "stopped", "finished"].includes(state)) return { running: false, waiting: false, what: "" };

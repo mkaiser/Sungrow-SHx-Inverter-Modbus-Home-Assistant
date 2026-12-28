@@ -72,6 +72,7 @@ class _NeverRepeats:
     """Auto repeat, for a device that has nothing to repeat."""
 
     active = False
+    watching = False
     waiting = ""
 
     def next_start(self, _now: datetime) -> None:
@@ -111,6 +112,8 @@ class DeviceDiagnosisRunner(DocumentedRuns):
         self.state = DiagnosisState()
         self.signal = SIGNAL_DIAGNOSIS.format(entry.entry_id)
         self.mode = DIAGNOSIS_MODE_READ_ONLY
+        #: As on the inverter's runner: the *continuous* switch's choice.
+        self.repeat = True
         #: Whether this device has a capability test: a table of its own.
         self.documented_tests = kind_of(entry) is not None
         #: No inverter checks, no wallbox beside it: auto repeat here is the

@@ -27,7 +27,6 @@ from custom_components.sungrow_modbus.const import (
     CONF_ENTITY_IDS,
     CONF_MODE,
     CONF_UNIT_ID,
-    DIAGNOSIS_MODE_AUTO_REPEAT,
     DIAGNOSIS_MODE_EXTENDED,
     DIAGNOSIS_MODE_READ_ONLY,
     DOMAIN,
@@ -187,13 +186,18 @@ async def test_every_mode_is_offered(
     assert set(state.attributes["options"]) == {
         DIAGNOSIS_MODE_READ_ONLY,
         DIAGNOSIS_MODE_EXTENDED,
-        DIAGNOSIS_MODE_AUTO_REPEAT,
     }
-    # Auto repeat is where a new entry sits (maintainer, 2026-11-16): one
+    # Extended, with the switch beside it on, is where a new entry sits: one
     # read-only pass settles almost nothing still open, and the ledger is
     # built from a collection over a day and a night. So a press of Start on
     # an untouched entry arms the repeating extended test, which writes.
-    assert state.state == DIAGNOSIS_MODE_AUTO_REPEAT
+    assert state.state == DIAGNOSIS_MODE_EXTENDED
+    continuous = next(
+        entity_id
+        for entity_id in _entity_ids(hass, result["result"].entry_id)
+        if entity_id.endswith("_diagnosis_mode_continuous")
+    )
+    assert hass.states.get(continuous).state == "on"
 
 
 # -- the entries made while the other mode was offered -------------------------

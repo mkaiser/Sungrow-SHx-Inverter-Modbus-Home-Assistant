@@ -22,7 +22,8 @@ the diagnosis alone they are the only entities. A hybrid's capability test
 adds its own counters and summary, and an SG gets neither (`sensor.py`). The
 `run_diagnosis` and `run_capability_test` actions start the same runs.
 
-What runs is chosen in *Diagnosis: mode* and started by *Diagnosis: start*;
+What runs is chosen in *Diagnosis: mode*, whether it goes on with further runs
+in the *continuous* switch beside it, and *Diagnosis: start* starts it;
 *Diagnosis: stop* ends a run, and auto repeat, early -- everything a run
 changed is still put back.
 """
@@ -38,12 +39,12 @@ from homeassistant.components.select import SelectEntity
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.const import PERCENTAGE, EntityCategory
-from homeassistant.core import CALLBACK_TYPE, callback
+from homeassistant.core import CALLBACK_TYPE, Context, HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_track_time_interval
-from homeassistant.helpers.restore_state import RestoreEntity
+from homeassistant.helpers.restore_state import RestoredExtraData, RestoreEntity
 from homeassistant.util import dt as dt_util
 from sungrow_modbus.capability_test import ledger
 
@@ -72,6 +73,8 @@ if TYPE_CHECKING:
 #: pack's, which are hand-written for the same reason.
 DIAGNOSIS_ENTITIES: tuple[tuple[str, str], ...] = (
     ("select", "diagnosis_mode"),
+    ("switch", "diagnosis_continuous"),
+    ("sensor", "diagnosis_what_follows"),
     ("button", "diagnosis_start"),
     ("button", "diagnosis_stop"),
     ("button", "clear_capability_test_history"),
@@ -100,7 +103,22 @@ RETIRED_ENTITIES: tuple[tuple[str, str], ...] = (
 #: What *Diagnosis: current step* starts with while auto repeat waits; what for
 #: follows, and it may be the clock as well as the house. The frontend
 #: (`shared.js`) reads the same word.
-WAITING = "auto repeat"
+WAITING = "continuous mode"
+
+#: What comes after the run in flight, or after none: the states of *Diagnosis:
+#: mode, what follows*.
+FOLLOWS_REPEATS = "repeats"
+FOLLOWS_LAST_RUN = "last_run"
+FOLLOWS_WAITING = "waiting"
+FOLLOWS_WATCHING = "watching"
+FOLLOWS_NOTHING = "nothing"
+FOLLOWS: tuple[str, ...] = (
+    FOLLOWS_REPEATS,
+    FOLLOWS_LAST_RUN,
+    FOLLOWS_WAITING,
+    FOLLOWS_WATCHING,
+    FOLLOWS_NOTHING,
+)
 
 #: How many log lines the status sensor's attribute carries. The whole log is
 #: in the ledger and in Download diagnostics; this is the tail worth a glance.
@@ -125,6 +143,23 @@ def elapsed(started: datetime, now: datetime) -> str:
     if minutes < 60:
         return f"{minutes} min"
     return f"{minutes // 60} h {minutes % 60:02d} min"
+
+
+def to_start(mode: str, repeat: bool) -> str:
+    """Return what a press of Start runs, from the select and the switch."""
+    if mode == DIAGNOSIS_MODE_EXTENDED and repeat:
+        return DIAGNOSIS_MODE_AUTO_REPEAT
+    return mode
+
+
+def follows(runner: DiagnosisRunner) -> str:
+    """Return what comes after what a runner does now, one of `FOLLOWS`."""
+    continuous = runner.continuous
+    if runner.state.running:
+        return FOLLOWS_REPEATS if continuous.active else FOLLOWS_LAST_RUN
+    if continuous.watching:
+        return FOLLOWS_WATCHING
+    return FOLLOWS_WAITING if continuous.active else FOLLOWS_NOTHING
 
 
 def _last_outcome(capability_test: dict[str, Any]) -> str | None:
@@ -195,22 +230,22 @@ class DiagnosisEntity(EnglishEntityId):
 
 
 class DiagnosisModeSelect(DiagnosisEntity, SelectEntity, RestoreEntity):
-    """What *Diagnosis: start* runs: read-only, one extended test, or auto repeat.
+    """What *Diagnosis: start* runs: read-only, or the extended test.
 
     Restored, because it is a choice rather than a leave: choosing a mode
-    starts nothing, and after a restart auto repeat runs only once a person
-    presses Start again. A string inverter's extended modes run its own test
-    (`documented_capability_test.py`).
+    starts nothing. A string inverter's extended test is its own
+    (`documented_capability_test.py`). Whether the extended test goes on with
+    further runs is `DiagnosisContinuousSwitch`.
 
-    A fresh entry sits at *Extended test (auto repeat)*; an entry that has
-    chosen a mode before keeps its own.
+    A fresh entry sits at *Extended test* with that switch on; an entry that
+    has chosen a mode before keeps its own.
     """
 
     def __init__(self, runtime_data: SungrowRuntimeData) -> None:
-        """Offer the modes this inverter has, starting at auto repeat.
+        """Offer the modes this inverter has, starting at the extended test.
 
-        **Auto repeat is the mode the project wants run** (maintainer,
-        2026-11-16): one read-only pass settles almost nothing that is still
+        **Auto repeat is what the project wants run** (the maintainer's): one
+        read-only pass settles almost nothing that is still
         open, while a collection across a day and a night is what the
         capability ledger is built from, a string inverter's included.
 
@@ -225,7 +260,7 @@ class DiagnosisModeSelect(DiagnosisEntity, SelectEntity, RestoreEntity):
         super().__init__(runtime_data, "diagnosis_mode")
         # An SG repeats its own documented test (`continuous._documented_tick`).
         self._attr_options = list(DIAGNOSIS_MODES)
-        self._attr_current_option = DIAGNOSIS_MODE_AUTO_REPEAT
+        self._attr_current_option = DIAGNOSIS_MODE_EXTENDED
 
     async def async_added_to_hass(self) -> None:
         """Take the last choice back, then listen like every diagnosis entity."""
@@ -233,7 +268,21 @@ class DiagnosisModeSelect(DiagnosisEntity, SelectEntity, RestoreEntity):
         last = await self.async_get_last_state()
         if last is not None and last.state in self.options:
             self._attr_current_option = last.state
+            # Before 1.0.11 repeating was a mode of its own, so this state
+            # meant a single run; the repeating one is no option any more and
+            # falls to the defaults, which are it.
+            if (
+                last.state == DIAGNOSIS_MODE_EXTENDED
+                and await self.async_get_last_extra_data() is None
+            ):
+                self._runner.repeat = False
+                self._runner.async_notify()
         self._runner.mode = self.current_option or DIAGNOSIS_MODE_READ_ONLY
+
+    @property
+    def extra_restore_state_data(self) -> RestoredExtraData:
+        """Mark the choice as made beside the *continuous* switch."""
+        return RestoredExtraData({"continuous_apart": True})
 
     @callback
     def async_entity_id_changed(self, old_entity_id: str) -> None:
@@ -257,6 +306,80 @@ class DiagnosisModeSelect(DiagnosisEntity, SelectEntity, RestoreEntity):
         if option != DIAGNOSIS_MODE_READ_ONLY:
             async_check(self.hass, self._runner.entry)
         self.async_write_ha_state()
+
+
+class DiagnosisContinuousSwitch(DiagnosisEntity, SwitchEntity, RestoreEntity):
+    """Whether an extended test goes on with further runs (`continuous.py`).
+
+    A choice, taken by the next *Diagnosis: start*, and restored like the mode:
+    on after a restart starts nothing. On by default (the maintainer's), for
+    the reason `DiagnosisModeSelect` gives.
+
+    While an extended run is in flight it acts at once: off, that run finishes
+    and none follows, where *Diagnosis: stop* breaks it off; on, further runs
+    follow it. That gives leave to write, so it is held to the permission Start
+    is held to.
+    """
+
+    def __init__(self, runtime_data: SungrowRuntimeData) -> None:
+        """Name it for what it adds to the mode."""
+        super().__init__(runtime_data, "diagnosis_continuous")
+
+    async def async_added_to_hass(self) -> None:
+        """Take the last choice back, then listen like every diagnosis entity."""
+        await super().async_added_to_hass()
+        if (last := await self.async_get_last_state()) is not None:
+            self._runner.repeat = last.state != "off"
+
+    @callback
+    def async_entity_id_changed(self, old_entity_id: str) -> None:
+        """Take a new entity id in place: the choice is not keyed on it.
+
+        Declared beside the add hook above, for the reason
+        `CapabilityTestStatusSensor.async_entity_id_changed` gives.
+        """
+        super().async_entity_id_changed(old_entity_id)
+
+    @property
+    def is_on(self) -> bool:
+        """Whether further runs follow an extended one."""
+        return self._runner.repeat
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Let further runs follow, the one in flight included."""
+        await async_continue(self.hass, self._context, self._runner)
+        self._runner.repeat = True
+        self._runner.async_notify()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Let no run follow; one in flight finishes, restore included."""
+        self._runner.repeat = False
+        self._runner.continuous.async_turn_off("continuous mode was switched off")
+
+
+async def async_continue(
+    hass: HomeAssistant, context: Context | None, runner: DiagnosisRunner
+) -> None:
+    """Let further runs follow the extended one in flight, if there is one."""
+    if runner.state.running and runner.state.extended and not runner.continuous.active:
+        await async_authorize(hass, context, runner.entry, PERMISSION_CAPABILITY_TEST)
+        runner.continuous.async_turn_on()
+
+
+class DiagnosisFollowsSensor(DiagnosisEntity, SensorEntity):
+    """What comes after the run in flight, in words, beside the mode."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+
+    def __init__(self, runtime_data: SungrowRuntimeData) -> None:
+        """Name it for the question it answers."""
+        super().__init__(runtime_data, "diagnosis_what_follows")
+        self._attr_options = list(FOLLOWS)
+
+    @property
+    def native_value(self) -> str:
+        """One of `FOLLOWS`."""
+        return follows(self._runner)
 
 
 class DiagnosisStartButton(DiagnosisEntity, ButtonEntity):
@@ -293,7 +416,7 @@ class DiagnosisStartButton(DiagnosisEntity, ButtonEntity):
         health dialog (#786).
         """
         _refuse_while_running(self._runner, "diagnosis_already_running", repeat=True)
-        mode = self._runner.mode
+        mode = to_start(self._runner.mode, self._runner.repeat)
         # The notification first, and whatever the mode: it lists the
         # questions, and it has to be there to be read *after* the refusal
         # below closes the dialog. Auto repeat can also run for days, so an

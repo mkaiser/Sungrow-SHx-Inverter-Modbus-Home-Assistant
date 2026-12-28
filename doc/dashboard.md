@@ -153,9 +153,9 @@ How to run one, step by step with screenshots: [dashboard_diagnosis.md](dashboar
 
 **Run, Now** shows how many checks are answered over all runs (*Overall*) and,
 while a run is going, how far it is (*This run*) and what it measures. *Next
-attempt* is auto repeat's: a time while it waits after a run, *as soon as
+attempt* is continuous mode's: a time while it waits after a run, *as soon as
 conditions fit* while it waits for the house (sun, a load, a battery level; it
-looks every minute), or that it is off.
+looks every minute), or that none comes.
 
 **Start** runs what *Mode* says. *Read-only* changes nothing; the extended
 tests write settings, read them back and put everything back. Before an

@@ -162,7 +162,6 @@ async def test_a_diagnostics_entry_diagnoses_an_sg_into_its_own_document(
     assert mode.attributes["options"] == [
         "read_only",
         "extended",
-        "extended_auto_repeat",
     ]
 
     device = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)[0]

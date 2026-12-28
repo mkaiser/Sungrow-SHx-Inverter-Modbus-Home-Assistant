@@ -19,7 +19,7 @@ created, under the name it had then, can differ from the left-hand column; its
 settings' *Recreate entity ID* gives it the current one.
 
 
-## Hybrid inverter (321)
+## Hybrid inverter (323)
 
 Ids shown for `SH10RT`.
 
@@ -107,6 +107,8 @@ Ids shown for `SH10RT`.
 | Diagnosis: current step<br>`sensor.sh10rt_diagnosis_current_step` |  |
 | Diagnosis: last finished<br>`sensor.sh10rt_diagnosis_last_finished` |  |
 | Diagnosis: mode<br>`select.sh10rt_diagnosis_mode` |  |
+| Diagnosis: mode, continuous<br>`switch.sh10rt_diagnosis_mode_continuous` |  |
+| Diagnosis: mode, what follows<br>`sensor.sh10rt_diagnosis_mode_what_follows` |  |
 | Diagnosis: next attempt<br>`sensor.sh10rt_diagnosis_next_attempt` |  |
 | Diagnosis: progress<br>`sensor.sh10rt_diagnosis_progress` |  |
 | Diagnosis: readings, clear history<br>`button.sh10rt_diagnosis_readings_clear_history` |  |
@@ -347,7 +349,7 @@ Ids shown for `SH10RT`.
 | Weekend discharge window 1<br>`sensor.sh10rt_weekend_discharge_window_1` |  |
 | Weekend discharge window 2<br>`sensor.sh10rt_weekend_discharge_window_2` |  |
 
-## Site (14)
+## Site (16)
 
 Ids shown for `Site`.
 
@@ -359,6 +361,8 @@ Ids shown for `Site`.
 | Daily consumed energy<br>`sensor.site_daily_consumed_energy` |  |
 | Diagnosis: current step<br>`sensor.site_diagnosis_current_step` |  |
 | Diagnosis: mode<br>`select.site_diagnosis_mode` |  |
+| Diagnosis: mode, continuous<br>`switch.site_diagnosis_mode_continuous` |  |
+| Diagnosis: mode, what follows<br>`sensor.site_diagnosis_mode_what_follows` |  |
 | Diagnosis: start<br>`button.site_diagnosis_start` |  |
 | Diagnosis: stop<br>`button.site_diagnosis_stop` |  |
 | Inverters counted<br>`sensor.site_inverters_counted` |  |

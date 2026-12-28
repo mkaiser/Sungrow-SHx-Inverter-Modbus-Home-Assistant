@@ -130,7 +130,7 @@ export class SungrowModbusRunCard extends HTMLElement {
     if (!status) return;
     const next = this._state("next")?.state;
     let when;
-    if (!status.attributes.continuous) when = say("next_off", lang);
+    if (!status.attributes.continuous) when = say(running ? "next_last" : "next_off", lang);
     else if (running) when = say("next_running", lang);
     else if (next && !GONE.includes(next)) when = this._time(next);
     else when = say("next_house", lang);

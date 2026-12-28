@@ -35,6 +35,7 @@ from .derived_descriptions import DERIVED_SENSORS
 from .diagnosis_entities import (
     CapabilityTestCountSensor,
     CapabilityTestStatusSensor,
+    DiagnosisFollowsSensor,
     DiagnosisNextStartSensor,
     DiagnosisProgressSensor,
     DiagnosisResultSensor,
@@ -87,6 +88,7 @@ def _add_documented_test(
         return
     async_add_entities(
         [
+            DiagnosisFollowsSensor(runtime_data),
             DiagnosisNextStartSensor(runtime_data),
             DocumentedTestRunsSensor(runtime_data),
             DocumentedTestStatusSensor(runtime_data),
@@ -137,6 +139,7 @@ async def async_setup_entry(
         async_add_entities(
             [
                 *_diagnosis_sensors(runtime_data),
+                DiagnosisFollowsSensor(runtime_data),
                 DiagnosisNextStartSensor(runtime_data),
                 CapabilityTestStatusSensor(runtime_data),
                 *(
@@ -164,6 +167,7 @@ async def async_setup_entry(
         # own, which `_add_documented_test` reads instead.
         async_add_entities(
             [
+                DiagnosisFollowsSensor(runtime_data),
                 DiagnosisNextStartSensor(runtime_data),
                 DiagnosisTestRunsSensor(runtime_data),
                 CapabilityTestStatusSensor(runtime_data),
@@ -847,10 +851,17 @@ def _async_setup_site(
 
     _add()
     entry.async_on_unload(site.async_on_member_change(_add))
-    from .site_diagnosis import SiteDiagnosisStepSensor, site_diagnosis
+    from .site_diagnosis import (
+        SiteDiagnosisFollowsSensor,
+        SiteDiagnosisStepSensor,
+        site_diagnosis,
+    )
 
     async_add_entities(
-        [SiteDiagnosisStepSensor(site_diagnosis(hass, entry), site.device_info)]
+        [
+            sensor(site_diagnosis(hass, entry), site.device_info)
+            for sensor in (SiteDiagnosisStepSensor, SiteDiagnosisFollowsSensor)
+        ]
     )
 
 

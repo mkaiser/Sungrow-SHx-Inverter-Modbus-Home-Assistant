@@ -107,6 +107,13 @@ async def test_the_button_refuses_too(
         },
         blocking=True,
     )
+    # A single run is refused; one that repeats waits its turn (below).
+    await hass.services.async_call(
+        "switch",
+        "turn_off",
+        {"entity_id": "switch.sh10rt_diagnosis_mode_continuous"},
+        blocking=True,
+    )
 
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call(

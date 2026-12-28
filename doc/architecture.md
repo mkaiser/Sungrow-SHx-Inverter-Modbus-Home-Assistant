@@ -822,6 +822,18 @@ automation the owner made from one, can edit and can delete.
   a finding. The notice names an unlocked control once, for the run that
   watched it; the tab names it as long as no release confirms it on that
   firmware.
+- **Repeating is a switch beside the diagnosis mode, not a mode.** An owner has
+  to see whether another run follows without knowing the modes, and to end the
+  repeating without breaking off the run in flight. *Diagnosis: mode,
+  continuous* is that choice, on by default because a collection over a day and
+  a night is what settles the checks; *Diagnosis: mode, what follows* says how
+  it stands, since the switch alone cannot: it stays on after a restart, where
+  nothing runs. The leave to write is still Start's, never the switch's by
+  itself. An entry that had chosen the single run before the switch existed
+  comes up with it off (`diagnosis_entities.DiagnosisModeSelect`). In the code
+  the repeating is *auto repeat* (`continuous.py`), and it is bounded: a check
+  the runs keep leaving out is no try to the ledger, so one Start begins at most
+  `MAX_STARTS` runs for it.
 - **An inference decides what is shown; the owner decides what is written.**
   Who drives a wallbox cannot be read from any register, only inferred from
   behaviour (`wallbox/management.py`: an inverter managing a charge rewrites

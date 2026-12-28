@@ -33,8 +33,8 @@ Bounded so a forgotten auto repeat cannot become a nuisance: the gaps above;
 never a run while the inverter is not running, except the forced startup
 check, which needs exactly that and runs alone in low-SoC Standby while no
 kept run has established it (`_forced_startup_due`); at least `QUIET` after
-the last run ended; and it switches itself off once nothing waiting can
-answer is left. And it waits
+the last run ended; at most `MAX_STARTS` runs for a check that stays open; and
+it switches itself off once nothing waiting can answer is left. And it waits
 after the owner changed a control (`write_owner.OWNER_QUIET`), or a managed
 wallbox's charging (`OWNER_QUIET_EV`): a run then would read the house still
 answering the owner.
@@ -42,6 +42,7 @@ answering the owner.
 
 from __future__ import annotations
 
+from collections import Counter
 from datetime import datetime, timedelta
 import logging
 from typing import TYPE_CHECKING, Any
@@ -102,6 +103,13 @@ WALLBOX_ALONE_INTERVAL = timedelta(minutes=15)
 #: switches itself off and says what they still need.
 OBSERVE_LIMIT = timedelta(days=3)
 
+#: How often one press of Start starts a run for a check that is still open
+#: after it. The ledger ends a check after `attempts.MAX_ATTEMPTS` tries, but a
+#: run that leaves it out is no try, so a check this device never lets a run
+#: make would be due for ever, and each run writes. More than the ledger's
+#: number, because a run may leave a check out for a cloud.
+MAX_STARTS = 10
+
 #: The least time from the end of one run to the start of the next, when a
 #: late run in one slot ends near the next slot's start: the link's few
 #: sessions need it (wiki: contention, 90 s to recover).
@@ -128,6 +136,8 @@ class ContinuousCapabilityTest:
         #: What has been tried in vain since the last run that settled something.
         self._tried: frozenset[str] = frozenset()
         self._vain = 0
+        #: How many runs each open check was started for (`MAX_STARTS`).
+        self._starts: Counter[str] = Counter()
         self._last_end: datetime | None = None
         #: When the next run may start, unless a check becomes possible before.
         self._ready_at: datetime | None = None
@@ -146,6 +156,11 @@ class ContinuousCapabilityTest:
         """Whether runs may start on their own."""
         return self._cancel is not None
 
+    @property
+    def watching(self) -> bool:
+        """Whether no run is left to start, and only the readings are watched."""
+        return self.active and self._observing_since is not None
+
     @callback
     def async_turn_on(self) -> None:
         """Take the leave, and look at the house straight away."""
@@ -161,12 +176,15 @@ class ContinuousCapabilityTest:
         # completed tests* switch says so, and keeps it for the single runs
         # after it.
         self.runner.skip_established = True
+        # A Site's Start repeats whatever this entry's switch said.
+        self.runner.repeat = True
         now = dt_util.utcnow()
         self.started_at, self.last_start = now, None
         self._missing_before, self._ready_at, self._last_end = None, None, None
         self._early_at = None
         self._attempted = self._tried = frozenset()
         self._vain = 0
+        self._starts.clear()
         self._last_wallbox_slot = None
         self._observing_since = None
         self.runs_started = 0
@@ -269,7 +287,9 @@ class ContinuousCapabilityTest:
         """Set how long the next run waits, by what the last one settled."""
         if self._missing_before is None:
             return
-        settled = self._missing_before - self._missing(folded)
+        missing = self._missing(folded)
+        settled = self._missing_before - missing
+        self._starts.update(self._attempted & missing)
         self._missing_before = None
         self._last_end, self._early_at = now, None
         if settled:
@@ -331,8 +351,16 @@ class ContinuousCapabilityTest:
             return
         # A wallbox at its own address has no inverter checks to wait for.
         inverter = self.runner.inverter_tests
-        waiting = ledger.awaited(folded) if inverter else []
-        forced = inverter and self._forced_startup_wanted(folded)
+        waiting = [
+            (name, need)
+            for name, need in (ledger.awaited(folded) if inverter else [])
+            if self._starts[name] < MAX_STARTS
+        ]
+        forced = (
+            inverter
+            and self._forced_startup_wanted(folded)
+            and self._starts[ledger.FORCED_STARTUP_CHECK] < MAX_STARTS
+        )
         wallbox_waiting = self.runner.wallbox_awaited()
         if not waiting and not forced and not wallbox_waiting:
             observing = [
@@ -404,7 +432,11 @@ class ContinuousCapabilityTest:
             ]
         asleep = self._inverter_running() is False
         if not asleep:
-            due = ledger.due(folded, self.live())
+            due = [
+                name
+                for name in ledger.due(folded, self.live())
+                if self._starts[name] < MAX_STARTS
+            ]
         elif forced and self._forced_startup_due():
             due = [ledger.FORCED_STARTUP_CHECK]
         else:

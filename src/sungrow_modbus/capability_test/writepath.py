@@ -57,7 +57,7 @@ from .probes import (
     bound_check,
     bounded_probes,
 )
-from .records import EffectResult
+from .records import EffectResult, row
 from .verdicts import (
     CLAMPED,
     CONFIRMED,
@@ -85,34 +85,6 @@ RATIO_STEP = 100
 #: The steps 13074 is kept in on B001, in W.
 LIMIT_STEP_W = 10
 EMS_CHECK = "EMS mode options"
-
-
-def row(
-    check: str,
-    verdict: str,
-    detail: str,
-    *,
-    commanded: float | None = None,
-    unit: str = "",
-) -> EffectResult:
-    """Return a check's row: what was written and what came of it."""
-    return EffectResult(
-        check=check,
-        observable="the register's answer",
-        commanded=commanded,
-        commanded_unit=unit,
-        before=None,
-        during=None,
-        after=None,
-        before_mad=None,
-        during_mad=None,
-        after_mad=None,
-        drift=None,
-        delta=None,
-        ratio=None,
-        verdict=verdict,
-        detail=detail,
-    )
 
 
 class WritePathSteps(EffectSteps):

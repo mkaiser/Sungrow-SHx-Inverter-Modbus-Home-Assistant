@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import asyncio
 import dataclasses
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -28,7 +28,10 @@ from unittest.mock import patch
 from freezegun.api import FrozenDateTimeFactory
 from modbus_connection.mock import MockModbusUnit
 import pytest
-from pytest_homeassistant.common import async_fire_time_changed
+from pytest_homeassistant.common import (
+    async_fire_time_changed,
+    mock_restore_cache_with_extra_data,
+)
 
 import custom_components.sungrow_modbus as component
 from custom_components.sungrow_modbus.const import (
@@ -37,6 +40,7 @@ from custom_components.sungrow_modbus.const import (
     CONF_CAPABILITY_TEST_RESTART,
     DOMAIN,
 )
+from custom_components.sungrow_modbus.continuous import MAX_STARTS
 from custom_components.sungrow_modbus.diagnosis import PART_A, PART_B
 from custom_components.sungrow_modbus.diagnosis_entities import (
     WAITING,
@@ -45,7 +49,7 @@ from custom_components.sungrow_modbus.diagnosis_entities import (
 )
 from homeassistant.components import persistent_notification
 from homeassistant.const import STATE_UNAVAILABLE
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, State
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import (
     device_registry as dr,
@@ -63,6 +67,8 @@ from .conftest import SERIAL, InstantClock
 DIAGNOSIS_BUTTON = "read_only"
 CONTROL_BUTTON = "extended"
 MODE = "select.sh10rt_diagnosis_mode"
+CONTINUOUS = "switch.sh10rt_diagnosis_mode_continuous"
+FOLLOWS = "sensor.sh10rt_diagnosis_mode_what_follows"
 START = "button.sh10rt_diagnosis_start"
 STOP = "button.sh10rt_diagnosis_stop"
 STEP = "sensor.sh10rt_diagnosis_current_step"
@@ -86,8 +92,18 @@ def no_waiting(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(base, "RealClock", InstantClock)
 
 
-async def _choose(hass: HomeAssistant, mode: str) -> None:
-    """Choose what *Diagnosis: start* runs."""
+async def _switch(hass: HomeAssistant, entity_id: str, on: bool) -> None:
+    await hass.services.async_call(
+        "switch",
+        "turn_on" if on else "turn_off",
+        {"entity_id": entity_id},
+        blocking=True,
+    )
+
+
+async def _choose(hass: HomeAssistant, mode: str, *, repeat: bool = False) -> None:
+    """Choose what *Diagnosis: start* runs, once unless it says `repeat`."""
+    await _switch(hass, CONTINUOUS, repeat)
     await hass.services.async_call(
         "select", "select_option", {"entity_id": MODE, "option": mode}, blocking=True
     )
@@ -804,10 +820,10 @@ async def test_the_clear_button_forgets_every_run(
 
 
 async def _auto_repeat(hass: HomeAssistant, on: bool) -> None:
-    """Start auto repeat from the mode select, or stop it."""
+    """Start auto repeat, from the mode and the switch beside it, or stop it."""
     entry = next(iter(hass.config_entries.async_entries(DOMAIN)))
     if on:
-        await _choose(hass, "extended_auto_repeat")
+        await _choose(hass, "extended", repeat=True)
     await hass.services.async_call(
         "button", "press", {"entity_id": START if on else STOP}, blocking=True
     )
@@ -884,8 +900,8 @@ async def test_auto_repeat_runs_at_once_then_waits_out_the_gap(
     assert len(runner.state.capability_test["runs"]) == 1
     assert "the next run at" in hass.states.get(STATUS).attributes["continuous_waiting"]
     # Waiting is visible where a person looks, and the clock says when.
-    assert hass.states.get(STEP).state.startswith("auto repeat: ")
-    assert hass.states.get(STATUS).state.startswith("auto repeat · ")
+    assert hass.states.get(STEP).state.startswith("continuous mode: ")
+    assert hass.states.get(STATUS).state.startswith("continuous mode · ")
     # The dashboard reads the same word to tell waiting from running.
     shared = Path(component.__file__).parent / "frontend" / "shared.js"
     assert f'WAITING = "{WAITING}"' in shared.read_text(encoding="utf-8")
@@ -916,7 +932,7 @@ async def test_auto_repeat_says_what_it_waits_for_as_soon_as_a_run_ends(
     # last thing a tick said while the run went: "running for ..." or "a run
     # is in progress".
     assert runner.continuous.waiting.startswith("the next run at")
-    assert hass.states.get(STEP).state.startswith("auto repeat: the next run at")
+    assert hass.states.get(STEP).state.startswith("continuous mode: the next run at")
 
 
 async def test_auto_repeat_leaves_out_what_is_established(
@@ -985,8 +1001,108 @@ async def test_auto_repeat_is_off_after_a_reload(
         await hass.async_block_till_done()
 
     assert not entry.runtime_data.diagnosis.continuous.active
-    assert hass.states.get(MODE).state == "extended_auto_repeat"
+    assert hass.states.get(MODE).state == "extended"
+    assert hass.states.get(CONTINUOUS).state == "on"
+    assert hass.states.get(FOLLOWS).state == "nothing"
     assert entry.runtime_data.diagnosis.state.running is False
+
+
+async def test_switched_off_in_a_run_that_run_is_the_last(
+    hass: HomeAssistant, ready_unit: MockModbusUnit
+) -> None:
+    """Unlike Stop it breaks nothing off; on again, further runs follow."""
+    entry = await setup_capability_entry(hass, ready_unit)
+    runner = entry.runtime_data.diagnosis
+    await _auto_repeat(hass, True)
+    assert hass.states.get(FOLLOWS).state == "waiting"
+
+    runner._set(running=True, extended=True)
+    await hass.async_block_till_done()
+    assert hass.states.get(FOLLOWS).state == "repeats"
+    await _switch(hass, CONTINUOUS, False)
+    assert not runner.continuous.active
+    assert runner.state.running
+    assert not runner._stop_requested
+    assert hass.states.get(FOLLOWS).state == "last_run"
+
+    await _switch(hass, CONTINUOUS, True)
+    assert runner.continuous.active
+    assert hass.states.get(FOLLOWS).state == "repeats"
+
+    await _switch(hass, CONTINUOUS, False)
+    runner._set(running=False, finished=dt_util.now())
+    await hass.async_block_till_done()
+    assert hass.states.get(FOLLOWS).state == "nothing"
+
+
+async def test_the_switch_alone_starts_nothing(
+    hass: HomeAssistant, ready_unit: MockModbusUnit
+) -> None:
+    entry = await setup_capability_entry(hass, ready_unit)
+    assert hass.states.get(CONTINUOUS).state == "on", "a new entry's default"
+    await _switch(hass, CONTINUOUS, False)
+    await _switch(hass, CONTINUOUS, True)
+    # Beside a read-only run neither: that one took no leave to write.
+    entry.runtime_data.diagnosis._set(running=True, extended=False)
+    await _switch(hass, CONTINUOUS, True)
+    assert not entry.runtime_data.diagnosis.continuous.active
+    entry.runtime_data.diagnosis._set(running=False)
+
+
+@pytest.mark.parametrize(
+    ("before", "extra", "mode", "repeats"),
+    [
+        ("extended", None, "extended", "off"),
+        ("extended", {"continuous_apart": True}, "extended", "on"),
+        ("extended_auto_repeat", None, "extended", "on"),
+        ("read_only", None, "read_only", "on"),
+    ],
+)
+async def test_a_mode_chosen_before_the_switch_keeps_what_it_meant(
+    hass: HomeAssistant,
+    ready_unit: MockModbusUnit,
+    before: str,
+    extra: dict[str, Any] | None,
+    mode: str,
+    repeats: str,
+) -> None:
+    """*Extended test* was a single run then: an update must not repeat it."""
+    mock_restore_cache_with_extra_data(hass, [(State(MODE, before), extra)])
+    await setup_capability_entry(hass, ready_unit)
+    await hass.async_block_till_done()
+    assert hass.states.get(MODE).state == mode
+    assert hass.states.get(CONTINUOUS).state == repeats
+
+
+async def test_a_check_no_run_makes_does_not_repeat_for_ever(
+    hass: HomeAssistant, ready_unit: MockModbusUnit
+) -> None:
+    """A run that leaves a check out is no try, so it stayed due (#786)."""
+    entry = await setup_capability_entry(hass, ready_unit)
+    runner = entry.runtime_data.diagnosis
+    now = dt_util.utcnow()
+    check = [("forced-charging window", "a battery with room")]
+    starts: list[datetime] = []
+
+    def start(**_: Any) -> bool:
+        starts.append(now)
+        return True
+
+    module = "custom_components.sungrow_modbus.continuous.ledger"
+    with (
+        patch(f"{module}.awaited", return_value=check),
+        patch(f"{module}.due", return_value=[check[0][0]]),
+        patch(f"{module}.forced_startup_awaited", return_value=False),
+        patch.object(runner.plausibility, "unsettled", return_value=[]),
+        patch.object(runner, "wallbox_awaited", return_value=[]),
+        patch.object(runner, "async_start", side_effect=start),
+    ):
+        runner.continuous.async_turn_on()
+        for _ in range(3 * 24 * 60):
+            now += timedelta(minutes=1)
+            runner.continuous._async_tick(now)
+        assert len(starts) == MAX_STARTS
+        assert not runner.continuous.active
 
 
 async def test_auto_repeat_stops_when_nothing_is_left_to_wait_for(

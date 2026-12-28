@@ -1,6 +1,6 @@
 # The entity names
 
-**535 entities** that modern mode can create (Hybrid inverter 321, Site 14, SBR battery 34, Wallbox 25, EnergyBridge 15, SG string inverter 86, iHomeManager 40).
+**539 entities** that modern mode can create (Hybrid inverter 323, Site 16, SBR battery 34, Wallbox 25, EnergyBridge 15, SG string inverter 86, iHomeManager 40).
 
 The **entity id**
 column is what a dashboard and years of history are keyed to, and a name supplies
@@ -34,7 +34,7 @@ end. Their ids are the YAML package's, kept so that history keyed to them
 carries on, and modern mode replaces each with something better.
 
 
-## Hybrid inverter (321)
+## Hybrid inverter (323)
 
 The inverter's own device, named after the model unless the owner named it. Ids shown for `SH10RT`.
 
@@ -92,7 +92,7 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 |  |  | Weekend discharge window 1 | Entladefenster Wochenende 1 | `sensor.sh10rt_weekend_discharge_window_1` |  |  |
 |  |  | Weekend discharge window 2 | Entladefenster Wochenende 2 | `sensor.sh10rt_weekend_discharge_window_2` |  |  |
 
-### Everything else (39)
+### Everything else (41)
 
 | Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -101,6 +101,8 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 |  |  | Diagnosis: current step | Diagnose: aktueller Schritt | `sensor.sh10rt_diagnosis_current_step` |  |  |
 |  |  | Diagnosis: last finished | Diagnose: zuletzt beendet | `sensor.sh10rt_diagnosis_last_finished` |  |  |
 |  |  | Diagnosis: mode | Diagnose: Modus | `select.sh10rt_diagnosis_mode` |  |  |
+|  |  | Diagnosis: mode, continuous | Diagnose: Modus, fortlaufend | `switch.sh10rt_diagnosis_mode_continuous` |  |  |
+|  |  | Diagnosis: mode, what follows | Diagnose: Modus, wie es weitergeht | `sensor.sh10rt_diagnosis_mode_what_follows` |  |  |
 |  |  | Diagnosis: next attempt | Diagnose: nächster Versuch | `sensor.sh10rt_diagnosis_next_attempt` |  |  |
 |  |  | Diagnosis: progress | Diagnose: Fortschritt | `sensor.sh10rt_diagnosis_progress` |  |  |
 |  |  | Diagnosis: readings, clear history | Diagnose: Messwertverlauf löschen | `button.sh10rt_diagnosis_readings_clear_history` |  |  |
@@ -424,11 +426,11 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 | *not in the datasheet* (5746) | Meter phase C current | Meter phase C current | Zähler Phase C Strom | `sensor.sh10rt_meter_phase_c_current` | `sensor.meter_phase_c_current` | A |
 | *not in the datasheet* (5743) | Meter phase C voltage | Meter phase C voltage | Zähler Phase C Spannung | `sensor.sh10rt_meter_phase_c_voltage` | `sensor.meter_phase_c_voltage` | V |
 
-## Site (14)
+## Site (16)
 
 An entry of its own beside a master/slave cluster's inverters: the house's values, added up from every inverter of the cluster. Ids shown for `Site`.
 
-### Everything (14)
+### Everything (16)
 
 | Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -438,6 +440,8 @@ An entry of its own beside a master/slave cluster's inverters: the house's value
 |  |  | Daily consumed energy | Tägliche Energieaufnahme Verbraucher | `sensor.site_daily_consumed_energy` |  | kWh |
 |  |  | Diagnosis: current step | Diagnose: aktueller Schritt | `sensor.site_diagnosis_current_step` |  |  |
 |  |  | Diagnosis: mode | Diagnose: Modus | `select.site_diagnosis_mode` |  |  |
+|  |  | Diagnosis: mode, continuous | Diagnose: Modus, fortlaufend | `switch.site_diagnosis_mode_continuous` |  |  |
+|  |  | Diagnosis: mode, what follows | Diagnose: Modus, wie es weitergeht | `sensor.site_diagnosis_mode_what_follows` |  |  |
 |  |  | Diagnosis: start | Diagnose: starten | `button.site_diagnosis_start` |  |  |
 |  |  | Diagnosis: stop | Diagnose: stoppen | `button.site_diagnosis_stop` |  |  |
 |  |  | Inverters counted | Gezählte Wechselrichter | `sensor.site_inverters_counted` |  |  |

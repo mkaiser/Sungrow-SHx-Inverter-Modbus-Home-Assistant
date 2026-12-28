@@ -29,8 +29,13 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_call_later
 
+from .const import CONF_KIND, KIND_SITE
 from .coordinator import SungrowConfigEntry, diagnostics_only
-from .diagnosis_entities import SkipEstablishedCapabilityTestsSwitch, recording_entities
+from .diagnosis_entities import (
+    DiagnosisContinuousSwitch,
+    SkipEstablishedCapabilityTestsSwitch,
+    recording_entities,
+)
 from .entity import SungrowEntity, SungrowSwitchDescription
 from .switch_descriptions import SWITCH_DESCRIPTIONS
 
@@ -44,6 +49,18 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the mode flags this device actually has."""
+    if entry.data.get(CONF_KIND) == KIND_SITE:
+        from .site import Site
+        from .site_diagnosis import SiteDiagnosisContinuousSwitch, site_diagnosis
+
+        async_add_entities(
+            [
+                SiteDiagnosisContinuousSwitch(
+                    site_diagnosis(hass, entry), Site(hass, entry).device_info
+                )
+            ]
+        )
+        return
     runtime_data = entry.runtime_data
     # The recording's own, on every entry whatever its kind or mode.
     async_add_entities(recording_entities(runtime_data, "switch"))
@@ -51,11 +68,21 @@ async def async_setup_entry(
         # No controls: an iHomeManager has its own test to skip within, and a
         # Logger has none yet.
         if runtime_data.diagnosis.documented_tests:
-            async_add_entities([SkipEstablishedCapabilityTestsSwitch(runtime_data)])
+            async_add_entities(
+                [
+                    DiagnosisContinuousSwitch(runtime_data),
+                    SkipEstablishedCapabilityTestsSwitch(runtime_data),
+                ]
+            )
         return
     # What a single extended run leaves out, on every entry with a capability
     # test to skip tests of: a hybrid's, an SG's or a wallbox's.
-    async_add_entities([SkipEstablishedCapabilityTestsSwitch(runtime_data)])
+    async_add_entities(
+        [
+            DiagnosisContinuousSwitch(runtime_data),
+            SkipEstablishedCapabilityTestsSwitch(runtime_data),
+        ]
+    )
     if (
         runtime_data.is_string_inverter
         or runtime_data.is_wallbox_only

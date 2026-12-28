@@ -23,14 +23,14 @@ details are under [Why each one](#why-each-one).
 | # | Device or situation | What one diagnosis settles |
 | --- | --- | --- |
 | 1 | **An inverter of the K or MG family** (SH*K, MG*RL), above all **an SH*K with a Sungrow or other battery and the extended test** | One K has been read, an SH5K-30, read-only: several blocks stay silent there and the integration loses its battery with them. Nothing from the MG family has been read, and no write to either has been watched, so their controls are an inference |
-| 2 | **An iHomeManager** (unit 247, port 502, 503 or 504): a **recording** of 24 hours or longer, and the extended test on auto repeat, **on a day the house exports over 1 kW** | Six units have been read and agree; three ran the extended test on winter days without export, so whether it obeys its feed-in limitation is still unwatched. One stored the ratio once the limitation was switched on first. Its Modbus TCP must be opened in the app first, see [item 2](#2-an-ihomemanager-recorded-for-a-day) |
+| 2 | **An iHomeManager** (unit 247, port 502, 503 or 504): a **recording** of 24 hours or longer, and the extended test in continuous mode, **on a day the house exports over 1 kW** | Six units have been read and agree; three ran the extended test on winter days without export, so whether it obeys its feed-in limitation is still unwatched. One stored the ratio once the limitation was switched on first. Its Modbus TCP must be opened in the app first, see [item 2](#2-an-ihomemanager-recorded-for-a-day) |
 | 3 | **An SH10T (or any SH-T on P038 or P041) through its WiNet-S**, with the capability test and feed-in limitation allowed, in daylight with export, and nothing else polling it | Two SH15Ts held their export limit with register 13074 storing the word as handed, on P071 and on P067; on the SH10T's P041 that answer is the probe's alone, with no export to cap. A cap watched holding export there settles it for the SH10T too |
 | 4 | **A Sungrow Logger1000, 3000 or 4000**; **recording**, 24 hours or longer | The first reading of the Logger itself: inverters have been read through one, the Logger not. A recording shows its array power through a day, which its capability test will be judged by. Answer *a Logger* to the transport question so the diagnosis also reads the Logger itself |
 | 5 | **A third wallbox model** (AC007-00), or a second AC011E-01 | One AC011E-01 and four AC22E-01s have been read. A second AC011E-01 tells a unit's values from a model's constants; an AC007-00 is unread entirely |
 | 6 | **A Sungrow wallbox that no inverter manages** (not set up as an inverter's EV charger in iSolarCloud), with a car charging, set up as an entry of its own with its extended test allowed | Whether its current, start/stop and phases can be set at the wallbox itself. Every wallbox tested so far was an inverter's, which overwrites those settings |
 | 7 | **Version 1 between `.95.03` and `.95.12`**, with the capability test and feed-in limitation on | Where the export limit's write scale changes ([#763](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/763)) |
 | 8 | **An SH-RS on `SUNSTONE-H` P057, P059, P068 or P073**, with the capability test, in daylight with over 500 W of PV | Whether the PV cut (register 31211) works there: it answers on all four, and has been watched cutting on P065, P066, P067 and P070 only |
-| 9 | **Any SG string inverter**, above all one **over its own LAN port or a WiNet-S** (not a WiNet-S2): a **recording** of 24 hours or longer across a sunny day, and the extended test on auto repeat | Its tracker and phase count, which decide its entities: the source's table is unverified for most models, and an SG answers 0 for hardware it lacks. Measured in daylight on the SG15RT, one SG15RT-P2 and an SG5.0RS. The extended test has watched the documented power limitation once, on the SG15RT through a WiNet-S (627 W cut to 295 W); through a WiNet-S2 the SG15RT-P2 refused its registers; on an SG5.0RS the owner's own limiting overtook it |
+| 9 | **Any SG string inverter**, above all one **over its own LAN port or a WiNet-S** (not a WiNet-S2): a **recording** of 24 hours or longer across a sunny day, and the extended test in continuous mode | Its tracker and phase count, which decide its entities: the source's table is unverified for most models, and an SG answers 0 for hardware it lacks. Measured in daylight on the SG15RT, one SG15RT-P2 and an SG5.0RS. The extended test has watched the documented power limitation once, on the SG15RT through a WiNet-S (627 W cut to 295 W); through a WiNet-S2 the SG15RT-P2 refused its registers; on an SG5.0RS the owner's own limiting overtook it |
 | 10 | **Any inverter on a three-wire grid (3P3L, no neutral)**: the diagnosis shows the output type it reads from register 5002 | On 3P3L, registers 5019-5021 carry line voltages, and the integration creates no phase voltages or phase powers there. One reading shows what to create instead |
 | 11 | **Any hybrid in low-SoC standby**: the battery at its minimum, no PV, usually at night. Run `scripts/diagnosis.sh tests <host> --forced-startup`, or in Home Assistant the `run_capability_test` action with *Forced startup only* | Whether register 13017 (the *Low-SoC standby* switch) wakes this firmware and sends it back to sleep. Watched on P020, P022, P023 and one SH-T firmware (P038) only, so the switch is created there only: an SH-T on other firmware above all, and an SH-RT that has never run it, whose factory 0 the restore puts back as `0x55` |
 | 12 | **A Sungrow wallbox switched off (disabled) in the app**, once with a car plugged in and once without | What the control pilot (register 21312) reads then, which is what *Car connected* is made from: it has been read unplugged, connected and charging, but never while the wallbox is disabled |
@@ -117,7 +117,7 @@ limitation's ratio (8031) refused a write while the limitation was off. On the
 third, with the limitation (8028) switched on first, it took 100 % and read it
 back. What is
 missing is a day with export: a recording of 24 hours or longer through export
-and import, with the extended test on auto repeat. **Open its Modbus TCP first**, in the iSolarCloud app:
+and import, with the extended test in continuous mode. **Open its Modbus TCP first**, in the iSolarCloud app:
 *iHomeManager settings → Forwarding channel settings*, port 502, 503 or 504,
 SSL off. Sungrow's document says each port takes one connection, so stop other
 clients. The diagnosis finds it at unit 247 and writes a document of its own,
@@ -125,7 +125,7 @@ and asks each port once on a second connection, which settles whether that
 rule holds (open all three ports in the app for the clearest answer). In Home Assistant,
 *Add integration* → *Search my network* offers it too; add it and press
 *Diagnosis: start*. Then, with *Diagnosis: record* on, set *Diagnosis:
-mode* to *Extended test (auto repeat)* and press *Diagnosis: start* again: it
+mode* to *Extended test*, leave *Diagnosis: mode, continuous* on and press *Diagnosis: start* again: it
 reads back the feed-in and the active power limitation, each switched on at
 100 % and put back, and while the house exports it caps export for half a
 minute and watches it follow. It writes only where a limitation is off, and
@@ -215,7 +215,7 @@ output followed every limit its owner's automation set, which also overtook the 
 read at night or at dusk, where a tracker at 0 says nothing about its count. A recording of 24 hours or
 longer, across a sunny day, shows each tracker produce and the work state go
 from standby to running and back. With the recording on, set *Diagnosis:
-mode* to *Extended test (auto repeat)* and press *Diagnosis: start*: whenever
+mode* to *Extended test*, leave *Diagnosis: mode, continuous* on and press *Diagnosis: start*: whenever
 the inverter feeds in over 400 W, it limits it to half of that, watches the
 output follow and come back once the limit is put back, until each check has
 an answer. Stopping and
@@ -298,7 +298,7 @@ capability test is not needed.
 The capability test measures the export limit twice, as two checks: against PV export where the house has more
 than about 1.8 kW of it, and otherwise against an export it makes by discharging the battery. One does not answer
 for the other. At the clusters tried, the second failed on P023, and the first has been watched once, on older firmware
-([register 13074](../.wiki/wiki/entities/register-13074.md)). In Home Assistant, auto repeat picks the sunny hour
+([register 13074](../.wiki/wiki/entities/register-13074.md)). In Home Assistant, continuous mode picks the sunny hour
 by itself; a single run needs one, with the battery full or not taking the whole surplus.
 
 ### 19. A microinverter

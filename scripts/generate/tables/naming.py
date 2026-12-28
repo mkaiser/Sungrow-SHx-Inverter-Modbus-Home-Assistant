@@ -130,6 +130,10 @@ OVERRIDES: dict[str, str] = {
     # what the press does.
     "global_mpp_scan": "Start global MPP scan",
     "diagnosis_mode": "Diagnosis: mode",
+    # Both beside the mode in the card, which sorts by name: whether further
+    # runs follow an extended one, and what comes next as it stands.
+    "diagnosis_continuous": "Diagnosis: mode, continuous",
+    "diagnosis_what_follows": "Diagnosis: mode, what follows",
     "diagnosis_start": "Diagnosis: start",
     "diagnosis_stop": "Diagnosis: stop",
     "skip_established_capability_tests": "Diagnosis: skip completed tests",
@@ -685,8 +689,16 @@ LEGACY_ONLY: dict[str, str] = {
 #: tooltip exists for a select option, so each label says what it does.
 DIAGNOSIS_MODE_LABELS: dict[str, str] = {
     "read_only": "Read-only",
-    "extended": "Extended test (single run)",
-    "extended_auto_repeat": "Extended test (auto repeat)",
+    "extended": "Extended test",
+}
+
+#: The states of *Diagnosis: mode, what follows* (`diagnosis_entities.FOLLOWS`).
+DIAGNOSIS_FOLLOWS_LABELS: dict[str, str] = {
+    "repeats": "Another run follows while checks are open",
+    "last_run": "This is the last run, nothing follows",
+    "waiting": "Waiting, the next run starts by itself",
+    "watching": "No more runs, only watching the readings",
+    "nothing": "Nothing is running",
 }
 
 #: The *Connection* sensor's states (`route.ROUTE_TEXTS` keys).
@@ -900,6 +912,8 @@ GERMAN: dict[str, str] = {
     "connection": "Verbindung",
     "look_for_new_devices": "Nach neuen Geräten suchen",
     "diagnosis_mode": "Diagnose: Modus",
+    "diagnosis_continuous": "Diagnose: Modus, fortlaufend",
+    "diagnosis_what_follows": "Diagnose: Modus, wie es weitergeht",
     "diagnosis_start": "Diagnose: starten",
     "diagnosis_stop": "Diagnose: stoppen",
     "skip_established_capability_tests": (

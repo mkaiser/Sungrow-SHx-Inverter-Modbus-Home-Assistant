@@ -33,7 +33,7 @@ from custom_components.sungrow_modbus.const import (
     CONF_MODE,
     CONF_REPORTER,
     DIAGNOSIS_ISSUE_URL,
-    DIAGNOSIS_MODE_AUTO_REPEAT,
+    DIAGNOSIS_MODE_EXTENDED,
     DIAGNOSIS_MODE_READ_ONLY,
     DOMAIN,
     LINK_VALID,
@@ -61,6 +61,9 @@ DIAGNOSTIC_ENTITIES = {
     # exactly the person whose hardware this project needs a write
     # measurement from.
     "select.sh10rt_diagnosis_mode",
+    # Whether further runs follow an extended one, and what comes next.
+    "switch.sh10rt_diagnosis_mode_continuous",
+    "sensor.sh10rt_diagnosis_mode_what_follows",
     "button.sh10rt_diagnosis_start",
     "button.sh10rt_diagnosis_stop",
     "sensor.sh10rt_diagnosis_progress",
@@ -755,7 +758,7 @@ async def test_choosing_an_extended_mode_says_the_questions_are_unanswered(
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-        await _choose(hass, DIAGNOSIS_MODE_AUTO_REPEAT)
+        await _choose(hass, DIAGNOSIS_MODE_EXTENDED)
 
     message = warned.call_args.args[1]
     assert "How this inverter is connected" in message
@@ -787,7 +790,7 @@ async def test_an_extended_run_is_refused_until_they_are_answered(
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-        await _choose(hass, DIAGNOSIS_MODE_AUTO_REPEAT)
+        await _choose(hass, DIAGNOSIS_MODE_EXTENDED)
         # Asserted on the translation key rather than the rendered text: once
         # `exceptions.testimony_missing.message` existed, the error rendered
         # into English and a `match=` on the key stopped matching, though the
@@ -856,7 +859,7 @@ async def test_an_entry_that_answered_them_gets_no_warning(
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-        await _choose(hass, DIAGNOSIS_MODE_AUTO_REPEAT)
+        await _choose(hass, DIAGNOSIS_MODE_EXTENDED)
 
     assert not warned.called
     assert dismissed.called

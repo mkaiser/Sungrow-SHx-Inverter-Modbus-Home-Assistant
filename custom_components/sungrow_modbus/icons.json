@@ -40,9 +40,15 @@
       },
       "diagnosis_test_runs": {
         "default": "mdi:counter"
+      },
+      "diagnosis_what_follows": {
+        "default": "mdi:skip-next-circle-outline"
       }
     },
     "switch": {
+      "diagnosis_continuous": {
+        "default": "mdi:repeat"
+      },
       "skip_established_capability_tests": {
         "default": "mdi:debug-step-over"
       }

@@ -120,7 +120,12 @@ WALLBOX_PLATFORMS: list[Platform] = [
 
 
 #: What a Site entry sets up: its sums.
-SITE_PLATFORMS: list[Platform] = [Platform.BUTTON, Platform.SELECT, Platform.SENSOR]
+SITE_PLATFORMS: list[Platform] = [
+    Platform.BUTTON,
+    Platform.SELECT,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
 
 
 def platforms(entry: SungrowConfigEntry) -> list[Platform]:

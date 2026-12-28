@@ -18,7 +18,7 @@ from .probes import (
     DISCHARGE_WINDOW,
     MODE_ON,
 )
-from .records import EffectResult
+from .records import EffectResult, row
 from .thresholds import (
     CHARGE_WINDOW_AFTER,
     CHARGE_WINDOW_BEFORE,
@@ -28,7 +28,7 @@ from .thresholds import (
     WINDOW_SETTLE,
     WINDOW_START_W,
 )
-from .verdicts import REFUSED
+from .verdicts import INCONCLUSIVE, REFUSED
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -87,12 +87,19 @@ class ScheduleSteps(BracketSteps):
         enable, days, *times, target_probe = CHARGE_WINDOW
         held_days = self.snapshot.raw.get(days.field)
         if held_days == CHARGE_EVERY_DAY and await self._days_write_answers(held_days):
-            self._note(
-                "no charge window check: the forced-charging days (33209) "
-                "refused their own word by 0x06 and by 0x10, so no time was "
-                "written: a refused write cannot be put back with certainty"
-            )
-            return []
+            # A row and not a note: the device was asked and it answered. Over a
+            # cable that settles the check; through a dongle it is a try, as in
+            # `_bracket`, and auto repeat ends its tries.
+            self._worst(3)
+            return [
+                row(
+                    "forced-charging window",
+                    REFUSED if self.direct is True else INCONCLUSIVE,
+                    "the forced-charging days (33209) refused their own word by "
+                    "0x06 and by 0x10, so no time was written: a refused write "
+                    "cannot be put back with certainty",
+                )
+            ]
         soc = self.conditions.get("soc_percent")
         if soc is None:
             self._note(

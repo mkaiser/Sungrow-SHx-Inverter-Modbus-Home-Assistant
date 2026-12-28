@@ -633,15 +633,16 @@ CONF_ADD_DEVICES = "add_devices"
 SCAN_PORTS: tuple[int, ...] = (502, 503)
 
 
-#: What *Diagnosis: start* runs, chosen in the *Diagnosis: mode* select.
-#: Read-only reads; extended adds one capability test, which writes and puts
-#: everything back; auto repeat gives the leave for capability tests that
-#: start on their own until Stop or a restart (`continuous.py`).
+#: What *Diagnosis: start* runs. Read-only reads; extended adds one capability
+#: test, which writes and puts everything back; auto repeat gives the leave for
+#: capability tests that start on their own until Stop or a restart
+#: (`continuous.py`). The *Diagnosis: mode* select offers the first two, and
+#: extended becomes auto repeat while the *continuous* switch beside it is on
+#: (`diagnosis_entities.to_start`).
 DIAGNOSIS_MODE_READ_ONLY = "read_only"
 DIAGNOSIS_MODE_EXTENDED = "extended"
 DIAGNOSIS_MODE_AUTO_REPEAT = "extended_auto_repeat"
 DIAGNOSIS_MODES: tuple[str, ...] = (
     DIAGNOSIS_MODE_READ_ONLY,
     DIAGNOSIS_MODE_EXTENDED,
-    DIAGNOSIS_MODE_AUTO_REPEAT,
 )

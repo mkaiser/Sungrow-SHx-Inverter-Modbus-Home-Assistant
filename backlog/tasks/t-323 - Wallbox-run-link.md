@@ -4,9 +4,9 @@ title: Wallbox run link
 status: Ready
 assignee: []
 created_date: '2026-12-28T12:21:53Z'
-updated_date: '2026-12-28T12:44:15Z'
+updated_date: '2026-12-28T13:22:00Z'
 field_updated_at:
-  content: '2026-12-28T12:44:15.651Z'
+  content: '2026-12-28T13:22:00.520Z'
 labels:
   - wallbox
   - agent
@@ -33,4 +33,6 @@ A run on a wallbox entry of its own asks core for plain TCP on the wallbox's TLS
 2026-12-28 13:38 CET: committed as 186064d, not pushed. Next: the maintainer decides on 1.0.11 (with T-229 (Stuck daily counters), and whether T-324 (Auto repeat without end) goes in); skill release, every push and tag asked.
 
 2026-12-28 13:44 CET: the maintainer: 1.0.11 also takes T-324 (Auto repeat without end) and T-325 (Auto repeat switch), the switch on by default; and before the release, check issues and pull requests again for new entries.
+
+2026-12-28 14:21 CET: issues and pull requests checked up to 13:15 UTC: no new entry, only the maintainer's own replies (#786, #813, #815, #816), which promise 1.0.11 for about 15:15 CET. Next: commit T-324 (Auto repeat without end) and T-325 (Auto repeat switch), show the commits and the release note (/tmp/release-1.0.11.txt), ask before push and tag.
 <!-- SECTION:NOTES:END -->

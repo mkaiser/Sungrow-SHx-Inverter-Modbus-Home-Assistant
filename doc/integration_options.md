@@ -149,9 +149,8 @@ has no battery, and the correction for another inverter is made on a hybrid's
 readings only.
 
 An SG has its own test of the controls Sungrow's SG protocol documents, run by
-**Diagnosis: start** in *Extended test (single run)* or *Extended test (auto
-repeat)*, which runs whenever the inverter feeds in enough to answer a check
-still open. The same section shows its two switches instead of the seven above:
+**Diagnosis: start** in *Extended test*; in continuous mode it runs again
+whenever the inverter feeds in enough to answer a check still open. The same section shows its two switches instead of the seven above:
 
 | Option | Default | What it does |
 | --- | --- | --- |
@@ -164,8 +163,8 @@ never written. Anything not put back becomes a repair, as for a hybrid.
 ### An iHomeManager's entry
 
 An iHomeManager has its own test of the limitations Sungrow's iHomeManager
-protocol V1.0.2 documents, run by **Diagnosis: start** in *Extended test
-(single run)* or *Extended test (auto repeat)*. **It never writes a limitation
+protocol V1.0.2 documents, run by **Diagnosis: start** in *Extended test*,
+once or in continuous mode. **It never writes a limitation
 that is already on**: that is the site's grid setting. Its options:
 
 | Option | Default | What it does |
@@ -188,7 +187,7 @@ inverter's WiNet-S stays read only. Its options:
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| *Write to the wallbox while a car charges* | **off** | A wallbox an inverter manages (its EV charger in iSolarCloud) ignores writes to its own settings, so where that inverter is set up here too, the test writes the **inverter's** EV charger settings instead: user-defined mode, 6, 8 and 10 A (never above the highest current below), 5 A for the inverter to refuse, and a stop and start, watching what the car draws and putting every setting back. **A charge in progress changes current and is stopped for about 15 seconds.** A wallbox with no inverter set up here, and not declared on its own below, is not written. Runs while a car charges, every 15 minutes in *Extended test (auto repeat)* until each question has an answer |
+| *Write to the wallbox while a car charges* | **off** | A wallbox an inverter manages (its EV charger in iSolarCloud) ignores writes to its own settings, so where that inverter is set up here too, the test writes the **inverter's** EV charger settings instead: user-defined mode, 6, 8 and 10 A (never above the highest current below), 5 A for the inverter to refuse, and a stop and start, watching what the car draws and putting every setting back. **A charge in progress changes current and is stopped for about 15 seconds.** A wallbox with no inverter set up here, and not declared on its own below, is not written. Runs while a car charges, every 15 minutes in continuous mode until each question has an answer |
 | *No inverter manages this wallbox* | off | Your answer, never a guess: an inverter that manages the wallbox rewrites its output current within seconds. On, the test writes the wallbox's own output current, start/stop and phase settings (never the enable), reads each back, watches what the car draws and puts every value back. **A charge in progress is interrupted**: stopped and started again, the phase switched with the charge stopped first, and the wallbox left without a read for 75 seconds to see what it falls back to. It never disables the wallbox and never offers less than 6 A: both left a car not charging. What the integration saw is the `management` attribute of *Diagnosis: test summary* on the device page: `managed`, `probably managed`, `detached`, `standalone` or `unknown`. Where an inverter or iHomeManager set up here says otherwise than your answer, a repair notice says so |
 | *Which inverter manages this wallbox?* | empty | Needed only where that inverter is set up here over its own LAN cable, which never sees the wallbox; behind a WiNet-S the inverter finds it by itself. Named here, the inverter's EV charger controls appear on its device, and the test writes that inverter's settings. Naming one and switching on the line above is refused: answer one of the two |
 | *Highest charging current in the test* | empty (10 A) | Never above the wallbox's own rating. The offer above the rating and the silence test wait until you have set it: a default is not consent to them |

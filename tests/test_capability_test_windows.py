@@ -25,7 +25,12 @@ from sungrow_modbus.capability_test.choosing import (
 )
 from sungrow_modbus.capability_test.probes import CHARGE_WINDOW, DISCHARGE_WINDOW
 from sungrow_modbus.capability_test.records import EffectResult, Sample
-from sungrow_modbus.capability_test.verdicts import NO_EFFECT, TWO_ANSWERS
+from sungrow_modbus.capability_test.verdicts import (
+    INCONCLUSIVE,
+    NO_EFFECT,
+    REFUSED,
+    TWO_ANSWERS,
+)
 
 from .conftest import preflighted_run as _run
 
@@ -262,13 +267,16 @@ async def test_a_schedule_refusing_both_function_codes_gets_no_time_written(
     charges.write_registers = pearl_block  # type: ignore[method-assign]
     run = await _run(charges, charge_window=True)
 
-    assert await run._charge_window_effect() == []
+    [result] = await run._charge_window_effect()
     restored = await run.async_restore()
 
     answers = run.conditions["forced_charging_days_write"]
     assert answers["0x06"].startswith("refused")
     assert answers["0x10"].startswith("refused")
-    assert any("refused their own word" in n for n in run.unestablished)
+    # The device's answer over a cable, so the check is settled; through a
+    # dongle it is a try, and three of them end the wait.
+    assert result.verdict == (REFUSED if run.direct is True else INCONCLUSIVE)
+    assert "refused their own word" in (result.detail or "")
     assert not [row for row in restored if not row.restored]
 
 

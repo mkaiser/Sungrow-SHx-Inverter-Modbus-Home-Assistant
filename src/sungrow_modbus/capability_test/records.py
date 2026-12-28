@@ -72,6 +72,34 @@ class EffectResult(NamedTuple):
     detail: str | None
 
 
+def row(
+    check: str,
+    verdict: str,
+    detail: str,
+    *,
+    commanded: float | None = None,
+    unit: str = "",
+) -> EffectResult:
+    """Return a check's row: what was written and what came of it."""
+    return EffectResult(
+        check=check,
+        observable="the register's answer",
+        commanded=commanded,
+        commanded_unit=unit,
+        before=None,
+        during=None,
+        after=None,
+        before_mad=None,
+        during_mad=None,
+        after_mad=None,
+        drift=None,
+        delta=None,
+        ratio=None,
+        verdict=verdict,
+        detail=detail,
+    )
+
+
 class RestoreResult(NamedTuple):
     """One register put back, or not."""
 

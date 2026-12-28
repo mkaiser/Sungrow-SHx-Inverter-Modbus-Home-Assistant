@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-28T12:37:10Z'
+updated_date: '2026-12-28T13:22:00Z'
 field_updated_at:
-  content: '2026-12-28T12:37:10.275Z'
+  content: '2026-12-28T13:22:00.936Z'
 due_date: '2026-12-29'
 labels:
   - diagnosis
@@ -181,4 +181,6 @@ for 13080 writable (T-200 (Writable EMS heartbeat)). Before, 2026-12-14 07:23: K
 2026-12-28 09:15 UTC: checked #786 and the issues since 2026-12-28 06:40 UTC; one download in #786 (an anonymous SH15T, the 01.30 machine updated to P073, over RS485), ingested; P073 added to EMS_HEARTBEAT_CONTROL and SITE_IMPORT_LIMIT_CONTROL.
 
 2026-12-28 12:30 UTC: checked #786 and the issues since 2026-12-28 09:20 UTC; one download (Tobi's SH15T on P073, #786 and #832), ingested and traced: the daily counters in grid_day.py (T-229 (Stuck daily counters)), auto repeat's end filed as T-324 (Auto repeat without end).
+
+2026-12-28 13:15 UTC: checked the issues since 2026-12-28 12:00 UTC; no new download.
 <!-- SECTION:NOTES:END -->

@@ -157,7 +157,12 @@ def setup_cluster(page: Page, url: str) -> Path:
 
 
 def device_diagnosis(page: Page, url: str) -> Path:
-    """Shoot the device page's card with the diagnosis mode, Start and Stop."""
+    """Shoot the diagnosis's rows on the device page: mode, Start, Stop and the rest.
+
+    The card lists every diagnostic entity by name, so the shot is clipped to
+    the run of rows whose name starts "Diagnosis:".
+    """
+    page.set_viewport_size({"width": 1280, "height": 9000})
     settle(page)
     page.goto(f"{url}/config/devices/dashboard")
     page.wait_for_load_state("networkidle")
@@ -168,7 +173,9 @@ def device_diagnosis(page: Page, url: str) -> Path:
     card.wait_for()
     page.wait_for_timeout(1_000)
     target = IMAGES / "HA-settings-device-start-diagnosis.png"
-    card.screenshot(path=str(target))
+    rows = card.locator("hui-generic-entity-row").filter(has_text="Diagnosis:")
+    selects = card.locator("hui-select-entity-row").filter(has_text="Diagnosis:")
+    page.screenshot(path=str(target), clip=union_box([*rows.all(), *selects.all()]))
     return target
 
 
@@ -568,9 +575,8 @@ def diagnosis_questions(page: Page, url: str) -> Path:
 
 
 def diagnosis_start(page: Page, url: str) -> Path:
-    """Shoot the Start card, unlocked, with the read-only mode chosen."""
+    """Shoot the Start card, unlocked, as a new entry has it."""
     open_dashboard(page, url, "diagnosis")
-    choose_mode(page, "read_only")
     unlock(page)
     target = IMAGES / "HA-dashboard-diagnosis-start.png"
     locks = page.locator("sungrow-modbus-lock-card")

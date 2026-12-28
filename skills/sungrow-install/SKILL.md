@@ -69,9 +69,9 @@ with an admin token and a yes for each. Before step 1:
   after re-adding, and restart Home Assistant (a reload does not see a file
   added while it runs); the repair is back, and the new release's repair
   puts the house back.
-- The diagnosis mode returns as it was, but not the test history: an entry
-  on `extended_auto_repeat` starts the extended tests, which write, again
-  from the beginning. Ask before the switch whether to set it to read-only.
+- The diagnosis mode returns as it was, but not the test history: a press of
+  *Diagnosis: start* on `extended` runs the tests, which write, from the
+  beginning, and again and again while *Diagnosis: mode, continuous* is on. Ask before the switch whether to set it to read-only.
 
 Then: `DELETE /api/config/config_entries/entry/<id>` for each entry;
 `marketplace/repository/uninstall` and `marketplace/repositories/remove`

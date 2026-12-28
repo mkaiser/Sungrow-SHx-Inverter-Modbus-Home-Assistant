@@ -432,6 +432,26 @@ async def _press_capability_test(
     return start.called
 
 
+async def test_a_normal_user_cannot_let_a_run_repeat(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Switched on in a run it gives the leave Start gives, so it asks the same."""
+    entry = await _diagnostics_entry(hass, sungrow_unit)
+    user = await _user(hass, GROUP_ID_USER)
+    runner = entry.runtime_data.diagnosis
+    runner._set(running=True, extended=True)
+    with pytest.raises(Unauthorized):
+        await hass.services.async_call(
+            "switch",
+            "turn_on",
+            {ATTR_ENTITY_ID: "switch.sh10rt_diagnosis_mode_continuous"},
+            blocking=True,
+            context=Context(user_id=user.id),
+        )
+    assert not runner.continuous.active
+    runner._set(running=False)
+
+
 async def test_a_normal_user_cannot_press_the_capability_test_button(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:

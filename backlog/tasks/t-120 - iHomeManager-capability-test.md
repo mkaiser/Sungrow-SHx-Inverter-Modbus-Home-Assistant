@@ -108,4 +108,6 @@ Never written: the charger 8048-8050 (interrupts a car; the wallbox has its own 
 2026-12-24 13:07 CET. #815: the owner was asked on 2026-12-24 00:20 CET for an extended run on 1.0.4; no answer yet.
 
 2026-12-27 23:15 CET (T-061 (Ingest new diagnoses) run): the run asked of jellyneck84 in #815 arrived and is ingested (wiki source `ihomemanager-ihomemanager-sv930-001-00-p023-anonymous-port503-2-summary`). On P023: 8031 refused 1000 with 8028 at 0x55 (0x04), then with 8028 written to 0xAA first it stored 1000 and read it back; both restored, nothing left changed. The effect checks and the forced charge and discharge were not tried (import 1.1 kW, battery at 10 %). So the switch-first order is confirmed on hardware; the cap's effect and the forced checks still need a day with export or a battery between 20 and 90 %. Reply drafted in tmp/replies.md. Uncommitted: this note.
+
+2026-12-28 14:25 CET (#815): owner replies the cap acts at 60 % of PV kWp. 8029 reads 7.3 kW = 60 % of ~12.2 kWp, not of 8145's 10 kW, so the app's absolute cap is 7.3 kW (owner's kWp asked; the summaries' "held at 6 kW" is the assumption to fix once answered). Natural check: past-summer export plateau at ~7.3 kW with 8028 = 0x55. Reply drafted in tmp/replies.md. Open: whether the integration should show 8029 and stop presenting 8028 as the app's limitation.
 <!-- SECTION:NOTES:END -->

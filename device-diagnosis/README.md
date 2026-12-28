@@ -40,13 +40,14 @@ Three ways to run it:
    <img src="../doc/images/HA-dashboard-diagnosis-start.png" width="350" alt="The Start card on the Diagnosis tab, unlocked, with the mode and the Start button">
 
    - *Read-only* only reads;
-   - *Extended test (single run)* adds the
+   - *Extended test* adds the
      [capability test](#two-modes-read-only-or-with-capability-tests), which writes
      each setting and puts your original value back, checked by reading it
      again;
-   - *Extended test (auto repeat)* repeats the capability test on its own
-     whenever the house can answer a check still missing, until you press
-     **Stop**.
+   - *Continuous mode*, on unless you switch it off, repeats the capability
+     test on its own whenever the house can answer a check still missing.
+     *What follows* says whether another run comes; switched off during a run,
+     that run is the last.
 
    The run is in the background: you can leave the page, and a notification
    tells you when it has finished. Please do not restart Home Assistant while

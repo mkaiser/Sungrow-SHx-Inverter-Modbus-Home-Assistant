@@ -380,8 +380,7 @@
         "name": "Diagnosis: mode",
         "state": {
           "read_only": "Read-only",
-          "extended": "Extended test (single run)",
-          "extended_auto_repeat": "Extended test (auto repeat)"
+          "extended": "Extended test"
         }
       },
       "ems_mode": {
@@ -756,6 +755,16 @@
       },
       "diagnosis_tests_passed": {
         "name": "Diagnosis: tests passed"
+      },
+      "diagnosis_what_follows": {
+        "name": "Diagnosis: mode, what follows",
+        "state": {
+          "repeats": "Another run follows while checks are open",
+          "last_run": "This is the last run, nothing follows",
+          "waiting": "Waiting, the next run starts by itself",
+          "watching": "No more runs, only watching the readings",
+          "nothing": "Nothing is running"
+        }
       },
       "direct_consumption_month_1": {
         "name": "Direct consumption January"
@@ -1943,6 +1952,9 @@
       "cut_pv_generation": {
         "name": "Cut PV generation"
       },
+      "diagnosis_continuous": {
+        "name": "Diagnosis: mode, continuous"
+      },
       "diagnosis_recording": {
         "name": "Diagnosis: record"
       },
@@ -2151,14 +2163,14 @@
         "notice_title_unanswered": "Diagnosis questions unanswered: {title}",
         "notice_start_read_only": "A read-only diagnosis is running. It only reads; nothing on the device changes.",
         "notice_start_extended": "An extended test is running: the diagnosis, then one capability test. It writes each setting, reads it back and puts your original value back, checked by reading it again.",
-        "notice_start_auto_repeat": "The extended test repeats on its own: whenever the house can answer a check still missing, a capability test starts, and leaves out what earlier runs established. The next one waits 5 minutes if that settled something, and 30 to 60 if not. Each writes its settings and puts your original values back. **Diagnosis: current step** shows what it waits for; **Diagnosis: stop** ends it, and so does a restart.",
+        "notice_start_auto_repeat": "The extended test runs in continuous mode: whenever the house can answer a check still missing, a capability test starts, and leaves out what earlier runs established. The next one waits 5 minutes if that settled something, and 30 to 60 if not. Each writes its settings and puts your original values back. **Diagnosis: current step** shows what it waits for; Switch **Diagnosis: mode, continuous** off and the current run is the last; **Diagnosis: stop** ends it at once, and so does a restart.",
         "notice_start_background": "It runs in the background: you can leave this page. A notification tells you when it has finished. **Please do not restart Home Assistant meanwhile** — the test would still put everything back, but the run is lost. **Diagnosis: stop** ends a run early; every value it changed is still put back.",
         "notice_start_tells": "A notification tells you when it has finished.",
         "notice_title_recording": "Diagnosis recording: {title}",
         "notice_recording_stopped": "The recording has stopped and is kept. To send it, run **Diagnosis: start** (read-only is enough) or use **Download diagnostics** on the device page: the document carries the whole recording. **Diagnosis: recording, clear** deletes it.",
         "notice_recording_full": "The recording reached its size limit and has stopped. Nothing was lost. Run **Diagnosis: start** (read-only is enough) or use **Download diagnostics** to hand it over, then **Diagnosis: recording, clear** to start a new one.",
         "notice_wallbox_extended": "An extended test is running: the diagnosis, then the wallbox capability test. Most checks need a car charging; one that has none to judge is recorded as waiting. Every setting it changes is put back and read again.",
-        "notice_wallbox_auto_repeat": "The wallbox capability test repeats on its own: whenever a check still missing can be answered (most need a car charging), a run starts, at most every 15 minutes, and leaves out what earlier runs established. **A charge in progress is interrupted** by some checks. **Diagnosis: current step** shows what it waits for; **Diagnosis: stop** ends it, and so does a restart.",
+        "notice_wallbox_auto_repeat": "The wallbox capability test runs in continuous mode: whenever a check still missing can be answered (most need a car charging), a run starts, at most every 15 minutes, and leaves out what earlier runs established. **A charge in progress is interrupted** by some checks. **Diagnosis: current step** shows what it waits for; Switch **Diagnosis: mode, continuous** off and the current run is the last; **Diagnosis: stop** ends it at once, and so does a restart.",
         "notice_wallbox_background": "It runs in the background: you can leave this page. **Diagnosis: stop** ends a run early; every value it changed is still put back.",
         "left_may_be_stopped": "Start/stop: the device may still be stopped",
         "summary_wallbox": "- **{model}**, read at its own address over TLS.\n- {count} values decoded.\n- Published as `{stand_in}` — a stand-in, not its serial number.",
@@ -2174,7 +2186,7 @@
         "notice_never_expires": "**Download diagnostics** on the device page carries the same document and never expires.",
         "notice_send": "It carries a stand-in rather than the real serial number, and the device's address only where it is a home-network one (such as 192.168.1.20), which says nothing about where you live. Send it to [the diagnosis issue]({url}).",
         "notice_send_why": "What varies between installations is the thing no specification has told this project reliably.",
-        "notice_unlocked": "**This run watched {controls} work on your inverter.** No test in this release had confirmed that on firmware {firmware}, so they appear here once no test is running and auto repeat is off. Send this document to [the diagnosis issue]({url}): it brings them to every inverter on this firmware.",
+        "notice_unlocked": "**This run watched {controls} work on your inverter.** No test in this release had confirmed that on firmware {firmware}, so they appear here once no test is running and continuous mode has ended. Send this document to [the diagnosis issue]({url}): it brings them to every inverter on this firmware.",
         "notice_unseen": "**No diagnosis of firmware {firmware} has reached this project yet**, so this document is the first. Please send it.",
         "notice_findings": "**{count} check(s) found something unexpected.** The *Results* on the Diagnosis tab name them, and they are what this project most needs to see.",
         "notice_hidden": "{count} control(s) stay hidden on this firmware until a test watches them work: {controls}. The extended test can unlock them, best run in daylight with export.",
@@ -2560,7 +2572,7 @@
               "wallbox_max_amps": "Highest charging current in the test"
             },
             "data_description": {
-              "capability_test_wallbox": "Off until you switch it on. A wallbox a hybrid inverter manages (its EV charger in iSolarCloud) ignores writes to its own settings, so where the inverter is set up here too, the test writes the **inverter's** EV charger settings instead: user-defined mode, a charging current of 6, 8 and 10 A (never above the highest charging current below), 5 A for the inverter to refuse, and a stop and start. It watches what the car draws and puts the inverter's settings back, the charge included. **A charge in progress changes current and is stopped for about 15 seconds.** A wallbox with no inverter set up here is not written. The checks wait for a car to charge, so a run is a few minutes of a charging session, repeated every 15 minutes in *Extended test (auto repeat)* until each question has an answer.",
+              "capability_test_wallbox": "Off until you switch it on. A wallbox a hybrid inverter manages (its EV charger in iSolarCloud) ignores writes to its own settings, so where the inverter is set up here too, the test writes the **inverter's** EV charger settings instead: user-defined mode, a charging current of 6, 8 and 10 A (never above the highest charging current below), 5 A for the inverter to refuse, and a stop and start. It watches what the car draws and puts the inverter's settings back, the charge included. **A charge in progress changes current and is stopped for about 15 seconds.** A wallbox with no inverter set up here is not written. The checks wait for a car to charge, so a run is a few minutes of a charging session, repeated every 15 minutes in *continuous mode* until each question has an answer.",
               "wallbox_standalone": "Off until you switch it on, and your answer rather than a guess. Where an inverter manages the wallbox (its EV charger in iSolarCloud) it rewrites the wallbox's own output current within seconds, so writing those registers measures nothing -- the test writes that inverter's settings instead. Switch this on only for a wallbox nothing else drives, and the test may then write the wallbox's own registers: its charging current, its phases and a stop and start. What the integration itself makes of this is on the device page, as the `management` attribute of *Diagnosis: test summary*: \"managed\" means it saw the setting move while a car charged, \"standalone\" that it held still through a charge, and \"unknown\" that no car has charged since Home Assistant started. \"probably managed\" and \"detached\" come from the inverters and iHomeManagers set up here, and so does \"managed\" once an iHomeManager's charger power matched this wallbox's own while a car charged.",
               "wallbox_managed_by": "The inverter whose EV charger this wallbox is in iSolarCloud. Needed only where that inverter is set up here over its own LAN cable: behind a WiNet-S the inverter finds the wallbox on its bus by itself, over the cable it never sees it. Named here, the inverter's EV charger controls appear on its device, and the wallbox test writes that inverter's settings rather than the wallbox's. Leave it empty for a wallbox no inverter manages.",
               "wallbox_max_amps": "The most current any wallbox test may offer a car, never more than the wallbox's own rating. Left empty it is 10 A, and the checks that go beyond that wait: an offer above the rating, and the silence test, which needs a cap no higher than the setting your wallbox had. Set it to what your installation and your car can take."
@@ -2710,7 +2722,7 @@
       "message": "{name} is not a Sungrow Modbus device."
     },
     "skip_completed_tests_during_auto_repeat": {
-      "message": "Auto repeat always skips completed tests. Stop it with Diagnosis: stop first, then this switch can be turned off."
+      "message": "Continuous mode always skips completed tests. Switch Diagnosis: mode, continuous off first, then this switch can be turned off."
     },
     "cluster_under_test": {
       "message": "{other} is in the same master/slave cluster as {title} and its capability test is running. Test a cluster's inverters one at a time: a slave follows its master's EMS mode, so a second test could not put its own settings back."
@@ -2809,7 +2821,7 @@
       "message": "{title} adds up several inverters and is not one itself. Choose the inverter this action is meant for."
     },
     "nothing_to_stop": {
-      "message": "No diagnosis is running on this inverter, and auto repeat is off, so there is nothing to stop."
+      "message": "No diagnosis is running on this inverter, and no further run is waiting, so there is nothing to stop."
     },
     "site_nothing_to_stop": {
       "message": "No diagnosis is running on an inverter of this Site, so there is nothing to stop."

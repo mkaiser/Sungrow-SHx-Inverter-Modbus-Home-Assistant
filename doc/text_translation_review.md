@@ -1,6 +1,6 @@
 # The texts, for review
 
-**641 texts**: everything in `strings.json` that is not an entity name, by its
+**645 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -857,7 +857,7 @@ and bold are kept.
 > **DE** Anlage
 
 
-## Select states (97)
+## Select states (101)
 
 ### `entity.select.battery_forced_charge_discharge.state.stop`
 
@@ -885,15 +885,9 @@ and bold are kept.
 
 ### `entity.select.diagnosis_mode.state.extended`
 
-> **EN** Extended test (single run)
+> **EN** Extended test
 
-> **DE** Erweiterter Test (einmalig)
-
-### `entity.select.diagnosis_mode.state.extended_auto_repeat`
-
-> **EN** Extended test (auto repeat)
-
-> **DE** Erweiterter Test (automatisch wiederholen)
+> **DE** Erweiterter Test
 
 ### `entity.select.ems_mode.state.self_consumption`
 
@@ -990,6 +984,36 @@ and bold are kept.
 > **EN** Via a communication module
 
 > **DE** Über ein Kommunikationsmodul
+
+### `entity.sensor.diagnosis_what_follows.state.repeats`
+
+> **EN** Another run follows while checks are open
+
+> **DE** Ein weiterer Lauf folgt, solange Prüfungen offen sind
+
+### `entity.sensor.diagnosis_what_follows.state.last_run`
+
+> **EN** This is the last run, nothing follows
+
+> **DE** Das ist der letzte Lauf, danach folgt nichts
+
+### `entity.sensor.diagnosis_what_follows.state.waiting`
+
+> **EN** Waiting, the next run starts by itself
+
+> **DE** Wartet, der nächste Lauf startet von selbst
+
+### `entity.sensor.diagnosis_what_follows.state.watching`
+
+> **EN** No more runs, only watching the readings
+
+> **DE** Keine weiteren Läufe, nur die Messwerte werden beobachtet
+
+### `entity.sensor.diagnosis_what_follows.state.nothing`
+
+> **EN** Nothing is running
+
+> **DE** Es läuft nichts
 
 ### `entity.sensor.energybridge_switch_status.state.open`
 
@@ -1998,9 +2022,9 @@ and bold are kept.
 
 ### `selector.flow_text.options.notice_start_auto_repeat`
 
-> **EN** The extended test repeats on its own: whenever the house can answer a check still missing, a capability test starts, and leaves out what earlier runs established. The next one waits 5 minutes if that settled something, and 30 to 60 if not. Each writes its settings and puts your original values back. **Diagnosis: current step** shows what it waits for; **Diagnosis: stop** ends it, and so does a restart.
+> **EN** The extended test runs in continuous mode: whenever the house can answer a check still missing, a capability test starts, and leaves out what earlier runs established. The next one waits 5 minutes if that settled something, and 30 to 60 if not. Each writes its settings and puts your original values back. **Diagnosis: current step** shows what it waits for; Switch **Diagnosis: mode, continuous** off and the current run is the last; **Diagnosis: stop** ends it at once, and so does a restart.
 
-> **DE** Der erweiterte Test wiederholt sich von selbst: Sobald das Haus eine noch fehlende Prüfung beantworten kann, startet ein Funktionstest und lässt aus, was frühere Läufe schon geklärt haben. Der nächste wartet 5 Minuten, wenn das etwas geklärt hat, sonst 30 bis 60. Jeder schreibt seine Einstellungen und stellt deine ursprünglichen Werte wieder her. **Diagnose: aktueller Schritt** zeigt, worauf er wartet; **Diagnose: stoppen** beendet ihn, ein Neustart auch.
+> **DE** Der erweiterte Test läuft fortlaufend: Sobald das Haus eine noch fehlende Prüfung beantworten kann, startet ein Funktionstest und lässt aus, was frühere Läufe schon geklärt haben. Der nächste wartet 5 Minuten, wenn das etwas geklärt hat, sonst 30 bis 60. Jeder schreibt seine Einstellungen und stellt deine ursprünglichen Werte wieder her. **Diagnose: aktueller Schritt** zeigt, worauf er wartet; Schalte **Diagnose: Modus, fortlaufend** aus, und der aktuelle Lauf ist der letzte; **Diagnose: stoppen** beendet ihn sofort, ein Neustart auch.
 
 ### `selector.flow_text.options.notice_start_background`
 
@@ -2040,9 +2064,9 @@ and bold are kept.
 
 ### `selector.flow_text.options.notice_wallbox_auto_repeat`
 
-> **EN** The wallbox capability test repeats on its own: whenever a check still missing can be answered (most need a car charging), a run starts, at most every 15 minutes, and leaves out what earlier runs established. **A charge in progress is interrupted** by some checks. **Diagnosis: current step** shows what it waits for; **Diagnosis: stop** ends it, and so does a restart.
+> **EN** The wallbox capability test runs in continuous mode: whenever a check still missing can be answered (most need a car charging), a run starts, at most every 15 minutes, and leaves out what earlier runs established. **A charge in progress is interrupted** by some checks. **Diagnosis: current step** shows what it waits for; Switch **Diagnosis: mode, continuous** off and the current run is the last; **Diagnosis: stop** ends it at once, and so does a restart.
 
-> **DE** Der Funktionstest der Wallbox wiederholt sich von selbst: Sobald eine noch fehlende Prüfung beantwortet werden kann (die meisten brauchen ein ladendes Auto), startet ein Lauf, höchstens alle 15 Minuten, und lässt aus, was frühere Läufe schon geklärt haben. Einige Prüfungen **unterbrechen einen laufenden Ladevorgang**. **Diagnose: aktueller Schritt** zeigt, worauf er wartet; **Diagnose: stoppen** beendet ihn, ein Neustart auch.
+> **DE** Der Funktionstest der Wallbox läuft fortlaufend: Sobald eine noch fehlende Prüfung beantwortet werden kann (die meisten brauchen ein ladendes Auto), startet ein Lauf, höchstens alle 15 Minuten, und lässt aus, was frühere Läufe schon geklärt haben. Einige Prüfungen **unterbrechen einen laufenden Ladevorgang**. **Diagnose: aktueller Schritt** zeigt, worauf er wartet; Schalte **Diagnose: Modus, fortlaufend** aus, und der aktuelle Lauf ist der letzte; **Diagnose: stoppen** beendet ihn sofort, ein Neustart auch.
 
 ### `selector.flow_text.options.notice_wallbox_background`
 
@@ -2148,9 +2172,9 @@ and bold are kept.
 
 ### `selector.flow_text.options.notice_unlocked`
 
-> **EN** **This run watched {controls} work on your inverter.** No test in this release had confirmed that on firmware {firmware}, so they appear here once no test is running and auto repeat is off. Send this document to [the diagnosis issue]({url}): it brings them to every inverter on this firmware.
+> **EN** **This run watched {controls} work on your inverter.** No test in this release had confirmed that on firmware {firmware}, so they appear here once no test is running and continuous mode has ended. Send this document to [the diagnosis issue]({url}): it brings them to every inverter on this firmware.
 
-> **DE** **Dieser Lauf hat {controls} an deinem Wechselrichter wirken sehen.** Kein Test in dieser Version hatte das auf Firmware {firmware} bestätigt; sie erscheinen hier, sobald kein Test läuft und die automatische Wiederholung aus ist. Schicke dieses Dokument an [das Diagnose-Issue]({url}): Dann bekommt sie jeder Wechselrichter mit dieser Firmware.
+> **DE** **Dieser Lauf hat {controls} an deinem Wechselrichter wirken sehen.** Kein Test in dieser Version hatte das auf Firmware {firmware} bestätigt; sie erscheinen hier, sobald kein Test läuft und der fortlaufende Modus beendet ist. Schicke dieses Dokument an [das Diagnose-Issue]({url}): Dann bekommt sie jeder Wechselrichter mit dieser Firmware.
 
 ### `selector.flow_text.options.notice_unseen`
 
@@ -3642,9 +3666,9 @@ and bold are kept.
 
 ### `options.step.wallbox.sections.capability_test.data_description.capability_test_wallbox`
 
-> **EN** Off until you switch it on. A wallbox a hybrid inverter manages (its EV charger in iSolarCloud) ignores writes to its own settings, so where the inverter is set up here too, the test writes the **inverter's** EV charger settings instead: user-defined mode, a charging current of 6, 8 and 10 A (never above the highest charging current below), 5 A for the inverter to refuse, and a stop and start. It watches what the car draws and puts the inverter's settings back, the charge included. **A charge in progress changes current and is stopped for about 15 seconds.** A wallbox with no inverter set up here is not written. The checks wait for a car to charge, so a run is a few minutes of a charging session, repeated every 15 minutes in *Extended test (auto repeat)* until each question has an answer.
+> **EN** Off until you switch it on. A wallbox a hybrid inverter manages (its EV charger in iSolarCloud) ignores writes to its own settings, so where the inverter is set up here too, the test writes the **inverter's** EV charger settings instead: user-defined mode, a charging current of 6, 8 and 10 A (never above the highest charging current below), 5 A for the inverter to refuse, and a stop and start. It watches what the car draws and puts the inverter's settings back, the charge included. **A charge in progress changes current and is stopped for about 15 seconds.** A wallbox with no inverter set up here is not written. The checks wait for a car to charge, so a run is a few minutes of a charging session, repeated every 15 minutes in *continuous mode* until each question has an answer.
 
-> **DE** Aus, bis du es einschaltest. Eine Wallbox, die ein Hybrid-Wechselrichter verwaltet (sein E-Auto-Ladegerät in iSolarCloud), ignoriert Schreibzugriffe auf ihre eigenen Einstellungen. Ist der Wechselrichter hier ebenfalls eingerichtet, schreibt der Test deshalb stattdessen die Ladeeinstellungen **des Wechselrichters**: benutzerdefinierter Modus, ein Ladestrom von 6, 8 und 10 A (nie über dem höchsten Ladestrom unten), 5 A, die der Wechselrichter ablehnen soll, und ein Stopp und Start. Er beobachtet, was das Auto zieht, und setzt die Einstellungen des Wechselrichters zurück, die Ladung eingeschlossen. **Eine laufende Ladung ändert ihren Strom und wird für etwa 15 Sekunden gestoppt.** Auf eine Wallbox ohne hier eingerichteten Wechselrichter wird nicht geschrieben. Die Prüfungen warten auf ein ladendes Auto; ein Lauf sind also einige Minuten einer Ladung, in *Erweiterter Test (automatisch wiederholen)* alle 15 Minuten wiederholt, bis jede Frage eine Antwort hat.
+> **DE** Aus, bis du es einschaltest. Eine Wallbox, die ein Hybrid-Wechselrichter verwaltet (sein E-Auto-Ladegerät in iSolarCloud), ignoriert Schreibzugriffe auf ihre eigenen Einstellungen. Ist der Wechselrichter hier ebenfalls eingerichtet, schreibt der Test deshalb stattdessen die Ladeeinstellungen **des Wechselrichters**: benutzerdefinierter Modus, ein Ladestrom von 6, 8 und 10 A (nie über dem höchsten Ladestrom unten), 5 A, die der Wechselrichter ablehnen soll, und ein Stopp und Start. Er beobachtet, was das Auto zieht, und setzt die Einstellungen des Wechselrichters zurück, die Ladung eingeschlossen. **Eine laufende Ladung ändert ihren Strom und wird für etwa 15 Sekunden gestoppt.** Auf eine Wallbox ohne hier eingerichteten Wechselrichter wird nicht geschrieben. Die Prüfungen warten auf ein ladendes Auto; ein Lauf sind also einige Minuten einer Ladung, im *fortlaufenden Modus* alle 15 Minuten wiederholt, bis jede Frage eine Antwort hat.
 
 ### `options.step.wallbox.sections.capability_test.data_description.wallbox_standalone`
 
@@ -4112,9 +4136,9 @@ and bold are kept.
 
 ### `exceptions.skip_completed_tests_during_auto_repeat.message`
 
-> **EN** Auto repeat always skips completed tests. Stop it with Diagnosis: stop first, then this switch can be turned off.
+> **EN** Continuous mode always skips completed tests. Switch Diagnosis: mode, continuous off first, then this switch can be turned off.
 
-> **DE** Die automatische Wiederholung überspringt abgeschlossene Tests immer. Erst mit Diagnose: stoppen beenden, dann lässt sich dieser Schalter ausschalten.
+> **DE** Der fortlaufende Modus überspringt abgeschlossene Tests immer. Erst Diagnose: Modus, fortlaufend ausschalten, dann lässt sich dieser Schalter ausschalten.
 
 ### `exceptions.cluster_under_test.message`
 
@@ -4310,9 +4334,9 @@ and bold are kept.
 
 ### `exceptions.nothing_to_stop.message`
 
-> **EN** No diagnosis is running on this inverter, and auto repeat is off, so there is nothing to stop.
+> **EN** No diagnosis is running on this inverter, and no further run is waiting, so there is nothing to stop.
 
-> **DE** Auf diesem Wechselrichter läuft keine Diagnose, und die automatische Wiederholung ist aus: Es gibt nichts zu stoppen.
+> **DE** Auf diesem Wechselrichter läuft keine Diagnose, und es wartet kein weiterer Lauf: Es gibt nichts zu stoppen.
 
 ### `exceptions.site_nothing_to_stop.message`
 

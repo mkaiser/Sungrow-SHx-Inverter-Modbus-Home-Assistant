@@ -125,33 +125,34 @@ device):
 ![Device page with the diagnosis mode, Start and Stop](images/HA-settings-device-start-diagnosis.png)
 
 Choose what to run in **Diagnosis: mode**, then press **Diagnosis: start**.
-A new entry sits at *Extended test (auto repeat)*, the mode a reading is
-worth most in, so a press writes settings and puts them back unless you
-choose *Read-only* first.
+A new entry sits at *Extended test* with **Diagnosis: mode, continuous** on:
+that tells us the most. A press therefore writes settings and puts them back,
+unless you choose *Read-only* first.
 The run is in the background: you can leave the page, a notification says
 when it has finished, and **Download diagnostics** then carries the document.
 Please do not restart Home Assistant while a run is going.
 
 - *Read-only* reads and never writes. The sensors beside it show progress.
-- *Extended test (single run)* adds the capability test, which writes
+- *Extended test* adds the capability test, which writes
   settings and puts every one back, checked by reading it again. Read
   [what it does, and how to opt out](../device-diagnosis/README.md#two-modes-read-only-or-with-capability-tests)
   first. On an SG string inverter it is the SG's own test
   ([its switches](integration_options.md#an-sg-string-inverters-entry)).
-- *Extended test (auto repeat)* starts a capability test on its own
+- **Diagnosis: mode, continuous** lets further tests follow on their own,
   whenever the inverter is running and the house can answer a check still
   missing. The next one waits 5 minutes after a run that settled something,
   and 30 to 60 minutes after one that did not, unless another check becomes
   possible. It leaves out what earlier runs established, the
   inverter restart included. **Diagnosis: current step** says what it waits
-  for and **Diagnosis: next attempt** when it looks again. It
-  ends with **Diagnosis: stop**, when nothing is left to wait for, or at a
-  restart.
+  for, **Diagnosis: next attempt** when it looks again and **Diagnosis:
+  mode, what follows** whether another run comes at all. Switched off during a
+  run, that run finishes as the last. It also ends with **Diagnosis: stop**,
+  when nothing is left to wait for, or at a restart.
 - **Diagnosis: stop** ends a run early. What it measured is kept, and every
   value it changed is still put back; no restart is started.
 - **Diagnosis: skip completed tests** decides what a single extended run
   does: on (the default), it tests only what earlier runs have not answered
-  yet; off, it is the full test again. Auto repeat switches it on. A test
+  yet; off, it is the full test again. Continuous mode switches it on. A test
   whose logic an update changed counts as not answered, and runs again.
 
 An extended test is refused until *How this inverter is connected*, the Modbus

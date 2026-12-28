@@ -290,6 +290,9 @@ class DiagnosisRunner(DocumentedRuns):
         self.skip_established = True
         #: What *Diagnosis: start* runs; set by the mode select.
         self.mode = DIAGNOSIS_MODE_READ_ONLY
+        #: Whether an extended test goes on with further runs: the choice of the
+        #: *continuous* switch, taken by the next Start.
+        self.repeat = True
         #: Whether the owner asked the run in flight to end (`async_stop`).
         self._stop_requested = False
         #: Part B's runner while it is in flight, so a stop can reach it.

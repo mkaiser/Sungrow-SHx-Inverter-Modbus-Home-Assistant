@@ -61,21 +61,26 @@ Under *Run → Start*:
 
 1. **Hold the grey bar for 1.5 seconds** to unlock. It locks itself again after
    60 seconds.
-2. Choose the **Mode**. A new installation is set to *Extended test (auto
-   repeat)*, so look before you press. The extended test is the one worth
+2. Choose the **Mode**. A new installation is set to *Extended test* with
+   **Continuous mode** on, so look before you press. The extended test is the one worth
    sending: a control appears on your firmware only once a test watched it work
    there. What yours watched appears on your inverter at once, and once sent,
    for everyone on your firmware. *Read-only* is for when
    nothing may be written.
 3. Press **Start**.
 
-<img src="images/HA-dashboard-diagnosis-start.png" width="350" alt="The Start card unlocked, with the mode Read-only and the Start button">
+<img src="images/HA-dashboard-diagnosis-start.png" width="350" alt="The Start card unlocked, with the mode Extended test, the switch Continuous mode, what follows, and the Start button">
 
 | Mode | What it does |
 | --- | --- |
 | *Read-only* | Only reads. Changes nothing on your inverter |
-| *Extended test (single run)* | Reads, then tests the controls once: writes each setting, checks it and puts your value back. [What that does to your house](../device-diagnosis/README.md#two-modes-read-only-or-with-capability-tests) |
-| *Extended test (auto repeat)* | The same, and again on its own whenever the house can answer a check still missing (sun, a load, a battery level), until you press **Stop** |
+| *Extended test* | Reads, then tests the controls once: writes each setting, checks it and puts your value back. [What that does to your house](../device-diagnosis/README.md#two-modes-read-only-or-with-capability-tests) |
+
+**Continuous mode** lets the extended test go on: further runs start on their
+own whenever the house can answer a check still missing (sun, a load, a battery
+level), and end when none is left. **What follows** says how it stands: another
+run follows, or this is the last one. Switch *Continuous mode* off while a test
+runs and that run finishes as the last; **Stop** breaks it off at once.
 
 If answers are missing, Start lists them and leads to them.
 
@@ -98,13 +103,13 @@ and everything the test changed is put back.
 The *Site* tab has a **Diagnosis** tab of its own, with one **Start all** for
 every inverter of the Site. It takes the *Mode* chosen there:
 
-<img src="images/HA-dashboard-site-diagnosis.png" width="650" alt="The Site's Diagnosis tab: what every inverter is doing, Stop all, the Mode and Start all, and below it each inverter's state and last result">
+<img src="images/HA-dashboard-site-diagnosis.png" width="650" alt="The Site's Diagnosis tab: what every inverter is doing, Stop all, the Mode, the switch Continuous mode and Start all, and below it each inverter's state and last result">
 
 | Mode | How it runs the inverters |
 | --- | --- |
 | *Read-only* | All at once |
-| *Extended test (single run)* | One after another, the master first, so that one test's charging does not move what another measures |
-| *Extended test (auto repeat)* | Switched on for each; they take turns by themselves |
+| *Extended test*, *Continuous mode* off | One after another, the master first, so that one test's charging does not move what another measures |
+| *Extended test*, *Continuous mode* on | Further runs follow on each; they take turns by themselves |
 
 Each inverter's own questions and *Allowed tests* still apply, so answer them
 on each inverter's own Diagnosis tab first. If one inverter is missing an
@@ -118,7 +123,7 @@ inverter gives a file of its own; please send each.
 ## 6. Download the result and send it
 
 When a run has finished, press **Download the last diagnosis** at the foot of
-*Results*. Between two runs of auto repeat the link is there too.
+*Results*. Between two runs in continuous mode the link is there too.
 
 <img src="images/HA-dashboard-diagnosis-download.png" width="650" alt="Results, with Download the last diagnosis at its foot">
 
@@ -140,7 +145,7 @@ shown as long as the document can be downloaded, so until a restart.
 Above the links, *Results* names any control hidden on your firmware because
 no test has yet watched it work there. The extended test can unlock it, best
 run in daylight with export. A control it watched work appears once no test
-is running and auto repeat is off (the entry reloads for it), and says
+is running and continuous mode has ended (the entry reloads for it), and says
 *confirmed on this inverter* in its attributes. A later run that sees it fail
 takes it away again.
 

@@ -4,9 +4,9 @@ title: Clean migration at gerd
 status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-28T12:38:41Z'
+updated_date: '2026-12-28T13:22:01Z'
 field_updated_at:
-  content: '2026-12-28T12:38:41.668Z'
+  content: '2026-12-28T13:22:01.362Z'
 labels:
   - migration
   - agent-live
@@ -55,4 +55,6 @@ Needs: a plan of the steps, a full backup and his consent.
 2026-12-28 13:07 CET: his installation updated to 1.0.10 and restarted: every entity id as before, none newly unavailable. The orphaned series deleted, 69 of 70, after checking day by day that the ones with a current counterpart are held in full there; the current series are unchanged. One is kept and needs the maintainer's word: the old daily consumption series holds two years no current entity has. Trap: recorder/clear_statistics answers 'timed out' after some seconds while the recorder goes on deleting; watch recorder/info's backlog and the statistic ids, never send it again (here it took about six minutes, nothing lost). The wallbox repair is still listed after the update; its leftover names only the two registers the managing inverter owns, so by the code of 1.0.10 confirming it writes nothing and closes it: not confirmed yet. The site's LAN drops the Home Assistant host now and then (its own log, before the update too). Running: a resumable copy of the backup taken just before the integration went in (/tmp/gerd/copy.sh, log copy.log, about 90 min, checksums at the end), for the trial migration in the dev container (MariaDB installed there with apt). The tunnel stays up for it. Next: restore the copy, run it with 1.0.10 against the simulator, check adoption and statistics, delete the copy, tunnel down, close.
 
 2026-12-28 13:38 CET: confirming the wallbox repair failed on 1.0.10, nothing written: T-323 (Wallbox run link); it needs the fixed release at his installation, then the confirmation again, with the maintainer's leave. The one-time leave for the call is spent. The copy of the November backup runs (/tmp/gerd/copy.sh, resumable, log /tmp/gerd/copy.log, 'finished' at the end; the config part verified, the database at 76 of 465 MB); the tunnel sg-gerd is up for it and comes down after it. Then: restore into the container's mariadb-server, Home Assistant with the integration against scripts/dev/simulate.sh, compare ids and statistics in the scratchpad only, delete /tmp/gerd, close.
+
+2026-12-28 14:21 CET: backup copy for the trial migration still running (/tmp/gerd/copy.sh, resumable, log /tmp/gerd/copy.log), database at 150 of 465 MB; tunnel stays up until it says finished, then down.
 <!-- SECTION:NOTES:END -->

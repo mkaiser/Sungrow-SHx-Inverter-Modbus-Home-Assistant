@@ -818,10 +818,13 @@ async def test_an_ihomemanager_entry_offers_its_test_and_auto_repeat(
     assert mode.attributes["options"] == [
         "read_only",
         "extended",
-        "extended_auto_repeat",
     ]
     assert any(
         state.entity_id.endswith("diagnosis_skip_completed_tests")
+        for state in hass.states.async_all("switch")
+    )
+    assert any(
+        state.entity_id.endswith("diagnosis_mode_continuous")
         for state in hass.states.async_all("switch")
     )
     assert entry.runtime_data.diagnosis.documented_tests

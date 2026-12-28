@@ -23,7 +23,7 @@ those can:
   for the numbers, a step above the maximum. Taken, refused or clamped is the answer; nothing in
   the house changes for longer than one write.
 - A **plausibility check** (`capability_test/plausibility*.py`): readings checked against each
-  other every minute while *Extended test (auto repeat)* runs, for days. It writes nothing, and
+  other every minute while Home Assistant runs, for days. It writes nothing, and
   is how a sensor's scale is tested: a power that is not its voltage times its current, a daily
   counter that does not rise by what its power integrated to. Listed at the end.
 
@@ -123,7 +123,7 @@ then charging on, and it waits for the car to charge again; a car that does not 
 what to do on site. In Home Assistant it runs from the wallbox's own entry, in the extended
 modes with the owner's leave, wherever an inverter entry here left the wallbox to it: it writes
 through that inverter entry's connection and holds both entries' polling off. A wallbox with no
-such inverter entry awaits no check at all, so auto repeat does not wait for a run that could not
+such inverter entry awaits no check at all, so continuous mode does not wait for a run that could not
 write.
 
 **A run that cannot put everything back** (either test), or a snapshot found when the entry
@@ -153,13 +153,15 @@ A run and the owner's controls never write at the same time
   without a fix: a restart, an update or a reload now leaves the test's values until the owner
   confirms the repair that the leftover snapshot raises afterwards. It is not kept over a restart
   and goes when the hold ends; *Diagnosis: stop* ends the run with a full restore first.
-- **Auto repeat waits after the owner wrote**: 10 minutes after a change to any control, before
+- **Continuous mode waits after the owner wrote**: 10 minutes after a change to any control, before
   an inverter run, and an hour after a change to the wallbox's charging, before a wallbox run.
   *Diagnosis: current step* says until when. A run started by hand does not wait.
-- **Auto repeat stops writing what it cannot settle.** A check that ran three times without an
+- **Continuous mode stops writing what it cannot settle.** A check that ran three times without an
   answer, or one that waiting cannot change (an upper bound a WiNet-S took, which its readback
   can never confirm), is left out of every later run, not only not waited for. The results list
   it as still missing; clearing the history, or new firmware, tries it again.
+  A check the runs keep leaving out counts no try there, so one press of Start starts at most ten
+  runs for it.
 - **An update of the integration can start every test result and reading check again**, on every
   device. It does when the new version raises the number of the diagnosis format (`schema` in the
   downloaded file), because the diagnosis then asks or judges differently; the release notes say so.
@@ -167,7 +169,7 @@ A run and the owner's controls never write at the same time
   tests: an SH inverter (its battery's and communication module's firmware count too), a wallbox
   and an iHomeManager. It happens when the new version is read, without a restart of Home Assistant.
   The results are kept while a version is only unreadable for a while. An SG inverter reports no version known to change with an update, so
-  clear its history by hand after one. New tests start by themselves only while auto repeat is on;
+  clear its history by hand after one. New tests start by themselves only while continuous mode is at work;
   otherwise press *Diagnosis: start*.
 - **The owner's value beats a leftover snapshot.** A run that did not finish leaves its
   snapshot, and its repair (or, for a wallbox, the next run) writes it back. A control the owner
@@ -175,14 +177,14 @@ A run and the owner's controls never write at the same time
   wallbox's keeps the owner's word instead, the charge left off if the owner switched it off.
 - **What cannot be held**: a write that does not go through these entities, such as
   `modbus.write_register` or another program on a connection of its own. Leave those off while
-  auto repeat runs. On an SG inverter, an iHomeManager or a logger, a check whose written value
+  continuous mode runs. On an SG inverter, an iHomeManager or a logger, a check whose written value
   another writer changed while it watched is *could not tell*, never a result: an automation that
   limits export on an SG overtook the test's own limit that way.
 
 ## Readings checked against each other
 
-Read only, every minute between runs while *Extended test (auto repeat)* is on; the rows count
-in the diagnosis's test counters, and auto repeat stays on until each has an answer. A check
+Read only, every minute between runs, whether or not a test runs; the rows count
+in the diagnosis's test counters, and continuous mode stays on, for three days at most, until each has an answer. A check
 reaches a verdict only from the moments that meet its need. A median off by a clean decade is a
 finding; a ratio merely off (losses, reactive power) is *could not tell*, never a failure.
 

@@ -21,7 +21,6 @@ from custom_components.sungrow_modbus import site_diagnosis as module
 from custom_components.sungrow_modbus.const import (
     CONF_CLUSTER,
     CONF_KIND,
-    DIAGNOSIS_MODE_AUTO_REPEAT,
     DIAGNOSIS_MODE_EXTENDED,
     DIAGNOSIS_MODE_READ_ONLY,
     DOMAIN,
@@ -38,14 +37,19 @@ from .flow_helpers import SERIAL_A as MASTER, SERIAL_B as SLAVE
 @dataclass
 class _State:
     running: bool = False
+    extended: bool = True
 
 
 @dataclass
 class _Continuous:
     active: bool = False
+    watching: bool = False
 
     def async_turn_on(self) -> None:
         self.active = True
+
+    def async_turn_off(self, _why: str) -> None:
+        self.active = False
 
 
 @dataclass
@@ -55,6 +59,8 @@ class FakeRunner:
     name: str
     log: list[str]
     signal: str = "sungrow_fake"
+    repeat: bool = True
+    entry: Any = None
     state: _State = field(default_factory=_State)
     continuous: _Continuous = field(default_factory=_Continuous)
     done: asyncio.Event = field(default_factory=asyncio.Event)
@@ -141,9 +147,32 @@ async def test_read_only_starts_every_member_at_once(
 async def test_auto_repeat_turns_on_each(
     site: SiteDiagnosis, runners: dict[str, FakeRunner]
 ) -> None:
-    site.mode = DIAGNOSIS_MODE_AUTO_REPEAT
+    site.mode = DIAGNOSIS_MODE_EXTENDED
     await site.async_start(None)
     assert all(r.continuous.active for r in runners.values())
+
+
+async def test_the_switch_reaches_the_members_at_work(
+    site: SiteDiagnosis, runners: dict[str, FakeRunner]
+) -> None:
+    """Off, the runs in flight are the last; on, further ones follow them."""
+    assert site.follows() == "nothing"
+    site.mode = DIAGNOSIS_MODE_EXTENDED
+    await site.async_start(None)
+    assert site.follows() == "waiting"
+    runners[MASTER].state.running = True
+    assert site.follows() == "repeats"
+
+    await site.async_set_repeat(None, False)
+    assert not any(r.continuous.active for r in runners.values())
+    assert runners[MASTER].state.running
+    assert site.follows() == "last_run"
+
+    with patch("custom_components.sungrow_modbus.diagnosis_entities.async_authorize"):
+        await site.async_set_repeat(None, True)
+    assert runners[MASTER].continuous.active
+    assert not runners[SLAVE].continuous.active, "it runs nothing to follow"
+    assert site.follows() == "repeats"
 
 
 async def test_an_action_s_mode_is_run_whatever_the_select_says(
@@ -162,7 +191,7 @@ async def test_extended_runs_one_after_another_master_first(
     runners: dict[str, FakeRunner],
     log: list[str],
 ) -> None:
-    site.mode = DIAGNOSIS_MODE_EXTENDED
+    site.mode, site.repeat = DIAGNOSIS_MODE_EXTENDED, False
     await site.async_start(None)
     await hass.async_block_till_done(wait_background_tasks=False)
     assert log == ["start master B", f"announce master {DIAGNOSIS_MODE_EXTENDED}"]
@@ -191,7 +220,7 @@ async def test_a_member_reloaded_before_its_turn_runs_on_its_new_runner(
     log: list[str],
 ) -> None:
     """The old runner's run wrote to the inverter where no Stop reached it."""
-    site.mode = DIAGNOSIS_MODE_EXTENDED
+    site.mode, site.repeat = DIAGNOSIS_MODE_EXTENDED, False
     await site.async_start(None)
     await hass.async_block_till_done(wait_background_tasks=False)
     first = runners[MASTER]
@@ -210,7 +239,7 @@ async def test_a_member_reloaded_before_its_turn_runs_on_its_new_runner(
 async def test_stop_ends_the_sequence_before_the_next_member(
     site: SiteDiagnosis, log: list[str]
 ) -> None:
-    site.mode = DIAGNOSIS_MODE_EXTENDED
+    site.mode, site.repeat = DIAGNOSIS_MODE_EXTENDED, False
     await site.async_start(None)
     await asyncio.sleep(0)
     site.async_stop()
@@ -284,9 +313,16 @@ def test_the_review_sheets_list_every_entity_the_site_makes(
             module.SiteDiagnosisStartButton,
             module.SiteDiagnosisStopButton,
             module.SiteDiagnosisStepSensor,
+            module.SiteDiagnosisContinuousSwitch,
+            module.SiteDiagnosisFollowsSensor,
         )
     ]
-    domains = {"Select": "select", "Button": "button", "Sensor": "sensor"}
+    domains = {
+        "Select": "select",
+        "Button": "button",
+        "Sensor": "sensor",
+        "Switch": "switch",
+    }
     assert {
         (
             next(d for s, d in domains.items() if type(e).__name__.endswith(s)),
