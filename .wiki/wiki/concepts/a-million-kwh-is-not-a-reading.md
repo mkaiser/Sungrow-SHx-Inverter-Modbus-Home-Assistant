@@ -63,14 +63,16 @@ no Modbus read, and it is judged on **one poll** rather than over days,
 because it is arithmetic between registers read in the same block — which is
 what lets a single diagnosis settle it for a house nobody can visit.
 
-**Its margin is measured, not chosen: 10 %, with a floor of 100 kWh.** Sungrow
-counters cross each other honestly by a little — by 0.03 % at
+**Its margin is measured, not chosen: 25 %, with a floor of 100 kWh.** Sungrow
+counters cross each other honestly — by 0.03 % at
 anonymous-334725's, 0.70 % at [sisu70](../entities/installation-sisu70.md)'s,
 2.06 % at [icefest](../entities/installation-icefest.md)'s, and by 4.17 % at
 [biergitkraft](../entities/installation-biergitkraft.md)'s, whose counters have
-barely started. The broken ones are out by 32.4 % and 40.6 % (bigz2012) and
-97.3 % and 99.4 % (brendan). Over all 115 inverter documents the check matches
-101, finds 2 and leaves 12 without a verdict.
+barely started, and by **17.0 %** at [ST](../entities/installation-st.md)'s, where PV generation less direct
+consumption, export from PV and charge from PV still leaves 0.0
+([the diagnosis](../sources/sh10rt-b001v000p019-3p-st-anon-824353-battery-unknown-meter-direct-lan-summary.md)). The broken ones are out by
+32.4 % and 40.6 % (bigz2012) and 97.3 % and 99.4 % (brendan). Over all 154 inverter documents the check matches
+140, finds 2 and leaves 12 without a verdict.
 
 ## Containments Sungrow's counters do **not** honour
 

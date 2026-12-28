@@ -517,11 +517,11 @@ def test_a_lifetime_charge_below_what_it_contains_is_a_finding() -> None:
 
     `total_battery_charge`'s high word is a wrap short, so the counter reads
     far below the charge-from-PV and the discharge it has to contain. Here
-    the whole is cut by a sixth, well past the 10 % margin.
+    the whole is cut by more than a quarter, past the 25 % margin.
     """
 
     def short(_at: datetime, values: Values) -> None:
-        values["total_battery_charge"] = values["total_battery_charge"] / 1.2  # type: ignore[operator]
+        values["total_battery_charge"] = values["total_battery_charge"] / 1.4  # type: ignore[operator]
 
     row = _run(short)[CONTAINMENT]
     assert row["verdict"] == OFF_BY
@@ -530,15 +530,16 @@ def test_a_lifetime_charge_below_what_it_contains_is_a_finding() -> None:
 
 
 def test_a_counter_a_few_per_cent_out_is_not_a_finding() -> None:
-    """Four honest machines in the corpus cross the line, none by more than 5 %.
+    """Honest machines in the corpus cross the line, one of them by 17 %.
 
     Sungrow's own bookkeeping puts `total_battery_charge_from_pv` above
-    `total_battery_charge` by up to 2.06 % (icefest's), so anything inside the
-    margin has to pass or the check would report four working houses.
+    `total_battery_charge` by up to 17.0 % (ST's, 9227.3 against 7884.8), so
+    anything inside the margin has to pass or the check would report working
+    houses.
     """
 
     def slightly(_at: datetime, values: Values) -> None:
-        values["total_battery_charge"] = values["total_battery_charge"] / 1.05  # type: ignore[operator]
+        values["total_battery_charge"] = values["total_battery_charge"] / 1.17  # type: ignore[operator]
 
     assert _run(slightly)[CONTAINMENT]["verdict"] == MATCH
 

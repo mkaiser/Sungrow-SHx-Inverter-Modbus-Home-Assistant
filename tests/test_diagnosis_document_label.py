@@ -749,12 +749,13 @@ def test_a_published_document_still_carries_no_serial_or_address(path) -> None:
     serial or a host, so it is asserted per file rather than trusted.
     """
     document = json.loads(path.read_text(encoding="utf-8"))
+    # The one field that may hold a whole address, and only a LAN one.
+    whole = document.pop("lan_address", None)
+    assert whole is None or document_privacy.lan_address(whole) == whole
     text = json.dumps(document)
 
     assert "host" not in document
     assert isinstance(document.get("read_at"), str)
-    # An octet on its own is one of 254 on a subnet nobody has named; a dotted
-    # quad is somebody's network.
     assert not re.search(r"\b\d{1,3}(\.\d{1,3}){3}\b", text), "an IP address"
 
 

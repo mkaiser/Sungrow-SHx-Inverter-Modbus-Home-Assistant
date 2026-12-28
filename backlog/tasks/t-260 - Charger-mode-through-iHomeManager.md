@@ -47,4 +47,6 @@ Find out whether writing the iHomeManager's charger mode (8048) changes what the
 2026-12-26 18:35 CET: pushed (main 4472d12) and tagged v1.0.9; the release run 51982398315 failed once on a 503 while downloading in its build step, re-run (failed jobs) watching; then make pin-check. Next: an owner's run on 1.0.9.
 
 2026-12-26 18:52 CET: released in 1.0.9 (GitHub release and PyPI; pin-check green). Next: an owner's run, ingested.
+
+2026-12-28 23:55 CET: the owner answered in #816 (now closed). By their account: 8049 only allows charging and does not start a session; they start and stop through iSolarCloud, or directly on the wallbox over Modbus TLS from outside Home Assistant, which shows at once in iSolarCloud; Home Assistant's own Modbus integration has no TLS. They offer to test. Reply draft in tmp/replies.md: the extended test on 1.0.11 with the charger's leave, the wallbox as an entry of its own (it only reads), and the question which registers they write to start and stop it.
 <!-- SECTION:NOTES:END -->

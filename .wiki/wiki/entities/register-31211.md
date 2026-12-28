@@ -18,6 +18,7 @@ By the committed register dumps (asserted in `tests/test_pv_generation_cut.py`):
 | Inverter firmware (13250) | 31211 |
 | --- | --- |
 | [B001.V000.P020](firmware-sapphire-h-b001-v000-p020.md) | 0xFFFF |
+| [B001.V000.P019](firmware-sapphire-h-b001-v000-p019.md) | its unavailable value, by the decoded readings of [one diagnosis](../sources/sh10rt-b001v000p019-3p-st-anon-824353-battery-unknown-meter-direct-lan-summary.md) without a register dump |
 | 13250 refused, 2582 = [01011.95.03](firmware-sapphire-h-01011-95-03.md) | 0xFFFF |
 | [B001.V000.P022](firmware-sapphire-h-b001-v000-p022.md) | 0x55 |
 | [B001.V000.P023](firmware-sapphire-h-b001-v000-p023.md) | 0x55 |

@@ -1,0 +1,33 @@
+---
+id: T-330
+title: Clock write P020
+status: Ready
+assignee: []
+created_date: '2026-12-28T22:26:25Z'
+updated_date: '2026-12-28T22:26:39Z'
+field_updated_at:
+  content: '2026-12-28T22:26:39.934Z'
+labels:
+  - capability-test
+  - agent-live
+  - firmware
+milestone: m-0
+dependencies: []
+priority: medium
+ordinal: 182000
+workflow_history:
+  - at: '2026-12-28T22:26:25Z'
+    status: Ready
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Watch the inverter's clock (5000-5005) being set on the maintainer's SH10RT (P020) and record the result. On a pass: a raw note in .wiki/raw/ whose name says inverter-clock, the wiki pages, P020 in CONFIRMED_ON_FIRMWARE[CLOCK_CONTROL] with WATCHED_IN_RAW_NOTES in tests/test_pv_generation_cut.py, make gen, the gate.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-28 23:26 CET: the maintainer gave leave for the clock check alone on their SH10RT. Read-only over the LAN port: the clock is 1.1 s behind and runs steadily, the capability is detected. Rehearsed: the midnight guard refused the write. Running: a background job of this session waits until 2026-12-29 01:10 CET, then runs tmp/clock-2026-12-29/run.py (log: run.log beside it; gitignored). If the session died before, nothing was written; run it again with python tmp/clock-2026-12-29/run.py after 01:00 CET. If snapshot.json is left there, the clock may be a minute off: restore by its offset first. Next: record the result, then ask about pushing edaf61b, 23afb0a, c8b124d, 1d5a4b0.
+<!-- SECTION:NOTES:END -->

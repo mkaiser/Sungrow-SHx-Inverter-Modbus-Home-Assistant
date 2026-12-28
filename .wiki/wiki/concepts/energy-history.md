@@ -57,8 +57,8 @@ is [not evidence](zero-means-absent.md). See [transport detection](transport-det
 
 - **The years against the lifetime counters.** Direct consumption's years add up to
   `total_direct_energy_consumption` everywhere both answer, within 2.2 kWh. PV generation's and
-  export's years do not: at seven inverters both are too high, by the *same* amount to 0.3 kWh in these readings --
-  [mkaiser](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-2-summary.md) 52579.1 kWh, [an anonymous SH10RT-V112](../sources/sh10rt-v112-b001v000p020-3p-anonymous-anon-334725-battery-thirdparty-meter-direct-lan-summary.md) 45210.9,
+  export's years do not: at eight inverters both are too high, by the *same* amount to 0.3 kWh in these readings --
+  [mkaiser](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-2-summary.md) 52579.1 kWh, [ST](../sources/sh10rt-b001v000p019-3p-st-anon-824353-battery-unknown-meter-direct-lan-summary.md) 52934.0, [an anonymous SH10RT-V112](../sources/sh10rt-v112-b001v000p020-3p-anonymous-anon-334725-battery-thirdparty-meter-direct-lan-summary.md) 45210.9,
   [RobBensonMIO](../sources/sh10rt-b001v000p020-3p-robbensonmio-anon-210041-battery-sbr256-direct-lan-summary.md) 42897.2, [gerd](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-2-summary.md) 32451.9,
   [mahagon](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-111870-battery-sbr096-meter-direct-lan-summary.md) 17409.6, [bar12](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-meter-direct-lan-2-summary.md) 8533.3, [firetribe](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-2-summary.md) 6579.1. At three the two excesses differ:
   [an anonymous SH10RT-V112](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-334551-battery-sbr128-meter-direct-lan-summary.md) 12715.2 and 10702.6, [fwitten](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-864931-battery-sbr096-meter-direct-lan-2-summary.md) 2762.4 and 2251.9,

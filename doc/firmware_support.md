@@ -153,6 +153,7 @@ Left out, with neither a register dump nor a capability test, no firmware or no 
 - `sh10rt-20-b001v000p023-3p-sisu70-anon-201014-battery-sbr128-meter-direct-lan`
 - `sh10rt-20-b001v000p023-3p-sisu70-anon-201014-battery-sbr128-winet-lan`
 - `sh10rt-20-b001v000p023-3p-sisu70-anon-201014-battery-sbr128-winet-wlan`
+- `sh10rt-b001v000p019-3p-st-anon-824353-battery-unknown-meter-direct-lan`
 - `sh10rt-b001v000p020-3p-anonymous-anon-373233-battery-unknown-meter`
 - `sh10rt-v112-b001v000p023-3p-anonymous-anon-140762-battery-unknown-winet`
 - `sh10rt-v112-b001v000p023-3p-anonymous-anon-376457-battery-sbr128-meter-direct-lan`
@@ -676,6 +677,7 @@ Left out, with a battery firmware but no pack reading, or no battery firmware:
 
 - `sh10rt-20-b001v000p020-3p-bar12-anon-812576-battery-sbr096-winet-lan`
 - `sh10rt-20-b001v000p020-3p-bar12-anon-812576-battery-sbr096-winet-wlan`
+- `sh10rt-b001v000p019-3p-st-anon-824353-battery-unknown-meter-direct-lan`
 - `sh10rt-v112-3p-anonymous-anon-013954-battery-sbr128-meter-direct-lan`
 - `sh10rt-v112-3p-fwitten-anon-864931-battery-sbr096-meter-direct-lan`
 - `sh10rt-v112-3p-fwitten-anon-864931-battery-sbr096-winet`

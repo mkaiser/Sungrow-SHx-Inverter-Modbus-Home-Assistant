@@ -4061,3 +4061,7 @@ Built: a repair that puts the plain id's older hours in front of the adopted `_2
 ## [2026-12-28] updated | The inverter's clock
 
 Two sensors, a check and a button for 5000-5005, restored by offset; no document names NTP over Modbus. Pages: [Registers 5000-5005](entities/register-5000-to-5005.md), [The capability test's restore](concepts/capability-test-restore.md), [The capability test](concepts/capability-test.md).
+
+## [2026-12-28] ingested | ST's SH10RT, the first on P019 (#835)
+
+Read only: no PV cut, charge from PV 17 % above the charge with no broken word (the containment check's margin is 25 % now), a charger port set beside an Elli wallbox. Pages: [the diagnosis](sources/sh10rt-b001v000p019-3p-st-anon-824353-battery-unknown-meter-direct-lan-summary.md), [P019](entities/firmware-sapphire-h-b001-v000-p019.md), [ST](entities/installation-st.md), [A million kWh is not a reading](concepts/a-million-kwh-is-not-a-reading.md), [Energy history](concepts/energy-history.md), [Register 33539](entities/register-33539.md).

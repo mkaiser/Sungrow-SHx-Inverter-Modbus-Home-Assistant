@@ -26,9 +26,12 @@ settings (*Device Parameters*, *Energy management parameters*), measured at [ger
   while a car charges and one through the WiNet-S are untried.
 - It held 161 through every charge and mode at gerd's until it was changed by hand
   ([2026-11-24](../sources/gerd-wallbox-2026-11-24-summary.md)).
-- **85 on every SH-RT and SH-RS that dumps it but gerd's** (`src/sungrow_modbus/dump.py`): [bigz2012](installation-bigz2012.md),
+- **85 on every SH-RT and SH-RS that dumps it but gerd's and ST's** (`src/sungrow_modbus/dump.py`): [bigz2012](installation-bigz2012.md),
   [KuzonCode](installation-kuzoncode.md), [peter-sm](installation-peter-sm.md), [firetribe](installation-firetribe.md),
   [ulfben](installation-ulfben.md) and two anonymous houses. Older diagnoses don't dump this range.
+- **161 without a Sungrow wallbox** at [ST](installation-st.md)'s SH10RT, whose owner names an Elli
+  ([the diagnosis](../sources/sh10rt-b001v000p019-3p-st-anon-824353-battery-unknown-meter-direct-lan-summary.md)): a set port does not prove a wallbox, so the integration shows that
+  house the EV charger controls. Whether a Sungrow wallbox was ever fitted there is not known.
 - **0xFFFF on an SH10T** ([P041](firmware-pearl-h-b001-v001-p041.md), through a WiNet-S2, [Omar](../sources/sh10t-b001v001p041-3p-omar-anon-609050-battery-sbh100-direct-lan-summary.md)): 33539 to
   33541 all read 0xFFFF, a blank rather than Off, which grants nothing.
   So do [Mike Grant](installation-mike-grant.md)'s SH15T on P067 and an anonymous SH20T on P071, every SH-T that dumps it. Omar's wallbox runs on its own, read

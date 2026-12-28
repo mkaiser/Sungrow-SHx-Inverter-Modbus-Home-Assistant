@@ -243,16 +243,14 @@ COUNTER_CONTAINMENTS: tuple[tuple[str, str, str], ...] = (
 #: How far the part may stand above the whole before it is a finding, as a
 #: fraction of the whole.
 #:
-#: Measured over the diagnosis corpus, not chosen. Four machines cross the
-#: line honestly and all of them by a little: anonymous-334725 by 0.03 %,
-#: sisu70 by 0.70 %, icefest by 2.06 %, and biergitkraft by 4.17 % of a
-#: counter that has barely started. The two SH-RS on
-#: SUNSTONE-H_B000.V002.P067 whose high word is a wrap short are out by
-#: 32.4 % and 40.6 % (bigz2012) and 97.3 % and 99.4 % (brendan). Ten per cent
-#: sits five times above the worst honest reading and three times below the
-#: smallest broken one, which is as much room as eighty-nine inverter
-#: documents can buy.
-CONTAINMENT_MARGIN = 0.10
+#: Measured over the diagnosis corpus, not chosen. Five machines cross the
+#: line honestly: anonymous-334725 by 0.03 %, sisu70 by 0.70 %, icefest by
+#: 2.06 %, biergitkraft by 4.17 % of a counter that has barely started, and
+#: ST by 17.0 %, whose PV generation still adds up to the last tenth of a kWh
+#: with the charge from PV in it. The two SH-RS on SUNSTONE-H_B000.V002.P067
+#: whose high word is a wrap short are out by 32.4 % and 40.6 % (bigz2012)
+#: and 97.3 % and 99.4 % (brendan). A quarter lies between the two groups.
+CONTAINMENT_MARGIN = 0.25
 
 #: How far the counters must have run before the pair is judged, in kWh.
 #: A house in its first weeks reads 4.8 kWh charged against 5.0 kWh

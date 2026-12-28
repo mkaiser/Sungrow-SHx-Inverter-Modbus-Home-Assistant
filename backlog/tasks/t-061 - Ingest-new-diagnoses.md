@@ -32,8 +32,8 @@ the commit; a diagnosis signed `anonymous` stays unnamed. Then move the date
 below on.
 
 ```bash
-gh issue list -s all --search "updated:>=2026-12-28T12:30:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-28T12:30:00Z&per_page=100' \
+gh issue list -s all --search "updated:>=2026-12-28T22:40:00Z" -L 50
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-28T22:40:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
@@ -183,4 +183,8 @@ for 13080 writable (T-200 (Writable EMS heartbeat)). Before, 2026-12-14 07:23: K
 2026-12-28 12:30 UTC: checked #786 and the issues since 2026-12-28 09:20 UTC; one download (Tobi's SH15T on P073, #786 and #832), ingested and traced: the daily counters in grid_day.py (T-229 (Stuck daily counters)), auto repeat's end filed as T-324 (Auto repeat without end).
 
 2026-12-28 13:15 UTC: checked the issues since 2026-12-28 12:00 UTC; no new download.
+
+2026-12-28 22:40 UTC: checked #786 and the issues since 2026-12-28 12:00 UTC; one download (ST's SH10RT, the first on P019, #835), ingested and traced: the containment check's margin from 10 % to 25 %. #816's answer noted in T-260 (Charger mode through iHomeManager); three drafts in tmp/replies.md.
+
+2026-12-29 CET: #835 committed, not pushed.
 <!-- SECTION:NOTES:END -->

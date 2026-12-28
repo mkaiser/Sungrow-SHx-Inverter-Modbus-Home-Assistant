@@ -1,0 +1,1051 @@
+{
+  "schema": 34,
+  "command_line": "home assistant diagnostics",
+  "read_at": "2026-12-28T16:06:49Z",
+  "user_inputs": {
+    "reporter": "ST",
+    "comment": "Elli Wallbox, Nibe W\u00e4rmepumpe S2125-12 VVM S320",
+    "battery": "Sungrow SBR096",
+    "transport": "direct_lan",
+    "modbus_proxy": "yes",
+    "other_pollers": "evcc",
+    "other_inverter": "no",
+    "other_inverter_detail": ""
+  },
+  "ip_address_last_two_octets": "178.117",
+  "lan_address": "192.168.178.117",
+  "device": {
+    "device_type_code": "0x0E03",
+    "device_type": "SH10RT",
+    "output_type": "three phase 3P4L",
+    "serial_anonymized_hashed": "anon-824353"
+  },
+  "firmware": {
+    "arm": "ARM_SAPPHIRE-H_V11_V01_B",
+    "dsp": "MDSP_SAPPHIRE-H_V11_V01_B",
+    "inverter": "SAPPHIRE-H_B001.V000.P019",
+    "communication_module": "WINET-SV200.001.00.P038",
+    "battery": "SBRBCU-S_22011.01.11"
+  },
+  "connection": {
+    "communication_module_firmware": "WINET-SV200.001.00.P038",
+    "verdict": "direct to the inverter's LAN port, with a communication module fitted as well but not in the path",
+    "wifi_or_ethernet": "not determinable over Modbus. Nothing in the protocol reports it, and a WiNet-S answers identically wired and over WiFi. Use user_inputs.transport, which is what the contributor said.",
+    "winet_restricted_block_6100": "answered"
+  },
+  "readings": {
+    "values": {
+      "active_power_limitation_ratio_raw": 100.0,
+      "active_power_limitation_raw": 170,
+      "apl_shutdown_at_zero_raw": 85,
+      "backup_frequency": 49.99,
+      "backup_mode_raw": 85,
+      "backup_phase_a_current": 0.2,
+      "backup_phase_a_power": 0,
+      "backup_phase_a_voltage": 228.5,
+      "backup_phase_b_current": 0.2,
+      "backup_phase_b_power": 1,
+      "backup_phase_b_voltage": 229.0,
+      "backup_phase_c_current": 0.1,
+      "backup_phase_c_power": 0,
+      "backup_phase_c_voltage": 229.8,
+      "battery_alarm": 0,
+      "battery_capacity_high_precision": 9.6,
+      "battery_charging_start_power": 0,
+      "battery_current": 2.3,
+      "battery_discharging_start_power": 0,
+      "battery_fault": 0,
+      "battery_firmware_version": "SBRBCU-S_22011.01.11",
+      "battery_forced_charge_discharge_cmd_raw": 204,
+      "battery_forced_charge_discharge_power": 0,
+      "battery_level": 14.7,
+      "battery_max_charge_power": 4500,
+      "battery_max_discharge_power": 4500,
+      "battery_max_soc": 100.0,
+      "battery_min_soc": 5.0,
+      "battery_power": 462,
+      "battery_power_unsigned": 462,
+      "battery_reserved_soc_for_backup": 0,
+      "battery_state_of_health": 96.0,
+      "battery_temperature": 11.0,
+      "battery_voltage": 193.0,
+      "bdc_rated_power": 10000,
+      "bdc_side_fault": 0,
+      "bdc_side_permanent_fault": 0,
+      "bms_alarm": 0,
+      "bms_alarm_2": 0,
+      "bms_fault_1": 0,
+      "bms_fault_2": 0,
+      "bms_max_charging_current": 30,
+      "bms_max_discharging_current": 30,
+      "bms_protection": 0,
+      "cluster_mode_raw": 85,
+      "cluster_role_raw": 160,
+      "communication_module_firmware_version": "WINET-SV200.001.00.P038",
+      "daily_battery_charge": 2.0,
+      "daily_battery_charge_from_pv": 1.8,
+      "daily_battery_discharge": 0.6,
+      "daily_direct_energy_consumption": 2.9,
+      "daily_exported_energy": 0.0,
+      "daily_exported_energy_from_pv": 0.0,
+      "daily_imported_energy": 6.5,
+      "daily_pv_generation": 4.7,
+      "daily_pv_generation_battery_discharge": 3.0,
+      "dc_side_fault": 0,
+      "direct_consumption_month_01": 141.3,
+      "direct_consumption_month_02": 175.6,
+      "direct_consumption_month_03": 325.6,
+      "direct_consumption_month_04": 344.8,
+      "direct_consumption_month_05": 377.0,
+      "direct_consumption_month_06": 343.2,
+      "direct_consumption_month_07": 359.5,
+      "direct_consumption_month_08": 324.2,
+      "direct_consumption_month_09": 245.3,
+      "direct_consumption_month_10": 199.6,
+      "direct_consumption_month_11": 148.4,
+      "direct_consumption_month_12": 81.3,
+      "direct_consumption_year_2015": 0.0,
+      "direct_consumption_year_2016": 0.0,
+      "direct_consumption_year_2017": 0.0,
+      "direct_consumption_year_2018": 0.0,
+      "direct_consumption_year_2019": 0.0,
+      "direct_consumption_year_2020": 0.0,
+      "direct_consumption_year_2021": 4.6,
+      "direct_consumption_year_2022": 1694.7,
+      "direct_consumption_year_2023": 1497.0,
+      "direct_consumption_year_2024": 1893.7,
+      "direct_consumption_year_2025": 2562.5,
+      "direct_consumption_year_2026": 3065.8,
+      "direct_consumption_year_2027": 0.0,
+      "direct_consumption_year_2028": 0.0,
+      "direct_consumption_year_2029": 0.0,
+      "ems_heartbeat": 0,
+      "ems_mode_selection_raw": 0,
+      "ev_charger_access_port_raw": 161,
+      "ev_charger_charging": false,
+      "ev_charger_charging_raw": 85,
+      "ev_charger_grid_purchase_raw": 170,
+      "ev_charger_mode": "pv_surplus",
+      "ev_charger_mode_raw": 161,
+      "ev_charger_user_current": 16.0,
+      "ev_charger_window": null,
+      "ev_charger_window_end_raw": 0,
+      "ev_charger_window_start_raw": 0,
+      "export_from_pv_month_01": 63.8,
+      "export_from_pv_month_02": 81.4,
+      "export_from_pv_month_03": 735.4,
+      "export_from_pv_month_04": 1298.1,
+      "export_from_pv_month_05": 1531.9,
+      "export_from_pv_month_06": 1646.1,
+      "export_from_pv_month_07": 1752.0,
+      "export_from_pv_month_08": 1319.9,
+      "export_from_pv_month_09": 919.8,
+      "export_from_pv_month_10": 388.1,
+      "export_from_pv_month_11": 116.2,
+      "export_from_pv_month_12": 1.0,
+      "export_from_pv_year_2015": 0.0,
+      "export_from_pv_year_2016": 0.0,
+      "export_from_pv_year_2017": 0.0,
+      "export_from_pv_year_2018": 0.0,
+      "export_from_pv_year_2019": 0.0,
+      "export_from_pv_year_2020": 0.0,
+      "export_from_pv_year_2021": 0.6,
+      "export_from_pv_year_2022": 12785.8,
+      "export_from_pv_year_2023": 23512.1,
+      "export_from_pv_year_2024": 31393.7,
+      "export_from_pv_year_2025": 24261.0,
+      "export_from_pv_year_2026": 9853.7,
+      "export_from_pv_year_2027": 0.0,
+      "export_from_pv_year_2028": 0.0,
+      "export_from_pv_year_2029": 0.0,
+      "export_power_limit": 14200,
+      "export_power_limit_max": 14200,
+      "export_power_limit_min": 0,
+      "export_power_limit_mode_raw": 85,
+      "export_power_raw": 0,
+      "feed_in_limitation_ratio": 100.0,
+      "forced_charging_block_start": null,
+      "forced_charging_days_raw": 1,
+      "forced_charging_end_1_hour": 0,
+      "forced_charging_end_1_minute": 0,
+      "forced_charging_end_2_hour": 0,
+      "forced_charging_end_2_minute": 0,
+      "forced_charging_raw": 85,
+      "forced_charging_start_1_hour": 0,
+      "forced_charging_start_1_minute": 0,
+      "forced_charging_start_2_hour": 0,
+      "forced_charging_start_2_minute": 0,
+      "forced_charging_target_soc_1": 0,
+      "forced_charging_target_soc_2": 0,
+      "forced_startup_under_low_soc_raw": 0,
+      "global_mpp_scan_raw": 85,
+      "grid_frequency": 49.99,
+      "grid_side_fault": 0,
+      "inverter_alarm": 0,
+      "inverter_firmware_version": "SAPPHIRE-H_B001.V000.P019",
+      "inverter_rated_output": 10000,
+      "inverter_temperature": 27.2,
+      "load_adjustment_mode_enable_raw": 85,
+      "load_adjustment_mode_selection_raw": 3,
+      "load_power": 406,
+      "meter_active_power": -3,
+      "meter_channel_2_phase_a_active_power": null,
+      "meter_channel_2_phase_b_active_power": null,
+      "meter_channel_2_phase_c_active_power": null,
+      "meter_channel_2_total_active_power": null,
+      "meter_phase_a_active_power": 4,
+      "meter_phase_a_current": 0.63,
+      "meter_phase_a_voltage": 229.2,
+      "meter_phase_b_active_power": -67,
+      "meter_phase_b_current": 0.41,
+      "meter_phase_b_voltage": 229.8,
+      "meter_phase_c_active_power": 58,
+      "meter_phase_c_current": 0.9,
+      "meter_phase_c_voltage": 229.4,
+      "mppt1_current": 0.0,
+      "mppt1_voltage": 2.6,
+      "mppt2_current": 0.0,
+      "mppt2_voltage": 27.4,
+      "mppt3_current": null,
+      "mppt3_voltage": null,
+      "mppt4_current": null,
+      "mppt4_voltage": null,
+      "permanent_fault": 0,
+      "phase_a_current": 0.6,
+      "phase_a_voltage": 228.5,
+      "phase_b_current": 0.6,
+      "phase_b_voltage": 229.0,
+      "phase_c_current": 0.6,
+      "phase_c_voltage": 228.3,
+      "power_factor": 1.0,
+      "power_flow_status": 12,
+      "pv_generation_cut_raw": null,
+      "pv_generation_month_01": 342.1,
+      "pv_generation_month_02": 438.5,
+      "pv_generation_month_03": 1340.6,
+      "pv_generation_month_04": 1897.6,
+      "pv_generation_month_05": 2132.6,
+      "pv_generation_month_06": 2162.5,
+      "pv_generation_month_07": 2292.9,
+      "pv_generation_month_08": 1866.6,
+      "pv_generation_month_09": 1406.8,
+      "pv_generation_month_10": 825.5,
+      "pv_generation_month_11": 437.6,
+      "pv_generation_month_12": 127.3,
+      "pv_generation_year_2015": 0.0,
+      "pv_generation_year_2016": 0.0,
+      "pv_generation_year_2017": 0.0,
+      "pv_generation_year_2018": 0.0,
+      "pv_generation_year_2019": 0.0,
+      "pv_generation_year_2020": 0.0,
+      "pv_generation_year_2021": 5.2,
+      "pv_generation_year_2022": 15598.4,
+      "pv_generation_year_2023": 26421.6,
+      "pv_generation_year_2024": 35280.1,
+      "pv_generation_year_2025": 29176.6,
+      "pv_generation_year_2026": 15270.6,
+      "pv_generation_year_2027": 0.0,
+      "pv_generation_year_2028": 0.0,
+      "pv_generation_year_2029": 0.0,
+      "pv_power_limitation_raw": null,
+      "reactive_power": -3,
+      "running_state_raw": 64,
+      "self_consumption_of_today": 61.7,
+      "site_import_power_limit": 20.0,
+      "sungrow_arm_software": "ARM_SAPPHIRE-H_V11_V01_B",
+      "sungrow_device_type_code": 3587,
+      "sungrow_dsp_software": "MDSP_SAPPHIRE-H_V11_V01_B",
+      "sungrow_protocol_version": 16781568,
+      "sungrow_version_1": "SAPPHIRE-H_01011.95.10",
+      "sungrow_version_2": "SAPPHIRE-H_03011.95.10",
+      "sungrow_version_3": "SUBCTL-S_04011.01.01",
+      "sungrow_version_4_sungrow_battery": "SBRBCU-S_22011.01.11",
+      "system_clock_day": 28,
+      "system_clock_hour": 17,
+      "system_clock_minute": 5,
+      "system_clock_month": 12,
+      "system_clock_second": 43,
+      "system_clock_year": 2026,
+      "system_fault_1": 0,
+      "system_fault_2": 0,
+      "total_active_power": 411,
+      "total_backup_power": 0,
+      "total_battery_charge": 7884.8,
+      "total_battery_charge_from_pv": 9227.3,
+      "total_battery_discharge": 7622.1,
+      "total_dc_power": 0,
+      "total_direct_energy_consumption": 10718.3,
+      "total_exported_energy": 48604.6,
+      "total_exported_energy_from_pv": 48872.9,
+      "total_imported_energy": 6418.3,
+      "total_pv_generation": 68818.5,
+      "total_pv_generation_battery_discharge": 66667.7,
+      "weekday_discharge_end_1_hour": 24,
+      "weekday_discharge_end_1_minute": 0,
+      "weekday_discharge_end_2_hour": 0,
+      "weekday_discharge_end_2_minute": 0,
+      "weekday_discharge_start_1_hour": 0,
+      "weekday_discharge_start_1_minute": 0,
+      "weekday_discharge_start_2_hour": 0,
+      "weekday_discharge_start_2_minute": 0,
+      "weekend_discharge_end_1_hour": 24,
+      "weekend_discharge_end_1_minute": 0,
+      "weekend_discharge_end_2_hour": 0,
+      "weekend_discharge_end_2_minute": 0,
+      "weekend_discharge_raw": 170,
+      "weekend_discharge_start_1_hour": 0,
+      "weekend_discharge_start_1_minute": 0,
+      "weekend_discharge_start_2_hour": 0,
+      "weekend_discharge_start_2_minute": 0
+    },
+    "components_that_did_not_answer": []
+  },
+  "capability_probes": {
+    "device type code (5000)": {
+      "state": "present",
+      "values": [
+        3587
+      ]
+    },
+    "nominal output power (5001)": {
+      "state": "present",
+      "values": [
+        100
+      ]
+    },
+    "output type (5002)": {
+      "state": "present",
+      "values": [
+        1
+      ]
+    },
+    "MPPT1 voltage": {
+      "state": "present",
+      "values": [
+        26
+      ]
+    },
+    "MPPT2 voltage": {
+      "state": "present",
+      "values": [
+        273
+      ]
+    },
+    "MPPT3 voltage": {
+      "state": "unavailable",
+      "values": [
+        65535
+      ]
+    },
+    "MPPT4 voltage": {
+      "state": "unavailable",
+      "values": [
+        65535
+      ]
+    },
+    "phase A voltage": {
+      "state": "present",
+      "values": [
+        2285
+      ]
+    },
+    "phase B voltage": {
+      "state": "present",
+      "values": [
+        2290
+      ]
+    },
+    "phase C voltage": {
+      "state": "present",
+      "values": [
+        2282
+      ]
+    },
+    "meter phase A voltage (5741)": {
+      "state": "present",
+      "values": [
+        2291
+      ]
+    },
+    "meter phase A current (5744)": {
+      "state": "present",
+      "values": [
+        63
+      ]
+    },
+    "battery voltage": {
+      "state": "present",
+      "values": [
+        1930
+      ]
+    },
+    "battery level": {
+      "state": "present",
+      "values": [
+        147
+      ]
+    },
+    "battery temperature": {
+      "state": "present",
+      "values": [
+        110
+      ]
+    },
+    "battery capacity (5639)": {
+      "state": "present",
+      "values": [
+        960
+      ]
+    },
+    "PV power of today (6100, direct-only)": {
+      "state": "present",
+      "values": [
+        0,
+        0
+      ]
+    },
+    "firmware block (13250, spec V1.1.7+)": {
+      "state": "present",
+      "values": [
+        21313
+      ]
+    },
+    "PV power limitation (13018, V1.1.10+)": {
+      "state": "unavailable",
+      "values": [
+        65535
+      ]
+    }
+  },
+  "contention": {
+    "polled_by": "this Home Assistant, held off for the run",
+    "components": 27,
+    "intervals_seconds": [
+      5,
+      10,
+      60,
+      600
+    ],
+    "coordinators_paused": true,
+    "block_read_test": "run, before the probes, with this entry's polling held off; see block_read_test"
+  },
+  "block_read_test": {
+    "rounds": 3,
+    "attempts": 2,
+    "client": "modbus-connection through Home Assistant's modbus integration -- the integration's own reads, so it fails exactly where the integration fails",
+    "answered": [
+      {
+        "component": "realtime_input",
+        "space": "input",
+        "register": 13000,
+        "count": 10
+      },
+      {
+        "component": "fast_input",
+        "space": "input",
+        "register": 5011,
+        "count": 25
+      },
+      {
+        "component": "fast_input",
+        "space": "input",
+        "register": 5115,
+        "count": 2
+      },
+      {
+        "component": "fast_input",
+        "space": "input",
+        "register": 5242,
+        "count": 1
+      },
+      {
+        "component": "fast_input",
+        "space": "input",
+        "register": 5601,
+        "count": 8
+      },
+      {
+        "component": "fast_input",
+        "space": "input",
+        "register": 5631,
+        "count": 1
+      },
+      {
+        "component": "fast_input",
+        "space": "input",
+        "register": 5720,
+        "count": 27
+      },
+      {
+        "component": "fast_input",
+        "space": "input",
+        "register": 13010,
+        "count": 26
+      },
+      {
+        "component": "battery_power",
+        "space": "input",
+        "register": 5214,
+        "count": 2
+      },
+      {
+        "component": "meter_channel_2",
+        "space": "input",
+        "register": 13200,
+        "count": 8
+      },
+      {
+        "component": "faults",
+        "space": "input",
+        "register": 13050,
+        "count": 30
+      },
+      {
+        "component": "fast_holding",
+        "space": "holding",
+        "register": 13002,
+        "count": 17
+      },
+      {
+        "component": "fast_holding",
+        "space": "holding",
+        "register": 13050,
+        "count": 51
+      },
+      {
+        "component": "fast_holding",
+        "space": "holding",
+        "register": 33047,
+        "count": 2
+      },
+      {
+        "component": "fast_holding",
+        "space": "holding",
+        "register": 33149,
+        "count": 2
+      },
+      {
+        "component": "apl_shutdown_at_zero",
+        "space": "holding",
+        "register": 31213,
+        "count": 1
+      },
+      {
+        "component": "medium_input",
+        "space": "input",
+        "register": 5008,
+        "count": 1
+      },
+      {
+        "component": "medium_input",
+        "space": "input",
+        "register": 13023,
+        "count": 3
+      },
+      {
+        "component": "energy_input",
+        "space": "input",
+        "register": 13002,
+        "count": 46
+      },
+      {
+        "component": "pv_generation_cut",
+        "space": "holding",
+        "register": 31211,
+        "count": 1
+      },
+      {
+        "component": "forced_charging",
+        "space": "holding",
+        "register": 33207,
+        "count": 13
+      },
+      {
+        "component": "site_import_limit",
+        "space": "holding",
+        "register": 32998,
+        "count": 1
+      },
+      {
+        "component": "global_mpp_scan",
+        "space": "holding",
+        "register": 30230,
+        "count": 1
+      },
+      {
+        "component": "ev_charger",
+        "space": "holding",
+        "register": 33539,
+        "count": 12
+      },
+      {
+        "component": "discharge_weekday",
+        "space": "holding",
+        "register": 33151,
+        "count": 8
+      },
+      {
+        "component": "discharge_weekend",
+        "space": "holding",
+        "register": 33179,
+        "count": 9
+      },
+      {
+        "component": "slowest_input",
+        "space": "input",
+        "register": 2582,
+        "count": 26
+      },
+      {
+        "component": "slowest_input",
+        "space": "input",
+        "register": 4952,
+        "count": 54
+      },
+      {
+        "component": "slowest_input",
+        "space": "input",
+        "register": 5622,
+        "count": 18
+      },
+      {
+        "component": "battery_firmware",
+        "space": "input",
+        "register": 2629,
+        "count": 15
+      },
+      {
+        "component": "firmware_block_battery",
+        "space": "input",
+        "register": 13280,
+        "count": 15
+      },
+      {
+        "component": "firmware_block_communication_module",
+        "space": "input",
+        "register": 13265,
+        "count": 15
+      },
+      {
+        "component": "firmware_block_inverter",
+        "space": "input",
+        "register": 13250,
+        "count": 15
+      },
+      {
+        "component": "sub_controller_firmware",
+        "space": "input",
+        "register": 2613,
+        "count": 15
+      },
+      {
+        "component": "clock",
+        "space": "holding",
+        "register": 5000,
+        "count": 6
+      },
+      {
+        "component": "cluster_mode",
+        "space": "holding",
+        "register": 33500,
+        "count": 2
+      },
+      {
+        "component": "pv_generation_history",
+        "space": "input",
+        "register": 6227,
+        "count": 53
+      },
+      {
+        "component": "direct_consumption_history",
+        "space": "input",
+        "register": 6417,
+        "count": 42
+      },
+      {
+        "component": "export_from_pv_history",
+        "space": "input",
+        "register": 6596,
+        "count": 42
+      },
+      {
+        "component": "identity",
+        "space": "input",
+        "register": 4952,
+        "count": 51
+      }
+    ],
+    "never_answered": [],
+    "intermittent": [],
+    "narrowed": [],
+    "reconnects": 0
+  },
+  "network_names": {
+    "mdns": {
+      "state": "answered",
+      "browsed_seconds": 2.0,
+      "services_heard": 10,
+      "services": [
+        {
+          "this_device": true,
+          "kind": "dongle",
+          "instance": "WiNet-WebServer",
+          "type": "_http._tcp.local.",
+          "port": 80,
+          "server": "SUNGROWanon-323139",
+          "properties": {
+            "board": "SUNGROW;1;WiNet-S;anon-323139;1;",
+            "ethinfo": "<address>;",
+            "inverter": "1;3587;anon-824353;1;516;SH10RT;1;4;"
+          }
+        }
+      ]
+    },
+    "reverse_dns_label": null,
+    "mac_vendor_prefix": null,
+    "on_device_segment": true,
+    "home_assistant": {
+      "set_up_by": [
+        "zeroconf"
+      ],
+      "dhcp_knows_address": false
+    }
+  },
+  "features": [
+    {
+      "feature": "forced_charge_discharge",
+      "name": "Forced charge and discharge",
+      "state": "readable",
+      "why": [
+        "its registers answered; nothing wrote to them"
+      ]
+    },
+    {
+      "feature": "battery_soc_limits",
+      "name": "Battery state-of-charge limits",
+      "state": "readable",
+      "why": [
+        "its registers answered; nothing wrote to them"
+      ]
+    },
+    {
+      "feature": "battery_power_limits",
+      "name": "Battery power limits",
+      "state": "readable",
+      "why": [
+        "its registers answered; nothing wrote to them"
+      ]
+    },
+    {
+      "feature": "battery_start_power",
+      "name": "Battery start thresholds",
+      "state": "readable",
+      "why": [
+        "its registers answered; nothing wrote to them"
+      ]
+    },
+    {
+      "feature": "export_limit",
+      "name": "Feed-in limit",
+      "state": "readable",
+      "why": [
+        "its registers answered; nothing wrote to them"
+      ]
+    },
+    {
+      "feature": "feed_in_ratio",
+      "name": "Feed-in ratio",
+      "state": "readable",
+      "why": [
+        "its registers answered; nothing wrote to them"
+      ]
+    },
+    {
+      "feature": "pv_cut",
+      "name": "Cut PV generation",
+      "state": "not read",
+      "why": []
+    },
+    {
+      "feature": "global_mpp_scan",
+      "name": "Global MPP scan",
+      "state": "readable",
+      "why": [
+        "its registers answered; nothing wrote to them"
+      ]
+    },
+    {
+      "feature": "forced_charging_schedule",
+      "name": "Forced-charging schedule",
+      "state": "readable",
+      "why": [
+        "its registers answered; nothing wrote to them"
+      ]
+    },
+    {
+      "feature": "discharge_schedule",
+      "name": "Discharge schedules",
+      "state": "readable",
+      "why": [
+        "its registers answered; nothing wrote to them"
+      ]
+    },
+    {
+      "feature": "site_import_limit",
+      "name": "Site import limit",
+      "state": "readable",
+      "why": [
+        "its registers answered; nothing wrote to them"
+      ]
+    },
+    {
+      "feature": "ems_heartbeat",
+      "name": "External EMS heartbeat",
+      "state": "readable",
+      "why": [
+        "its registers answered; nothing wrote to them"
+      ]
+    },
+    {
+      "feature": "forced_startup",
+      "name": "Low-SoC standby",
+      "state": "readable",
+      "why": [
+        "its registers answered; nothing wrote to them"
+      ]
+    },
+    {
+      "feature": "backup_mode",
+      "name": "Backup mode",
+      "state": "readable",
+      "why": [
+        "its registers answered; nothing wrote to them"
+      ]
+    },
+    {
+      "feature": "load_adjustment",
+      "name": "Load control",
+      "state": "readable",
+      "why": [
+        "its registers answered; nothing wrote to them"
+      ]
+    },
+    {
+      "feature": "start_stop",
+      "name": "Stop and start",
+      "state": "not read",
+      "why": []
+    }
+  ],
+  "plausibility": {
+    "schema": 1,
+    "observations": 72,
+    "first": "2026-12-28T15:55:42.760006+01:00",
+    "last": "2026-12-28T17:06:43.382667+01:00",
+    "checks": {
+      "power balance": {
+        "verdict": null,
+        "detail": "0 of 30 observations",
+        "needs": "a house load of 500 W",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "battery voltage times current": {
+        "verdict": "matched",
+        "detail": "median ratio 0.970 over 45 observations",
+        "needs": "the battery moving 300 W",
+        "established": true,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "tracker voltage times current": {
+        "verdict": null,
+        "detail": "0 of 20 observations",
+        "needs": "PV above 300 W",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "phase voltage times current": {
+        "verdict": null,
+        "detail": "0 of 20 observations",
+        "needs": "the inverter delivering 1000 W",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "meter phases add up": {
+        "verdict": null,
+        "detail": "0 of 20 observations",
+        "needs": "300 W through the meter",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "meter against export power": {
+        "verdict": null,
+        "detail": "0 of 20 observations",
+        "needs": "300 W through the meter",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "daily_pv_generation against power": {
+        "verdict": null,
+        "detail": "0 of 3 trails of 1 kWh",
+        "needs": "three kilowatt-hours of flow",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "daily_imported_energy against power": {
+        "verdict": null,
+        "detail": "0 of 3 trails of 1 kWh",
+        "needs": "three kilowatt-hours of flow",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "daily_exported_energy against power": {
+        "verdict": null,
+        "detail": "0 of 3 trails of 1 kWh",
+        "needs": "three kilowatt-hours of flow",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "daily_battery_charge against power": {
+        "verdict": null,
+        "detail": "0 of 3 trails of 1 kWh",
+        "needs": "three kilowatt-hours of flow",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "daily_battery_discharge against power": {
+        "verdict": null,
+        "detail": "0 of 3 trails of 1 kWh",
+        "needs": "three kilowatt-hours of flow",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "total_pv_generation against daily_pv_generation": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 2 kWh",
+        "needs": "2 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "total_imported_energy against daily_imported_energy": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 2 kWh",
+        "needs": "2 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "total_exported_energy against daily_exported_energy": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 2 kWh",
+        "needs": "2 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "total_battery_charge against daily_battery_charge": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 2 kWh",
+        "needs": "2 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "total_battery_discharge against daily_battery_discharge": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 2 kWh",
+        "needs": "2 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "total_exported_energy_from_pv against daily_exported_energy_from_pv": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 2 kWh",
+        "needs": "2 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "total_battery_charge_from_pv against daily_battery_charge_from_pv": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 2 kWh",
+        "needs": "2 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "total_direct_energy_consumption against daily_direct_energy_consumption": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 2 kWh",
+        "needs": "2 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "pv_generation this month against daily_pv_generation": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 5 kWh",
+        "needs": "10 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "direct_consumption this month against daily_direct_energy_consumption": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 5 kWh",
+        "needs": "10 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "export_from_pv this month against daily_exported_energy_from_pv": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 5 kWh",
+        "needs": "10 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "history year contains its month": {
+        "verdict": "matched",
+        "detail": "71 events, none against",
+        "needs": "the inverter's energy history",
+        "established": true,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "lifetime counters never fall": {
+        "verdict": null,
+        "detail": "71 of 1440 events",
+        "needs": "a day of polls",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "lifetime battery counters contain each other": {
+        "verdict": "off by something else",
+        "detail": "total_battery_charge_from_pv reads 9227.3 kWh and total_battery_charge only 7884.8: charging from PV is a part of charging, so one of the two is holding a broken word",
+        "needs": "100 kWh through the battery",
+        "established": true,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "daily counters reset at midnight": {
+        "verdict": null,
+        "detail": "0 of 1 events",
+        "needs": "a midnight",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "daily counters keep up with the totals": {
+        "verdict": null,
+        "detail": "3 of 100 moves",
+        "needs": "10 kWh through the counters",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "battery level follows its power": {
+        "verdict": null,
+        "detail": "0 of 2 events",
+        "needs": "1 kWh into or out of the battery",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      },
+      "running states": {
+        "verdict": null,
+        "detail": "0x0040 Running: 72",
+        "needs": "a day of polls",
+        "established": false,
+        "read_at": "2026-12-28T17:06:43.382667+01:00"
+      }
+    }
+  }
+}

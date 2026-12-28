@@ -41,6 +41,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh10rt-20-b001v000p023-3p-sisu70-anon-201014-battery-sbr128-meter-direct-lan` | sisu70 | SH10RT-20 (`0x0E13`) | direct LAN port (reported) | Sungrow SBR128 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh10rt-20-b001v000p023-3p-sisu70-anon-201014-battery-sbr128-winet-lan` | sisu70 | SH10RT-20 (`0x0E13`) | WiNet-S, wired (reported) | Sungrow SBR128 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh10rt-20-b001v000p023-3p-sisu70-anon-201014-battery-sbr128-winet-wlan` | sisu70 | SH10RT-20 (`0x0E13`) | WiNet-S, WiFi (reported) | Sungrow SBR128 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
+| `sh10rt-b001v000p019-3p-st-anon-824353-battery-unknown-meter-direct-lan` | ST | SH10RT (`0x0E03`) | direct LAN port (reported), **via a Modbus proxy** | Sungrow SBR096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | yes | no |
 | `sh10rt-b001v000p020-3p-anonymous-anon-373233-battery-unknown-meter` | anonymous | SH10RT (`0x0E03`) | not determined | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | yes | no |
 | `sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-2` | mkaiser | SH10RT (`0x0E03`) | direct LAN port (reported) | Pylontech Force H1, 14.4kWh | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | yes | no |
 | `sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-3` | mkaiser | SH10RT (`0x0E03`) | direct LAN port (reported) | Pylontech Force H1 14.4kwh | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | yes | no |
@@ -257,7 +258,7 @@ that got no answer is the link, not the firmware. What a house has
 fitted (battery, meter, wallbox) is left out.
 
 **No capability differs.** Every curated probe answered the
-same way on B001.V000.P020 and B001.V000.P023, which is a result worth having: it says this firmware
+same way on B001.V000.P019 and B001.V000.P020 and B001.V000.P023, which is a result worth having: it says this firmware
 change moved nothing this project reads.
 
 ### SH10RT-20, winet_lan
@@ -381,6 +382,7 @@ that has only one would make the next pair.
 | SH10RS | winet_lan | B000.V002.P067 (2 readings) |
 | SH10RS | winet_wlan | B000.V002.P057 (1 reading) |
 | SH10RS | winet_wlan | B000.V002.P073 (1 reading) |
+| SH10RT | direct_lan | B001.V000.P019 (1 reading) |
 | SH10RT | direct_lan | B001.V000.P020 (7 readings) |
 | SH10RT | direct_lan | B001.V000.P023 (1 reading) |
 | SH10RT | unstated | B001.V000.P020 (1 reading) |
