@@ -8,7 +8,11 @@
 charge, by a plan. This page connects it to your Sungrow **through Home
 Assistant**, so evcc opens no Modbus connection of its own: an inverter accepts
 very few, and two programs writing to one inverter overrule each other. Do not
-also add evcc's own *Sungrow* templates for the same devices.
+add evcc's own *Sungrow* templates or a Modbus device for a Sungrow, and remove
+the ones evcc already has.
+
+An AI assistant can do this with you: ask it to follow
+[the evcc skill](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-evcc/SKILL.md).
 
 evcc is open source. Its Home Assistant charger needs no sponsor token.
 
@@ -141,32 +145,29 @@ In the current evcc, the mode that charges from surplus is called `smart`.
 
 ### A wallbox no inverter manages
 
-A wallbox that is not set up as an inverter's EV charger in iSolarCloud is driven at the
-wallbox itself, and Home Assistant only reads it. Use **evcc's own Sungrow charger**
-(AC011E-01, AC22E-01) for it instead of the charger above. It sets the current, starts and
-stops, and switches between one and three phases, pausing the charge for the switch; set the
-charging point's phases to automatic for evcc to choose them:
+A wallbox that is not set up as an inverter's EV charger in iSolarCloud has an entry of its own here, and that
+entry **only reads**. So evcc can show what it charges and cannot start, stop or limit it. The same goes for a
+wallbox an iHomeManager manages.
+
+Do not use evcc's own Sungrow charger beside this integration: both would open connections to the wallbox, and
+both would write it during a capability test.
+
+To see its power in evcc, add it as a consumer:
 
 ```yaml
-chargers:
-  - name: wallbox
+meters:
+  - name: wallbox_power
     type: template
-    template: sungrow
-    modbus: rs485
-    device: /dev/ttyUSB0
-    baudrate: 9600
-    comset: 8N1
-    id: 248
+    template: homeassistant
+    usage: charge
+    uri: http://homeassistant.local:8123
+    power: sensor.<wallbox>_charging_power
+    energy: sensor.<wallbox>_total_charged_energy
+
+site:
+  meters:
+    consumer: [wallbox_power]    # beside grid, pv and battery
 ```
-
-evcc cannot speak TLS, so it does not reach the wallbox at the LAN port the integration
-uses (516); wire it to the wallbox's RS485, or to a Modbus TCP gateway on it
-(`host: <gateway>` and `port: 502` in place of `device`). The serial settings above are evcc's defaults: check
-them against your wallbox's. Home Assistant's wallbox entry can stay and keep reading it.
-Leave that entry's capability test off while evcc drives the wallbox, or stop evcc for the
-test: both write the same registers.
-
-This setup is reported working by an owner and not watched here.
 
 ## The car and the forecast
 

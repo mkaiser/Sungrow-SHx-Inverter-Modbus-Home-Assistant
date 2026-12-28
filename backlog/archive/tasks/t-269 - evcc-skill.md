@@ -1,7 +1,7 @@
 ---
 id: T-269
 title: evcc skill
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-26T11:06:33Z'
 updated_date: '2026-12-26T11:21:06Z'
@@ -45,4 +45,6 @@ Done when:
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-26 12:21 CET: created at the maintainer's request; nothing built. Next: write skills/sungrow-evcc/SKILL.md (homeassistant templates only) and replace doc/evcc.md's section on a wallbox no inverter manages. Uncommitted: this file, backlog/SUMMARY.md; awaiting the maintainer's OK to commit.
+
+2026-12-29 00:16 CET: built: skills/sungrow-evcc/SKILL.md, listed in llms.txt and README; doc/evcc.md's section on a wallbox no inverter manages now reads only (a consumer meter in evcc) and no longer recommends evcc's own Sungrow charger. The parameters were checked against evcc's templates and core/site.go on master, not run in evcc. Watching evcc drive a Sungrow stays with T-060 (evcc drives Sungrow).
 <!-- SECTION:NOTES:END -->

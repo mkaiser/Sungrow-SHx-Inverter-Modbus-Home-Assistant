@@ -19,6 +19,7 @@ and follow it; nothing needs installing:
 - [Finish a migration from the YAML package](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-migration/SKILL.md): history and statistics, the entities the package left behind
 - [Copy InfluxDB history to the new ids](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-influx-migration/SKILL.md): split InfluxDB or Grafana series after the move, 1.x or 2.x, copy only and resumable
 - [EMHASS for a Sungrow](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-emhass/SKILL.md): plan the battery, PV and a car at an inverter-managed wallbox by price and sun; the tariff on a dashboard; experimental
+- [evcc for a Sungrow](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-evcc/SKILL.md): charge a car from surplus and steer the battery with evcc, through Home Assistant alone; experimental
 
 ## If you reuse any of this
 

@@ -9,7 +9,8 @@ created: '2026-11-25'
 
 # Can evcc drive a managed wallbox through Home Assistant?
 
-**Open.** Nobody has watched it. `doc/evcc.md` is the setup to watch.
+**Open.** Nobody has watched it. `doc/evcc.md` is the setup to watch, and
+`skills/sungrow-evcc/SKILL.md` sets it up with an owner's assistant.
 
 What it rests on:
 

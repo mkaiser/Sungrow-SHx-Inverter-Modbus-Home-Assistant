@@ -4069,3 +4069,7 @@ Read only: no PV cut, charge from PV 17 % above the charge with no broken word (
 ## [2026-12-29] updated | What names a house besides an IPv4 address
 
 IPv6 and MAC addresses and DynDNS names are refused by the hooks and the gate. Page: [Serial anonymization](concepts/serial-anonymization.md).
+
+## [2026-12-29] updated | evcc through Home Assistant alone
+
+A skill for owners' assistants, and no Sungrow device in evcc, a standalone wallbox included. Page: [Can evcc drive a managed wallbox through Home Assistant?](queries/can-evcc-drive-a-managed-wallbox-through-ha.md).
