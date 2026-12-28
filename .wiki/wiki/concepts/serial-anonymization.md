@@ -100,8 +100,10 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
   octet 0), or on `ALLOWED_ADDRESSES` in `scripts/dev/check_privacy.py` with a
   reason (a document's four-part version, a public DNS server). A
   carrier-grade address (100.64.0.0/10, Tailscale's too) names one node and is
-  held like a public one. Hostnames, DynDNS names and IPv6 addresses are not
-  matched: a reviewer keeps those out. The diagnosis's closing summary, the
+  held like a public one. The same script finds an IPv6 address (global, unique
+  local, or a link-local one built from the MAC address), a MAC address not on
+  `FABRICATED_MACS`, and a name under a known DynDNS service. Any other hostname
+  and what a screenshot shows are not matched: a reviewer keeps those out. The diagnosis's closing summary, the
   part that gets pasted into issues, names `<host>` in its run-later command
   and what answered unread on port 516 only as a count per port
   (`device-diagnosis/scripts/python/diagnosis_summary.py`, `_summary_unreadable`).

@@ -2,11 +2,12 @@
 """Keep real serials and public addresses out of what a push publishes.
 
 The two halves of the rule in `AGENTS.md`, in one place: what counts as a
-device serial and what counts as an address nobody may publish, with the lists
-of strings known to be neither. `tests/test_no_real_serials.py` and
-`tests/test_no_real_addresses.py` hold the whole tracked tree to it; the hooks
-call this file, because the tests run only in the gate, and by then the commit
-exists:
+device serial and what counts as an address nobody may publish (IPv4, IPv6, a
+MAC address, a DynDNS name), with the lists of strings known to be neither.
+Not seen: any other hostname, and what an image shows.
+`tests/test_no_real_serials.py` and `tests/test_no_real_addresses.py` hold the
+whole tracked tree to it; the hooks call this file, because the tests run only
+in the gate, and by then the commit exists:
 
     check_privacy.py --staged          the staged files (.githooks/pre-commit)
     check_privacy.py --message FILE    a commit message (.githooks/commit-msg)
@@ -180,6 +181,37 @@ ALLOWED_ADDRESSES = {
     "14.14.14.14": "a Logger's factory address, from the manufacturer's document",
 }
 
+#: Something that may be an IPv6 address; `ipaddress` decides.
+IPV6 = re.compile(r"(?<![\w:.])(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}(?![\w:])")
+
+#: Six pairs of hex digits with one separator. A MAC address names one device,
+#: and an access point's can be looked up on a map.
+MAC = re.compile(
+    r"(?<![\w:-])[0-9A-Fa-f]{2}([:-])(?:[0-9A-Fa-f]{2}\1){4}[0-9A-Fa-f]{2}(?![\w:-])"
+)
+
+#: MAC addresses known to be invented, in lower case with colons.
+FABRICATED_MACS = {
+    "00:00:00:00:00:00": "no address",
+    "11:22:33:44:55:66": "invented, for a test",
+    "aa:bb:cc:dd:ee:ff": "invented, for a test",
+    "a4:cf:12:01:02:03": "a vendor's prefix and invented digits, for a test",
+    "ac:19:9f:12:34:56": "a vendor's prefix and invented digits, for a test",
+}
+
+#: A name under a service that gives a house a public name. Any other hostname
+#: is left to the reviewer: the tree is full of names that are nobody's.
+DYNAMIC_NAME = re.compile(
+    r"\b(?:[a-z0-9-]+\.)+(?:"
+    r"(?:dyndns|ddns|no-ip|noip|homeip|dnsalias|selfhost|spdns|goip|dnshome"
+    r"|feste-ip|synology|myds|freeddns|dynu|mywire|cloudns|hopto|zapto|sytes"
+    r"|ddnss|nsupdate|tplinkdns|asuscomm|quickconnect)\.[a-z]{2,4}"
+    r"|duckdns\.org|myfritz\.net|dynv6\.net|dedyn\.io|ipv64\.net|mooo\.com"
+    r"|ui\.nabu\.casa|ts\.net|cfargotunnel\.com|trycloudflare\.com"
+    r"|ngrok\.io|ngrok-free\.app)\b",
+    re.IGNORECASE,
+)
+
 #: Files whose text is the guard's own examples.
 EXAMPLES = frozenset({"tests/test_no_real_addresses.py"})
 
@@ -202,9 +234,39 @@ def public_addresses(text: str) -> set[str]:
     return found
 
 
+def _ipv6_of_a_house(text: str) -> bool:
+    """Return whether `text` is an IPv6 address that could name one house.
+
+    Loopback, multicast, documentation and link-local ones do not, except a
+    link-local one built from the device's MAC address. A unique local one
+    (the first byte 0xFC or 0xFD) does: unlike a LAN range, its prefix is one
+    network's own.
+    """
+    try:
+        address = ipaddress.IPv6Address(text)
+    except ValueError:
+        return False
+    if address.is_multicast:
+        return False
+    if address.is_link_local:
+        return address.packed[11:13] == b"\xff\xfe"
+    return address.is_global or address.packed[0] & 0xFE == 0xFC
+
+
+def names_of_a_house(text: str) -> set[str]:
+    """Return the IPv6 and MAC addresses and DynDNS names in `text`."""
+    found = {m.group() for m in IPV6.finditer(text) if _ipv6_of_a_house(m.group())}
+    found |= {
+        m.group()
+        for m in MAC.finditer(text)
+        if m.group().lower().replace("-", ":") not in FABRICATED_MACS
+    }
+    return found | {m.group() for m in DYNAMIC_NAME.finditer(text)}
+
+
 def unknown_addresses(text: str) -> set[str]:
-    """Return the possibly public addresses in `text` nobody declared."""
-    return public_addresses(text) - ALLOWED_ADDRESSES.keys()
+    """Return what in `text` could name a house and nobody declared."""
+    return (public_addresses(text) - ALLOWED_ADDRESSES.keys()) | names_of_a_house(text)
 
 
 # --- one text --------------------------------------------------------------
@@ -231,8 +293,9 @@ def findings(name: str, data: bytes) -> list[str]:
             strict = ""
         if addresses := sorted(unknown_addresses(strict)):
             found.append(
-                f"{name}: {', '.join(addresses)} is not a LAN address and is "
-                "not on ALLOWED_ADDRESSES"
+                f"{name}: {', '.join(addresses)} could name somebody's "
+                "house or device and is not on ALLOWED_ADDRESSES or "
+                "FABRICATED_MACS"
             )
     return found
 

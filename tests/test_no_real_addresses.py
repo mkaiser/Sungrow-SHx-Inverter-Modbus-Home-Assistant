@@ -14,8 +14,8 @@ multicast), a network (its last octet 0), or on the list in
 a public DNS server. A new one therefore fails until somebody adds it there
 deliberately, which is the moment to ask whether it was copied from a reading.
 
-A hostname, a DynDNS name and an IPv6 address are not matched: a reviewer, not
-this test, keeps those out.
+An IPv6 address, a MAC address and a DynDNS name are matched too. Any other
+hostname is not: a reviewer, not this test, keeps those out.
 """
 
 from __future__ import annotations
@@ -98,3 +98,39 @@ def test_a_declared_address_is_let_through() -> None:
     declared = next(iter(check_privacy.ALLOWED_ADDRESSES))
     assert check_privacy.public_addresses(declared) == {declared}
     assert check_privacy.unknown_addresses(declared) == set()
+
+
+@pytest.mark.parametrize(
+    ("text", "is_found"),
+    [
+        ("host 2a02:8109:1:2::7", True),
+        ("[2a02:8109:1:2:3:4:5:6]:502", True),
+        ("fd12:3456:789a::1", True),
+        ("fe80::1", False),
+        ("fe80::a6cf:12ff:fe01:203", True),
+        ("2001:db8::1", False),
+        ("::1 and ff02::fb", False),
+        ("at 12:34:56, a::method", False),
+        ("a4:cf:12:99:02:03", True),
+        ("A4-CF-12-99-02-03", True),
+        ("A4-CF-12-01-02-03", False),
+        ("my-house.duckdns.org", True),
+        ("abc123.myfritz.net", True),
+        ("my-house.dyndns.org:502", True),
+        ("abcdef.ui.nabu.casa", True),
+        ("duckdns.org", False),
+        ("homeassistant.local", False),
+        ("app.my.home-assistant.io", False),
+    ],
+)
+def test_what_else_names_a_house(text: str, is_found: bool) -> None:
+    assert bool(check_privacy.unknown_addresses(text)) is is_found
+
+
+def test_no_invented_mac_is_unused() -> None:
+    text = "\n".join(text for _name, text in _tracked_text())
+    used = {
+        match.group().lower().replace("-", ":")
+        for match in check_privacy.MAC.finditer(text)
+    }
+    assert not check_privacy.FABRICATED_MACS.keys() - used

@@ -35,3 +35,9 @@ Unseen:
 
 Each brings false positives: measure them over the tracked tree before turning one on.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-29 00:16 CET: built: scripts/dev/check_privacy.py finds IPv6 addresses (global, unique local, link-local from a MAC), MAC addresses and names under known DynDNS services. Measured over the tracked tree first: the only hits were five invented MACs in tests, now on FABRICATED_MACS. Not built: hostnames in general (31 hits, nearly all of them service names or web sites), serials of other shapes (none has been seen). Left, the maintainer's call: tracked images (22 screenshots; a guard could only ask for a reviewed list by hash), and 'nothing from a production Home Assistant', which has no shape a script could find.
+<!-- SECTION:NOTES:END -->
