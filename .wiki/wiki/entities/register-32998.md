@@ -116,9 +116,13 @@ in kW. The diagnosis's register dump reads it too.
   ([the reading](../sources/sh15t-3p-brucesm-anon-307672-battery-sbh400-winet-wlan-summary.md)).
 - **On an SH10RT-V112 on [51.04](firmware-sapphire-h-01011-51-04.md) it holds**, over the cable behind a proxy: a 1650 W
   cap took import from 2279 W to 1604 W, 2302 W after; 0 and 5001 refused with 0x04, 5000 taken ([the reading](../sources/sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-summary.md)).
-- On an SH15T on [P073](firmware-pearl-h-b000-v000-p073.md), through a WiNet-S2, a 620 W cap could not be judged (import
-  685 W before, 1207 W during, 1118 W after, the house moving), and **5001 was taken** where a cable refuses it: the
-  dongle's answer, not the register's ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan-summary.md)).
+- **On an SH15T on [P073](firmware-pearl-h-b000-v000-p073.md) it holds**, over RS485 through a Modbus server: a 3720 W
+  cap took import from 4311 W to 3368 W, 4344 W after. **5001 was taken there, with no dongle in the path**, as on the
+  same machine on 01.30: 0 refused with 0x04, 5000 and 5001 taken
+  ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md)).
+- On another SH15T on P073, through a WiNet-S2, a 620 W cap could not be judged (import
+  685 W before, 1207 W during, 1118 W after, the house moving), and 5001 was taken there too: not the
+  dongle's doing, since the SH15T over RS485 takes it as well ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan-summary.md)).
 - **On [`01011.95.03`](firmware-sapphire-h-01011-95-03.md) it did not hold**, the first measured
   failure: at [swo14](installation-swo14.md)'s SH10RT-20 a 520 W cap against 1030 W of import
   under a forced charge moved nothing (992 W during, 1020.5 W after). That battery was at 3.3 %

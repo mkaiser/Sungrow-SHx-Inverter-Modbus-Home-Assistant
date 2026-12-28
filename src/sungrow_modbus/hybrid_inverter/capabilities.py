@@ -670,10 +670,16 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # brucesm's SH15T on PEARL-H 01.31 through a WiNet-S, 2026-12-26, the same
     # check: a 1249 W charge ended 42 to 44 s later.
     #   sh15t-3p-brucesm-anon-307672-battery-sbh400-winet-wlan.json
+    # The anonymous SH15T again, updated to P073, over RS485, 2026-12-28, the
+    # same check: a 1249 W charge ended 37 to 40 s later, EMS mode set to 0.
+    # An earlier run on P073 through a WiNet-S2 saw the charge go on (anon-400533);
+    # a dongle cannot show the EMS mode, and this one read it.
+    #   sh15t-b000v000p073-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan.json
     Capability.EMS_HEARTBEAT_CONTROL: frozenset(
         {
             "PEARL-H_01011.01.30",
             "PEARL-H_01011.01.31",
+            "PEARL-H_B000.V000.P073",
             "SAPPHIRE-H_01011.51.04",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
@@ -768,10 +774,14 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # JP's SH10RT-V112 on 51.04 over the cable behind a Modbus proxy,
     # 2026-12-27: a 1650 W cap took import from 2279 W to 1604 W, 2302 W after.
     #   sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan.json
+    # The anonymous SH15T again, updated to P073, over RS485, 2026-12-28: a
+    # 3720 W cap took import from 4311 W to 3368 W, 4344 W after.
+    #   sh15t-b000v000p073-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan.json
     Capability.SITE_IMPORT_LIMIT_CONTROL: frozenset(
         {
             "PEARL-H_01011.01.30",
             "PEARL-H_B000.V000.P067",
+            "PEARL-H_B000.V000.P073",
             "PEARL-H_B001.V001.P038",
             "SAPPHIRE-H_01011.51.04",
             "SAPPHIRE-H_B001.V000.P020",

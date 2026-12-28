@@ -23,6 +23,8 @@ with the [SBH](device-sbh-battery.md) high-voltage battery, and with an
   and an anonymous SH15T on [PEARL-H 01011.01.30](firmware-pearl-h-01011-01-30.md) through a Modbus server, whose
   firmware block (13250-13280) and meter channel 2 (13200) drop the connection, as on the old SH-RT versions; with two
   capability-test runs ([the reading](../sources/sh15t-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md)).
+  Updated to P073 two days later, the same machine answers all of them
+  ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md)).
   Every other reading went through a [WiNet-S](device-winet-s.md) or, two at
   [code-imstillalive](installation-code-imstillalive.md), a Logger1000A, which refused the same blocks a WiNet-S does. There
   is no third way in: **the T series has no LAN port of its own**, only a WiNet-S2 (the one module
@@ -42,6 +44,9 @@ with the [SBH](device-sbh-battery.md) high-voltage battery, and with an
   1250 W cap (not judged, PV moved), 13088 took a ratio and 13074 followed, and the global MPP scan swept a tracker.
 - **The first capability test on P073**, through a WiNet-S2 ([the run](../sources/sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan-summary.md)): the PV cut and the global MPP scan act;
   the [EMS heartbeat](register-13080.md) did not end a charge within 66 s.
+- **The second on P073, over RS485** ([the run](../sources/sh15t-b000v000p073-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md)):
+  the heartbeat ended a charge after 37 to 40 s, the site import limit held, and the feed-in ratio stored as handed
+  with 13074 following; P073 is in `CONFIRMED_ON_FIRMWARE` for the heartbeat and the import limit.
 - **One capability test without a dongle**, at [oliver-graf](installation-oliver-graf.md) on P071 ([the run](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-112917-battery-sbh400-meter-direct-lan-2-summary.md)): 13058, 13059, 13074,
   13100, 13052, 33047 and 33048 stored what they were given, the PV cut acts, and [33209](register-33209.md) refuses. A forced charge did not start
   within 28 s from a discharging battery ([13052](register-13052.md)).

@@ -10,6 +10,9 @@ created: '2026-12-26'
 An SH-T version 1, version 2 `PEARL-H_03011.01.30`, older than every other PEARL-H read (P067 is `01011.01.41`). Read
 once, on an anonymous [SH15T](device-sh-t.md) over RS485 through a Modbus server, with two capability-test runs
 ([the reading](../sources/sh15t-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md)).
+**That machine has since been updated to [P073](firmware-pearl-h-b000-v000-p073.md), and answers all four blocks there**,
+over the same wiring ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md)): the
+hang-up is this firmware's.
 
 - **13250, 13265, 13280 and 13200 drop the connection**, 3 of 3 rounds, as on the old SH-RT versions
   ([71.21](firmware-sapphire-h-01011-71-21.md) and the others in `ABSENT_ON_FIRMWARE`,

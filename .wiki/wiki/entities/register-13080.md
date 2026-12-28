@@ -69,10 +69,14 @@ ended a 1249 W charge between 42 and 44 s later ([the reading](../sources/sh15t-
 **On an SH10RT-V112 on [51.04](firmware-sapphire-h-01011-51-04.md)**, over the cable behind a proxy, the same check: a
 1255 W charge ended 39 to 41 s after 40 was written, EMS mode set to 0 ([the reading](../sources/sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-summary.md)).
 
-**On an SH15T on [P073](firmware-pearl-h-b000-v000-p073.md), through a WiNet-S2, the check did not end the charge**:
-40 written under External EMS, and the battery still charged 1251 W 66 s later ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan-summary.md)). The default 20 s
-alone would have ended it sooner, so either this firmware does not fall back at 0, or the count was written up again:
-by something else in the house (an iHomeManager wrote it on the other P073 machine, above), or the write of 13080
-never reached the inverter through the dongle. One run; P073 is not in `EMS_HEARTBEAT_CONTROL`.
+**On an SH15T on [P073](firmware-pearl-h-b000-v000-p073.md)**, over RS485, the same check: 40 written ended a 1249 W
+charge between 37 and 40 s later, EMS mode set to 0 ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md)).
+P073 is in `EMS_HEARTBEAT_CONTROL`.
 
-Measured on P020, P022, P023, the SH-RT's version 1 51.04, the SH-RS's P070 and the SH-T's version 1 01.30 only (VPP and the cloud's charge on P020 alone); the SH-T's other firmware, and the 330 and 599 in mode 0, are not.
+**On another SH15T on P073, through a WiNet-S2, the check did not end the charge**:
+40 written under External EMS, and the battery still charged 1251 W 66 s later ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan-summary.md)). The default 20 s
+alone would have ended it sooner. The firmware falls back at 0 (above), so there the count was written up again by
+something else in the house (an iHomeManager wrote it on a third P073 machine, above), or the write of 13080
+never reached the inverter through the dongle.
+
+Measured on P020, P022, P023, the SH-RT's version 1 51.04, the SH-RS's P070 and the SH-T's P073 and version 1 01.30 and 01.31 only (VPP and the cloud's charge on P020 alone); the SH-T's other firmware, and the 330 and 599 in mode 0, are not.

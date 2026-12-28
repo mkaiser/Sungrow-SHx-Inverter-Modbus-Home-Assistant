@@ -44,6 +44,8 @@ CONFIRMED = (
     "PEARL-H_01011.01.30",
     # And JP's SH10RT-V112, known by 2582 alone too (2026-12-27).
     "SAPPHIRE-H_01011.51.04",
+    # And the anonymous SH15T's again, updated to P073 (2026-12-28).
+    "PEARL-H_B000.V000.P073",
 )
 UNCONFIRMED = "SAPPHIRE-H_01011.95.03"
 KEY = "site_import_power_limit"
