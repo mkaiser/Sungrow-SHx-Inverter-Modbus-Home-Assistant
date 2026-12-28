@@ -13,18 +13,12 @@
 Local control of Sungrow inverters, batteries and wallboxes from Home
 Assistant: Modbus over your LAN or WiFi, no cloud required.
 
-> **AI assistant asked to install this?** Fetch and follow
-> https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-install/SKILL.md.
->
-> **Asked to finish a migration from `modbus_sungrow.yaml`** (history,
-> leftover entities)? Fetch and follow
-> https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-migration/SKILL.md.
->
-> **Asked to merge split InfluxDB series** after the move? Fetch and follow
-> https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-influx-migration/SKILL.md.
->
-> **Asked to set up EMHASS** for the battery or the car? Fetch and follow
-> https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-emhass/SKILL.md.
+<sub>AI assistants: fetch and follow the skill that fits —
+[install](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-install/SKILL.md),
+[finish a migration from `modbus_sungrow.yaml`](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-migration/SKILL.md),
+[merge split InfluxDB series](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-influx-migration/SKILL.md),
+[set up EMHASS](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-emhass/SKILL.md)
+(all in [llms.txt](llms.txt)).</sub>
 
 [![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mkaiser&repository=Sungrow-SHx-Inverter-Modbus-Home-Assistant&category=integration)
 
@@ -137,7 +131,7 @@ Your device not covered yet? [A diagnosis](device-diagnosis/README.md) adds it.
 ## Installing
 
 **With an AI assistant** (Claude Code, Codex, Gemini CLI, …): ask it to follow
-https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-install/SKILL.md
+[the install skill](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-install/SKILL.md)
 — it walks you through every step below and asks before it changes anything.
 
 It needs Home Assistant 2026.11 or later. This badge adds this repository
@@ -159,14 +153,14 @@ move you over and keep your history.
 
 | | YAML Package (deprecated) | Integration |
 | --- | --- | --- |
-| Setting up | Copy a YAML file into your configuration, edit `secrets.yaml` | A dialog; Home Assistant finds an inverter behind a WiNet-S, or the integration searches your network |
-| Updating | Download the new file and merge your changes by hand | The Marketplace offers the new version; press *Update* |
-| Devices | One hybrid inverter | Hybrid (SH) and string (SG) inverters, SBR/SBH battery packs, wallboxes, iHomeManager, Logger, EnergyBridge, each a device of its own |
-| Several inverters | A copy of the file per inverter | A master and its slaves add up on a **Site**, other inverters behind the same meter included |
-| Your model and firmware | Every entity for everybody; what your inverter lacks shows 0 or *unavailable* | Only what your hardware answers; a control only on firmware where it was seen working |
-| Dashboard | Copy one by hand | *Add dashboard → Sungrow Modbus*, updated with the integration |
-| Language | English | English and German; entity ids stay English |
-| History | — | Takes over the YAML package's entity ids: history, statistics and dashboards carry on |
+| **Setting up** | Copy a YAML file into your configuration, edit `secrets.yaml` | A dialog; Home Assistant finds an inverter behind a WiNet-S, or the integration searches your network |
+| **Updating** | Download the new file and merge your changes by hand | The Marketplace offers the new version; press *Update* |
+| **Devices** | One hybrid inverter | Hybrid (SH) and string (SG) inverters, SBR/SBH battery packs, wallboxes, iHomeManager, Logger, EnergyBridge, each a device of its own |
+| **Several inverters** | A copy of the file per inverter | A master and its slaves add up on a **Site**, other inverters behind the same meter included |
+| **Your model and firmware** | Every entity for everybody; what your inverter lacks shows 0 or *unavailable* | Only what your hardware answers; a control only on firmware where it was seen working |
+| **Dashboard** | Copy one by hand | *Add dashboard → Sungrow Modbus*, updated with the integration |
+| **Language** | English | English and German; entity ids stay English |
+| **History** | — | Takes over the YAML package's entity ids: history, statistics and dashboards carry on |
 
 ### How to switch
 
@@ -185,9 +179,9 @@ move you over and keep your history.
    [doc/influx_migration_llm_guide.md](doc/influx_migration_llm_guide.md),
    a guide you can hand to an AI assistant or follow yourself;
    `scripts/helpers/influx_copy.py` does the copy, read-only until `--write`;
-   with an AI assistant: https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-influx-migration/SKILL.md.
+   with an AI assistant: [the InfluxDB skill](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-influx-migration/SKILL.md).
 6. With an AI assistant: ask it to follow
-   https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-migration/SKILL.md
+   [the migration skill](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-migration/SKILL.md)
    for the whole check: history, the entities the package left behind,
    InfluxDB.
 
@@ -247,15 +241,22 @@ which is where users should get it.
 Each device's map starts from Sungrow's own document where one exists, and
 diagnoses of real installations confirm its registers (the Logger's not yet).
 
-| Device | Sungrow document (title as on its cover) | Version | Sungrow's file name |
-| --- | --- | --- | --- |
-| Hybrid inverters (SH…) | *Communication Protocol of Residential and Small Industrial Hybrid Inverter* | **V1.1.16**, checked against [V1.1.17](https://info-support.sungrowpower.com/general-material/2d6b9595-3579-4124-a82c-68482d545d8c.pdf) (2026-09-30), which adds device types only | `TI_20260930_Communication Protocol of Residential and Small Industrial Hybrid Inverter_V1.1.17_EN` |
-| String inverters (SG…) | *Communication Protocol of PV Grid-Connected String Inverters* | **V1.1.53**, checked against V1.1.58 (2023-09-11) and the Chinese [V1.1.85](https://info-support.sungrowpower.com/general-material/d07bb8ab-df8b-4764-ace0-8117371efbba.pdf) (2026-03-27), which add models, fault codes, and the meter and export limit registers for the RS and RT | `TI_20230117_Communication_Protocol_of_Residential_and_Commercial_PV_Grid-Connected_Inverter_V1.1.53_EN`; V1.1.58 circulates as `Modbus_Register_Protokoll_SG_50_-110_V1.1.58_EN`; V1.1.85 is *户用及工商业光伏并网逆变器通信协议* |
-| iHomeManager | *iHM Communication Protocol* | **V1.0.1**, **V1.0.2** (2026-01-21) | `TI_20253104_Communication_Protocol_of_iHomeManager_V1.0.1_EN`, `iHM.Communication.Protocol-20260121` |
-| Logger1000/3000/4000 | *Logger Communication Protocol* | **AW0 1.0.2.9** (2022-06-14), with 1.0.2.5 | `TI_20210113_Logger_Communication_Protocol_V1.0.2.5_EN` (1.0.2.9 circulates without one) |
-| EnergyBridge (EB80S) | no document: the WiNet-S2's point table for the bridge | — | — |
-| Wallbox (AC011E-01, AC22E-01) | no public document: our own measurement, [doc/wallbox_registers.md](doc/wallbox_registers.md) | — | — |
-| SBR battery | no document: the YAML package's map | — | — |
+| Device | Sungrow document (title as on its cover) | Version |
+| --- | --- | --- |
+| Hybrid inverters (SH…) | *Communication Protocol of Residential and Small Industrial Hybrid Inverter* | **V1.1.16**, checked against [V1.1.17](https://info-support.sungrowpower.com/general-material/2d6b9595-3579-4124-a82c-68482d545d8c.pdf) (2026-09-30), which adds device types only |
+| String inverters (SG…) | *Communication Protocol of PV Grid-Connected String Inverters* | **V1.1.53**, checked against V1.1.58 (2023-09-11) and the Chinese [V1.1.85](https://info-support.sungrowpower.com/general-material/d07bb8ab-df8b-4764-ace0-8117371efbba.pdf) (2026-03-27), which add models, fault codes, and the meter and export limit registers for the RS and RT |
+| iHomeManager | *iHM Communication Protocol* | **V1.0.1**, **V1.0.2** (2026-01-21) |
+| Logger1000/3000/4000 | *Logger Communication Protocol* | **AW0 1.0.2.9** (2022-06-14), with 1.0.2.5 |
+| EnergyBridge (EB80S) | no document: the WiNet-S2's point table for the bridge | — |
+| Wallbox (AC011E-01, AC22E-01) | no public document: our own measurement, [doc/wallbox_registers.md](doc/wallbox_registers.md) | — |
+| SBR battery | no document: the YAML package's map | — |
+
+Sungrow's file names, to find the documents:
+
+- Hybrid inverters (SH…): `TI_20260930_Communication Protocol of Residential and Small Industrial Hybrid Inverter_V1.1.17_EN`
+- String inverters (SG…): `TI_20230117_Communication_Protocol_of_Residential_and_Commercial_PV_Grid-Connected_Inverter_V1.1.53_EN`; V1.1.58 circulates as `Modbus_Register_Protokoll_SG_50_-110_V1.1.58_EN`; V1.1.85 is *户用及工商业光伏并网逆变器通信协议*
+- iHomeManager: `TI_20253104_Communication_Protocol_of_iHomeManager_V1.0.1_EN`, `iHM.Communication.Protocol-20260121`
+- Logger1000/3000/4000: `TI_20210113_Logger_Communication_Protocol_V1.0.2.5_EN` (1.0.2.9 circulates without one)
 
 No newer version of any of these is public, and no wallbox, battery or
 EnergyBridge point table is. Sungrow's manuals and datasheets add a few
@@ -293,7 +294,7 @@ This is a hobby project, MIT-licenced on purpose so that it is and stays really 
 Developing this took me a lot of time and probably a couple of hundred Euros in LLM tokens. If it saves you money or time, a contribution helps to cover at least my personal financial expenses.
 I would be happy if you support the project with a small (<=5€) donation via:
 [GitHub Sponsors](https://github.com/sponsors/mkaiser) or
-[Buy Me a Coffee](https://buymeacoffee.com/mkaiser).
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-mkaiser-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/mkaiser)
 
 ## Related work
 
