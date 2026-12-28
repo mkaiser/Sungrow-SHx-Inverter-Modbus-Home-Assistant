@@ -1,13 +1,13 @@
 ---
 id: T-304
 title: Release publishing guards
-status: Verify
+status: Done
 assignee: []
 created_date: '2026-12-27T12:57:40Z'
-updated_date: '2026-12-27T23:46:48Z'
+updated_date: '2026-12-28T11:07:15Z'
 field_updated_at:
-  status: '2026-12-27T23:46:48.066Z'
-  content: '2026-12-27T23:40:22.730Z'
+  status: '2026-12-28T11:07:15.160Z'
+  content: '2026-12-28T11:07:15.160Z'
 labels:
   - release
   - person
@@ -16,14 +16,17 @@ dependencies: []
 parent_task_id: T-313
 priority: high
 ordinal: 160000
-requires:
-  - "event: the next release run of release.yml on a pushed tag"
 workflow_history:
   - at: '2026-12-27T12:57:41Z'
     status: Ready
   - at: '2026-12-27T23:46:48Z'
     from: Ready
     status: Verify
+  - at: '2026-12-28T11:07:15Z'
+    from: Verify
+    status: Done
+requires:
+  - "event: the next release run of release.yml on a pushed tag"
 ---
 
 ## Description
@@ -68,4 +71,6 @@ Known: Gnarfoz and Louisbertelsmann have write access; the archive branches' old
 2026-12-27 22:2x CET: the pypi deployment rule v* was replaced by the maintainer and reads back with type 'tag'. All settings are as intended; the plan's OPEN point is closed. Open: the agent's part, items 1-4.
 
 2026-12-28 01:50 CET: the agent's part done. testpypi.yml deleted with its mentions. release.yml: 'The tagged commit must be on main' (merge-base --is-ancestor, before anything is installed) and 'A version PyPI already has must be these files' (scripts/release/check_published_files.py, after the build is handed on and before a container runs; exit 2 when PyPI gave no answer). Measured: two builds of one commit from checkouts with different file dates are byte-identical, and the v1.0.9 tag rebuilt here with fetch_cards.py has PyPI's SHA-256 for both files. doc/maintainer_setup.md: the approval click, the re-run from the tag, the settings as a checklist with the gh api calls, a developer preview is vX.Y.ZbN. Release skill step 5 gives the run's link for the approval. Unproven until the next release: the two new steps and the approval on a real tag push; the pypi environment's tag rule was read back after the maintainer's fix on 2026-12-27.
+
+2026-12-28 12:07 CET: verified on a real tag. v1.0.10's first run (52274152267) failed in Verify and build on a test and published nothing: both publish jobs skipped. The tag was moved to the fixed commit on the maintainer's yes; the second run (52278231301) passed Verify and build with the two new checks (the tagged commit on main; no differing files on PyPI), stopped at the pypi review, and after the maintainer's approval uploaded to PyPI and published the GitHub release; make pin-check exit 0 against PyPI 1.0.10. The tag ruleset printed 'Cannot create ref due to creations being restricted', bypassed under the maintainer's account, on both tag pushes.
 <!-- SECTION:NOTES:END -->

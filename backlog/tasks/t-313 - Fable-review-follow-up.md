@@ -4,9 +4,9 @@ title: Fable review follow-up
 status: Ready
 assignee: []
 created_date: '2026-12-27T14:23:21Z'
-updated_date: '2026-12-28T09:30:44Z'
+updated_date: '2026-12-28T11:07:15Z'
 field_updated_at:
-  content: '2026-12-28T09:30:44.560Z'
+  content: '2026-12-28T11:07:15.873Z'
 labels:
   - integration
   - agent
@@ -99,4 +99,12 @@ Archive this task after its last part.
 2026-12-28 10:09 CET: squash before the push, proposed to the maintainer, no answer yet: only neighbouring commits are folded (no reordering, so no conflict, tree verified identical); (1) one commit per task, each archive and follow-up commit folded into its task's, about 45 of 81, recommended; (2) by theme, about 12. The other session's EMHASS commit stays. DaveR2408's new diagnosis is being ingested by a background agent; the release (1.0.10: pip install -U -r requirements_dev.txt, make check, make hassfest, version, build, note, ask) waits for it. Entity ids unchanged since v1.0.9 (doc/entity_ids.md has no changed row).
 
 2026-12-28 10:30 CET: the maintainer chose the squash: one commit per task. DaveR2408's SH15T on P073 ingested (heartbeat and import limit confirmed there). Release gate after pip install -U -r requirements_dev.txt (Home Assistant 2026.12.3): make check exit 0, 15318 passed, 1 skipped; make hassfest exit 0, Invalid integrations: 0. Release note drafted in /tmp/release-1.0.10.txt. Next: version 1.0.10, build, release commit; then show grouping and note and ask before squash, tag and push.
+
+2026-12-28 10:36 CET: version 1.0.10 set, wheel built and checked, release commit made locally (untagged, unpushed). Squash plan in /tmp/squash_plan.json (85 -> 56, neighbours only; groups listed to the maintainer), release note in /tmp/release-1.0.10.txt. Asked the maintainer for the go on squash, tag v1.0.10 and push; waiting. After the go: rebase under the commit lock, verify the tree identical, tag -a with the note, git push --follow-tags origin main, give the release.yml run link for the PyPI review, gh run watch, make pin-check; then the #824 draft and T-084 (Clean migration at gerd).
+
+2026-12-28 11:06 CET: the maintainer approved the release note and changed the squash: by topic, not by neighbours, fewer commits. Built in a scratch worktree (/tmp/squash, branch squash-work, main untouched): 85 commits -> 12 (ingest 27 Dec, capability test, diagnosis, setup/flows/entities, generators/tests/tooling, EMHASS skill, ingest 28 Dec, T-281 (Serial stand-in strength), T-272 (PV power below 5017), ingest P073, backlog, release); conflicts on reordering taken from the picked commit, the remainder (backlog files, two docs, one wiki page) folded into the backlog commit; tree identical to main's HEAD; ruff and mypy pass on each of the 12. Not run per commit: pytest. Next: name the skipped test (run in progress), show the 12 and ask; on the go: under the commit lock git reset --soft squash-work on main (tree identical), remove the worktree, tag v1.0.10 with /tmp/release-1.0.10.txt, push.
+
+2026-12-28 11:36 CET: on the maintainer's yes: main moved onto the 12 topic commits (git reset --soft under the lock, tree identical), tag v1.0.10 with the approved note, pushed 11:16 CET. release.yml run 52274152267 FAILED in Verify and build, nothing published (no PyPI upload, no GitHub release); validate.yml on main failed alike. Cause: scripts/dev/ha_venv.sh and marketplace_testbed.sh recorded 100644 in git (core.fileMode off here, chmod never reached the index; the test read the disk). Fixed in one local commit, unpushed: both 100755 in git, tests/test_makefile.py reads git's recorded mode too, doc/development.md's recipe corrected (commit.py with core.filemode=true for that call). Asked the maintainer: push the fix, delete v1.0.10 on GitHub and push it again on the fixed commit (recommended), or release 1.0.11; waiting. After the run: give the Review deployments link, gh run watch, make pin-check; #824 draft is in tmp/replies.md; then T-084 (Clean migration at gerd). Template gap to report: .agents/tools/precommit.sh is 100644 in git too.
+
+2026-12-28 12:07 CET: 1.0.10 released. The maintainer's yes to the fix and the moved tag; run 52278231301: Verify and build passed, validate.yml on main green (44fab6b), the maintainer approved pypi in the web interface (the GitHub app shows no review button), PyPI upload and GitHub release succeeded (published 11:06 UTC), make pin-check exit 0. Steps 1-8 of this task are done; the #824 draft is in tmp/replies.md for the maintainer to post. T-304 (Release publishing guards) verified and archived. Open parts, both waiting on hands: T-307 (InfluxDB helper recipes), T-312 (Wallbox 21364 echo); this task is archived after them. Next for the session: T-084 (Clean migration at gerd), read-only inventory first.
 <!-- SECTION:NOTES:END -->
