@@ -935,9 +935,8 @@ automation the owner made from one, can edit and can delete.
   back: through a WiNet-S a setting that was taken can read as it was before for minutes,
   so a readback would write again, or undo, what is already set.
 - **Delivery is the Marketplace** (HACS as built into Home Assistant
-  2026.11, the minimum; `hacs.json` pins it), from this repository added by its link
-  ([installing.md](installing.md)) until the catalog lists it (T-048 (HACS catalog submission));
-  the preview channel that delivered it before the merge into `main` is
+  2026.11, the minimum; `hacs.json` pins it), whose catalog lists this repository
+  ([installing.md](installing.md)); the preview channel that delivered it before the merge into `main` is
   retired ([maintainer_setup.md](maintainer_setup.md)).
 - **The brand mark is original**, not Sungrow's.
 - **Attribution is asked, never required.** The licence stays MIT, untouched,

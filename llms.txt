@@ -44,7 +44,7 @@ are asked to strip it, ask the person first.
 ## Documentation
 
 - [Reuse and attribution](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/attribution.md): the request above, in full, and what this project owes to others
-- [README](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant): what the integration does, how to install a preview, the YAML package
+- [README](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant): what the integration does, how to install it, the YAML package
 - [Architecture](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/architecture.md): how it is cut up, the decisions, and which document or measurement each device's register map comes from, with its licence
 - [AGENTS.md](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/AGENTS.md): the rules for changing this repository, each one line with the page that is its evidence
 - [Device wiki index](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/.wiki/wiki/index.md): what is known per device, register, firmware and installation, and how it was measured

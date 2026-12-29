@@ -114,36 +114,6 @@ description, so at the merge both repositories' descriptions and topics change t
 control (Modbus over LAN or WiFi, no cloud), as `README.md`'s opening sentence does. The texts are
 in the two tasks; the maintainer sets them in each repository's settings.
 
-## T-048 (HACS catalog submission) - Submitting to the catalog, when the merge is decided.** The catalog
-is `hacs/default`, run by the HACS team and read by the Marketplace; a PR
-from a personal account adds `owner/repository` to its `integration`
-file, alphabetically, with the template filled in. Review is automated
-checks and then "months" in the queue (read on hacs.xyz and
-contributors.home-assistant.io/marketplace, 2026-11-06; not checked
-against `hacs/default` itself), so the PR goes out right after the first full
-release; until it is merged, users add the repository from a link. The catalog is
-the only way in: Home Assistant Core takes no new integrations since 2026-12-01
-and invites the ones it wants
-(contributors.home-assistant.io/blog/2026/12/01/new-integrations-go-to-the-marketplace).
-Where this repository stands:
-
-| Requirement | Here |
-| --- | --- |
-| Public repository, owner submits, OSI licence | yes, MIT |
-| Description, topics, issues enabled | yes |
-| `hacs.json` with `name` | yes |
-| `manifest.json`: domain, documentation, issue_tracker, codeowners, name, version | yes; the name still ends "(preview)" |
-| Brand: `brand/icon.png` in the integration, or the domain in `home-assistant/brands` | `brand/` exists |
-| HACS action and hassfest pass with no ignores | yes: CI runs both and ignores no check |
-| **At least one full GitHub release** (a tag is not enough) | **no: every release is a pre-release** |
-| `categories` in `manifest.json` | yes, three, and `connectivity: ["modbus"]` |
-
-Open: whether a repository whose only releases are pre-releases passes
-(not stated); so the first stable release (0.1.0, not an alpha) is the
-real gate. Drop "(preview)" from the name on `main` only. The
-Marketplace refreshes the catalog every 6 hours and a repository added from
-a link every 48 hours.
-
 ## T-049 (Add-from-link screenshot) - The preview channel under the Marketplace.** Home Assistant 2026.11
 is the minimum (`hacs.json`), where HACS is built in as Settings →
 Marketplace, and the docs describe the Marketplace alone: a preview

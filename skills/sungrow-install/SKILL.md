@@ -88,10 +88,11 @@ creates stay away (one measured install: seven, all unavailable before).
 
 ## 1-3. Download and restart (the person's clicks)
 
-1. **Add the repository**: the badge in installing.md step 1, or
-   Settings -> Marketplace -> Add from link with
-   `https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant`.
-   The Marketplace asks for a read-only GitHub connection here; any account.
+1. **Find it**: Settings -> Marketplace, search for *Sungrow Modbus* by
+   mkaiser (not one of the other Sungrow integrations), or the badge in
+   installing.md step 1. Not found: Add from link with
+   `https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant`;
+   only that asks for a read-only GitHub connection, any account.
 2. **Download**, and note the version shown.
 3. **Restart, with internet access**: the first start pip-installs the
    `sungrow-modbus` library. `RequirementsNotFound` in the log means the

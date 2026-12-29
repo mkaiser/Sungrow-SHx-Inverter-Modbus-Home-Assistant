@@ -30,8 +30,8 @@
 # integration's minimum: Settings -> Marketplace. The HACS installer stops
 # there.
 #
-# The parts that cannot be scripted are printed before it boots: connecting
-# GitHub through a device code, and adding the repository from a link.
+# The parts that are done by hand are printed before it boots: finding the
+# integration in the Marketplace, downloading it, and setting it up.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
@@ -206,18 +206,16 @@ ${NAME}/                                  http://localhost:${PORT}
 
   What this script cannot do for you
 
-  1  Settings -> Marketplace. Connect GitHub (a device code at
-     https://github.com/login/device): adding a custom repository and
-     keeping it up to date need it, browsing does not.
-
-  2  Add from link:
+  1  Settings -> Marketplace: search for Sungrow Modbus, by mkaiser.
      ${REPOSITORY}
-     Then open it and Download, and restart.
+
+  2  Download, and restart.
 
   3  Settings -> Devices & services -> Add integration ->
      Sungrow Modbus.
 
-  The handover check (T-052 (Preview users handover)): add
+  The handover check (T-052 (Preview users handover)): Connect GitHub (a
+  device code at https://github.com/login/device), Add from link
      ${PREVIEW}
   instead, set up an entry, then follow doc/installing.md's five steps
   ("Coming from the preview channel") and compare the entity ids and

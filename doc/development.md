@@ -558,13 +558,11 @@ run while an instance is already serving that directory, printing the pid to
 kill — everything after that check writes to the directory, and one of the
 things it writes is a store a running Home Assistant holds in memory.
 
-Two steps are yours, and the script prints them before it boots:
-
-1. **Settings → Marketplace → Connect GitHub**, a device code at
-   <https://github.com/login/device>. Any account works. Only adding a
-   repository from a link needs it; browsing and updating do not.
-2. **Add from link**, this repository's URL, type *Integration*, then
-   **Download** and restart.
+The installation is yours, and the script prints it before it boots:
+**Settings → Marketplace**, search for *Sungrow Modbus*, **Download**, restart.
+Only adding a repository from a link (the preview, a fork) needs **Connect
+GitHub** first, a device code at <https://github.com/login/device>; any account
+works.
 
 What it shows that :8123 cannot: the **commit hash** the Marketplace reports
 (what a bug report quotes), the library **pip-installed from PyPI** against

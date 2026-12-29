@@ -116,8 +116,8 @@ running:
     listens: 0.0.0.0:8126
     config: config-marketplace/           # gitignored entirely, like .venv-marketplace/
     manual_steps: >-
-      Settings -> Marketplace -> Connect GitHub (the same device code), then
-      Add from link -> this repository's URL, type Integration -> Download -> restart.
+      Settings -> Marketplace -> search for Sungrow Modbus -> Download -> restart.
+      Add from link (the preview, a fork) needs Connect GitHub (a device code) first.
       The script prints all of it before it boots.
 
   login:

@@ -8,6 +8,8 @@
 # Sungrow Modbus — Home Assistant integration
 
 [![Discord Chat](https://img.shields.io/discord/1127341524770898062.svg)](https://discord.gg/ZvYBejFkm2)
+[![Downloads of all releases since 1.0.12](https://img.shields.io/github/downloads/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/total?label=downloads)](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/releases)
+[![Downloads of the latest release](https://img.shields.io/github/downloads/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/latest/total?label=downloads%20of%20the%20latest%20release)](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/releases/latest)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-mkaiser-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/mkaiser)
 
 Local control of Sungrow inverters, batteries and wallboxes from Home
@@ -135,15 +137,19 @@ Your device not covered yet? [A diagnosis](device-diagnosis/README.md) adds it.
 [the install skill](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-install/SKILL.md)
 — it walks you through every step below and asks before it changes anything.
 
-It needs Home Assistant 2026.11 or later. This badge adds this repository
-to the Marketplace of your own instance:
+It needs Home Assistant 2026.11 or later.
+
+1. **Settings → Marketplace**: search for **Sungrow Modbus** (by mkaiser) and
+   press **Download**.
+2. Restart Home Assistant.
+3. **Settings → Devices & services → Add integration → Sungrow Modbus**.
+
+This badge opens it in the Marketplace of your own instance:
 
 [![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mkaiser&repository=Sungrow-SHx-Inverter-Modbus-Home-Assistant&category=integration)
 
-If your browser does not know your instance: **Settings → Marketplace → Add
-from link**, `https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant`,
-type *Integration*. Download it, restart, and add it under **Settings →
-Devices & services → Add integration → Sungrow Modbus**.
+If the search does not find it: **Add from link** in the Marketplace, with
+`https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant`.
 [doc/installing.md](doc/installing.md) has every step, with screenshots.
 Coming from the preview channel: [five steps](doc/installing.md#coming-from-the-preview-channel)
 move you over and keep your history.

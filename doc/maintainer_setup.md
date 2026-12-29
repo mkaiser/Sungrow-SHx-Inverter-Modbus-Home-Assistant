@@ -60,10 +60,12 @@ names it (`zip_release`, `filename`), so the Marketplace and HACS install that
 file instead of the source archive, and GitHub counts its downloads, which it
 does not do for the archive. Installs and updates both count, so the number of
 one release after some weeks is close to the installations that follow the
-releases. Each version is installed by its own tag's `hacs.json`, so a release
-from before the zip still installs from its archive. Never delete or replace
-the zip of a release: every install of that version fails without it, and the
-count starts again. `tests/test_release_zip.py` holds the workflow to
+releases. A release from before the zip (older than 1.0.12) installs only over
+an installed version: as the very first installation the Marketplace looks for
+a zip that release does not have, and fails (seen on 2026.12.3). Whoever wants
+an old version installs the newest first, then picks the old one. Never delete
+or replace the zip of a release: every install of that version fails without
+it, and the count starts again. `tests/test_release_zip.py` holds the workflow to
 `hacs.json`. The counts:
 
 ```bash
@@ -257,8 +259,17 @@ default branch is `main`, with stable releases, so the Marketplace offers the
 latest release tag. Before the first stable release the integration reached
 Marketplace users through the preview channel: a second repository whose
 default branch *is* the integration. Its sync workflow is disabled now, and it
-waits to be archived (below). `make marketplace` installs from a link the way a user
-does; adding a repository from a link requires a GitHub account.
+waits to be archived (below). The repository is in the Marketplace's catalog
+(`hacs/default`), so `make marketplace` finds and installs it by search, the way
+a user does, without a GitHub account; only adding a repository from a link
+requires one.
+
+The Marketplace reads the catalog at its start and every six hours; a
+repository added from a link is refreshed only every 48 hours, and only while
+GitHub is connected. One that was added from a link before the catalog listed
+it is taken over by the catalog's entry (`_async_take_over_catalog_entry` in
+`base.py`). *Refresh information* in the integration's menu shows a release at
+once, without a GitHub account too.
 
 A Home Assistant that already has a repository added from a link can keep
 showing its previous commit for over an hour after a new one, and the entity's
@@ -364,17 +375,14 @@ The protections in place:
 Where one must be inside, keep it outside the repo, `chmod 600`, and never
 print it.
 
-## 7. Repository settings, for the HACS default store later
+## 7. Repository settings the catalog needs
 
-The default store is the Marketplace's catalog from 2026.11. It is still the
-`hacs/default` repository, run by the HACS team: the route is a pull request
-there (the guide is at contributors.home-assistant.io/marketplace). What stands in the way, and what
-is open, is in T-048 (HACS catalog submission).
-
-Needed before submitting to `hacs/default`, and free to do now: a repository
-**description**, **topics**, and **issues enabled**. The brand icon exists.
-Submission also needs at least one full, non-pre-release GitHub release.
-Expect the review to take months.
+The Marketplace's catalog is the `hacs/default` repository, run by the HACS
+team, and this repository is in its `integration` file. Its requirements keep
+applying: a repository **description**, **topics**, **issues enabled**, the
+brand icon, `hacs.json`, and at least one full GitHub release (the guide is at
+contributors.home-assistant.io/marketplace). A rename of the repository is
+followed by its id; archiving it ends the updates.
 
 ## 8. The production database, when there is time
 

@@ -1,13 +1,13 @@
 ---
 id: T-273
 title: Usage statistics
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-27T10:22:12Z'
-updated_date: '2026-12-29T13:05:16Z'
+updated_date: '2026-12-29T13:36:42Z'
 field_updated_at:
-  status: '2026-12-29T13:05:16.899Z'
-  content: '2026-12-29T13:05:16.899Z'
+  status: '2026-12-29T13:36:42.726Z'
+  content: '2026-12-29T13:36:42.726Z'
 labels:
   - tooling
   - agent
@@ -25,6 +25,10 @@ workflow_history:
   - at: '2026-12-29T13:05:16Z'
     from: Verify
     status: Ready
+  - at: '2026-12-29T13:36:42Z'
+    from: Ready
+    status: Done
+    checked: {ac: [2, 3]}
 ---
 
 ## Description
@@ -44,8 +48,8 @@ Which devices are used stays with the opt-in diagnoses (doc/compatibility.md, de
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Each release carries the integration as a zip that the Marketplace and HACS install, so GitHub counts its downloads
-- [ ] #2 README shows the number (a badge), once a release has one
-- [ ] #3 No data from users' installations beyond what Home Assistant's own opt-in analytics publishes
+- [x] #2 README shows the number (a badge), once a release has one
+- [x] #3 No data from users' installations beyond what Home Assistant's own opt-in analytics publishes
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -78,4 +82,9 @@ Which devices are used stays with the opt-in diagnoses (doc/compatibility.md, de
 2026-12-29 10:56 CET: the maintainer asked whether the update can be tested on their own Home Assistant instead. Looked at read-only (/tmp/prod_read.py), nothing changed there; nothing read there belongs in this repository. Asked, not answered: refresh the repository in its Marketplace, install 1.0.12, restart, compare entity ids, totals and the log, settings back; the version before again if it fails. Needs their yes for that day. Uncommitted: this task's notes.
 
 2026-12-29 14:05 CET: proven on a real installation, with the maintainer's yes: an update through Home Assistant's Marketplace from an older version without the zip to 1.0.12. The installed files are the tag's, byte for byte; Home Assistant came back, no entity id, unit or total changed. The Marketplace offered 1.0.12 only after its entry was refreshed by hand. The testbed is stopped; a first installation from the zip through the Marketplace's page is not watched. Left: criterion 2, the badge in README, with the maintainer's word on it.
+
+2026-12-29 14:06 CET: owed, offered to the maintainer: doc/installing.md should say that the Marketplace looks for updates of a repository added by link only every 48 hours and only with GitHub connected (components/marketplace/base.py, 2026.12.3; doc/maintainer_setup.md has the interval), and that refreshing the repository there shows a release at once; and the download badge in README. 82f625d and dedaf1e are local, the push asked, not answered. Uncommitted: this note.
+
+2026-12-29 14:37 CET: proven on a fresh Home Assistant 2026.12.3 (make marketplace ARGS=--reset, simulator as the inverter, no GitHub account): a first installation of 1.0.12 from the zip, and an update from 1.0.11 through the update entity. 278 entities before, 280 after, none gone, no unique id, unit or class changed, no total fell, an entity renamed by hand kept its name; the two new ones are the clock and its offset, disabled by default. Found: a version older than 1.0.12 cannot be the very first installation (the Marketplace looks for a zip it does not have); over an installed version it works. doc/maintainer_setup.md corrected. README has two badges, all releases and the latest one. doc/installing.md says when a release shows up: hours, through the catalog; Refresh information shows it at once, tried without GitHub.
+
 <!-- SECTION:NOTES:END -->

@@ -1,14 +1,14 @@
 ---
 id: T-048
 title: HACS catalog submission
-status: Event
+status: Done
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-29T08:49:51Z'
+updated_date: '2026-12-29T13:36:42Z'
 field_updated_at:
-  status: '2026-12-22T13:45:10.055Z'
+  status: '2026-12-29T13:36:42.302Z'
   assignee: '2026-12-22T13:59:28.230Z'
-  content: '2026-12-29T08:49:51.128Z'
+  content: '2026-12-29T13:36:42.302Z'
 labels:
   - release
   - person
@@ -21,6 +21,9 @@ workflow_history:
   - at: '2026-12-22T13:45:10Z'
     from: Ready
     status: WIP
+  - at: '2026-12-29T13:36:42Z'
+    from: Event
+    status: Done
 requires:
   - "event: hacs/default#17023 merged"
 ---
@@ -57,4 +60,6 @@ Submit to the HACS catalog.
 2026-12-23 11:05 CET close: requires moved from #17012 (closed) to hacs/default#17023 (labelled, checks green, in HACS's review queue). Next: wait for the merge; the hacs/bot issue draft in tmp/replies.md is the maintainer's to post. Nothing owed in this repository. Uncommitted: none.
 
 2026-12-29 09:50 CET: hacs/default#17023 has no conflict and all 14 checks pass; GitHub's blocked merge button only means that a HACS reviewer's approval is missing. 353 older requests for new repositories are open; about 39 a day were merged in the last 30 days, not strictly in order. Nothing to do; no comment and no rebase there, the HACS bot asks for neither.
+
+2026-12-29 14:37 CET: hacs/default#17023 was approved and merged at 11:12 CET, and the catalog lists this repository with v1.0.12. On a fresh Home Assistant 2026.12.3 without a GitHub account the integration was found by search, installed and set up. The reviewer's request is done: README.md and doc/installing.md lead with the search, Add from link is the fallback; the install skill, llms.txt, the maintainer and development docs and the testbed follow.
 <!-- SECTION:NOTES:END -->

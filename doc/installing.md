@@ -18,13 +18,19 @@ It needs **Home Assistant 2026.11 or later**, and installs through
 Installed the preview channel before? [Coming from the preview
 channel](#coming-from-the-preview-channel) comes first.
 
-## 1. Add the repository to the Marketplace
+## 1. Find it in the Marketplace
+
+Open **Settings → Marketplace** and search for **Sungrow Modbus**, by mkaiser.
+Several integrations have Sungrow in their name; this is the one. No GitHub
+account is needed.
 
 [![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mkaiser&repository=Sungrow-SHx-Inverter-Modbus-Home-Assistant&category=integration)
 
-The badge opens your own instance at this repository. If your browser has never
-been told where your instance is, it asks once and remembers. By hand it is
-**Settings → Marketplace → Add from link**:
+The badge opens the same page in your own instance. If your browser has never
+been told where your instance is, it asks once and remembers.
+
+**If the search does not find it**, use **Settings → Marketplace → Add from
+link**:
 
 | Field | Value |
 | --- | --- |
@@ -34,8 +40,7 @@ been told where your instance is, it asks once and remembers. By hand it is
 
 The dialog asks for the link first. Adding a repository from a link needs a
 read-only GitHub connection, which the Marketplace asks for when you select
-**Add**; any account works. Browsing,
-downloading and updating do not need it.
+**Add**; any account works.
 
 ## 2. Download it
 
@@ -172,6 +177,11 @@ The Marketplace offers each new release as an update. Press **Update**,
 then restart: Home
 Assistant installs the library version the new pin names. The entry, its
 entities and their history survive.
+
+**A new release can take some hours to show up.** The Marketplace reads its
+catalog every six hours, and the catalog itself notices a release with a
+delay. To see it at once: **Settings → Marketplace →** the integration
+**→ ⋮ → Refresh information**.
 
 ## Going back
 
