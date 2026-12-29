@@ -782,13 +782,13 @@ SUMMARY_TEXTS: dict[str, str] = {
     "battery_pack": "- A Sungrow battery answered, and its own registers are in.",
     "wallbox_answered": "- A wallbox answered, and its registers are in.",
     "features": "- **Feature sets**",
-    "features_confirmed": "  - confirmed: {names}",
-    "features_wrong_scale": "  - wrong scale: {names}",
-    "features_write_refused": "  - write refused: {names}",
-    "features_inconclusive": "  - inconclusive: {names}",
-    "features_readable": "  - readable: {names}",
-    "features_not_available": "  - not available: {names}",
-    "features_not_read": "  - not read: {names}",
+    "features_confirmed": "- confirmed: {names}",
+    "features_wrong_scale": "- wrong scale: {names}",
+    "features_write_refused": "- write refused: {names}",
+    "features_inconclusive": "- inconclusive: {names}",
+    "features_readable": "- readable: {names}",
+    "features_not_available": "- not available: {names}",
+    "features_not_read": "- not read: {names}",
     "string_inverter": (
         "- **{model}**, read by the string inverter map, measured only on the "
         "models diagnosed so far: the raw words are the evidence."
@@ -850,7 +850,11 @@ def render_summary(lines: Sequence[SummaryLine], text: SummaryText) -> str:
                 for feature, name in values["features"]
             )
             values = {"names": names}
-        rendered.append(text(key, **values))
+        # A feature set's line is a sub-bullet of "Feature sets": the indent
+        # is the layout's, never the sentence's (hassfest refuses a translation
+        # with leading spaces).
+        indent = "  " if key.startswith("features_") else ""
+        rendered.append(indent + text(key, **values))
     return "\n".join(rendered)
 
 

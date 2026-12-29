@@ -2250,45 +2250,45 @@ and bold are kept.
 
 ### `selector.flow_text.options.summary_features_confirmed`
 
-> **EN**   - confirmed: {names}
+> **EN** - confirmed: {names}
 
-> **DE**   - bestätigt: {names}
+> **DE** - bestätigt: {names}
 
 ### `selector.flow_text.options.summary_features_wrong_scale`
 
-> **EN**   - wrong scale: {names}
+> **EN** - wrong scale: {names}
 
-> **DE**   - falsche Skalierung: {names}
+> **DE** - falsche Skalierung: {names}
 
 ### `selector.flow_text.options.summary_features_write_refused`
 
-> **EN**   - write refused: {names}
+> **EN** - write refused: {names}
 
-> **DE**   - Schreiben abgelehnt: {names}
+> **DE** - Schreiben abgelehnt: {names}
 
 ### `selector.flow_text.options.summary_features_inconclusive`
 
-> **EN**   - inconclusive: {names}
+> **EN** - inconclusive: {names}
 
-> **DE**   - nicht eindeutig: {names}
+> **DE** - nicht eindeutig: {names}
 
 ### `selector.flow_text.options.summary_features_readable`
 
-> **EN**   - readable: {names}
+> **EN** - readable: {names}
 
-> **DE**   - lesbar: {names}
+> **DE** - lesbar: {names}
 
 ### `selector.flow_text.options.summary_features_not_available`
 
-> **EN**   - not available: {names}
+> **EN** - not available: {names}
 
-> **DE**   - nicht verfügbar: {names}
+> **DE** - nicht verfügbar: {names}
 
 ### `selector.flow_text.options.summary_features_not_read`
 
-> **EN**   - not read: {names}
+> **EN** - not read: {names}
 
-> **DE**   - nicht gelesen: {names}
+> **DE** - nicht gelesen: {names}
 
 ### `selector.flow_text.options.summary_string_inverter`
 
