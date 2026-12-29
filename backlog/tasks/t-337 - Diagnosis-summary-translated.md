@@ -5,13 +5,11 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-29T14:46:33Z'
-updated_date: '2026-12-29T15:14:38Z'
+updated_date: '2026-12-29T15:39:52Z'
 field_updated_at:
   status: '2026-12-29T15:14:38.134Z'
   assignee: '2026-12-29T14:48:21.032Z'
-  content: '2026-12-29T15:14:38.134Z'
-requires:
-  - "event: a diagnosis finished on a German Home Assistant running the release with this change"
+  content: '2026-12-29T15:39:52.628Z'
 labels:
   - diagnosis
   - agent
@@ -28,6 +26,8 @@ workflow_history:
   - at: '2026-12-29T15:14:38Z'
     from: WIP
     status: Verify
+requires:
+  - "event: a diagnosis finished on a German Home Assistant running the release with this change"
 ---
 
 ## Description
@@ -50,4 +50,6 @@ Seen on the maintainer's SH10RT (system language de): title and the three closin
 2026-12-29 15:10 UTC: library diagnosis.summary_lines (keyed lines) + render_summary(lines, text) + SUMMARY_TEXTS (English, feature names as feature_<key>, routes keyed from document_transport's verdicts); summarise() = English render, unchanged for the terminal apart from two rewordings (route not determined; other inverter without make). Integration diagnosis_document.summarise(texts, document) renders summary_<key> flow_text sentences; 49 keys in strings.json + german_texts.json (terms aligned with the entity names), make gen. tests/test_flow_texts.py: German render has no English line, strings.json English == SUMMARY_TEXTS, keys counted as used. architecture.md (notification paragraph). make check running; then commit.
 
 2026-12-29 15:20 UTC: make check green (15743 passed). Committed, not pushed. To verify after the next release: a diagnosis finished on a Home Assistant with system language de shows the bullets in German, feature names included.
+
+2026-12-29 16:40 CET: hassfest refused the seven summary_features_* sentences (leading spaces); fixed in 95264c5, render_summary indents the features_ lines. hassfest clean.
 <!-- SECTION:NOTES:END -->

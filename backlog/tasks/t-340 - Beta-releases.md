@@ -4,10 +4,10 @@ title: Beta releases
 status: Done
 assignee: []
 created_date: '2026-12-29T15:10:04Z'
-updated_date: '2026-12-29T15:15:28Z'
+updated_date: '2026-12-29T15:39:54Z'
 field_updated_at:
   status: '2026-12-29T15:13:15.733Z'
-  content: '2026-12-29T15:15:28.382Z'
+  content: '2026-12-29T15:39:54.151Z'
 labels:
   - release
   - agent
@@ -35,4 +35,6 @@ Pre-releases (tag vX.Y.ZbN) already work in release.yml and reach only Marketpla
 2026-12-29 16:10 CET: the switch is the Marketplace's Pre-release entity (switch.py RepositoryPreReleaseSwitchEntity, translation key pre-release, EntityCategory.CONFIG, disabled by default), on the Marketplace device named by hacs.json, Sungrow Modbus: Settings > Devices & services > Marketplace > Sungrow Modbus > +1 disabled entity > Pre-release > Enabled, then on. Searching Entities finds nothing while it is disabled. Owed: a beta step in .agents/skills/release/SKILL.md (bN tag via sync_version.py --set X.Y.ZbN, no announcement), these tester steps in doc/maintainer_setup.md (it says only an entity disabled by default). Maintainer not yet asked to go.
 
 2026-12-29 16:35 CET: done. Release skill has a beta section; doc/installing.md *Testing a pre-release* holds the tester steps; doc/maintainer_setup.md section 1 says a beta is tagged on main (release.yml refuses a tag off main, so a beta branch does not work) and that main's diagnosis launchers then pin the beta until the next version commit. The Marketplace switch's location is read from core's source, not yet seen on a live install.
+
+2026-12-29 16:40 CET: first beta 1.0.13b1 under way at the maintainer's ask: version set and built (uncommitted: pyproject.toml, manifest.json, the four diagnosis script headers); make check running (log /tmp/cyc/check2.log). Next: commit 'Beta 1.0.13b1', tag v1.0.13b1 with /tmp/cyc/tag-1.0.13b1.txt, then ask before the push (19+ commits incl. other sessions').
 <!-- SECTION:NOTES:END -->
