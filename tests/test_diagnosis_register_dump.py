@@ -30,7 +30,7 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from sungrow_modbus.dump import DUMP_BANDS, DUMP_MASKED
 
-from .conftest import SERIAL
+from .conftest import SERIAL, english_texts
 from .flow_helpers import setup_inverter_entry
 
 
@@ -194,6 +194,8 @@ async def test_the_summary_says_the_sweep_happened(
 
     document = await async_build(hass, entry, allow_dump=True)
 
-    assert "Raw band sweep" in summarise(document)
+    assert "Raw band sweep" in summarise(english_texts(), document)
     # And a diagnosis without one does not mention it at all.
-    assert "Raw band sweep" not in summarise(await async_build(hass, entry))
+    assert "Raw band sweep" not in summarise(
+        english_texts(), await async_build(hass, entry)
+    )

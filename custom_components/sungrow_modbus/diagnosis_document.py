@@ -68,7 +68,7 @@ from sungrow_modbus import (
     wallbox as wallbox_reader,
 )
 from sungrow_modbus.battery.device import PUBLISHED_NAMES as BATTERY_NAMES
-from sungrow_modbus.diagnosis import summarise as _summarise
+from sungrow_modbus.diagnosis import render_summary, summary_lines
 
 from . import recording
 from .const import (
@@ -88,6 +88,7 @@ from .const import (
 from .coordinator import SungrowConfigEntry
 from .diagnosis import Progress
 from .network_records import async_network_names
+from .texts import Texts
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -95,9 +96,17 @@ Step = Callable[[str], None]
 """What each read of a diagnosis reports: the label the step sensor shows."""
 
 
-def summarise(document: dict[str, Any]) -> str:
-    """Return the library's one-paragraph summary of a document."""
-    return _summarise(document)
+def summarise(texts: Texts, document: dict[str, Any]) -> str:
+    """Return the library's summary of a document, in the notification's words.
+
+    The library says what the summary holds (`summary_lines`), and each line
+    is its `summary_<key>` sentence here, so the bullets read in the language
+    of the paragraphs around them.
+    """
+    return render_summary(
+        summary_lines(document),
+        lambda key, **values: texts(f"summary_{key}", **values),
+    )
 
 
 def planned_steps(

@@ -44,7 +44,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from sungrow_modbus.diagnosis_document import OTHER_INVERTER_CLAIMS, OTHER_INVERTER_YES
 
-from .conftest import SERIAL
+from .conftest import SERIAL, english_texts
 
 
 def _options(**sections: dict) -> dict:
@@ -207,12 +207,14 @@ async def test_the_summary_says_so_where_a_contributor_will_see_it(
         },
     )
 
-    said = summarise(await async_build(hass, entry))
+    said = summarise(english_texts(), await async_build(hass, entry))
 
     assert "non-Sungrow inverter" in said
     assert "Fronius Symo 8.2" in said
     # And a one-inverter house is told nothing about it.
-    plain = summarise(await async_build(hass, await _entry(hass, sungrow_unit)))
+    plain = summarise(
+        english_texts(), await async_build(hass, await _entry(hass, sungrow_unit))
+    )
     assert "non-Sungrow" not in plain
 
 

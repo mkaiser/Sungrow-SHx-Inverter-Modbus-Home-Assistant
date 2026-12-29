@@ -909,7 +909,12 @@ automation the owner made from one, can edit and can delete.
   the system language throughout; select rows and lists of settings are
   data, like entity names. ICU `select`/`plural` is no way out: hassfest
   rejects it. `tests/test_flow_texts.py` holds a `texts` placeholder to a
-  description of its own.
+  description of its own. A notification is code-built from end to end, in
+  the system language, the diagnosis summary included: the library says
+  what it holds as keyed lines (`sungrow_modbus.diagnosis.summary_lines`)
+  and renders them in English for the terminal; the integration renders the
+  same keys as its `summary_<key>` sentences, whose English the same test
+  holds to the library's.
 - **13074's write scale is measured per device** (`sungrow_modbus.hybrid_inverter.export_scale`)
   and stored with both firmware strings it was measured on (2582 and 13250); a change in either
   measures again, and while either is unread the export limit refuses a write rather than guess.

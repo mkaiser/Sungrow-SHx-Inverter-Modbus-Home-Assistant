@@ -1,6 +1,6 @@
 # The texts, for review
 
-**650 texts**: everything in `strings.json` that is not an entity name, by its
+**699 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1466,7 +1466,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (158)
+## Selector options (207)
 
 ### `selector.meter_channel_2.options.not_set`
 
@@ -2109,6 +2109,300 @@ and bold are kept.
 > **DE** - **{name}** an Unit 247, Port {port}.
 > - {count} Werte dekodiert.
 > - {masked} undokumentierte Textfelder maskiert, falls eines eine Seriennummer ist.
+
+### `selector.flow_text.options.summary_probed`
+
+> **EN** - **{probes} registers probed**, {answered} answered with a value.
+
+> **DE** - **{probes} Register abgefragt**, {answered} haben mit einem Wert geantwortet.
+
+### `selector.flow_text.options.summary_reached_direct`
+
+> **EN** - Reached direct to the inverter's LAN port.
+
+> **DE** - Direkt über den LAN-Anschluss des Wechselrichters erreicht.
+
+### `selector.flow_text.options.summary_reached_direct_module_fitted`
+
+> **EN** - Reached direct to the inverter's LAN port, with a communication module fitted as well but not in the path.
+
+> **DE** - Direkt über den LAN-Anschluss des Wechselrichters erreicht; ein Kommunikationsmodul steckt auch, liegt aber nicht auf dem Weg.
+
+### `selector.flow_text.options.summary_reached_module`
+
+> **EN** - Reached through a communication module (WiNet-S, WiNet-S2 or Logger).
+
+> **DE** - Über ein Kommunikationsmodul erreicht (WiNet-S, WiNet-S2 oder Logger).
+
+### `selector.flow_text.options.summary_reached_module_unnamed`
+
+> **EN** - Reached through a communication module (WiNet-S, WiNet-S2 or Logger), which did not name itself.
+
+> **DE** - Über ein Kommunikationsmodul erreicht (WiNet-S, WiNet-S2 oder Logger), das sich nicht zu erkennen gab.
+
+### `selector.flow_text.options.summary_reached_not_determined`
+
+> **EN** - Route not determined: register 6100 got no answer, so the route could not be told.
+
+> **DE** - Weg nicht bestimmt: Register 6100 hat nicht geantwortet, daher ließ sich der Weg nicht erkennen.
+
+### `selector.flow_text.options.summary_reached_unknown`
+
+> **EN** - Reached by an unknown route.
+
+> **DE** - Auf unbekanntem Weg erreicht.
+
+### `selector.flow_text.options.summary_reached_other`
+
+> **EN** - Reached {verdict}.
+
+> **DE** - Erreicht: {verdict}.
+
+### `selector.flow_text.options.summary_stand_in`
+
+> **EN** - Published as `{stand_in}` — a stand-in, not your serial number.
+
+> **DE** - Veröffentlicht als `{stand_in}` — ein Platzhalter, nicht deine Seriennummer.
+
+### `selector.flow_text.options.summary_firmware`
+
+> **EN** - Firmware `{version}`.
+
+> **DE** - Firmware `{version}`.
+
+### `selector.flow_text.options.summary_no_firmware`
+
+> **EN** - No firmware version: the firmware block did not provide one.
+
+> **DE** - Keine Firmwareversion: Der Firmware-Block hat keine geliefert.
+
+### `selector.flow_text.options.summary_no_firmware_identity`
+
+> **EN** - No firmware version: the identity block did not provide one.
+
+> **DE** - Keine Firmwareversion: Der Identitäts-Block hat keine geliefert.
+
+### `selector.flow_text.options.summary_decoded`
+
+> **EN** - {count} register values decoded.
+
+> **DE** - {count} Registerwerte dekodiert.
+
+### `selector.flow_text.options.summary_other_inverter`
+
+> **EN** - A non-Sungrow inverter is also present: {detail}.
+
+> **DE** - Ein Wechselrichter eines anderen Herstellers ist auch vorhanden: {detail}.
+
+### `selector.flow_text.options.summary_other_inverter_unspecified`
+
+> **EN** - A non-Sungrow inverter is also present, of a make not specified.
+
+> **DE** - Ein Wechselrichter eines anderen Herstellers ist auch vorhanden, Marke nicht angegeben.
+
+### `selector.flow_text.options.summary_register_dump`
+
+> **EN** - Raw band sweep included in the document.
+
+> **DE** - Roh-Abtastung der Registerbereiche im Dokument enthalten.
+
+### `selector.flow_text.options.summary_block_reads_all`
+
+> **EN** - Block read test: all {total} of the poll's reads answered.
+
+> **DE** - Blocklesetest: alle {total} Lesevorgänge der Abfrage haben geantwortet.
+
+### `selector.flow_text.options.summary_block_reads_all_intermittent`
+
+> **EN** - Block read test: all {total} of the poll's reads answered, {intermittent} only some of the time.
+
+> **DE** - Blocklesetest: alle {total} Lesevorgänge der Abfrage haben geantwortet, {intermittent} davon nur zeitweise.
+
+### `selector.flow_text.options.summary_block_reads_never`
+
+> **EN** - Block read test: {never} of {total} reads never answered.
+
+> **DE** - Blocklesetest: {never} von {total} Lesevorgängen haben nie geantwortet.
+
+### `selector.flow_text.options.summary_block_reads_never_intermittent`
+
+> **EN** - Block read test: {never} of {total} reads never answered, {intermittent} only some of the time.
+
+> **DE** - Blocklesetest: {never} von {total} Lesevorgängen haben nie geantwortet, {intermittent} nur zeitweise.
+
+### `selector.flow_text.options.summary_battery_pack`
+
+> **EN** - A Sungrow battery answered, and its own registers are in.
+
+> **DE** - Eine Sungrow-Batterie hat geantwortet, ihre eigenen Register sind enthalten.
+
+### `selector.flow_text.options.summary_wallbox_answered`
+
+> **EN** - A wallbox answered, and its registers are in.
+
+> **DE** - Eine Wallbox hat geantwortet, ihre Register sind enthalten.
+
+### `selector.flow_text.options.summary_features`
+
+> **EN** - **Feature sets**
+
+> **DE** - **Funktionsgruppen**
+
+### `selector.flow_text.options.summary_features_confirmed`
+
+> **EN**   - confirmed: {names}
+
+> **DE**   - bestätigt: {names}
+
+### `selector.flow_text.options.summary_features_wrong_scale`
+
+> **EN**   - wrong scale: {names}
+
+> **DE**   - falsche Skalierung: {names}
+
+### `selector.flow_text.options.summary_features_write_refused`
+
+> **EN**   - write refused: {names}
+
+> **DE**   - Schreiben abgelehnt: {names}
+
+### `selector.flow_text.options.summary_features_inconclusive`
+
+> **EN**   - inconclusive: {names}
+
+> **DE**   - nicht eindeutig: {names}
+
+### `selector.flow_text.options.summary_features_readable`
+
+> **EN**   - readable: {names}
+
+> **DE**   - lesbar: {names}
+
+### `selector.flow_text.options.summary_features_not_available`
+
+> **EN**   - not available: {names}
+
+> **DE**   - nicht verfügbar: {names}
+
+### `selector.flow_text.options.summary_features_not_read`
+
+> **EN**   - not read: {names}
+
+> **DE**   - nicht gelesen: {names}
+
+### `selector.flow_text.options.summary_string_inverter`
+
+> **EN** - **{model}**, read by the string inverter map, measured only on the models diagnosed so far: the raw words are the evidence.
+
+> **DE** - **{model}**, mit der Karte für String-Wechselrichter gelesen, die nur an den bisher diagnostizierten Modellen gemessen ist: Die Rohwörter sind der Beleg.
+
+### `selector.flow_text.options.summary_string_inverter_counts`
+
+> **EN** - {values} values decoded, {answered} raw addresses answered.
+
+> **DE** - {values} Werte dekodiert, {answered} Roh-Adressen haben geantwortet.
+
+### `selector.flow_text.options.summary_feature_forced_charge_discharge`
+
+> **EN** Forced charge and discharge
+
+> **DE** Zwangsladung/-entladung
+
+### `selector.flow_text.options.summary_feature_battery_soc_limits`
+
+> **EN** Battery state-of-charge limits
+
+> **DE** Ladezustand-Grenzen der Batterie
+
+### `selector.flow_text.options.summary_feature_battery_power_limits`
+
+> **EN** Battery power limits
+
+> **DE** Leistungsgrenzen der Batterie
+
+### `selector.flow_text.options.summary_feature_battery_start_power`
+
+> **EN** Battery start thresholds
+
+> **DE** Lade- und Entladestartleistung
+
+### `selector.flow_text.options.summary_feature_export_limit`
+
+> **EN** Feed-in limit
+
+> **DE** Einspeiselimit
+
+### `selector.flow_text.options.summary_feature_feed_in_ratio`
+
+> **EN** Feed-in ratio
+
+> **DE** Einspeiselimit prozentual
+
+### `selector.flow_text.options.summary_feature_pv_cut`
+
+> **EN** Cut PV generation
+
+> **DE** PV-Erzeugung abschalten
+
+### `selector.flow_text.options.summary_feature_global_mpp_scan`
+
+> **EN** Global MPP scan
+
+> **DE** Globaler MPP-Scan
+
+### `selector.flow_text.options.summary_feature_forced_charging_schedule`
+
+> **EN** Forced-charging schedule
+
+> **DE** Zwangsladung Zeitplan
+
+### `selector.flow_text.options.summary_feature_discharge_schedule`
+
+> **EN** Discharge schedules
+
+> **DE** Entladung Zeitpläne
+
+### `selector.flow_text.options.summary_feature_site_import_limit`
+
+> **EN** Site import limit
+
+> **DE** Bezugslimit des Standorts
+
+### `selector.flow_text.options.summary_feature_ems_heartbeat`
+
+> **EN** External EMS heartbeat
+
+> **DE** Heartbeat externes EMS
+
+### `selector.flow_text.options.summary_feature_clock`
+
+> **EN** Inverter clock
+
+> **DE** Uhr des Wechselrichters
+
+### `selector.flow_text.options.summary_feature_forced_startup`
+
+> **EN** Low-SoC standby
+
+> **DE** Standby bei leerem Akku
+
+### `selector.flow_text.options.summary_feature_backup_mode`
+
+> **EN** Backup mode
+
+> **DE** Backup-Modus
+
+### `selector.flow_text.options.summary_feature_load_adjustment`
+
+> **EN** Load control
+
+> **DE** Laststeuerung
+
+### `selector.flow_text.options.summary_feature_start_stop`
+
+> **EN** Stop and start
+
+> **DE** Stoppen und Starten
 
 ### `selector.flow_text.options.notice_wallbox_no_leave`
 

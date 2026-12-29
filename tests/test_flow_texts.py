@@ -27,6 +27,7 @@ from custom_components.sungrow_modbus.testimony import async_check
 from custom_components.sungrow_modbus.texts import KEY, PREFIX, Texts, async_texts
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
+from sungrow_modbus.diagnosis import SUMMARY_TEXTS
 
 from .conftest import SERIAL
 
@@ -46,7 +47,11 @@ CALLED = set(re.findall(r"""texts\(\s*["'](\w+)["']""", SOURCE))
 #: Every table key the code names anywhere, which also counts a key chosen
 #: through a variable (`key = "diagnosis_direct"`) or called on the table
 #: directly (the repair's `(await async_texts(hass))("...")`).
-USED = {key for key in TABLE if f'"{key}"' in SOURCE or f"'{key}'" in SOURCE}
+#: And the inverter diagnosis's summary, which the library composes from its
+#: own keys (`diagnosis_document.summarise` asks for each as `summary_<key>`).
+USED = {key for key in TABLE if f'"{key}"' in SOURCE or f"'{key}'" in SOURCE} | {
+    f"summary_{key}" for key in SUMMARY_TEXTS
+}
 
 
 def test_every_sentence_the_code_asks_for_exists() -> None:
@@ -267,3 +272,57 @@ def test_a_devices_summary_and_a_repairs_stop_are_in_the_owners_language() -> No
     for text in (wallbox, micro, logger, stopped):
         assert "serial number" not in text
         assert "stopped" not in text
+
+
+def _every_summary_line() -> dict:
+    """Return an inverter document that brings every kind of summary line."""
+    return {
+        "device": {"serial_anonymized_hashed": "anon-123456"},
+        "connection": {"verdict": "direct to the inverter's LAN port"},
+        "capability_probes": {"one": {"state": "present"}},
+        "firmware": {"inverter": "SAPPHIRE-H_B001.V000.P020"},
+        "readings": {"values": {"power": 1}},
+        "user_inputs": {"other_inverter": "yes", "other_inverter_detail": "Fronius"},
+        "register_dump": {"5000": [1]},
+        "block_read_test": {
+            "answered": [1],
+            "never_answered": [2],
+            "intermittent": [3],
+        },
+        "battery_pack": {"readings": {"values": {"soc": 1}}},
+        "wallbox": {"readings": {}},
+        "features": [
+            {"feature": "pv_cut", "name": "Cut PV generation", "state": "readable"},
+            {"feature": "clock", "name": "Inverter clock", "state": "not read"},
+        ],
+    }
+
+
+def test_the_inverters_summary_is_in_the_owners_language() -> None:
+    """The bullets of a finished diagnosis read in the paragraphs' language."""
+    from custom_components.sungrow_modbus.diagnosis_document import summarise
+    from sungrow_modbus.diagnosis import summarise as in_english
+
+    document = _every_summary_line()
+    german = summarise(_german(), document)
+
+    assert "Direkt über den LAN-Anschluss" in german
+    assert "lesbar: PV-Erzeugung abschalten" in german
+    assert "nicht gelesen: Uhr des Wechselrichters" in german
+    assert "`anon-123456`" in german
+    assert "Fronius" in german
+    # The firmware line is the same in both: a version and a word both share.
+    shared = set(in_english(document).splitlines()) & set(german.splitlines())
+    assert shared == {"- Firmware `SAPPHIRE-H_B001.V000.P020`."}
+
+
+def test_the_summarys_english_is_the_terminals() -> None:
+    """Home Assistant's English summary is the terminal diagnosis's, word for word.
+
+    The library holds the terminal's sentences; `strings.json` holds Home
+    Assistant's. One wording changed in only one of them would tell the same
+    reading two ways.
+    """
+    assert {key: TABLE.get(f"summary_{key}") for key in SUMMARY_TEXTS} == (
+        SUMMARY_TEXTS
+    )

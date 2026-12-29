@@ -12,7 +12,7 @@ Waiting (see [Waiting](#waiting)): On-demand 2, Go 2, Dependency 9, Upstream-rel
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (5)
+### Agent (4)
 
 Ready, and an agent can do it (actor label).
 
@@ -22,7 +22,6 @@ Ready, and an agent can do it (actor label).
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
 | [T-333 (Battery maximum flickers)](tasks/t-333%20-%20Battery-maximum-flickers.md) | low | agent | Next |  | Keep the maximum of the battery power settings still while the battery's voltage wobbles. |
 | [T-336 (InfluxDB copy fills gaps)](tasks/t-336%20-%20InfluxDB-copy-fills-gaps.md) | low | agent | Next |  | Copy the points an older id holds inside a gap of the living series too, not only those before its first point (#836). scripts/helpers/influx_copy.py decides one cut-off per pair and copies the old series' points before it. |
-| [T-337 (Diagnosis summary translated)](tasks/t-337%20-%20Diagnosis-summary-translated.md) | low | agent | Next |  | Render the diagnosis notification's bullet list in the system language, like the rest of that notification (texts(), system language; T-251 (Dialogs in one language) left notifications code-built by decision). |
 
 ### Maintainer (35)
 
@@ -98,7 +97,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-334 (Split history gaps)](tasks/t-334%20-%20Split-history-gaps.md) | Verify |  |  | @claude | 2026-12-29 | integration, agent, legacy-ids | Join the hours the YAML package's older id holds inside a gap of the living series, not only those before its first hour (#836). |  | event: an owner whose two ids took turns (Dunker88, #836) joins the gap on a release with it |
 | [T-335 (Daily register runs ahead)](tasks/t-335%20-%20Daily-register-runs-ahead.md) | Verify |  |  | @claude | 2026-12-29 | inverter, agent | Count the day from the total sooner where a daily grid register rises while its total stands (#832). |  | event: musialczyk (#832) sees the day's export right on a release with it |
 | [T-336 (InfluxDB copy fills gaps)](tasks/t-336%20-%20InfluxDB-copy-fills-gaps.md) | Ready |  |  |  | 2026-12-29 | tooling, agent | Copy the points an older id holds inside a gap of the living series too, not only those before its first point (#836). scripts/helpers/influx_copy.py decides one cut-off per pair and copies the old series' points before it. |  |  |
-| [T-337 (Diagnosis summary translated)](tasks/t-337%20-%20Diagnosis-summary-translated.md) | Ready |  |  |  | 2026-12-29 | diagnosis, agent | Render the diagnosis notification's bullet list in the system language, like the rest of that notification (texts(), system language; T-251 (Dialogs in one language) left notifications code-built by decision). |  |  |
+| [T-337 (Diagnosis summary translated)](tasks/t-337%20-%20Diagnosis-summary-translated.md) | Verify |  |  | @claude | 2026-12-29 | diagnosis, agent | Render the diagnosis notification's bullet list in the system language, like the rest of that notification (texts(), system language; T-251 (Dialogs in one language) left notifications code-built by decision). |  | event: a diagnosis finished on a German Home Assistant running the release with this change |
 
 ## Release
 

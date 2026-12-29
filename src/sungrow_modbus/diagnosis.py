@@ -724,10 +724,140 @@ def next_steps(document: dict[str, Any]) -> tuple[NextStep, ...]:
     return tuple(steps)
 
 
+#: A summary line: the key of its sentence and the values it fills in.
+SummaryLine = tuple[str, dict[str, Any]]
+
+#: Looks a summary sentence up by key and fills in its values.
+SummaryText = Callable[..., str]
+
+#: The summary's sentences in English, by key: the terminal's own, and the
+#: English Home Assistant's translations must match (`summary_<key>` in
+#: `strings.json`, held to this table by `tests/test_flow_texts.py`).
+#: A `feature_<key>` is a feature set's name; a `features_<state>` lists the
+#: sets in that state, its `{names}` filled by `render_summary`.
+SUMMARY_TEXTS: dict[str, str] = {
+    "probed": "- **{probes} registers probed**, {answered} answered with a value.",
+    "reached_direct": "- Reached direct to the inverter's LAN port.",
+    "reached_direct_module_fitted": (
+        "- Reached direct to the inverter's LAN port, with a communication "
+        "module fitted as well but not in the path."
+    ),
+    "reached_module": (
+        "- Reached through a communication module (WiNet-S, WiNet-S2 or Logger)."
+    ),
+    "reached_module_unnamed": (
+        "- Reached through a communication module (WiNet-S, WiNet-S2 or "
+        "Logger), which did not name itself."
+    ),
+    "reached_not_determined": (
+        "- Route not determined: register 6100 got no answer, so the route "
+        "could not be told."
+    ),
+    "reached_unknown": "- Reached by an unknown route.",
+    "reached_other": "- Reached {verdict}.",
+    "stand_in": "- Published as `{stand_in}` — a stand-in, not your serial number.",
+    "firmware": "- Firmware `{version}`.",
+    "no_firmware": "- No firmware version: the firmware block did not provide one.",
+    "no_firmware_identity": (
+        "- No firmware version: the identity block did not provide one."
+    ),
+    "decoded": "- {count} register values decoded.",
+    "other_inverter": "- A non-Sungrow inverter is also present: {detail}.",
+    "other_inverter_unspecified": (
+        "- A non-Sungrow inverter is also present, of a make not specified."
+    ),
+    "register_dump": "- Raw band sweep included in the document.",
+    "block_reads_all": "- Block read test: all {total} of the poll's reads answered.",
+    "block_reads_all_intermittent": (
+        "- Block read test: all {total} of the poll's reads answered, "
+        "{intermittent} only some of the time."
+    ),
+    "block_reads_never": (
+        "- Block read test: {never} of {total} reads never answered."
+    ),
+    "block_reads_never_intermittent": (
+        "- Block read test: {never} of {total} reads never answered, "
+        "{intermittent} only some of the time."
+    ),
+    "battery_pack": "- A Sungrow battery answered, and its own registers are in.",
+    "wallbox_answered": "- A wallbox answered, and its registers are in.",
+    "features": "- **Feature sets**",
+    "features_confirmed": "  - confirmed: {names}",
+    "features_wrong_scale": "  - wrong scale: {names}",
+    "features_write_refused": "  - write refused: {names}",
+    "features_inconclusive": "  - inconclusive: {names}",
+    "features_readable": "  - readable: {names}",
+    "features_not_available": "  - not available: {names}",
+    "features_not_read": "  - not read: {names}",
+    "string_inverter": (
+        "- **{model}**, read by the string inverter map, measured only on the "
+        "models diagnosed so far: the raw words are the evidence."
+    ),
+    "string_inverter_counts": (
+        "- {values} values decoded, {answered} raw addresses answered."
+    ),
+}
+
+
+def _feature_texts() -> dict[str, str]:
+    from .features import FEATURE_SETS
+
+    return {f"feature_{feature.key}": feature.name for feature in FEATURE_SETS}
+
+
+SUMMARY_TEXTS.update(_feature_texts())
+
+#: Each route `document_transport` writes, by the key of its sentence. A
+#: verdict in none of them (an older document's) is quoted as it stands.
+_ROUTES: dict[str, str] = {
+    document_transport.transport_verdict(
+        answered_6100=True, module_named=False
+    ): "reached_direct",
+    document_transport.transport_verdict(
+        answered_6100=True, module_named=True
+    ): "reached_direct_module_fitted",
+    document_transport.transport_verdict(
+        answered_6100=False, module_named=True
+    ): "reached_module",
+    document_transport.transport_verdict(
+        answered_6100=False, module_named=False
+    ): "reached_module_unnamed",
+    document_transport.TRANSPORT_NOT_DETERMINED: "reached_not_determined",
+}
+
+
+def _english(key: str, **values: object) -> str:
+    return SUMMARY_TEXTS[key].format(**values)
+
+
 def summarise(document: dict[str, Any]) -> str:
-    """Render a concise, document-derived summary for any consumer."""
+    """Render a concise, document-derived summary in English, for any consumer."""
+    return render_summary(summary_lines(document), _english)
+
+
+def render_summary(lines: Sequence[SummaryLine], text: SummaryText) -> str:
+    """Render summary lines through `text`, which owns the language.
+
+    A feature line's `features` are `(key, name)` pairs: each is named by its
+    `feature_<key>` sentence, or by the document's own name where it has no
+    key (a document older than the keys).
+    """
+    rendered = []
+    for key, values in lines:
+        if "features" in values:
+            names = ", ".join(
+                text(f"feature_{feature}") if feature else str(name)
+                for feature, name in values["features"]
+            )
+            values = {"names": names}
+        rendered.append(text(key, **values))
+    return "\n".join(rendered)
+
+
+def summary_lines(document: dict[str, Any]) -> list[SummaryLine]:
+    """Return what a summary says, as sentence keys and their values."""
     if document.get("document") == STRING_INVERTER:
-        return _summarise_string_inverter(document)
+        return _string_inverter_lines(document)
     device = document.get("device") or {}
     connection = document.get("connection") or {}
     probes = document.get("capability_probes") or {}
@@ -735,84 +865,88 @@ def summarise(document: dict[str, Any]) -> str:
     answered = sum(
         1 for entry in probes.values() if entry.get("state") == State.PRESENT
     )
-    lines = [
-        f"- **{len(probes)} registers probed**, {answered} answered with a value.",
-        f"- Reached {connection.get('verdict', 'by an unknown route')}.",
-        f"- Published as `{device.get('serial_anonymized_hashed', 'anon-…')}` — "
-        "a stand-in, not your serial number.",
+    lines: list[SummaryLine] = [
+        ("probed", {"probes": len(probes), "answered": answered}),
+        _route(connection.get("verdict")),
+        ("stand_in", {"stand_in": device.get("serial_anonymized_hashed", "anon-…")}),
     ]
     version = firmware.get("inverter") or firmware.get("arm")
-    lines.append(
-        f"- Firmware `{version}`."
-        if version
-        else "- No firmware version: the firmware block did not provide one."
-    )
+    lines.append(("firmware", {"version": version}) if version else ("no_firmware", {}))
     readings = (document.get("readings") or {}).get("values") or {}
-    lines.append(f"- {len(readings)} register values decoded.")
+    lines.append(("decoded", {"count": len(readings)}))
     user_inputs = document.get("user_inputs") or {}
     if user_inputs.get("other_inverter") == OTHER_INVERTER_YES:
-        detail = user_inputs.get("other_inverter_detail") or "not specified"
-        lines.append(f"- A non-Sungrow inverter is also present: {detail}.")
+        detail = user_inputs.get("other_inverter_detail")
+        lines.append(
+            ("other_inverter", {"detail": detail})
+            if detail
+            else ("other_inverter_unspecified", {})
+        )
     if document.get("register_dump"):
-        lines.append("- Raw band sweep included in the document.")
+        lines.append(("register_dump", {}))
     measured = document.get("block_read_test") or {}
     if measured:
         never = measured.get("never_answered") or []
         intermittent = measured.get("intermittent") or []
         total = len(measured.get("answered") or []) + len(never) + len(intermittent)
-        if never:
-            line = f"- Block read test: {len(never)} of {total} reads never answered"
-        else:
-            line = f"- Block read test: all {total} of the poll's reads answered"
+        key = "block_reads_never" if never else "block_reads_all"
+        values: dict[str, Any] = {"never": len(never), "total": total}
         if intermittent:
             # Contention, not a fault -- but not "all answered" either.
-            line += f", {len(intermittent)} only some of the time"
-        lines.append(line + ".")
+            key += "_intermittent"
+            values["intermittent"] = len(intermittent)
+        lines.append((key, values))
     if document.get("battery_pack"):
-        lines.append("- A Sungrow battery answered, and its own registers are in.")
+        lines.append(("battery_pack", {}))
     if document.get("wallbox"):
-        lines.append("- A wallbox answered, and its registers are in.")
-    lines += _summarise_features(document)
-    return "\n".join(lines)
+        lines.append(("wallbox_answered", {}))
+    return lines + _feature_lines(document)
 
 
-def _summarise_features(document: dict[str, Any]) -> list[str]:
+def _route(verdict: object) -> SummaryLine:
+    if not verdict:
+        return ("reached_unknown", {})
+    key = _ROUTES.get(str(verdict))
+    return (key, {}) if key else ("reached_other", {"verdict": verdict})
+
+
+def _feature_lines(document: dict[str, Any]) -> list[SummaryLine]:
     """Return the feature sets by state, strongest evidence first."""
     from .features import STATES, feature_report
 
     rows = document.get("features") or feature_report(document)
-    by_state: dict[str, list[str]] = {}
+    by_state: dict[str, list[tuple[str | None, str]]] = {}
     for row in rows:
-        by_state.setdefault(str(row["state"]), []).append(str(row["name"]))
+        by_state.setdefault(str(row["state"]), []).append(
+            (row.get("feature"), str(row["name"]))
+        )
     if not by_state:
         return []
-    return ["- **Feature sets**"] + [
-        f"  - {state}: {', '.join(by_state[state])}"
+    return [("features", {})] + [
+        (f"features_{state.replace(' ', '_')}", {"features": by_state[state]})
         for state in STATES
         if state in by_state
     ]
 
 
-def _summarise_string_inverter(document: dict[str, Any]) -> str:
+def _string_inverter_lines(document: dict[str, Any]) -> list[SummaryLine]:
     """Summarise an SG's document: its own map, read raw, nothing probed."""
     from .dump import answered
 
     device = document.get("device") or {}
     firmware = document.get("firmware") or {}
     section = document.get("string_inverter") or {}
-    model = device.get("device_type") or device.get("device_type_code") or "an SG"
-    lines = [
-        f"- **{model}**, read by the string inverter map, measured only on "
-        "the models diagnosed so far: the raw words are the evidence.",
-        f"- {len(section.get('readings') or {})} values decoded, "
-        f"{answered(section.get('register_dump') or {})} raw addresses answered.",
-        f"- Published as `{device.get('serial_anonymized_hashed', 'anon-…')}` — "
-        "a stand-in, not your serial number.",
-    ]
+    model = device.get("device_type") or device.get("device_type_code") or "SG"
     version = firmware.get("arm")
-    lines.append(
-        f"- Firmware `{version}`."
-        if version
-        else "- No firmware version: the identity block did not provide one."
-    )
-    return "\n".join(lines)
+    return [
+        ("string_inverter", {"model": model}),
+        (
+            "string_inverter_counts",
+            {
+                "values": len(section.get("readings") or {}),
+                "answered": answered(section.get("register_dump") or {}),
+            },
+        ),
+        ("stand_in", {"stand_in": device.get("serial_anonymized_hashed", "anon-…")}),
+        ("firmware", {"version": version}) if version else ("no_firmware_identity", {}),
+    ]

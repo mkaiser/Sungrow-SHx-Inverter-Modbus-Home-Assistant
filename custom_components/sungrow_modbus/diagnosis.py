@@ -1214,7 +1214,9 @@ class DiagnosisRunner(DocumentedRuns):
         texts = async_cached_texts(self.hass)
         # The summary is rendered from the document rather than from the run,
         # so it cannot promise something the file does not carry.
-        offer = async_offer_text(self.hass, self.entry, texts, summarise(document))
+        offer = async_offer_text(
+            self.hass, self.entry, texts, summarise(texts, document)
+        )
         persistent_notification.async_create(
             self.hass,
             f"{offer} {texts('notice_send_why')}{self._worth_sending(texts)}",
@@ -1449,7 +1451,7 @@ class DiagnosisRunner(DocumentedRuns):
         texts = async_cached_texts(self.hass)
         persistent_notification.async_create(
             self.hass,
-            lapsed_text(texts, summarise(document)),
+            lapsed_text(texts, summarise(texts, document)),
             title=self._finished_title(texts),
             notification_id=self._notification_id,
         )
