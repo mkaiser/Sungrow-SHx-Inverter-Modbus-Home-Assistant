@@ -57,7 +57,7 @@ differences:
   came out as a pre-release: `gh release view vX.Y.ZbN --json isPrerelease`.
 - No announcement and no `Fixes #n`: the issue waits for the full release.
   Draft each tester a short reply (the maintainer posts it) linking
-  `doc/installing.md#testing-a-pre-release`.
+  `doc/installing.md`, *Testing a pre-release*.
 - A broken beta is followed by `bN+1`; a number is never reused. The full
   release is made as usual and supersedes it.
 
