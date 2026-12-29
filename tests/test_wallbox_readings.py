@@ -288,47 +288,47 @@ def test_no_stand_in_from_a_masked_or_partial_serial() -> None:
     assert serial_stand_in({"input": dict.fromkeys(SERIAL_WORDS, 0xFFFF)}) is None
 
 
-#: Invented words for the two other masked blocks: the short code at input
-#: 21211-21214 and the twenty digits at holding 21250-21259.
-SHORT_CODE = {"21210": 1, "21211": 2, "21212": 3, "21213": 4}
+#: The model's code at input 21211-21214, `AP001021` on every wallbox read,
+#: which is published; and invented words for the other masked block, the
+#: twenty digits at holding 21250-21259.
+MODEL_CODE = {"21210": 0x4150, "21211": 0x3030, "21212": 0x3130, "21213": 0x3231}
 DIGITS = {str(21249 + i): 0x3030 + i for i in range(10)}
 
 
-def _blocks(code: dict[str, int], digits: dict[str, int]) -> dict:
-    return {"input": {**DUMP["input"], **code}, "holding": dict(digits)}
+def _blocks(digits: dict[str, int]) -> dict:
+    return {"input": {**DUMP["input"], **MODEL_CODE}, "holding": dict(digits)}
 
 
-def test_each_masked_block_gets_a_short_stand_in_keyed_like_the_dump() -> None:
+def test_a_masked_block_gets_a_short_stand_in_keyed_like_the_dump() -> None:
     """Two wallboxes' documents compare a block without publishing it."""
-    out = block_stand_ins(_blocks(SHORT_CODE, DIGITS))
-    assert set(out) == {"input", "holding"}
-    assert set(out["input"]) == {"21210"}
+    out = block_stand_ins(_blocks(DIGITS))
+    assert set(out) == {"holding"}
     assert set(out["holding"]) == {"21249"}
-    for value in (out["input"]["21210"], out["holding"]["21249"]):
-        assert value.startswith("anon-")
-        assert len(value) == len("anon-") + STAND_IN_DIGITS
+    value = out["holding"]["21249"]
+    assert value.startswith("anon-")
+    assert len(value) == len("anon-") + STAND_IN_DIGITS
 
     # The same words give the same stand-in; one changed word another.
-    assert block_stand_ins(_blocks(SHORT_CODE, DIGITS)) == out
-    other = block_stand_ins(_blocks({**SHORT_CODE, "21213": 5}, DIGITS))
-    assert other["input"]["21210"] != out["input"]["21210"]
-    assert other["holding"] == out["holding"]
+    assert block_stand_ins(_blocks(DIGITS)) == out
+    assert block_stand_ins(_blocks({**DIGITS, "21258": 0x3031})) != out
 
 
 def test_no_block_stand_in_from_a_missing_word_or_all_zeros() -> None:
     """A dongle answers 0 there: a stand-in of zeros would fake a constant."""
-    partial = {k: v for k, v in SHORT_CODE.items() if k != "21212"}
-    assert block_stand_ins(_blocks(partial, {})) == {}
-    assert block_stand_ins(_blocks(dict.fromkeys(SHORT_CODE, 0), {})) == {}
+    partial = {k: v for k, v in DIGITS.items() if k != "21252"}
+    assert block_stand_ins(_blocks(partial)) == {}
+    assert block_stand_ins(_blocks(dict.fromkeys(DIGITS, 0))) == {}
     assert block_stand_ins(DUMP) == {}
 
 
 def test_the_section_publishes_the_block_stand_ins_and_masks_the_words() -> None:
-    raw = _blocks({**SERIAL_WORDS, **SHORT_CODE}, DIGITS)
+    raw = _blocks(DIGITS)
+    raw["input"].update(SERIAL_WORDS)
     section = wallbox_from_dump(248, raw, path="tls")
     assert section["masked_stand_ins"] == block_stand_ins(raw)
     dump = section["register_dump"]
-    assert all(dump["input"][k] is None for k in SHORT_CODE)
+    assert all(dump["input"][k] is None for k in SERIAL_WORDS)
+    assert {k: dump["input"][k] for k in MODEL_CODE} == MODEL_CODE
     assert all(dump["holding"][k] is None for k in DIGITS)
     # The serial keeps its own, full-length stand-in and gets no second one.
-    assert "21200" not in section["masked_stand_ins"]["input"]
+    assert "input" not in section["masked_stand_ins"]

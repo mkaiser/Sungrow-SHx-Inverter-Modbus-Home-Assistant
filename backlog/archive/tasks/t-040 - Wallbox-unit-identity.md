@@ -1,7 +1,7 @@
 ---
 id: T-040
 title: Wallbox unit identity
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 updated_date: '2026-12-21T11:12:52Z'
@@ -41,4 +41,8 @@ The plan is shared: [Wallbox plan](../docs/doc-001%20-%20Wallbox-plan.md), secti
 2026-12-06 11:03 CET: schema 32 released in 0.1.67 (PyPI and the preview mirror); devices-wanted row 5 asks for a second AC22E-01 at its own address. Next: wait for that reading, then compare its two stand-ins with gerd's (tls-3).
 
 2026-12-21 CET: the second wallbox is read (Omar's, ac22e01-omar-anon-811635-wallbox-tls-2): input 21211-21214 has gerd's stand-in (anon-944326), so it does not identify the unit; holding 21250-21259 differs (anon-471605 against anon-600571). Answered; devices-wanted row 5 no longer asks for it. Left: whether the short code may be published in the clear.
+
+2026-12-29 00:26 CET: asked the maintainer: may diagnoses publish the short code of 21211-21214 unmasked, since two wallboxes share it (recommended: yes)? Next: their answer.
+
+2026-12-29 00:46 CET: the maintainer said yes to publishing the short code. gerd's read raw (.wiki/raw/gerd-wallbox-masked-blocks-2026-12-29.md): `AP001021`, the same on three wallboxes; unmasked in dump.py. The twenty digits at holding 21250-21259 differ on each and stay masked: perhaps the OCPP charger code. Settled; the open guess needs somebody to compare the digits with the app's charger page or the label.
 <!-- SECTION:NOTES:END -->

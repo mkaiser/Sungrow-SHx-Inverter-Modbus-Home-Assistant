@@ -64,7 +64,7 @@ def test_a_wallbox_document_carries_a_stand_in(path: Path) -> None:
 
 @pytest.mark.parametrize("path", DOCUMENTS, ids=lambda p: p.stem)
 def test_every_masked_register_is_empty_in_the_dump(path: Path) -> None:
-    """The serial and the short code at 21210 are published as null, never as words.
+    """The serial and the twenty digits are published as null, never as words.
 
     Present as keys, so a reader can see they were masked rather than
     unread; empty, so nothing of them is published.

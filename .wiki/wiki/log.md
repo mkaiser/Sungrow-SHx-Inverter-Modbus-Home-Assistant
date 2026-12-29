@@ -4073,3 +4073,7 @@ IPv6 and MAC addresses and DynDNS names are refused by the hooks and the gate. P
 ## [2026-12-29] updated | evcc through Home Assistant alone
 
 A skill for owners' assistants, and no Sungrow device in evcc, a standalone wallbox included. Page: [Can evcc drive a managed wallbox through Home Assistant?](queries/can-evcc-drive-a-managed-wallbox-through-ha.md).
+
+## [2026-12-29] ingested | gerd's wallbox: the two masked blocks, read raw
+
+Input 21211-21214 is AP001021 on three wallboxes and is published; the twenty digits at holding 21250-21259 differ, are not on the labels and stay masked. An image needs a recorded look before it is committed. Pages: [the reading](sources/gerd-wallbox-masked-blocks-2026-12-29-summary.md), [the wallbox](entities/device-wallbox.md), [Serial anonymization](concepts/serial-anonymization.md).

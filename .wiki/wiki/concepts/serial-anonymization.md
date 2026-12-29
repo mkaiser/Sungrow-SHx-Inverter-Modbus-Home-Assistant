@@ -49,13 +49,12 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
   `stand_in` as the inverter's, is published in their place. Sungrow's
   portal shows the same serial for gerd's unit
   ([cross-check](../sources/gerd-wallbox-isolarcloud-2026-10-30-summary.md)).
-- **A wallbox's other masked blocks**, the short code at input 21211-21214 and
-  the twenty digits at holding 21250-21259, might each be an identifier or a
-  model constant. From schema 32 each gets a short stand-in in
+- **A wallbox's other masked block**, the twenty digits at holding 21250-21259, differs on
+  each of three wallboxes and may be the tag that starts a charge. From schema 32 it gets a short stand-in in
   `wallbox.masked_stand_ins` (`wallbox.block_stand_ins`): six digits like a
-  serial's, enough to tell two units apart, too few to search back to a code
-  with few values, where a full hash of one could be reversed by trying
-  every value. A block
+  serial's, enough to tell two units apart. Input 21211-21214, masked in documents
+  before 2026-12-29, reads `AP001021` on all three, so it is published
+  ([the reading](../sources/gerd-wallbox-masked-blocks-2026-12-29-summary.md)). A block
   read as all 0 (a dongle's answer there) gets none, so that it cannot fake a
   constant (`device-diagnosis/reference.md`).
 - **An SBR's serials** (10711 for the pack, 10822-10894 for the modules, as
@@ -103,7 +102,9 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
   held like a public one. The same script finds an IPv6 address (global, unique
   local, or a link-local one built from the MAC address), a MAC address not on
   `FABRICATED_MACS`, and a name under a known DynDNS service. Any other hostname
-  and what a screenshot shows are not matched: a reviewer keeps those out. The diagnosis's closing summary, the
+  is not matched: a reviewer keeps those out. An image is refused until somebody
+  has looked at it and recorded it in `scripts/dev/reviewed_images.txt`
+  (`check_privacy.py --reviewed`). The diagnosis's closing summary, the
   part that gets pasted into issues, names `<host>` in its run-later command
   and what answered unread on port 516 only as a count per port
   (`device-diagnosis/scripts/python/diagnosis_summary.py`, `_summary_unreadable`).

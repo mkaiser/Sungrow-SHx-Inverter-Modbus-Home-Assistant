@@ -30,8 +30,10 @@ FIXTURE = Path(__file__).parent / "data" / "wallbox_ac22e01_completed_session.js
 
 #: An invented serial, as the wallbox would answer it at input 21200.
 SERIAL_WORDS = [0x4139, 0x3837, 0x3635, 0x3433, 0x3231, 0x0000]
-#: The short code at 21210-21213 that only the direct path answers.
+#: The model's code at 21210-21213, which only the direct path answers.
 CODE_WORDS = [0x4150, 0x3030, 0x3130, 0x3231]
+#: Invented words for the unit's twenty digits, at holding 21249.
+DIGIT_WORDS = [0x3030 + i for i in range(10)]
 
 
 class _Silent:
@@ -54,6 +56,9 @@ def _connection(words: dict | None):
         }
         words["input"].update(dict(zip(range(21200, 21206), SERIAL_WORDS, strict=True)))
         words["input"].update(dict(zip(range(21210, 21214), CODE_WORDS, strict=True)))
+        words["holding"].update(
+            dict(zip(range(21249, 21259), DIGIT_WORDS, strict=True))
+        )
 
     class Connection:
         def __init__(self, params, timeout):
@@ -103,13 +108,17 @@ async def test_a_direct_wallbox_diagnosis_writes_a_wallbox_document(tmp_path) ->
     assert json.loads(reading.written.read_text()) == document
 
 
-async def test_neither_the_serial_nor_the_unknown_code_is_published(tmp_path) -> None:
-    """The serial is masked, and 21210-21213 until a second unit says what it is."""
+async def test_what_names_the_unit_is_masked_and_the_models_code_is_not(
+    tmp_path,
+) -> None:
+    """The serial and the twenty digits differ between units; the code does not."""
     reading = await _diagnosis(tmp_path)
 
-    published = reading.document["wallbox"]["register_dump"]["input"]
+    dump = reading.document["wallbox"]["register_dump"]
+    published = dump["input"]
     assert [published[str(a)] for a in range(21200, 21206)] == [None] * 6
-    assert [published[str(a)] for a in range(21210, 21214)] == [None] * 4
+    assert [published[str(a)] for a in range(21210, 21214)] == CODE_WORDS
+    assert [dump["holding"][str(a)] for a in range(21249, 21259)] == [None] * 10
     assert "A987654321" not in reading.written.read_text()
 
 

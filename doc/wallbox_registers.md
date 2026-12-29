@@ -93,8 +93,8 @@ capability test writes to a wallbox, at its own address and with the owner's
 leave ([the options](integration_options.md#a-wallboxs-own-entry)).
 
 **The direct path reads what the dongle zeroes.** Where both answer, the
-dongle returns 0 for input registers 21211-21214 (a short code, masked like
-the serial until a second wallbox shows whether it identifies the unit),
+dongle returns 0 for input registers 21211-21214 (the text `AP001021`, the same
+on all three AC22E-01 read there, meaning unknown),
 21241-21250 (a second version string, `V1.0...`), 21267, and 21332-21336
 (0xFFFF directly). Input 21360 and 21363-21365 hold values directly and lie
 beyond what the dongle bands read. The firmware string at 21226 reads whole
@@ -107,12 +107,15 @@ and with no car connected, which says what is fixed and what moves:
 - **Fixed:** input 21241-21250 (`V1.01.1.000.0.0.000` and padding),
   21332-21336 (0xFFFF), 21360 (2), 21363 (60), 21364 (1); holding 21260-21281
   and 21286-21311 except as below; holding 21282-21285, ASCII `20240115`, a
-  date; holding 21298 (1) and 21299 (60), the same pair as input 21364 and
+  date, earlier than the date of manufacture on the type plate; holding 21298 (1) and 21299 (60), the same pair as input 21364 and
   21363, so most likely a setting and its echo (input 21362 reads 1 too, and
   is the echo the map names); holding 21313 (220).
 - **Holding 21250-21259: twenty ASCII digits, constant.** Shaped like an
-  identifier -- a charge point or card number -- so `WALLBOX_MASKED` masks it
-  as it does the serial, and the committed wallbox document carries it masked.
+  identifier, so `WALLBOX_MASKED` masks it as it does the serial, and the
+  committed wallbox documents carry it masked. It differs on each of three
+  wallboxes and shares nothing with the serial. Perhaps the *Charger Code* that
+  the user manual (Ver18, *Plug & Play Setup for Third-Party Platforms*) has
+  sent as the OCPP `idTag`: a guess, which the app's charger page could settle; the labels don't show it.
 - **Moves:** input 21267 counts up, about one every 8 to 10 s across three
   reads four minutes apart, yet read 1754 on 2026-10-15 and 21154 now, so it
   wraps or restarts. Eisbaeeer/sungrow names it "holding register changed";
@@ -300,8 +303,8 @@ whole. `WALLBOX_TLS_BANDS` is the direct path's: twelve reads, each starting
 on a valid start, 299 addresses. The diagnosis dumps a wallbox whenever one
 answers — independently of the inverter's own dump question, because the
 dump is a fraction of the inverter's cost and a wallbox is the rarest thing
-this project sees. `WALLBOX_MASKED` masks the serial (input 21201-21206), the
-short code at 21211-21214 and the twenty digits at holding 21250-21259, and the document carries a hashed stand-in
+this project sees. `WALLBOX_MASKED` masks the serial (input 21201-21206) and
+the twenty digits at holding 21250-21259, and the document carries a hashed stand-in
 for the serial, as it does for the inverter's.
 
 ## What a diagnosis carries
@@ -458,9 +461,9 @@ by its users and not measured here:
   21316-21329 shift above may be the dongle's own block reads landing off a
   data point's start -- the direct path's map of starts is the place to
   check it.
-- Input **21211-21214** holds a short code only the direct path answers.
-  Whether it differs between units is unknown, so the dump masks it like the
-  serial until a second wallbox is read.
+- Input **21211-21214** holds `AP001021`, which only the direct path answers.
+  It is the same on three AC22E-01 on one firmware, so it is published. An
+  AC011E-01 or another firmware read there would say what it names.
 - What only the direct path shows -- the second version string, 21267,
   21332-21336, 21360, 21363-21365 and the upper holding registers other than
   21298, 21299 and 21313 -- is undecoded.

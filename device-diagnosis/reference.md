@@ -148,15 +148,14 @@ The rest of what is removed before anything is published:
 * anything whose *name* mentions a serial (`NEVER_PUBLISH`), value or key
   list alike, so a probe labelled "wallbox serial" publishes its state and
   not its words;
-* a wallbox's serial (input 21201-21206), the short code at input
-  21211-21214 that only its own address answers, and the twenty digits at
-  holding 21250-21259, masked the same way: the serial with a stand-in from
-  the same hash in `wallbox.serial_anonymized_hashed`, and from schema 32 each
-  of the other two with a stand-in of its own in
-  `wallbox.masked_stand_ins`, keyed like the dump, so two wallboxes' documents
-  say whether a block tells one unit from another. Six digits are too few
-  to search back to a short code; a block that read all 0 (a dongle) or
-  lacks a word gets none;
+* a wallbox's serial (input 21201-21206) and the twenty digits at holding
+  21250-21259, masked the same way: the serial with a stand-in from the same
+  hash in `wallbox.serial_anonymized_hashed`, and from schema 32 the digits
+  with one of their own in `wallbox.masked_stand_ins`, keyed like the dump,
+  so two wallboxes' documents say whether a block tells one unit from
+  another. A block that read all 0 (a dongle) or lacks a word gets none.
+  Older documents mask input 21211-21214 too, which is the same on every
+  wallbox read and is published now;
 * a meter's serial at unit 3 (input 4097-4106, schema 33), masked the same
   way, with its stand-in in `meter.serial_anonymized_hashed`; its presence
   probe reads the device code at 4127, not the block's start, whose second

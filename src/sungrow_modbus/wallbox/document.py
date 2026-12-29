@@ -55,9 +55,8 @@ def block_stand_ins(dump: Mapping[str, Any]) -> dict[str, dict[str, str]]:
     say whether a block differs between two wallboxes -- an identifier, kept
     masked -- or matches, a model constant that could be published, without
     either revealing the words. The serial has its own, `serial_stand_in`.
-    As short as a serial's (`STAND_IN_DIGITS`), for the same reason: a short
-    code of four words has many values per stand-in, where a full hash of it
-    could be searched back to the code.
+    As short as a serial's (`STAND_IN_DIGITS`), for the same reason: many
+    values share one stand-in, where a full hash could be searched back.
 
     A block gets none unless every word answered and one is not 0: a WiNet-S
     answers 0 where only the wallbox's own address has a value, and a stand-in

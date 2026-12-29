@@ -299,9 +299,10 @@ it, whose [33539](register-33539.md) reads 0xFFFF ([the diagnosis](../sources/ac
 Three weeks later all five checks of the wallbox alone matched, and 21313 stood at 262-264 while the vehicle had suspended the session
 ([the second reading](../sources/ac22e01-omar-anon-811635-wallbox-tls-2-summary.md)).
 
-**The short code at input 21211-21214 is not the unit's; the twenty digits at holding 21250-21259 may be.** Omar's and
-[gerd's](../sources/ac22e01-gerd-anon-413469-wallbox-tls-3-summary.md), on one firmware, share the first stand-in and differ in
-the second. Two units, so both blocks stay masked.
+**Input 21211-21214 is `AP001021`, the same on [gerd's](../sources/ac22e01-gerd-anon-413469-wallbox-tls-3-summary.md),
+Omar's and Maximo101's AC22E-01**, all on one firmware, so it is not the unit's; what it names is unknown. **Holding 21250-21259, twenty ASCII digits,
+differs on each** and stays masked: perhaps the *Charger Code* the manual has sent as the OCPP `idTag`, whose length
+limit is twenty characters. A guess, not a finding: the wallbox's labels don't show it, the app is not compared ([the reading](../sources/gerd-wallbox-masked-blocks-2026-12-29-summary.md)).
 
 The [capability test's dry run](../sources/gerd-wallbox-dry-run-2026-11-06-summary.md) on
 2026-11-06, with no car: the output current setting (holding 21203) read **0**, against 160

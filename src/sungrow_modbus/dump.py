@@ -154,18 +154,15 @@ WALLBOX_TLS_BANDS: tuple[tuple[str, int, int, str], ...] = (
 #: its position from that entry. A serial like any other, and as easily
 #: published by accident as raw words.
 #:
-#: Then input 21211-21214: a short code the wallbox answers only at its own
-#: address (a WiNet-S answers 0 there). One unit has been read, so whether it
-#: is the same on every AC22E-01 or tells one apart is unknown -- and until a
-#: second wallbox says which, it is treated as the serial is.
-#:
 #: Then holding 21250-21259: twenty ASCII digits, constant across readings a
 #: fortnight apart, only at the wallbox's own address. Undecoded, and shaped
-#: like an identifier -- a charge point or card number -- so it is treated
-#: as one until something says otherwise.
+#: like an identifier, different on each of three wallboxes, and perhaps the
+#: OCPP tag that starts a charge -- so it is treated as the serial is.
+#:
+#: Input 21211-21214 is not here: its code, AP001021, is the same on all three
+#: (wiki: device-wallbox), so it says nothing about the unit.
 WALLBOX_MASKED: tuple[tuple[str, int, int], ...] = (
     ("input", reg(21201), 6),
-    ("input", reg(21211), 4),
     ("holding", reg(21250), 10),
 )
 

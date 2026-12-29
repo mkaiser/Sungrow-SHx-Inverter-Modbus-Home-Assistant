@@ -18,7 +18,6 @@ every test while a car charges.
 | **T-004 (Writable wallbox settings)** | The wallbox's settings as entities | section 12 |
 | **T-020 (Standalone wallbox inference)** | Whether the standalone inference is right | section 1 |
 | **T-039 (Wallbox signed registers)** | A wallbox charging negative, or past 32.7 kW | section 7 |
-| **T-040 (Wallbox unit identity)** | Which blocks identify a unit | section 6 |
 | **T-059** | The direct connection first | section 5 |
 
 Device facts are on the wiki's [wallbox](../../.wiki/wiki/entities/device-wallbox.md) page (section
@@ -244,24 +243,11 @@ if 516 is a *separate* session pool from 502: hold 502 until it refuses, then tr
 certificate is settled (wiki: `device-winet-s.md`): one certificate is built into the firmware, its
 key is on every unit, and verifying it gains nothing.
 
-## 6. Which blocks identify a unit (T-040 (Wallbox unit identity))
+## 6. Which blocks identify a unit
 
-**A second wallbox's diagnosis.** Settles whether 21211-21214 identify the unit. Three registers
-wait on it: input 21201-21206 (the serial as Sungrow's portal shows it -- gerd's hashes to his
-published stand-in, so this block is that serial; use it as the device identity?), input
-21211-21214 (a short code, masked) and holding 21250-21259 (twenty constant ASCII digits, masked).
-Whichever differ between two wallboxes identify a unit and stay masked; whichever match are a model
-constant and can be unmasked.
-
-A second AC22E-01 arrived 2026-11-10 (anonymous, #786), but both documents publish these blocks as
-`null` with no stand-in per block, so they cannot be compared. From schema 32 a document carries
-a short stand-in per masked block (`wallbox.masked_stand_ins`, T-161 (Masked block stand-ins)),
-which compares without revealing; the words of the documents before it are gone, so it takes two
-readings on schema 32: gerd's wallbox again and a second one.
-The AC011E-01 at unit 4 arrived on 2026-11-16 (#786) and is ingested, but as a Home Assistant
-diagnostics download, whose wallbox section carries none of the three blocks: 21211 and 21212
-appear in it as the charger's enable and start/stop, not as the short code. A reading at that
-wallbox's own address would carry them; through a dongle they read 0, which gets no stand-in.
+Settled 2026-12-29 over three AC22E-01: input 21201-21206 is the serial, input 21211-21214 is the
+model's (`AP001021` on all three) and is published, and holding 21250-21259 is the unit's and stays
+masked ([the reading](../../.wiki/wiki/sources/gerd-wallbox-masked-blocks-2026-12-29-summary.md)).
 
 ## 7. Signed values and the 32.7 kW ceiling (T-039 (Wallbox signed registers))
 
