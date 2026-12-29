@@ -10,24 +10,29 @@ created: '2026-12-28'
 The K family (`Family.K`, `src/sungrow_modbus/hybrid_inverter/capabilities.py`): the SH5K-V13, SH3K6, SH4K6, SH5K-20,
 SH3K6-30, SH4K6-30 and SH5K-30 (`DEVICE_TYPES`, `src/sungrow_modbus/const.py`). One has been read, an SH5K-30
 (type code `0x0D0C`) over its own LAN port ([ScotchlineHome](installation-scotchlinehome.md),
-[the diagnosis](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-summary.md)).
+[the first diagnosis](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-summary.md),
+[the second, with an extended test](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2-summary.md)).
 
 ## What is established
 
-On that one machine, read-only:
+On that one machine:
 
 - **Version 1 (2582) is `LCD_SH5K-30_V01_V01_U`** and version 2 `MDSP_SH5K-30_V01_V01_R`: no `SAPPHIRE`, `PEARL` or
   `SUNSTONE` series.
 - **6100 answers** on the LAN port, so the transport reads as direct ([transport detection](../concepts/transport-detection.md)).
-- **5720 for 27, 13200, 13250, 13265 and 13280 time out** rather than refuse, 3 of 3 rounds.
-- **Through the integration half the readings are missing**: the silent 5720 block empties the fast input component,
-  the trackers, the phase and battery voltage with it, and without battery voltage no battery is granted. T-321 (K
-  family silent block).
+- **5720 for 27, 13200, 13250, 13265 and 13280 time out** rather than refuse, in every round of both readings, the
+  second without the other client: absent on this firmware (`ABSENT_ON_FIRMWARE`, `capabilities.py`).
+- **So 5720 to 5746 is read as a component of its own**: inside the fast input component its silence emptied the
+  trackers, the phase and battery voltage too, and without battery voltage no battery was granted
+  (`tests/test_k_family.py`). Not yet seen working on a K.
 - **The battery reads through 13023 to 13025** (level, health, temperature) and the probe of 13020; 5083, 5084 and
-  5639 read 0xFFFF, and so do 33047, 33048, 5628, 5635, 5636, 13087 and 31213, which the integration decodes as values.
-- **13050 to 13052 answer** (EMS mode 0, command 0xCC, 1000 W). No write to a K has been watched.
+  5639 read 0xFFFF, and so do 33047, 33048, 5628, 5635 and 5636, which decode as no value; 13087 and 31213 read 0xFFFF as a raw code.
+- **13050 to 13052 answer**, and EMS modes 2, 3 and 4 were taken, as were backup mode and load control with their own
+  word. A restart took 2 s to stop and 182 s to run again ([the test](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2-summary.md)). No forced charge or discharge has been run
+  on a K, nor any write to a battery setting.
 - The energy counters behave: daily against total matched, and the daily counters reset at midnight.
 
 ## Diagnoses
 
+- [SH5K-30, ScotchlineHome, the second reading, with an extended test](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2-summary.md)
 - [SH5K-30, ScotchlineHome, over the inverter's LAN port](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-summary.md)

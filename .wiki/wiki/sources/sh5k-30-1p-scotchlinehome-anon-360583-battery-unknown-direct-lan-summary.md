@@ -58,18 +58,18 @@ battery current. The dump holds them: 5011 reads 247.4 V, 5013 309.1 V, 5019 238
   (`PROBES`, `capabilities.py`), and 13020 is a fast input field, so with it empty the battery is not granted. That is
   why the owner's dashboard shows the EMS mode and no forced charge command, power or
   schedule: those are a battery's entities.
-- T-321 (K family silent block) carries the change.
+- [The second reading](sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2-summary.md) repeats the silence with no second client, and 5720 to 5746 is a component of its own since.
 
 ## 0xFFFF where the K family has nothing
 
 33047 and 33048 (the battery's charge and discharge limits) read 655350 W and 5628 (BDC rated power) 6553500 W: the
 word 0xFFFF, decoded as a value because those fields declare no sentinel. 5635, 5636, 13087 and 31213 read 65535 the
-same way. With the battery recognised these would be entities showing 655350 W; noted in T-321 (K family silent block).
+same way. The first five decode as no value since (`NAN_BEYOND_YAML`, `src/sungrow_modbus/hybrid_inverter/registers.py`); 13087 and 31213 stay raw codes.
 
 ## What it settles of the owner's question
 
 - Registers 13050 to 13052 answer and hold plausible words (0, 0xCC, 1000 W), so the forced charge and discharge
-  commands are there to be read. Nothing was written: no write to a K-family machine has been watched.
+  commands are there to be read. Nothing was written in this reading; [the second](sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2-summary.md) has the first writes.
 - The forced-charging schedule (33208 on) answered its block read test, and the reading holds no value for any of its
   fields: no evidence that the K family has it.
 

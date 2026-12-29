@@ -79,6 +79,10 @@ from . import ev_charger
 #:
 #: The backup phases' power: an SH-RS answers 0x7FFF for phases B and C
 #: (icefest's SH6.0RS), shown as 32767 W.
+#:
+#: The battery's limits (33047, 33048, 5628, 5635, 5636): an SH5K-30 with a
+#: battery answers 0xFFFF at all five (ScotchlineHome's, twice), which would
+#: be limits of 655 kW, 6.5 MW and 65535 A.
 NAN_BEYOND_YAML: dict[str, int | tuple[int, ...]] = {
     "battery_level": 65535,
     "battery_capacity_high_precision": (0, 65535),
@@ -88,6 +92,7 @@ NAN_BEYOND_YAML: dict[str, int | tuple[int, ...]] = {
     "meter_phase_voltage": (32767, 65535),
     "meter_phase_current": (32767, 65535),
     "backup_phase_power": 32767,
+    "battery_power_limit": 65535,
 }
 
 
@@ -109,7 +114,7 @@ class InverterRealtimeInput(Component):
 
 
 class InverterFastInput(Component):
-    """44 input fields, polled every 10s."""
+    """27 input fields, polled every 10s."""
 
     register_space = "input"
 
@@ -163,6 +168,46 @@ class InverterFastInput(Component):
     """Meter phase C active power."""
     battery_current = gauge(reg(5631), 0.1, signed=True, unit="A")
     """Battery current."""
+    export_power_raw = int32(reg(13010), word_order="little", nan=2147483647, unit="W")
+    """Export power raw.
+
+    YAML package: read 0x7FFFFFFF while the meter was disconnected, and the
+    totals derived from it were wrong for good (#692); hence nan.
+    """
+    battery_voltage = gauge(reg(13020), 0.1, signed=False, unit="V")
+    """Battery voltage."""
+    battery_power_unsigned = gauge(reg(13022), 1, signed=False, nan=65535, unit="W")
+    """Battery power, without a direction (V1.1.11: U16, W).
+
+    Not an entity: `battery_power` (5214) is the signed one. Read so the
+    inverter's self consumption has a battery term where 5214 is refused,
+    signed by 13001's charging and discharging bits, as evcc does. Inside
+    the 13010-13035 block already read, so it costs no request. Matched 5214
+    at gerd's on the cable (3800 W both, same document). 65535 is what an
+    inverter with no battery answers (fwitten's slave).
+    """
+    phase_a_current = gauge(reg(13031), 0.1, signed=True, unit="A")
+    """Phase A current."""
+    phase_b_current = gauge(reg(13032), 0.1, signed=True, unit="A")
+    """Phase B current."""
+    phase_c_current = gauge(reg(13033), 0.1, signed=True, unit="A")
+    """Phase C current."""
+    total_active_power = int32(reg(13034), word_order="little", unit="W")
+    """Total active power."""
+
+
+class InverterBackupAndMeterPhases(Component):
+    """17 input fields, polled every 10s.
+
+    The backup output (5720-5734) and the meter's phases (5741-5746), one
+    27-register read, of its own because an SH5K-30 never answers it
+    (`layout.ISOLATE`): in the fast component its silence emptied the
+    trackers, the phases and the battery voltage too. No other machine
+    measured fails it, and it was a request of its own before.
+    """
+
+    register_space = "input"
+
     backup_phase_a_current = gauge(reg(5720), 0.1, signed=True, nan=32767, unit="A")
     """Backup phase A current."""
     backup_phase_b_current = gauge(reg(5721), 0.1, signed=True, nan=32767, unit="A")
@@ -281,32 +326,6 @@ class InverterFastInput(Component):
     included; through every WiNet-S it is refused alone and answers zero in a
     block. Gated by METER_PHASE_MEASUREMENTS.
     """
-    export_power_raw = int32(reg(13010), word_order="little", nan=2147483647, unit="W")
-    """Export power raw.
-
-    YAML package: read 0x7FFFFFFF while the meter was disconnected, and the
-    totals derived from it were wrong for good (#692); hence nan.
-    """
-    battery_voltage = gauge(reg(13020), 0.1, signed=False, unit="V")
-    """Battery voltage."""
-    battery_power_unsigned = gauge(reg(13022), 1, signed=False, nan=65535, unit="W")
-    """Battery power, without a direction (V1.1.11: U16, W).
-
-    Not an entity: `battery_power` (5214) is the signed one. Read so the
-    inverter's self consumption has a battery term where 5214 is refused,
-    signed by 13001's charging and discharging bits, as evcc does. Inside
-    the 13010-13035 block already read, so it costs no request. Matched 5214
-    at gerd's on the cable (3800 W both, same document). 65535 is what an
-    inverter with no battery answers (fwitten's slave).
-    """
-    phase_a_current = gauge(reg(13031), 0.1, signed=True, unit="A")
-    """Phase A current."""
-    phase_b_current = gauge(reg(13032), 0.1, signed=True, unit="A")
-    """Phase B current."""
-    phase_c_current = gauge(reg(13033), 0.1, signed=True, unit="A")
-    """Phase C current."""
-    total_active_power = int32(reg(13034), word_order="little", unit="W")
-    """Total active power."""
 
 
 class InverterBatteryPower(Component):
@@ -498,7 +517,12 @@ class InverterFastHolding(Component):
     )
     """Battery reserved SoC for backup."""
     battery_max_charge_power = gauge(
-        reg(33047), 10, signed=False, unit="W", writable=True
+        reg(33047),
+        10,
+        signed=False,
+        nan=NAN_BEYOND_YAML["battery_power_limit"],
+        unit="W",
+        writable=True,
     )
     """Battery max charge power.
 
@@ -507,7 +531,12 @@ class InverterFastHolding(Component):
     can overwrite it (#654).
     """
     battery_max_discharge_power = gauge(
-        reg(33048), 10, signed=False, unit="W", writable=True
+        reg(33048),
+        10,
+        signed=False,
+        nan=NAN_BEYOND_YAML["battery_power_limit"],
+        unit="W",
+        writable=True,
     )
     """Battery max discharge power.
 
@@ -930,11 +959,21 @@ class InverterSlowestInput(Component):
     """Export power limit min."""
     export_power_limit_max = gauge(reg(5623), 10, signed=False, nan=65535, unit="W")
     """Export power limit max."""
-    bdc_rated_power = gauge(reg(5628), 100, signed=False, unit="W")
+    bdc_rated_power = gauge(
+        reg(5628),
+        100,
+        signed=False,
+        nan=NAN_BEYOND_YAML["battery_power_limit"],
+        unit="W",
+    )
     """BDC rated power."""
-    bms_max_charging_current = integer(reg(5635), signed=False, unit="A")
+    bms_max_charging_current = integer(
+        reg(5635), signed=False, nan=NAN_BEYOND_YAML["battery_power_limit"], unit="A"
+    )
     """BMS max. charging current."""
-    bms_max_discharging_current = integer(reg(5636), signed=False, unit="A")
+    bms_max_discharging_current = integer(
+        reg(5636), signed=False, nan=NAN_BEYOND_YAML["battery_power_limit"], unit="A"
+    )
     """BMS max. discharging current."""
     battery_capacity_high_precision = gauge(
         reg(5639),
@@ -1112,6 +1151,7 @@ InverterExportFromPvHistory = _energy_history(
 COMPONENTS: dict[str, type[Component]] = {
     "realtime_input": InverterRealtimeInput,
     "fast_input": InverterFastInput,
+    "backup_and_meter_phases": InverterBackupAndMeterPhases,
     "battery_power": InverterBatteryPower,
     "meter_channel_2": InverterMeterChannel2,
     "faults": InverterFaults,
@@ -1145,6 +1185,7 @@ TIER_COMPONENTS: dict[str, tuple[str, ...]] = {
     "realtime": ("realtime_input",),
     "fast": (
         "fast_input",
+        "backup_and_meter_phases",
         "battery_power",
         "meter_channel_2",
         "faults",

@@ -12,7 +12,12 @@ The firmware decides what is read at all and what may be written, so it is
 (`async_update_firmware`) before the first poll.
 
 - `ABSENT_ON_FIRMWARE` comes from what the device **refused**, hung up on or never answered, in a committed diagnosis:
-  13200 and 13250-13280 on the SH-RT's 95.03, 95.01, 51.05, 51.04 and 71.21, and on the SH-T's [PEARL-H 01.30](../entities/firmware-pearl-h-01011-01-30.md).
+  13200 and 13250-13280 on the SH-RT's 95.03, 95.01, 51.05, 51.04 and 71.21, and on the SH-T's [PEARL-H 01.30](../entities/firmware-pearl-h-01011-01-30.md); those and 5720 for
+  27 on the [SH5K-30](../entities/device-sh-k.md)'s `LCD_SH5K-30_V01_V01_U`. A timeout counts once a second reading
+  repeats it with no other client on the link ([the SH5K-30's](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2-summary.md)).
+- A component is read whole, so a block that never answers would empty the rest: 5720 to 5746 is a component of its
+  own (`backup_and_meter_phases`), and an entity on a skipped component is not created (`skipped_on_firmware`,
+  `src/sungrow_modbus/hybrid_inverter/device.py`).
 - A firmware not measured yet learns the same while polling: a block that never answered and got nothing (timeout or
   a lost connection) three polls in a row, the inverter answering right after each, is not asked again until the entry
   reloads (`RefusalMemory.silent_components`), and a Repairs issue asks the owner for a diagnosis
@@ -49,7 +54,7 @@ The firmware decides what is read at all and what may be written, so it is
   with both firmware strings it was measured on; a change in either measures
   again, and while either is unread the export limit refuses a write
   (`custom_components/sungrow_modbus/number.py`) -- except 13250 on firmware
-  whose `ABSENT_ON_FIRMWARE` entry skips it (95.03, 95.01, 51.05, 51.04, 71.21, PEARL-H 01.30): there 2582 alone is the
+  whose `ABSENT_ON_FIRMWARE` entry skips it (95.03, 95.01, 51.05, 51.04, 71.21, PEARL-H 01.30, the SH5K-30's): there 2582 alone is the
   identity, and the factor is stored with 13250 as None. A 13250 that only
   refused a read is not that measurement and still refuses the write.
 

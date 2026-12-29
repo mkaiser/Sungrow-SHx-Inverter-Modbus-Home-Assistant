@@ -15,6 +15,7 @@ from modbus_connection.mock import MockModbusUnit
 import pytest
 
 from sungrow_modbus import Capability, SungrowInverter, model_for
+from sungrow_modbus.hybrid_inverter import registers
 
 # "A123456789" left-padded the way the inverter reports it, as 16-bit words.
 SERIAL = "A123456789"
@@ -365,6 +366,47 @@ async def test_firmware_that_hangs_up_on_a_block_is_never_asked(
     assert not gated & (slowest.updated | fast.updated)
     assert Capability.FIRMWARE_VERSIONS not in inverter.capabilities()
     assert Capability.METER_CHANNEL_2 not in inverter.capabilities()
+
+
+async def test_a_k_family_inverter_keeps_its_battery(unit: MockModbusUnit) -> None:
+    """An SH5K-30 never answers 5720-5746; its silence cost it the battery.
+
+    Read with the trackers and 13020 in one component, the block emptied
+    them all (ScotchlineHome's, #786). Even on firmware no table names, it
+    fails alone now; on the measured one it is not asked at all.
+    """
+    unit.fail_read(5719, ModbusTimeoutError("no answer"), register_type="input")
+    unit.input[2581] = _words("LCD_SH5K-30_V01_V01_X", 11)
+    unit.input[13019], unit.input[13022] = 545, 990
+    inverter = SungrowInverter(unit)
+    await inverter.async_update_tier("slowest")
+    fast = await inverter.async_update_tier("fast")
+    await inverter.async_update_tier("medium")
+    assert "backup_and_meter_phases" in fast.failed
+    assert "fast_input" in fast.updated
+    assert Capability.BATTERY in inverter.capabilities()
+
+    unit.input[2581] = _words("LCD_SH5K-30_V01_V01_U", 11)
+    measured = SungrowInverter(unit)
+    await measured.async_update_tier("slowest")
+    fast = await measured.async_update_tier("fast")
+    assert not fast.failed
+    assert "backup_and_meter_phases" not in fast.updated
+
+
+def test_a_battery_limit_of_all_ones_is_no_limit() -> None:
+    """The same machine answers 0xFFFF at all five: not 655 kW, nor 65535 A."""
+    holding = registers.InverterFastHolding.declared_fields
+    slowest = registers.InverterSlowestInput.declared_fields
+    for field in (
+        holding["battery_max_charge_power"],
+        holding["battery_max_discharge_power"],
+        slowest["bdc_rated_power"],
+        slowest["bms_max_charging_current"],
+        slowest["bms_max_discharging_current"],
+    ):
+        assert field.decode([0xFFFF]) is None
+        assert field.decode([100]) is not None
 
 
 async def test_other_firmware_is_still_asked(unit: MockModbusUnit) -> None:

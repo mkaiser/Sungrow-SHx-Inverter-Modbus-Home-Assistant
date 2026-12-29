@@ -1,12 +1,13 @@
 ---
 id: T-321
 title: K family silent block
-status: Event
+status: Verify
 assignee: []
 created_date: '2026-12-28T07:12:13Z'
-updated_date: '2026-12-29T07:18:53Z'
+updated_date: '2026-12-29T07:57:55Z'
 field_updated_at:
-  content: '2026-12-29T07:18:53.725Z'
+  status: '2026-12-29T07:43:19.201Z'
+  content: '2026-12-29T07:57:55.617Z'
 labels:
   - inverter
   - agent
@@ -17,8 +18,11 @@ ordinal: 177000
 workflow_history:
   - at: '2026-12-28T07:12:14Z'
     status: Ready
+  - at: '2026-12-29T07:43:19Z'
+    from: Event
+    status: Verify
 requires:
-  - "event: a second K-family reading, or this one repeated with the other poller stopped"
+  - "event: an SH5K-30 read on the first release after 1.0.12, its battery and trackers there"
 ---
 
 ## Description
@@ -42,4 +46,10 @@ Options to weigh: the 5720 block in a component of its own (as 13200 is), gated 
 2026-12-28 08:52 CET: the maintainer decided: wait for a second reading; no split on this document.
 
 2026-12-29 08:18 CET: the second reading the maintainer waited for has arrived: ScotchlineHome's extended test in #786 (2026-12-29 05:51 UTC, comment of 06:15 UTC), with the other poller switched off. 5720 for 27 still never answers (timed out in 3 of 3 rounds, 5720 alone too), as do 13200, 13250, 13265 and 13280; 13010 for 26, intermittent before, now answers every time and nothing is intermittent. So the timeout is the machine's, not the second client's. Not ingested yet (T-061 (Ingest new diagnoses)). Next: ingest it, then the maintainer decides on splitting 5720-5746 off.
+
+2026-12-29 08:46 CET: fixed in the repository, on the second reading. 5720 to 5746 is a component of its own (backup_and_meter_phases); 5720, 13200 and 13250-13280 are in ABSENT_ON_FIRMWARE for LCD_SH5K-30_V01_V01_U, and an entity on a skipped component is not created; 33047, 33048, 5628, 5635 and 5636 decode 0xFFFF as no value. Shown on the owner's own words only (tests/test_k_family.py), not on a K. Next: after the release, an SH5K-30 owner's diagnosis with an extended test, which then also runs the battery's checks.
+
+2026-12-29 08:57 CET: nothing committed yet. The full gate's last run is in /tmp/gate.log (make check); the run before it failed only on tests/test_plausibility.py, which pinned the documents with a broken charge counter and now names bigz2012's P073 reading too. Next, on exit 0: two commits with .agents/tools/commit.py. First T-061 (Ingest new diagnoses): both raw documents, bigz2012's wiki pages, the wanted list, the generated docs, tests/test_plausibility.py, and capabilities.py by --blob with /tmp/cap.py (HEAD plus the P073 lines only). Then this task: registers.py, layout.py, device.py, capabilities.py, block_test.py, coordinator.py, sensor_descriptions.py, generate_firmware_support.py, tests/test_capabilities.py, test_device.py, test_k_family.py, test_sungrow_diagnosis.py, the SH-K pages. git reset -q the intent-to-add files first. The push needs the maintainer's yes; bb1ba6d waits for it too. make pin-check fails on the worktree until the next release, because skipped_on_firmware is not in the published 1.0.12.
+
+2026-12-29 09:02 CET: gate exit 0 (15,662 passed, 1 skipped); the ingest is 596e625 and this task's change is the commit with this note, neither pushed. Next: the maintainer's yes for the push, then the next release, then an SH5K-30 owner's extended test on it.
 <!-- SECTION:NOTES:END -->

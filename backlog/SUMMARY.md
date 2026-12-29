@@ -6,7 +6,7 @@ extension. What to start next: [Start now](#start-now), `python3 backlog/tools/n
 
 Open tasks: 89. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): On-demand 2, Go 2, Dependency 8, Upstream-release 2, Event 8, Hands 23.
+Waiting (see [Waiting](#waiting)): On-demand 2, Go 2, Dependency 8, Upstream-release 2, Event 7, Hands 23.
 
 ## Start now
 
@@ -90,7 +90,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-313 (Fable review follow-up)](tasks/t-313%20-%20Fable-review-follow-up.md) | Ready, parts 35/37 |  |  |  | 2026-12-28 | integration, agent | Work off what the complete code and doc review of 2026-12-27 left open: its 37 tasks, the audit rows and the steps after them. |  |  |
 | [T-307 (InfluxDB helper recipes)](tasks/t-307%20-%20InfluxDB-helper-recipes.md) | Hands, part of T-313 |  | 1 |  | 2026-12-28 | migration, agent | Decide what scripts/helpers/influx_migration.py still prints, and whether influx_copy.py's 2.x path is offered before it ran on a 2.x server. |  | hands: an InfluxDB 2.x server to run the recipes on |
 | [T-312 (Wallbox 21364 echo)](tasks/t-312%20-%20Wallbox-21364-echo.md) | Hands, part of T-313 |  |  |  | 2026-12-27 | wallbox, agent-live | Find out which input register echoes the wallbox's Plug&Play setting (holding 21298). |  | hands: a cleared installation's wallbox and its app, to change Plug&Play |
-| [T-321 (K family silent block)](tasks/t-321%20-%20K-family-silent-block.md) | Event |  |  |  | 2026-12-29 | inverter, agent | Give an SH5K-30 its readings and its battery back: one block it never answers empties the whole fast input component. |  | event: a second K-family reading, or this one repeated with the other poller stopped |
+| [T-321 (K family silent block)](tasks/t-321%20-%20K-family-silent-block.md) | Verify |  |  |  | 2026-12-29 | inverter, agent | Give an SH5K-30 its readings and its battery back: one block it never answers empties the whole fast input component. |  | event: an SH5K-30 read on the first release after 1.0.12, its battery and trackers there |
 | [T-326 (Interactive diagnosis)](tasks/t-326%20-%20Interactive-diagnosis.md) | Verify |  |  |  | 2026-12-28 | diagnosis, agent | Build an interactive diagnosis on the diagnosis dashboard (named "Guided steps" until the maintainer renamed it): the owner does one thing in the app or at the device, the integration watches the registers it should move and records before and after in the diagnosis document. |  | hands: an iHomeManager owner (#815) and an SG owner with a meter (devices-wanted item 15) each run their interactive diagnosis step once from a release that has it |
 | [T-332 (Discharge at full PV)](tasks/t-332%20-%20Discharge-at-full-PV.md) | Ready |  |  |  | 2026-12-29 | capability-test, agent | Stop the capability test calling a scale fault on a forced charge or discharge that something else held back. |  |  |
 
@@ -277,7 +277,7 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-038 (SBH module arrays)](tasks/t-038%20-%20SBH-module-arrays.md), Future: upstream-release: the SBH register document
 - [T-267 (Reset logged as error)](tasks/t-267%20-%20Reset-logged-as-error.md), Next: upstream-release: tmodbus logs a connection the peer reset below ERROR (wlcrs/tmodbus issue drafted in tmp/replies.md, for the maintainer to post)
 
-### Event (8)
+### Event (7)
 
 - [T-048 (HACS catalog submission)](tasks/t-048%20-%20HACS-catalog-submission.md), Release: event: hacs/default#17023 merged
 - [T-028 (Fault words in fault)](tasks/t-028%20-%20Fault-words-in-fault.md), Future: event: a reading during a real grid or battery fault; hands: the battery words through a dongle
@@ -286,7 +286,6 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-225 (S1600S microinverter support)](tasks/t-225%20-%20S1600S-microinverter-support.md), Future: event: the owner's answer in discussion #773, with leave to use their register list; hands: an S1600S owner's diagnosis, then an extended test in daylight
 - [T-243 (SG firmware version)](tasks/t-243%20-%20SG-firmware-version.md), Future: event: an SG diagnosis with a release after 0.1.86
 - [T-245 (Wallbox moves on proof)](tasks/t-245%20-%20Wallbox-moves-on-proof.md), Next: event: Omar reports how the wallbox behaves with its address typed in Reconfigure
-- [T-321 (K family silent block)](tasks/t-321%20-%20K-family-silent-block.md), Next: event: a second K-family reading, or this one repeated with the other poller stopped
 
 ### Hands (23)
 

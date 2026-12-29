@@ -220,7 +220,7 @@ def test_an_active_power_limit_that_is_not_there_grants_nothing() -> None:
 def test_an_inverter_without_a_meter_has_no_meter_phases() -> None:
     # Measured at four houses: 0xFFFF for the voltages, 0x7FFF for the
     # currents, read as -0.1 V and 327.67 A before both were declared.
-    block = registers.InverterFastInput
+    block = registers.InverterBackupAndMeterPhases
     for phase in "abc":
         fields = block.declared_fields
         assert fields[f"meter_phase_{phase}_voltage"].decode([0xFFFF]) is None
@@ -232,7 +232,7 @@ def test_an_inverter_without_a_meter_has_no_meter_phases() -> None:
 
 def test_a_single_phase_inverter_has_no_backup_power_on_phase_b() -> None:
     # icefest's SH6.0RS answers 0x7FFF for phases B and C, shown as 32767 W.
-    fields = registers.InverterFastInput.declared_fields
+    fields = registers.InverterBackupAndMeterPhases.declared_fields
     assert fields["backup_phase_b_power"].decode([0x7FFF]) is None
     assert fields["backup_phase_b_power"].decode([0xFFFF]) == -1
 
@@ -369,9 +369,13 @@ def test_firmware_absence_is_an_exact_measured_version() -> None:
         SH10RT, "SAPPHIRE-H_01011.95.13"
     )
     assert known_absent(None, None) == frozenset()
-    assert Capability.METER_PHASE_MEASUREMENTS not in {
-        c for caps in ABSENT_ON_FIRMWARE.values() for c in caps
-    }
+    # Not on the reports that blame a firmware (#756): only the one machine
+    # measured never to answer the block, twice.
+    assert {
+        version
+        for version, absent in ABSENT_ON_FIRMWARE.items()
+        if Capability.METER_PHASE_MEASUREMENTS in absent
+    } == {"LCD_SH5K-30_V01_V01_U"}
 
 
 def test_every_firmware_entry_names_a_committed_document() -> None:

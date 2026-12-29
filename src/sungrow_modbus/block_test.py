@@ -403,7 +403,8 @@ async def _bisect(
 
 #: The outcomes `layout.py` may be changed on: the device answering, in a way
 #: that names a fix. Every entry in `layout.ISOLATE` is an exception code, a
-#: deterministic hangup or a padded frame, and `layout.COUNTS` takes the
+#: deterministic hangup or a padded frame -- 5720 alone rests on a timeout, one
+#: the maintainer took after two readings -- and `layout.COUNTS` takes the
 #: length a padded or wrong-length frame names. A timeout is deliberately not
 #: among them -- from this end a silent inverter and an answer lost in a
 #: tunnel are the same event, and the same four blocks at one house closed

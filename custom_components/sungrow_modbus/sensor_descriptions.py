@@ -65,7 +65,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="backup_frequency",
-        component="fast_input",
+        component="backup_and_meter_phases",
         field="backup_frequency",
         translation_key="backup_frequency",
         device_class=SensorDeviceClass.FREQUENCY,
@@ -87,7 +87,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="backup_phase_a_current",
-        component="fast_input",
+        component="backup_and_meter_phases",
         field="backup_phase_a_current",
         translation_key="backup_phase_a_current",
         device_class=SensorDeviceClass.CURRENT,
@@ -97,7 +97,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="backup_phase_a_power",
-        component="fast_input",
+        component="backup_and_meter_phases",
         field="backup_phase_a_power",
         translation_key="backup_phase_a_power",
         legacy_name="Backup phase A power",
@@ -110,7 +110,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="backup_phase_a_voltage",
-        component="fast_input",
+        component="backup_and_meter_phases",
         field="backup_phase_a_voltage",
         translation_key="backup_phase_a_voltage",
         device_class=SensorDeviceClass.VOLTAGE,
@@ -120,7 +120,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="backup_phase_b_current",
-        component="fast_input",
+        component="backup_and_meter_phases",
         field="backup_phase_b_current",
         translation_key="backup_phase_b_current",
         device_class=SensorDeviceClass.CURRENT,
@@ -130,7 +130,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="backup_phase_b_power",
-        component="fast_input",
+        component="backup_and_meter_phases",
         field="backup_phase_b_power",
         translation_key="backup_phase_b_power",
         legacy_name="Backup phase B power",
@@ -143,7 +143,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="backup_phase_b_voltage",
-        component="fast_input",
+        component="backup_and_meter_phases",
         field="backup_phase_b_voltage",
         translation_key="backup_phase_b_voltage",
         device_class=SensorDeviceClass.VOLTAGE,
@@ -153,7 +153,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="backup_phase_c_current",
-        component="fast_input",
+        component="backup_and_meter_phases",
         field="backup_phase_c_current",
         translation_key="backup_phase_c_current",
         device_class=SensorDeviceClass.CURRENT,
@@ -163,7 +163,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="backup_phase_c_power",
-        component="fast_input",
+        component="backup_and_meter_phases",
         field="backup_phase_c_power",
         translation_key="backup_phase_c_power",
         legacy_name="Backup phase C power",
@@ -176,7 +176,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="backup_phase_c_voltage",
-        component="fast_input",
+        component="backup_and_meter_phases",
         field="backup_phase_c_voltage",
         translation_key="backup_phase_c_voltage",
         device_class=SensorDeviceClass.VOLTAGE,
@@ -850,7 +850,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="meter_phase_a_current",
-        component="fast_input",
+        component="backup_and_meter_phases",
         field="meter_phase_a_current",
         translation_key="meter_phase_a_current",
         legacy_name="Meter phase A current",
@@ -864,7 +864,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="meter_phase_a_voltage",
-        component="fast_input",
+        component="backup_and_meter_phases",
         field="meter_phase_a_voltage",
         translation_key="meter_phase_a_voltage",
         legacy_name="Meter phase A voltage",
@@ -891,7 +891,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="meter_phase_b_current",
-        component="fast_input",
+        component="backup_and_meter_phases",
         field="meter_phase_b_current",
         translation_key="meter_phase_b_current",
         legacy_name="Meter phase B current",
@@ -905,7 +905,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="meter_phase_b_voltage",
-        component="fast_input",
+        component="backup_and_meter_phases",
         field="meter_phase_b_voltage",
         translation_key="meter_phase_b_voltage",
         legacy_name="Meter phase B voltage",
@@ -932,7 +932,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="meter_phase_c_current",
-        component="fast_input",
+        component="backup_and_meter_phases",
         field="meter_phase_c_current",
         translation_key="meter_phase_c_current",
         legacy_name="Meter phase C current",
@@ -946,7 +946,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="meter_phase_c_voltage",
-        component="fast_input",
+        component="backup_and_meter_phases",
         field="meter_phase_c_voltage",
         translation_key="meter_phase_c_voltage",
         legacy_name="Meter phase C voltage",
@@ -1348,7 +1348,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="total_backup_power",
-        component="fast_input",
+        component="backup_and_meter_phases",
         field="total_backup_power",
         translation_key="total_backup_power",
         legacy_name="Total backup power",

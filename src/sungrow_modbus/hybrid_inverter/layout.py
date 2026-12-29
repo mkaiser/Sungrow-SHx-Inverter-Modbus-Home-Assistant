@@ -82,7 +82,7 @@ from __future__ import annotations
 #:   narrowing budget ran out rather than that the range is minimal — the
 #:   register named would be a guess out of up to fifteen;
 #: * a read that only ever *timed out*, with no exception code and no closed
-#:   connection. Every entry below rests on something firmer: an exception
+#:   connection. Every entry below but the last rests on something firmer: an exception
 #:   0x02, a deterministic hangup, or a padded frame. A bare timeout cannot tell a
 #:   silent inverter from a lost answer, and the same four blocks that timed
 #:   out over a VPN on 2026-09-09 had closed the connection deterministically
@@ -133,6 +133,35 @@ ISOLATE: dict[str, str] = {
     # firmware refusing them rather than the registers being absent.
     "battery_power": "battery_power",
     "apl_shutdown_at_zero_raw": "apl_shutdown_at_zero",
+    # The one entry that rests on a timeout, by the maintainer's decision on a
+    # second reading: ScotchlineHome's SH5K-30 (0x0D0C) over its own LAN port,
+    # 2026-12-28 and 2026-12-29. 5720 for 27 timed out 3 of 3 rounds both days,
+    # the second with the other client switched off and every neighbour
+    # answering 3 of 3 without a reconnect. It took `fast_input` with it, and
+    # with 13020 the battery. Already a read of its own, so it costs nobody
+    # else a request.
+    **dict.fromkeys(
+        (
+            "backup_phase_a_current",
+            "backup_phase_b_current",
+            "backup_phase_c_current",
+            "backup_phase_a_power",
+            "backup_phase_b_power",
+            "backup_phase_c_power",
+            "total_backup_power",
+            "backup_phase_a_voltage",
+            "backup_phase_b_voltage",
+            "backup_phase_c_voltage",
+            "backup_frequency",
+            "meter_phase_a_voltage",
+            "meter_phase_b_voltage",
+            "meter_phase_c_voltage",
+            "meter_phase_a_current",
+            "meter_phase_b_current",
+            "meter_phase_c_current",
+        ),
+        "backup_and_meter_phases",
+    ),
 }
 
 #: Field name to the register count that actually reads, where the YAML's

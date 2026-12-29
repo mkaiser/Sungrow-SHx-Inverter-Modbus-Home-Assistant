@@ -42,6 +42,7 @@ from sungrow_modbus.hybrid_inverter.capabilities import (
     LINE_VOLTAGE_OUTPUT_TYPE,
     WITHHELD_FROM,
 )
+from sungrow_modbus.hybrid_inverter.device import skipped_on_firmware
 from sungrow_modbus.hybrid_inverter.registers import HISTORY_FIRST_YEAR, HISTORY_YEARS
 from sungrow_modbus.model import SETTLES_NOTHING
 from sungrow_modbus.wallbox.device import FAST as WALLBOX_FAST, SLOW as WALLBOX_SLOW
@@ -1471,9 +1472,11 @@ class SungrowRuntimeData:
             *depends,
         }:
             return False
+        # A block this firmware never answers is not read, so nothing on it.
+        polled = self.coordinators.keys() - skipped_on_firmware(self.firmware)
         if depends:
-            return all(self.component_of(f) in self.coordinators for f in depends)
-        return getattr(description, "component", None) in self.coordinators
+            return all(self.component_of(f) in polled for f in depends)
+        return getattr(description, "component", None) in polled
 
     def component_of(self, field: str) -> str:
         """Return the component a register field lives in."""

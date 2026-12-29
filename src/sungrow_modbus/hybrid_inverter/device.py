@@ -46,7 +46,20 @@ FIRMWARE_GATED_COMPONENTS: dict[Capability, tuple[str, ...]] = {
         "firmware_block_battery",
     ),
     Capability.METER_CHANNEL_2: ("meter_channel_2",),
+    # The backup output's registers share the read, so a firmware is entered
+    # with this only where it answers neither.
+    Capability.METER_PHASE_MEASUREMENTS: ("backup_and_meter_phases",),
 }
+
+
+def skipped_on_firmware(strings: tuple[str | None, str | None]) -> frozenset[str]:
+    """Components the firmware of these two strings is measured not to answer."""
+    return frozenset(
+        name
+        for capability in absent_on_firmware(strings)
+        for name in FIRMWARE_GATED_COMPONENTS.get(capability, ())
+    )
+
 
 #: What `async_update_firmware` reads, in order: the component carrying 2582,
 #: then the one carrying 13250, which 2582 may rule out.
@@ -202,11 +215,7 @@ class SungrowInverter(RefusalMemory):
 
     def skipped_components(self) -> frozenset[str]:
         """Components this firmware is measured not to answer, so never read."""
-        return frozenset(
-            name
-            for capability in absent_on_firmware(self.firmware_strings)
-            for name in FIRMWARE_GATED_COMPONENTS.get(capability, ())
-        )
+        return skipped_on_firmware(self.firmware_strings)
 
     @property
     def output_type(self) -> int | None:

@@ -475,10 +475,10 @@ def test_a_timeout_only_failure_is_not_evidence_about_the_register() -> None:
     """The caveat written into layout.py this morning, enforced in the advice.
 
     Every entry in `ISOLATE` is an exception code, a deterministic hangup or
-    a padded frame. A timeout is none of those: at fwitten the same four
-    blocks closed the connection on a LAN on 2026-09-07 and timed out over a
-    VPN on 2026-09-09 -- same registers, same machines. So the sentence is
-    the link's and only a refusal is the device's.
+    a padded frame, but for 5720 (see layout.py). A timeout is none of those:
+    at fwitten the same four blocks closed the connection on a LAN on
+    2026-09-07 and timed out over a VPN on 2026-09-09 -- same registers, same
+    machines. So the sentence is the link's and only a refusal is the device's.
     """
     text = _with_blocks(
         _outcome(

@@ -113,7 +113,10 @@ PART_FIELDS: dict[str, frozenset[str]] = {
     "meter": frozenset(
         {
             name
-            for name in registers.InverterFastInput.declared_fields
+            for name in (
+                *registers.InverterFastInput.declared_fields,
+                *registers.InverterBackupAndMeterPhases.declared_fields,
+            )
             if name.startswith("meter_")
         }
         | {"meter_active_power", "export_power_raw", "load_power"}

@@ -566,6 +566,19 @@ ABSENT_ON_FIRMWARE: dict[str, frozenset[Capability]] = {
     "PEARL-H_01011.01.30": frozenset(
         {Capability.FIRMWARE_VERSIONS, Capability.METER_CHANNEL_2}
     ),
+    # And on an SH5K-30, the first K family machine read, over its own LAN
+    # port (2026-12-28 and 2026-12-29, the second time alone on the link): the
+    # same four, and 5720-5746, the backup output with the meter's phases.
+    # Each timed out in 3 of 3 rounds both times, every neighbour answering.
+    #   sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan.json
+    #   sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2.json
+    "LCD_SH5K-30_V01_V01_U": frozenset(
+        {
+            Capability.FIRMWARE_VERSIONS,
+            Capability.METER_CHANNEL_2,
+            Capability.METER_PHASE_MEASUREMENTS,
+        }
+    ),
 }
 
 #: 3P4L and 3P3L are both three-phase, so both resolve THREE_PHASE and get the
