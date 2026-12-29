@@ -2,5 +2,7 @@
   "name": "Sungrow Modbus",
   "content_in_root": false,
   "render_readme": true,
+  "zip_release": true,
+  "filename": "sungrow_modbus.zip",
   "homeassistant": "2026.11.0"
 }

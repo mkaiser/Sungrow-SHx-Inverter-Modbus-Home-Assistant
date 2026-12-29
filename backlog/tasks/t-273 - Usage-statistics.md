@@ -1,12 +1,13 @@
 ---
 id: T-273
 title: Usage statistics
-status: Ready
+status: Verify
 assignee: []
 created_date: '2026-12-27T10:22:12Z'
-updated_date: '2026-12-27T22:02:49Z'
+updated_date: '2026-12-28T23:58:27Z'
 field_updated_at:
-  content: '2026-12-27T22:02:49.431Z'
+  content: '2026-12-28T23:58:13.665Z'
+  status: '2026-12-28T23:58:27.119Z'
 labels:
   - tooling
   - agent
@@ -18,6 +19,11 @@ ordinal: 129000
 workflow_history:
   - at: '2026-12-27T10:22:14Z'
     status: Ready
+  - at: '2026-12-28T23:58:27Z'
+    from: Ready
+    status: Verify
+requires:
+  - "event: the first release that carries the zip"
 ---
 
 ## Description
@@ -36,8 +42,8 @@ Which devices are used stays with the opt-in diagnoses (doc/compatibility.md, de
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A scheduled GitHub Action samples the sources above and commits the history to a data file
-- [ ] #2 README or a doc shows the current numbers (badge or table)
+- [ ] #1 Each release carries the integration as a zip that the Marketplace and HACS install, so GitHub counts its downloads
+- [ ] #2 README shows the number (a badge), once a release has one
 - [ ] #3 No data from users' installations beyond what Home Assistant's own opt-in analytics publishes
 <!-- AC:END -->
 
@@ -47,4 +53,12 @@ Which devices are used stays with the opt-in diagnoses (doc/compatibility.md, de
 2026-12-27: created. sungrow_modbus is not in analytics.home-assistant.io/custom_integrations.json (checked: 7977 domains, none ours); PR #1091 there closed unmerged, so a home-assistant/brands entry is the way in (maintainer posts it). PyPI recent: 412/day, 3231/week, 7175/month. Next: the Action and the data file. Nothing uncommitted.
 
 2026-12-27 23:0x CET: T-274 (Opt-in device reporter) was decided as not built (doc/architecture.md, Decisions) and archived. Installation counts come from Home Assistant's analytics after hacs/default#17023 is merged; then add analytics.home-assistant.io/custom_integrations.json to the sampled sources.
+
+2026-12-29 00:26 CET: asked the maintainer: may a scheduled GitHub Action commit the numbers to this repository (recommended: weekly, to a branch of its own)? Next: their answer, then the Action.
+
+2026-12-29 00:46 CET: a simpler way, proposed to the maintainer: attach a zip of custom_components/sungrow_modbus to each release and set `zip_release` with `filename` in hacs.json. GitHub then counts the downloads per release and keeps the count, so no job, commit or token is needed for it. HACS documents the setting; Home Assistant's Marketplace honours it (components/marketplace/repositories/base.py, `should_try_releases` and `download_zip_files`, read in 2026.12.3), not tried. Counts installs plus updates, from the next release on. To check first: an older version chosen after the change, whose release has no zip. Next: their answer.
+
+2026-12-29 01:00 CET: the maintainer chose the zip on the release; no scheduled job. Built: release.yml zips `HEAD:custom_components/sungrow_modbus`, hands it on as its own artifact and attaches it; hacs.json names it; tests/test_release_zip.py; doc/maintainer_setup.md. Tried in a throwaway configuration with the Marketplace's own install code (2026.12.3) and only GitHub's download replaced: a fresh install, back to 1.0.11 (its source archive), an update from it, and a missing zip, which leaves the installed version in place. Not tried: a real release, and the update through the Marketplace's page. Next: after the next release, install it once on the testbed, read the count, then add the README badge.
+
+2026-12-29 CET: the zip is committed, not pushed; full gate green. The trial script is tmp/zip-release/try.py (gitignored), run with .venv-marketplace's python.
 <!-- SECTION:NOTES:END -->

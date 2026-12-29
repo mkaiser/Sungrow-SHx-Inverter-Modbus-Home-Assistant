@@ -54,6 +54,23 @@ already has. Two checks stand before the upload: the tagged commit must be on
 PyPI's byte for byte (`scripts/release/check_published_files.py`), so a moved
 tag cannot end in a GitHub release of code PyPI does not serve.
 
+**The integration ships as a zip on the release**, `sungrow_modbus.zip`: the
+directory `custom_components/sungrow_modbus` as the tag has it. `hacs.json`
+names it (`zip_release`, `filename`), so the Marketplace and HACS install that
+file instead of the source archive, and GitHub counts its downloads, which it
+does not do for the archive. Installs and updates both count, so the number of
+one release after some weeks is close to the installations that follow the
+releases. Each version is installed by its own tag's `hacs.json`, so a release
+from before the zip still installs from its archive. Never delete or replace
+the zip of a release: every install of that version fails without it, and the
+count starts again. `tests/test_release_zip.py` holds the workflow to
+`hacs.json`. The counts:
+
+```bash
+gh api repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/releases \
+  -q '.[] | "\(.tag_name) \([.assets[].download_count] | add // 0)"'
+```
+
 **The upload waits for an approval.** The `pypi` job stops at *Waiting for
 review*: open the run on the Actions page, *Review deployments*, tick `pypi`,
 *Approve and deploy*. Look at the tag and the commit it names first: this

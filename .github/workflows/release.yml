@@ -21,7 +21,10 @@
 #            strict twine check and the wheel gate run on them; it hands
 #            those files on as an artifact and publishes nothing.
 #   pypi     uploads exactly those files, building nothing.
-#   github   creates the GitHub release, only once PyPI has the files: a
+#   github   creates the GitHub release, only once PyPI has the files, and
+#            attaches the integration as `sungrow_modbus.zip`, which is what
+#            the Marketplace and HACS install (`hacs.json`) and what GitHub
+#            counts the downloads of: a
 #            release HACS offers whose manifest pin is not on PyPI fails
 #            every install with RequirementsNotFound. It waits out the
 #            index's cache first, eleven minutes.
@@ -154,6 +157,23 @@ jobs:
             dist/sungrow_modbus-${{ steps.version.outputs.version }}.tar.gz
           if-no-files-found: error
 
+      # What the Marketplace and HACS unpack into
+      # `custom_components/sungrow_modbus`: that directory as the tag has it,
+      # its files at the zip's root. From git, so nothing a run left in the
+      # directory gets in. An artifact of its own: the `pypi` job uploads all
+      # of `dist`.
+      - name: Zip the integration
+        run: >-
+          git archive --format=zip --output=sungrow_modbus.zip
+          HEAD:custom_components/sungrow_modbus
+
+      - name: Hand the integration's zip on
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration
+          path: sungrow_modbus.zip
+          if-no-files-found: error
+
       # The upload skips a file PyPI already has, so a second run of a
       # version publishes nothing and would still create the GitHub release.
       # The build is reproducible: other bytes mean another commit.
@@ -256,6 +276,13 @@ jobs:
       - name: Wait until no client's cached PyPI index is older than the upload
         run: sleep 660
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: integration
+
+      # It makes a stable release as a draft, attaches the zip and publishes
+      # it then, so none is offered without its zip. A re-run keeps the zip
+      # that is there: replacing it would start its download count again.
       - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3 (v3.0.6)
         with:
           tag_name: ${{ needs.release.outputs.tag }}
@@ -263,3 +290,6 @@ jobs:
           body: ${{ needs.release.outputs.notes }}
           draft: false
           prerelease: ${{ needs.release.outputs.prerelease }}
+          files: sungrow_modbus.zip
+          fail_on_unmatched_files: true
+          overwrite_files: false

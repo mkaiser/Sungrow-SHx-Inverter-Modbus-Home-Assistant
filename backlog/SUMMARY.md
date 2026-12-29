@@ -12,7 +12,7 @@ Waiting (see [Waiting](#waiting)): On-demand 2, Go 2, Dependency 8, Upstream-rel
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (3)
+### Agent (2)
 
 Ready, and an agent can do it (actor label).
 
@@ -20,7 +20,6 @@ Ready, and an agent can do it (actor label).
 |---|---|---|---|---|---|
 | [T-330 (Clock write P020)](tasks/t-330%20-%20Clock-write-P020.md) | medium | agent-live | Next |  | Watch the inverter's clock (5000-5005) being set on the maintainer's SH10RT (P020) and record the result. |
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
-| [T-273 (Usage statistics)](tasks/t-273%20-%20Usage-statistics.md) | low | agent | Future |  | Collect public usage numbers for the integration into a tracked history, without any telemetry from users' installations. |
 
 ### Maintainer (34)
 
@@ -219,7 +218,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-209 (Groma retest)](tasks/t-209%20-%20Groma-retest.md) | Event |  |  |  | 2026-12-19 | tooling, agent, updates | Try Groma (groma.md, the optional architecture map of Backlog.md's author) again on a throwaway clone and decide whether it is worth adopting. |  | event: the retest date, Saturday 2027-01-02 |
-| [T-273 (Usage statistics)](tasks/t-273%20-%20Usage-statistics.md) | Ready |  |  |  | 2026-12-27 | tooling, agent, privacy | Collect public usage numbers for the integration into a tracked history, without any telemetry from users' installations. |  |  |
+| [T-273 (Usage statistics)](tasks/t-273%20-%20Usage-statistics.md) | Verify |  |  |  | 2026-12-28 | tooling, agent, privacy | Collect public usage numbers for the integration into a tracked history, without any telemetry from users' installations. |  | event: the first release that carries the zip |
 
 ## Recurring
 

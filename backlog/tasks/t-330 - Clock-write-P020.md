@@ -32,4 +32,6 @@ Watch the inverter's clock (5000-5005) being set on the maintainer's SH10RT (P02
 2026-12-28 23:26 CET: the maintainer gave leave for the clock check alone on their SH10RT. Read-only over the LAN port: the clock is 1.1 s behind and runs steadily, the capability is detected. Rehearsed: the midnight guard refused the write. Running: a background job of this session waits until 2026-12-29 01:10 CET, then runs tmp/clock-2026-12-29/run.py (log: run.log beside it; gitignored). If the session died before, nothing was written; run it again with python tmp/clock-2026-12-29/run.py after 01:00 CET. If snapshot.json is left there, the clock may be a minute off: restore by its offset first. Next: record the result, then ask about pushing edaf61b, 23afb0a, c8b124d, 1d5a4b0.
 
 2026-12-29 00:26 CET: the clock check still waits for 01:10 CET in this session's background job. Seven commits (edaf61b to 59966fc) wait for the maintainer's push, to be asked after its result.
+
+2026-12-29 01:02 CET: the clock check still waits for 01:10 CET in this session's background job (log: tmp/clock-2026-12-29/run.log); no tunnel is up. Nine commits (edaf61b to T-040 (Wallbox unit identity)) wait for the maintainer's push, to be asked after its result.
 <!-- SECTION:NOTES:END -->
