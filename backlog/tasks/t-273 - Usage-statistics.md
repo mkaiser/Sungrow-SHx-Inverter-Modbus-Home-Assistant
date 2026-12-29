@@ -1,13 +1,13 @@
 ---
 id: T-273
 title: Usage statistics
-status: Verify
+status: Ready
 assignee: []
 created_date: '2026-12-27T10:22:12Z'
-updated_date: '2026-12-29T08:49:52Z'
+updated_date: '2026-12-29T13:05:16Z'
 field_updated_at:
-  status: '2026-12-28T23:58:27.119Z'
-  content: '2026-12-29T08:49:52.249Z'
+  status: '2026-12-29T13:05:16.899Z'
+  content: '2026-12-29T13:05:16.899Z'
 labels:
   - tooling
   - agent
@@ -22,8 +22,9 @@ workflow_history:
   - at: '2026-12-28T23:58:27Z'
     from: Ready
     status: Verify
-requires:
-  - "hands: the maintainer connects GitHub on the Marketplace testbed; then an install of 1.0.12 and an update through it are watched there"
+  - at: '2026-12-29T13:05:16Z'
+    from: Verify
+    status: Ready
 ---
 
 ## Description
@@ -42,7 +43,7 @@ Which devices are used stays with the opt-in diagnoses (doc/compatibility.md, de
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each release carries the integration as a zip that the Marketplace and HACS install, so GitHub counts its downloads
+- [x] #1 Each release carries the integration as a zip that the Marketplace and HACS install, so GitHub counts its downloads
 - [ ] #2 README shows the number (a badge), once a release has one
 - [ ] #3 No data from users' installations beyond what Home Assistant's own opt-in analytics publishes
 <!-- AC:END -->
@@ -71,4 +72,10 @@ Which devices are used stays with the opt-in diagnoses (doc/compatibility.md, de
 2026-12-29 09:38 CET: GitHub counts 28 downloads of 1.0.12's sungrow_modbus.zip one hour after the release, so the counter works. Left: an install and an update through HACS watched on a test system.
 
 2026-12-29 09:50 CET: the install on the testbed is under way: it runs on :8126 and waits for the maintainer to connect GitHub with a device code (tmp/testbed_install.py, log tmp/testbed_install.log).
+
+2026-12-29 10:26 CET: the device code ran out unapproved at 10:02, so nothing is installed on the testbed. It runs on :8126 until about 13:45 (scripts/dev/marketplace_testbed.sh under a 4 h timeout, log tmp/testbed.log). Next: when the maintainer is ready, run .venv-marketplace/bin/python tmp/testbed_install.py v1.0.12 and give them the code it prints (15 minutes); it then adds the repository and installs. After it: restart the testbed, see that the integration loads with the library from PyPI, then try an update from 1.0.11. The backlog commit 82f625d is local; the push was asked, not answered. Uncommitted: this note.
+
+2026-12-29 10:56 CET: the maintainer asked whether the update can be tested on their own Home Assistant instead. Looked at read-only (/tmp/prod_read.py), nothing changed there; nothing read there belongs in this repository. Asked, not answered: refresh the repository in its Marketplace, install 1.0.12, restart, compare entity ids, totals and the log, settings back; the version before again if it fails. Needs their yes for that day. Uncommitted: this task's notes.
+
+2026-12-29 14:05 CET: proven on a real installation, with the maintainer's yes: an update through Home Assistant's Marketplace from an older version without the zip to 1.0.12. The installed files are the tag's, byte for byte; Home Assistant came back, no entity id, unit or total changed. The Marketplace offered 1.0.12 only after its entry was refreshed by hand. The testbed is stopped; a first installation from the zip through the Marketplace's page is not watched. Left: criterion 2, the badge in README, with the maintainer's word on it.
 <!-- SECTION:NOTES:END -->
