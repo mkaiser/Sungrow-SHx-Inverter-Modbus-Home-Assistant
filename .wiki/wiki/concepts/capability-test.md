@@ -197,7 +197,7 @@ link dropped" only where none could be read.
 `--clock` sets [5000-5005](../entities/register-5000-to-5005.md) 60 s ahead in one write, reads the clock twice 12 s apart and
 expects both to be 60 s ahead of where it was: a stored word that does not run is no pass. The clock goes back at once, by
 its offset ([the restore](capability-test-restore.md)). Never in the hour either side of the inverter's midnight, off by default in
-Home Assistant (`src/sungrow_modbus/capability_test/effects_clock.py`), where the dashboard then names no *Set clock* to unlock.
+Home Assistant (`src/sungrow_modbus/capability_test/effects_clock.py`), where the dashboard then names no *Set clock to Home Assistant time* to unlock.
 Confirmed on P020 over the cable: 59.4 s of 60 s, and back within 0.2 s ([the run](../sources/mkaiser-inverter-clock-2026-12-29-summary.md)).
 
 ## Timed windows

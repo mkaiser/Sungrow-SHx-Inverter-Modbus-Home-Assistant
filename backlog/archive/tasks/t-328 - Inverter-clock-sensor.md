@@ -42,4 +42,6 @@ Not in this task: a button to set the clock from Home Assistant. It writes 5000-
 2026-12-28 21:44 CET: decided by the maintainer: the time and the offset, and the clock writable; asked whether it can be synchronised by NTP.
 
 2026-12-28 22:45 CET: built: Clock and Clock offset (SH and SG, disabled by default), the capability test's inverter clock check (permission off by default) and the Set clock button. No NTP register in any Sungrow inverter document. Unproven: no clock has been written on hardware; asked for as item 22 of devices-wanted.md.
+
+2026-12-29 14:57 CET (save): by the maintainer's decision the offset sensor is enabled by default, the time stays disabled, and the three entities are renamed: Clock, Clock offset to Home Assistant, Set clock to Home Assistant time (German in naming.py). New installations get ids from the new names, existing ones keep theirs. naming.py now takes "Home Assistant" as a product name; no other rule changed. The gate is green.
 <!-- SECTION:NOTES:END -->

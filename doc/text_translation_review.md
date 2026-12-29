@@ -3502,11 +3502,11 @@ and bold are kept.
 
 > **EN** Off until you switch it on. With this on, the test sets the inverter's own clock a minute ahead for about 15 seconds, checks that it runs on from there, and then gives it back exactly the offset it had. The inverter's schedules and its daily counters run on that clock, so nothing is written in the hour either side of its midnight.
 >
-> **Set clock** is offered only on an inverter where this was watched.
+> **Set clock to Home Assistant time** is offered only on an inverter where this was watched.
 
 > **DE** Aus, bis du es einschaltest. Mit dieser Einstellung stellt der Test die eigene Uhr des Wechselrichters für etwa 15 Sekunden eine Minute vor, prüft, dass sie von dort weiterläuft, und gibt ihr dann genau die Abweichung zurück, die sie vorher hatte. Die Zeitpläne und Tageszähler des Wechselrichters laufen nach dieser Uhr, deshalb wird in der Stunde vor und nach ihrer Mitternacht nichts geschrieben.
 >
-> **Uhr stellen** gibt es nur an einem Wechselrichter, an dem das beobachtet wurde.
+> **Uhr auf Home-Assistant-Zeit stellen** gibt es nur an einem Wechselrichter, an dem das beobachtet wurde.
 
 ### `options.step.init.sections.capability_test.data_description.capability_test_sg_limitation`
 

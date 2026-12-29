@@ -97,7 +97,7 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 | Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
 | --- | --- | --- | --- | --- | --- | --- |
 |  |  | Clock | Uhr | `sensor.sh10rt_clock` |  |  |
-|  |  | Clock offset | Uhr, Abweichung | `sensor.sh10rt_clock_offset` |  |  |
+|  |  | Clock offset to Home Assistant | Uhr, Abweichung von Home Assistant | `sensor.sh10rt_clock_offset_to_home_assistant` |  |  |
 |  |  | Connection | Verbindung | `sensor.sh10rt_connection` |  |  |
 |  |  | Diagnosis: controls held by test | Diagnose: Steuerung vom Test belegt | `binary_sensor.sh10rt_diagnosis_controls_held_by_test` |  |  |
 |  |  | Diagnosis: current step | Diagnose: aktueller Schritt | `sensor.sh10rt_diagnosis_current_step` |  |  |
@@ -126,7 +126,7 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 | Power factor (5035) | Power factor | Power factor | Leistungsfaktor | `sensor.sh10rt_power_factor` | `sensor.power_factor` |  |
 | Power Flow Status (13001) | Power Flow Status **←** | Power flow bitmask | Leistungsfluss-Bitmaske | `sensor.sh10rt_power_flow_bitmask` | `sensor.power_flow_status` |  |
 |  | Sungrow inverter state **←** | Running state | Betriebszustand | `sensor.sh10rt_running_state` | `sensor.sungrow_inverter_state` |  |
-|  |  | Set clock | Uhr stellen | `button.sh10rt_set_clock` |  |  |
+|  |  | Set clock to Home Assistant time | Uhr auf Home-Assistant-Zeit stellen | `button.sh10rt_set_clock_to_home_assistant_time` |  |  |
 |  |  | Shutdown inverter when limited to 0 % power | Abschalten bei Begrenzung auf 0 % Leistung | `binary_sensor.sh10rt_shutdown_inverter_when_limited_to_0_power` |  |  |
 | *not in the datasheet* (30230) |  | Start global MPP scan | Globalen MPP-Scan starten | `button.sh10rt_start_global_mpp_scan` |  |  |
 | *not in the datasheet* (33540) |  | Wallbox charge | Wallbox laden | `switch.sh10rt_wallbox_charge` |  |  |
@@ -565,7 +565,7 @@ An entry of its own, never beside a hybrid. Trackers and phases exist only where
 | --- | --- | --- | --- | --- | --- | --- |
 | Bus voltage (5147) |  | Bus voltage | Zwischenkreisspannung | `sensor.sg5_0rs_bus_voltage` |  | V |
 |  |  | Clock | Uhr | `sensor.sg5_0rs_clock` |  |  |
-|  |  | Clock offset | Uhr, Abweichung | `sensor.sg5_0rs_clock_offset` |  |  |
+|  |  | Clock offset to Home Assistant | Uhr, Abweichung von Home Assistant | `sensor.sg5_0rs_clock_offset_to_home_assistant` |  |  |
 | Daily power yields (5003) |  | Daily PV generation | Tägliche PV-Erzeugung | `sensor.sg5_0rs_daily_pv_generation` |  | kWh |
 | Daily direct energy consumption (5101) |  | Daily direct energy consumption | Täglicher Direktverbrauch | `sensor.sg5_0rs_daily_direct_energy_consumption` |  | kWh |
 | Daily export energy (5093) |  | Daily exported energy | Täglich eingespeiste Energie | `sensor.sg5_0rs_daily_exported_energy` |  | kWh |

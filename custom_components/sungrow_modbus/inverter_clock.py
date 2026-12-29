@@ -6,8 +6,9 @@ offset is shown against Home Assistant's clock, and a button sets the inverter
 to it: an automation that presses the button when the offset grows keeps the
 two together (`doc/integration_help.md`).
 
-The two sensors are on an SH and on an SG that answers all six registers,
-disabled until somebody enables them. The button is on an SH alone, and only
+The two sensors are on an SH and on an SG that answers all six registers. The
+time is disabled until somebody enables it: it changes with every reading, and
+the offset says what matters. The button is on an SH alone, and only
 where a capability test watched the clock run on from a written time, on its
 firmware or on the device itself (`Capability.CLOCK_CONTROL`): nothing here
 has set an SG's clock.
@@ -86,7 +87,6 @@ class _ClockSensor(EnglishEntityId, CoordinatorEntity[Any], SensorEntity):
 
     _attr_has_entity_name = True
     _attr_entity_category = EntityCategory.DIAGNOSTIC
-    _attr_entity_registry_enabled_default = False
 
     def __init__(self, coordinator: Any, component: str) -> None:
         """Sit on the inverter's device."""
@@ -117,6 +117,7 @@ class InverterClockSensor(_ClockSensor):
     """The time the inverter's clock showed when it was last read."""
 
     _attr_translation_key = "inverter_clock"
+    _attr_entity_registry_enabled_default = False
     _attr_device_class = SensorDeviceClass.TIMESTAMP
 
     def _take(self) -> None:

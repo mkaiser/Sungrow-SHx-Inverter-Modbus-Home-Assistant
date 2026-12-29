@@ -100,17 +100,18 @@ The SH-T and SH-RS refuse these writes, so the entities are not there.
 ## Keeping the inverter's clock right
 
 The inverter's schedules and daily counters run on its own clock, which can be
-minutes off. Two sensors show it, both disabled until you enable them on the
-device page: *Clock*, the time it last showed, and *Clock offset*, how many seconds it is ahead of Home Assistant (below 0: behind). An
-offset of 3600 or -3600 is a missed change to or from daylight-saving time.
-Both are read with the slowest group, every 10 minutes by default. An SG has
-them too.
+minutes off. *Clock offset to Home Assistant* shows how many seconds it is
+ahead of Home Assistant's clock (below 0: behind). *Clock*, the time
+it last showed, is disabled until you enable it on the device page; so are both
+if version 1.0.12 created them. An offset of 3600 or -3600 is a missed change to
+or from daylight-saving time. Both are read with the slowest group, every 10
+minutes by default. An SG has them too.
 
 **Sungrow documents no time server setting over Modbus**, so the integration
 cannot switch the inverter to NTP. A WiNet-S may offer it in its own web page. What works over
-Modbus is setting the clock: *Set clock* writes Home Assistant's local
-time, which on most systems comes from a time server. The button is there on
-firmware where a test watched the clock being set, so far
+Modbus is setting the clock: the button *Set clock to Home Assistant
+time* writes Home Assistant's local time, which on most systems comes from a
+time server. It is there on firmware where a test watched the clock being set, so far
 `SAPPHIRE-H_B001.V000.P020`. On any other hybrid your own test unlocks it:
 switch on *Set the inverter's clock a minute ahead and back*
 ([options](integration_options.md#what-the-capability-test-may-do)) and run an
@@ -123,11 +124,11 @@ triggers:
 conditions:
   - condition: template   # more than a minute off; your own ids
     value_template: >
-      {{ states('sensor.sh10rt_clock_offset') | float(0) | abs > 60 }}
+      {{ states('sensor.sh10rt_clock_offset_to_home_assistant') | float(0) | abs > 60 }}
 actions:
   - action: button.press
     target:
-      entity_id: button.sh10rt_set_clock
+      entity_id: button.sh10rt_set_clock_to_home_assistant_time
 ```
 
 If the offset comes back within minutes, something else sets the clock too:

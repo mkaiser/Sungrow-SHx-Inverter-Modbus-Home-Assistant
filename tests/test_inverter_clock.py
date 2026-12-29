@@ -336,16 +336,16 @@ async def _enabled(hass: HomeAssistant, keys: tuple[str, ...]) -> dict[str, str]
     }
 
 
-async def test_the_sensors_are_disabled_until_enabled(
+async def test_the_offset_is_shown_and_the_time_is_disabled_until_enabled(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
     _show(sungrow_unit, datetime(2026, 12, 1, 12, 0, 0, tzinfo=UTC))
     await _setup(hass, sungrow_unit)
     registry = er.async_get(hass)
-    for key in ("inverter_clock", "inverter_clock_offset"):
+    for key, disabled in (("inverter_clock", True), ("inverter_clock_offset", False)):
         entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{SERIAL}_{key}")
         assert entity_id is not None
-        assert registry.async_get(entity_id).disabled_by is not None
+        assert (registry.async_get(entity_id).disabled_by is not None) is disabled
     assert not registry.async_get_entity_id(
         "button", DOMAIN, f"{SERIAL}_set_inverter_clock"
     )

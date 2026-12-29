@@ -214,7 +214,7 @@ CONF_CAPABILITY_TEST_EMS_HEARTBEAT = "capability_test_ems_heartbeat"
 #: Let the capability test set the inverter's clock a minute ahead and back
 #: (#833). **Off until switched on**: the inverter's schedules and daily
 #: counters run on that clock, and no owner has had it moved yet. A run with
-#: this on is the watched write the *Set clock* button waits for.
+#: this on is the watched write the button that sets the clock waits for.
 CONF_CAPABILITY_TEST_CLOCK = "capability_test_clock"
 
 #: The capability test's permissions above, in the order the options page

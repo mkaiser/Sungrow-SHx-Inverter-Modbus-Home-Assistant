@@ -21,7 +21,7 @@ of inverter (`src/sungrow_modbus/clock.py`).
   where the six make a date.
 - **A write sets it, on [P020](firmware-sapphire-h-b001-v000-p020.md) over the cable**: all six in one write, 60 s ahead, read
   back 59.4 s ahead and ran on for 12 s; set back by its offset within 0.2 s ([the run](../sources/mkaiser-inverter-clock-2026-12-29-summary.md)). One device, one run.
-  No other firmware is tried, nor whether a WiNet-S sets the clock back afterwards. The button *Set clock*
+  No other firmware is tried, nor whether a WiNet-S sets the clock back afterwards. The button *Set clock to Home Assistant time*
   (`custom_components/sungrow_modbus/inverter_clock.py`) therefore appears on P020 and
   on a device whose own capability test watched it (`Capability.CLOCK_CONTROL`, [firmware gating](../concepts/firmware-gating.md)),
   and the check (`src/sungrow_modbus/capability_test/effects_clock.py`) is off until an owner switches it on.

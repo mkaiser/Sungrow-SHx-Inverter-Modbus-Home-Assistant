@@ -20,4 +20,4 @@ tags: [capability-test, clock, sh10rt, sapphire-h-b001-v000-p020, mkaiser, write
 | The clock runs on from the written time | still ahead by it 12 s later | one run |
 | [Its offset](../concepts/capability-test-restore.md) brings it back | 3599.7 s from UTC before, 3599.6 s after, 3599.57 s half a minute later | one run |
 
-Not tried: other firmware, an SG, a WiNet-S, and the *Set clock* button itself.
+Not tried: other firmware, an SG, a WiNet-S, and the *Set clock to Home Assistant time* button itself.

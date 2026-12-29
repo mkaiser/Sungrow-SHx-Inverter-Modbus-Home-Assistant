@@ -66,7 +66,7 @@ SH-RT firmware in the B001 numbering ([SH-RT](device-sh-rt.md)). Version strings
   are refused; [the run](../sources/mkaiser-forced-startup-2026-11-08-summary.md). So the switch
   *Low-SoC standby* exists here.
 - **[The clock (5000-5005)](register-5000-to-5005.md) can be set**: 60 s ahead in one write, it ran on from there and went back
-  by its offset; [the run](../sources/mkaiser-inverter-clock-2026-12-29-summary.md). So the button *Set clock* exists here.
+  by its offset; [the run](../sources/mkaiser-inverter-clock-2026-12-29-summary.md). So the button *Set clock to Home Assistant time* exists here.
 - **A minimum SoC (13059) raised above the battery's SoC** made the inverter report 0x8000 (Stop)
   while charging the battery from the grid at its charge limit; [the run](../sources/mkaiser-forced-startup-2026-11-08-summary.md).
 

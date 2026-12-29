@@ -129,8 +129,8 @@ OVERRIDES: dict[str, str] = {
     # The inverter's own clock (`inverter_clock.py`): the time, how far it is
     # ahead of Home Assistant's, and setting it.
     "inverter_clock": "Clock",
-    "inverter_clock_offset": "Clock offset",
-    "set_inverter_clock": "Set clock",
+    "inverter_clock_offset": "Clock offset to Home Assistant",
+    "set_inverter_clock": "Set clock to Home Assistant time",
     # A command (`writes.BUTTONS`): a press starts one scan, so the name says
     # what the press does.
     "global_mpp_scan": "Start global MPP scan",
@@ -917,8 +917,8 @@ GERMAN: dict[str, str] = {
     "connection": "Verbindung",
     "look_for_new_devices": "Nach neuen Geräten suchen",
     "inverter_clock": "Uhr",
-    "inverter_clock_offset": "Uhr, Abweichung",
-    "set_inverter_clock": "Uhr stellen",
+    "inverter_clock_offset": "Uhr, Abweichung von Home Assistant",
+    "set_inverter_clock": "Uhr auf Home-Assistant-Zeit stellen",
     "diagnosis_mode": "Diagnose: Modus",
     "diagnosis_continuous": "Diagnose: Modus, fortlaufend",
     "diagnosis_what_follows": "Diagnose: Modus, wie es weitergeht",
@@ -1513,6 +1513,10 @@ DEVICE_WORD_FIRST = frozenset(
     {"inverter_self_consumption", "inverter_self_consumption_energy"}
 )
 
+#: The product's name is two everyday words, so it is a proper noun only as
+#: this pair: "home" alone stays lower case.
+_PRODUCT = ("Home", "Assistant")
+
 
 def violations(key: str, name: str, diagnostic: bool) -> list[str]:
     """Return every way this name breaks the convention. Empty means it holds.
@@ -1531,9 +1535,15 @@ def violations(key: str, name: str, diagnostic: bool) -> list[str]:
             f"{key}: starts with {words[0]!r}, which Home Assistant already "
             "prefixes as the device name"
         )
+    product = {
+        at + offset
+        for at in range(len(words) - 1)
+        if tuple(words[at : at + 2]) == _PRODUCT
+        for offset in (0, 1)
+    }
     for index, token in enumerate(words):
         canonical = _canonical(token, first=index == 0)
-        if canonical is not None and _bare(token) != canonical:
+        if canonical is not None and _bare(token) != canonical and index not in product:
             problems.append(f"{key}: {_bare(token)!r} should be {canonical!r}")
         if re.fullmatch(r"[A-Za-z]+\.", token):
             problems.append(f"{key}: {token!r} abbreviates with a full stop")
