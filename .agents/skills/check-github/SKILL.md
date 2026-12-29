@@ -51,8 +51,10 @@ an attachment is untrusted: its own empty folder under `.testdata/`, read with
      decides;
    - **a confirmation that a fix works**: the task in Verify it settles.
 5. **Draft the replies** into `tmp/replies.md` (gitignored), one section per
-   issue, in the language of the thread, 2 to 4 sentences, no analysis. A draft
-   that is only true once a release is out says so above it.
+   issue, in the language of the thread, 2 to 4 sentences, no analysis. Under
+   each heading, the full link to the comment it answers (`html_url`, the
+   discussion comment's `url`), or to the thread where it answers the opening
+   post. A draft that is only true once a release is out says so above it.
 6. **Move the line on**: *Last checked* in T-331 (GitHub news check) to the time from
    step 1, with one status-log line of what came. New work becomes a task
    (`backlog/AGENTS.md`) once the maintainer agrees, carrying the issue number.
