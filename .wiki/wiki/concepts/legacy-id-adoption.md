@@ -63,7 +63,8 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
   `archive/2026-legacy`) this happened between 2023 and 2025 to the consumed energies, the meter's active powers, MPPT3
   and the export limit mode. The integration takes over the living one and offers to join the rest
   (`custom_components/sungrow_modbus/split_history.py`, `tests/test_split_history.py`), found by what is recorded:
-  an adopted id with a number whose plain id has statistics that end before the living ones begin.
+  an adopted id with a number whose plain id has statistics before the living ones begin or in a gap of them. The gaps
+  are real: at one owner the two ids took turns, `_2` for three weeks and the plain id for the ten months after (#836).
 - **The first hour of a statistics series shows its whole sum as growth**: Home Assistant counts "a statistic without an
   earlier row" from 0 (`homeassistant/components/recorder/statistics.py`, `_augment_result_with_change`, 2026.12.3).
   So older hours put in front of a counter's series start at a sum of 0, and the living rows are shifted to meet them,

@@ -29,7 +29,7 @@ from custom_components.sungrow_modbus.split_history import (
     async_find,
     issue_id,
 )
-from homeassistant.components.recorder import Recorder
+from homeassistant.components.recorder import Recorder, get_instance
 from homeassistant.components.recorder.models import (
     StatisticData,
     StatisticMeanType,
@@ -358,6 +358,164 @@ async def test_nothing_is_offered_where_it_does_not_belong(
     for entity_id in (beside, f"sensor.{DAILY}"):
         await _record(hass, _counted(entity_id), UPDATE, [{"state": 1, "sum": 1}])
 
+    assert await async_find(hass, entry) == []
+
+
+async def _taking_turns(hass: HomeAssistant, entry: MockConfigEntry) -> str:
+    """Record a counter the two ids took turns in, as in #836.
+
+    The plain id for 4 hours, `_2` for 3, the plain one for 30, `_2` again.
+    """
+    new = _adopted(hass, entry, LIFETIME)
+    old = _counted(f"sensor.{LIFETIME}")
+    await _record(
+        hass,
+        old,
+        UPDATE - timedelta(hours=4),
+        [{"state": 5000.0 + i, "sum": 77.0 * i} for i in range(4)],
+    )
+    await _record(
+        hass,
+        _counted(new),
+        UPDATE,
+        [{"state": 5004.0 + i, "sum": 1.0 + i} for i in range(3)],
+    )
+    await _record(
+        hass,
+        old,
+        UPDATE + timedelta(hours=3),
+        [{"state": 5007.0 + i, "sum": 9.0 * i} for i in range(30)],
+    )
+    # The living sum went on as if nothing had been counted meanwhile.
+    await _record(
+        hass,
+        _counted(new),
+        UPDATE + timedelta(hours=33),
+        [{"state": 5037.0 + i, "sum": 3.0 + i} for i in range(3)],
+    )
+    return new
+
+
+async def test_a_gap_is_filled_too(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    new = await _taking_turns(hass, entry)
+    await async_check(hass, entry)
+    shown = await _confirm(hass, entry)
+
+    assert shown["series"] == (
+        f"- `sensor.{LIFETIME}` → `{new}`: "
+        "2025-03-10 - 2025-03-10, 2025-03-10 - 2025-03-11"
+    )
+    hours = _hours(hass, new)
+    assert [row["state"] for row in hours] == [5000.0 + i for i in range(40)]
+    assert [row["sum"] for row in hours] == [float(i) for i in range(40)]
+    assert await async_find(hass, entry) == []
+
+
+async def test_a_gap_is_offered_after_a_join_that_left_it(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    """Whoever confirmed it in 1.0.12 has the older hours, and still the gap."""
+    new = await _taking_turns(hass, entry)
+    await _record(
+        hass,
+        _counted(new),
+        UPDATE - timedelta(hours=4),
+        [{"state": 5000.0 + i, "sum": float(i)} for i in range(4)],
+    )
+    get_instance(hass).async_adjust_statistics(new, UPDATE, 3.0, "kWh")
+    await async_wait_recording_done(hass)
+
+    await async_check(hass, entry)
+    shown = await _confirm(hass, entry)
+    assert shown["series"].endswith(": 2025-03-10 - 2025-03-11")
+    assert [row["sum"] for row in _hours(hass, new)] == [float(i) for i in range(40)]
+
+
+async def test_cut_off_between_two_shifts_it_finishes_the_next_time(
+    hass: HomeAssistant, entry: MockConfigEntry, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    new = await _taking_turns(hass, entry)
+    (split,) = await async_find(hass, entry)
+    assert len(split.shifts) == 2
+    start, shift = split.shifts[0]
+    get_instance(hass).async_adjust_statistics(new, start, shift, "kWh")
+    await async_wait_recording_done(hass)
+
+    await async_check(hass, entry)
+    await _confirm(hass, entry)
+    assert [row["sum"] for row in _hours(hass, new)] == [float(i) for i in range(40)]
+
+
+async def test_a_misread_in_a_gap_is_left_out_for_good(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    """A day of misreads is a gap of its own, and is not offered again."""
+    new = _adopted(hass, entry, LIFETIME)
+    await _record(hass, _counted(new), UPDATE, [{"state": 5000, "sum": 0}])
+    states = [5001.0, *(0.0 if i % 2 else 90000.0 for i in range(25)), 5002.0]
+    await _record(
+        hass,
+        _counted(f"sensor.{LIFETIME}"),
+        UPDATE + timedelta(hours=1),
+        [{"state": state, "sum": 0} for state in states],
+    )
+    await _record(
+        hass,
+        _counted(new),
+        UPDATE + timedelta(hours=28),
+        [{"state": 5003, "sum": 0}],
+    )
+    await async_check(hass, entry)
+    await _confirm(hass, entry)
+    assert [(row["state"], row["sum"]) for row in _hours(hass, new)] == [
+        *((5000, 0), (5001, 1), (5002, 2), (5003, 3)),
+    ]
+    assert await async_find(hass, entry) == []
+
+
+async def test_a_measurements_gap_is_filled(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    new = _adopted(hass, entry, POWER)
+    for hour, value in ((0, 1), (25, 3)):
+        await _record(
+            hass,
+            _measured(new),
+            UPDATE + timedelta(hours=hour),
+            [{"mean": value, "min": value, "max": value}],
+        )
+    await _record(
+        hass,
+        _measured(f"sensor.{POWER}"),
+        UPDATE,
+        [{"mean": 2, "min": 2, "max": 2}] * 26,
+    )
+    await async_check(hass, entry)
+    await _confirm(hass, entry)
+    assert [row["mean"] for row in _hours(hass, new)] == [1, *[2] * 24, 3]
+
+
+@pytest.mark.parametrize("resumes", [True, False])
+async def test_no_gap_is_no_repair(
+    hass: HomeAssistant, entry: MockConfigEntry, resumes: bool
+) -> None:
+    """Hours around a restart, and hours the living series has not passed yet."""
+    new = _adopted(hass, entry, LIFETIME)
+    await _record(hass, _counted(new), UPDATE, [{"state": 5000, "sum": 0}])
+    missing = 23 if resumes else 40
+    await _record(
+        hass,
+        _counted(f"sensor.{LIFETIME}"),
+        UPDATE + timedelta(hours=1),
+        [{"state": 5001.0 + i, "sum": 0} for i in range(missing)],
+    )
+    if resumes:
+        await _record(
+            hass,
+            _counted(new),
+            UPDATE + timedelta(hours=24),
+            [{"state": 5024, "sum": 24}],
+        )
     assert await async_find(hass, entry) == []
 
 

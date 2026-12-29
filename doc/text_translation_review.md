@@ -2463,33 +2463,33 @@ and bold are kept.
 
 ### `issues.split_history.title`
 
-> **EN** Older years of {name} are still under another id
+> **EN** Part of {name}'s history is still under another id
 
-> **DE** Ältere Jahre von {name} stehen noch unter einer anderen ID
+> **DE** Ein Teil des Verlaufs von {name} steht noch unter einer anderen ID
 
 ### `issues.split_history.fix_flow.step.confirm.title`
 
-> **EN** Join the older years
+> **EN** Join the history
 
-> **DE** Die älteren Jahre anfügen
+> **DE** Den Verlauf zusammenfügen
 
 ### `issues.split_history.fix_flow.step.confirm.description`
 
-> **EN** An update of the YAML package once gave these sensors a new entity, with `_2` after its id, and the years before it stayed under the old id. The integration took over the newer one, so the older years are missing from its history:
+> **EN** An update of the YAML package once gave these sensors a new entity, with `_2` after its id, and the years before it stayed under the old id. If the old id was used again later, those months are under it too. The integration took over the newer one, so these periods are missing from its history:
 >
 > {series}
 >
-> Submitting copies these years into the long-term statistics in front of the sensor's own, so the Energy dashboard and the statistics cards show one line. No hour the sensor recorded itself is replaced, and the old series stays where it is. A counter's running sum is counted again from its hourly values, leaving out hours no house could have used, and the sum of the newer years is moved by one fixed amount to follow on.
+> Submitting copies them into the sensor's own long-term statistics, before its first hour and into its gaps, so the Energy dashboard and the statistics cards show one line. No hour the sensor recorded itself is replaced, and the old series stays where it is. A counter's running sum is counted again from its hourly values, leaving out hours no house could have used, and the sum after each period is moved by a fixed amount to follow on.
 >
 > The detailed history of the last days, which Home Assistant deletes after a while anyway, is not joined. A copy to InfluxDB finds these pairs in **Download diagnostics** (`id_changes`).
 >
 > Take a backup first if you want to be able to go back. Nothing is changed until you submit. If you do not want it, choose *Ignore* on this repair.
 
-> **DE** Ein Update des YAML-Pakets hat diesen Sensoren einmal eine neue Entität gegeben, mit `_2` hinter der ID, und die Jahre davor sind unter der alten ID geblieben. Die Integration hat die neuere übernommen, daher fehlen die älteren Jahre in ihrem Verlauf:
+> **DE** Ein Update des YAML-Pakets hat diesen Sensoren einmal eine neue Entität gegeben, mit `_2` hinter der ID, und die Jahre davor sind unter der alten ID geblieben. Wurde die alte ID später wieder benutzt, stehen auch diese Monate unter ihr. Die Integration hat die neuere übernommen, daher fehlen diese Zeiträume in ihrem Verlauf:
 >
 > {series}
 >
-> „OK“ kopiert diese Jahre in die Langzeitstatistik vor die eigenen des Sensors, sodass das Energie-Dashboard und die Statistikkarten eine durchgehende Linie zeigen. Keine Stunde, die der Sensor selbst aufgezeichnet hat, wird ersetzt, und die alte Reihe bleibt, wo sie ist. Die laufende Summe eines Zählers wird aus seinen Stundenwerten neu gezählt, ohne Stunden, die kein Haus verbraucht haben kann, und die Summe der neueren Jahre wird um einen festen Betrag verschoben, damit sie anschließt.
+> „OK“ kopiert sie in die eigene Langzeitstatistik des Sensors, vor seine erste Stunde und in seine Lücken, sodass das Energie-Dashboard und die Statistikkarten eine durchgehende Linie zeigen. Keine Stunde, die der Sensor selbst aufgezeichnet hat, wird ersetzt, und die alte Reihe bleibt, wo sie ist. Die laufende Summe eines Zählers wird aus seinen Stundenwerten neu gezählt, ohne Stunden, die kein Haus verbraucht haben kann, und die Summe nach jedem Zeitraum wird um einen festen Betrag verschoben, damit sie anschließt.
 >
 > Der genaue Verlauf der letzten Tage, den Home Assistant nach einer Weile ohnehin löscht, wird nicht angefügt. Eine Kopie nach InfluxDB findet diese Paare in **Diagnosedaten herunterladen** (`id_changes`).
 >

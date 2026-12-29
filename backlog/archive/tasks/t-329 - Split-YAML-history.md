@@ -44,4 +44,6 @@ To decide: only a line in doc/integration_migration.md and the migration skill, 
 2026-12-28 22:07 CET: built as custom_components/sungrow_modbus/split_history.py: a repair names each pair and joins on confirmation; the pair goes into id_changes (why split_by_yaml) without raising the ids repair again. Differs from the join done by hand: the older sums start at 0 and the living sums move by one constant, because Home Assistant shows a series' first hour as its whole sum. Tested against a real recorder with synthetic values; not tried on a real installation's database.
 
 2026-12-28 22:45 CET: built in c8b124d, full gate green. Not tried on a real installation's database.
+
+2026-12-29 15:27 CET (save): #836 (Dunker88): where the old and the new id took turns, the join takes only the hours before the living series begins; the old id's hours in a later gap stay out, and after the join they are never offered again (async_find reads the old series only up to `begins`). Nothing is deleted. Goes on in T-334 (Split history gaps).
 <!-- SECTION:NOTES:END -->

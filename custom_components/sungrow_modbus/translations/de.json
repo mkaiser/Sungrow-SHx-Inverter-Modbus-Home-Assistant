@@ -2266,12 +2266,12 @@
       }
     },
     "split_history": {
-      "title": "Ältere Jahre von {name} stehen noch unter einer anderen ID",
+      "title": "Ein Teil des Verlaufs von {name} steht noch unter einer anderen ID",
       "fix_flow": {
         "step": {
           "confirm": {
-            "title": "Die älteren Jahre anfügen",
-            "description": "Ein Update des YAML-Pakets hat diesen Sensoren einmal eine neue Entität gegeben, mit `_2` hinter der ID, und die Jahre davor sind unter der alten ID geblieben. Die Integration hat die neuere übernommen, daher fehlen die älteren Jahre in ihrem Verlauf:\n\n{series}\n\n„OK“ kopiert diese Jahre in die Langzeitstatistik vor die eigenen des Sensors, sodass das Energie-Dashboard und die Statistikkarten eine durchgehende Linie zeigen. Keine Stunde, die der Sensor selbst aufgezeichnet hat, wird ersetzt, und die alte Reihe bleibt, wo sie ist. Die laufende Summe eines Zählers wird aus seinen Stundenwerten neu gezählt, ohne Stunden, die kein Haus verbraucht haben kann, und die Summe der neueren Jahre wird um einen festen Betrag verschoben, damit sie anschließt.\n\nDer genaue Verlauf der letzten Tage, den Home Assistant nach einer Weile ohnehin löscht, wird nicht angefügt. Eine Kopie nach InfluxDB findet diese Paare in **Diagnosedaten herunterladen** (`id_changes`).\n\nErstelle vorher eine Sicherung, wenn du zurückkehren können willst. Vor dem Absenden wird nichts geändert. Wenn du das nicht willst, wähle bei dieser Reparatur *Ignorieren*."
+            "title": "Den Verlauf zusammenfügen",
+            "description": "Ein Update des YAML-Pakets hat diesen Sensoren einmal eine neue Entität gegeben, mit `_2` hinter der ID, und die Jahre davor sind unter der alten ID geblieben. Wurde die alte ID später wieder benutzt, stehen auch diese Monate unter ihr. Die Integration hat die neuere übernommen, daher fehlen diese Zeiträume in ihrem Verlauf:\n\n{series}\n\n„OK“ kopiert sie in die eigene Langzeitstatistik des Sensors, vor seine erste Stunde und in seine Lücken, sodass das Energie-Dashboard und die Statistikkarten eine durchgehende Linie zeigen. Keine Stunde, die der Sensor selbst aufgezeichnet hat, wird ersetzt, und die alte Reihe bleibt, wo sie ist. Die laufende Summe eines Zählers wird aus seinen Stundenwerten neu gezählt, ohne Stunden, die kein Haus verbraucht haben kann, und die Summe nach jedem Zeitraum wird um einen festen Betrag verschoben, damit sie anschließt.\n\nDer genaue Verlauf der letzten Tage, den Home Assistant nach einer Weile ohnehin löscht, wird nicht angefügt. Eine Kopie nach InfluxDB findet diese Paare in **Diagnosedaten herunterladen** (`id_changes`).\n\nErstelle vorher eine Sicherung, wenn du zurückkehren können willst. Vor dem Absenden wird nichts geändert. Wenn du das nicht willst, wähle bei dieser Reparatur *Ignorieren*."
           }
         }
       }

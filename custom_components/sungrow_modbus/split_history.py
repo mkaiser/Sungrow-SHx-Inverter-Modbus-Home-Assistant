@@ -5,27 +5,32 @@ and kept the name. Home Assistant then made a second entity, `sensor.x_2`, and
 the years up to that update stayed under `sensor.x`. The integration takes over
 the living one, `_2`, and its history with it, so the older years look lost.
 
+Where the owner put the package's plain id back in use later, the two took
+turns, and the plain one also holds hours inside a gap of `_2` (#836).
+
 Found by what is recorded, never by a list of sensors: an entity that was
-adopted on an id with a number, whose plain id has long-term statistics that
-end before the entity's own begin (`async_find`). Each pair goes into the list
-of changed ids, so a copy of an outside store takes the older series along,
-and one Repairs issue per entry names them.
+adopted on an id with a number, whose plain id has long-term statistics before
+the entity's own begin or in a gap of them (`async_find`). Each pair goes into
+the list of changed ids, so a copy of an outside store takes the older series
+along, and one Repairs issue per entry names them.
 
 **It writes nothing by itself.** The fix flow's confirm imports the older
-hours in front of the living series. No hour of the living series is replaced
-and the old series stays where it is. A counter's running sum has to be one
-line through both, so the old part is counted again from its states and every
-sum of the living series is shifted by one constant, which changes none of its
-hours but the first, whose growth now counts from the old series' end. That
-shift goes first: cut off between the two, the next look finds the pair again
-and the second shift comes out as 0.
+hours in front of the living series and into its gaps. No hour of the living
+series is replaced and the old series stays where it is. A counter's running
+sum has to be one line through both, so each old stretch is counted again from
+its states and every living sum after it is shifted by one constant, which
+changes none of the living hours but the first after the stretch, whose growth
+now counts from the stretch's end. Those shifts go first: cut off between them
+and the import, the next look finds the pair again and the shifts already made
+come out as 0. An hour left out as a misread is judged the same at the next
+look, so it is not offered again.
 """
 
 from __future__ import annotations
 
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -70,19 +75,26 @@ MOST_KWH_PER_HOUR = 100.0
 #: computed some from counters read at different moments.
 JITTER_KWH = 1.0
 
+#: How many of the old series' hours in a row have to be missing in the living
+#: one to be a gap: the odd hour around a restart is not worth a repair.
+SHORTEST_GAP = 24
+
 
 @dataclass(frozen=True, slots=True)
 class Split:
-    """One entity's older series, and the living one it belongs in front of."""
+    """One entity's older series, and what of it belongs into the living one."""
 
     key: str
     old: str
     new: str
-    #: The old series' first and last hour, before the living one's first.
-    first: datetime
-    last: datetime
-    #: The hour the living series begins.
-    begins: datetime
+    #: The living series' own metadata, which the imported hours go under.
+    metadata: StatisticMetaData
+    #: The first and last hour of each stretch to import.
+    periods: list[tuple[datetime, datetime]]
+    #: The hours to import, their sums counted on from what comes before them.
+    hours: list[StatisticData]
+    #: From which hour on to move the living sums, and by how much.
+    shifts: list[tuple[datetime, float]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -207,17 +219,15 @@ async def _async_read(hass: HomeAssistant, job: Any, *args: Any) -> Any:
         return None
 
 
-def _rows(
-    hass: HomeAssistant, metadata: StatisticMetaData, end: datetime | None = None
-) -> list[StatisticsRow]:
-    """Return a series' hours up to `end`, in the unit it is stored in."""
+def _rows(hass: HomeAssistant, metadata: StatisticMetaData) -> list[StatisticsRow]:
+    """Return a series' hours, in the unit it is stored in."""
     from homeassistant.components.recorder.statistics import statistics_during_period
 
     unit, unit_class = metadata["unit_of_measurement"], metadata.get("unit_class")
     return statistics_during_period(
         hass,
         dt_util.utc_from_timestamp(0),
-        end,
+        None,
         {metadata["statistic_id"]},
         "hour",
         {unit_class: unit} if unit_class and unit else None,
@@ -234,7 +244,7 @@ def _alike(old: StatisticMetaData, new: StatisticMetaData) -> bool:
 
 
 async def async_find(hass: HomeAssistant, entry: ConfigEntry) -> list[Split]:
-    """Return each older series that ends before its entity's own begins."""
+    """Return each older series that holds hours its entity's own lacks."""
     if RECORDER_DOMAIN not in hass.config.components:
         return []
     changes = (await async_load_id_changes(hass, entry))["changes"]
@@ -257,22 +267,18 @@ async def async_find(hass: HomeAssistant, entry: ConfigEntry) -> list[Split]:
                 old not in metadata
                 or new not in metadata
                 or not _alike(metadata[old], metadata[new])
-                or not (living := _rows(hass, metadata[new]))
             ):
                 continue
-            begins = dt_util.utc_from_timestamp(living[0]["start"])
-            if not (older := _rows(hass, metadata[old], begins)):
-                continue
-            splits.append(
-                Split(
-                    key,
-                    old,
-                    new,
-                    dt_util.utc_from_timestamp(older[0]["start"]),
-                    dt_util.utc_from_timestamp(older[-1]["start"]),
-                    begins,
-                )
+            periods, hours, shifts = joined(
+                key,
+                metadata[new],
+                _rows(hass, metadata[old]),
+                _rows(hass, metadata[new]),
             )
+            if hours:
+                splits.append(
+                    Split(key, old, new, metadata[new], periods, hours, shifts)
+                )
         return splits
 
     # A move has just queued the renames of these series.
@@ -281,95 +287,150 @@ async def async_find(hass: HomeAssistant, entry: ConfigEntry) -> list[Split]:
 
 
 def describe(splits: Sequence[Split]) -> str:
-    """List each older series with its days, one line each."""
+    """List each older series with the days it fills, one line each."""
     return "\n".join(
         f"- `{split.old}` → `{split.new}`: "
-        f"{dt_util.as_local(split.first):%Y-%m-%d} - "
-        f"{dt_util.as_local(split.last):%Y-%m-%d}"
+        + ", ".join(
+            f"{dt_util.as_local(first):%Y-%m-%d} - {dt_util.as_local(last):%Y-%m-%d}"
+            for first, last in split.periods
+        )
         for split in splits
     )
 
 
-def joined(
-    split: Split, older: list[StatisticsRow], living: StatisticsRow, *, scale: float
-) -> tuple[list[StatisticData], float]:
-    """Return the hours to import, and what to shift the living sums by.
+def _stretches(
+    older: list[StatisticsRow], living: list[StatisticsRow]
+) -> list[tuple[StatisticsRow | None, list[StatisticsRow], StatisticsRow]]:
+    """Return the old hours the living series lacks, between its hours.
 
-    `scale` is one kWh in the counter's unit; a series without a sum is copied
-    as it is, and shifts nothing.
+    Each with the living hour before it, None in front of them all, and the one
+    after it. What is newer than the living series' last hour is not taken yet:
+    its next hour would not count on from there.
+    """
+    found: list[tuple[StatisticsRow | None, list[StatisticsRow], StatisticsRow]] = []
+    before: StatisticsRow | None = None
+    at = 0
+    for after in living:
+        stretch = []
+        while at < len(older) and older[at]["start"] < after["start"]:
+            stretch.append(older[at])
+            at += 1
+        if at < len(older) and older[at]["start"] == after["start"]:
+            at += 1
+        if stretch and (before is None or len(stretch) >= SHORTEST_GAP):
+            found.append((before, stretch, after))
+        before = after
+    return found
+
+
+def joined(
+    key: str,
+    metadata: StatisticMetaData,
+    older: list[StatisticsRow],
+    living: list[StatisticsRow],
+) -> tuple[
+    list[tuple[datetime, datetime]], list[StatisticData], list[tuple[datetime, float]]
+]:
+    """Return the periods filled, their hours, and the shifts of the living sums.
+
+    A series without a sum is copied as it is, and shifts nothing.
+    """
+    periods: list[tuple[datetime, datetime]] = []
+    hours: list[StatisticData] = []
+    shifts: list[tuple[datetime, float]] = []
+    moved = 0.0
+    for before, stretch, after in _stretches(older, living):
+        if metadata["has_sum"]:
+            filled, shift = _counted(key, metadata, before, stretch, after, moved)
+        else:
+            filled, shift = _measured(stretch), 0.0
+        if not filled:
+            continue
+        periods.append((filled[0]["start"], filled[-1]["start"]))
+        hours += filled
+        if shift:
+            shifts.append((dt_util.utc_from_timestamp(after["start"]), shift))
+            moved += shift
+    return periods, hours, shifts
+
+
+def _measured(stretch: list[StatisticsRow]) -> list[StatisticData]:
+    """Return the hours of a measurement as they are."""
+    from homeassistant.components.recorder.models import StatisticData
+
+    return [
+        StatisticData(
+            start=dt_util.utc_from_timestamp(row["start"]), mean=mean, min=low, max=high
+        )
+        for row in stretch
+        if (mean := row.get("mean")) is not None
+        and (low := row.get("min")) is not None
+        and (high := row.get("max")) is not None
+    ]
+
+
+def _counted(
+    key: str,
+    metadata: StatisticMetaData,
+    before: StatisticsRow | None,
+    stretch: list[StatisticsRow],
+    after: StatisticsRow,
+    moved: float,
+) -> tuple[list[StatisticData], float]:
+    """Return a counter's hours, counted on from the living hour before them.
+
+    With them what the living sums from `after` on have to move by, beside the
+    `moved` of the stretches before this one.
     """
     from homeassistant.components.recorder.models import StatisticData
 
-    if living.get("sum") is None:
-        return [
-            StatisticData(
-                start=dt_util.utc_from_timestamp(row["start"]),
-                mean=mean,
-                min=low,
-                max=high,
-            )
-            for row in older
-            if (mean := row.get("mean")) is not None
-            and (low := row.get("min")) is not None
-            and (high := row.get("max")) is not None
-        ], 0.0
-    counter = Counter(daily=split.key.startswith("daily_"), scale=scale)
+    counter = Counter(
+        daily=key.startswith("daily_"),
+        scale=EnergyConverter.convert(
+            1, UnitOfEnergy.KILO_WATT_HOUR, metadata["unit_of_measurement"]
+        ),
+    )
+    base = 0.0
+    if before is not None:
+        base = (before.get("sum") or 0.0) + moved
+        if (state := before.get("state")) is not None:
+            counter.add(Point(dt_util.utc_from_timestamp(before["start"]), state))
     hours = []
-    for row in older:
+    for row in stretch:
         if (state := row.get("state")) is None:
             continue
         start = dt_util.utc_from_timestamp(row["start"])
         if counter.add(Point(start, state)):
-            hours.append(StatisticData(start=start, state=state, sum=counter.sum))
-    if (state := living.get("state")) is not None:
-        counter.add(Point(split.begins, state))
-    return hours, counter.sum - (living["sum"] or 0.0)
+            hours.append(
+                StatisticData(start=start, state=state, sum=base + counter.sum)
+            )
+    if (state := after.get("state")) is not None:
+        counter.add(Point(dt_util.utc_from_timestamp(after["start"]), state))
+    return hours, base + counter.sum - ((after.get("sum") or 0.0) + moved)
 
 
 async def async_join(hass: HomeAssistant, entry: ConfigEntry) -> list[Split]:
-    """Put each older series in front of its living one; return those joined."""
+    """Put each older series' hours into its living one; return those joined."""
     from homeassistant.components.recorder import get_instance
-    from homeassistant.components.recorder.statistics import (
-        async_import_statistics,
-        get_metadata,
-    )
+    from homeassistant.components.recorder.statistics import async_import_statistics
 
     recorder = get_instance(hass)
-    done = []
-    for split in await async_find(hass, entry):
-
-        def _query(split: Split = split) -> Any:
-            metadata = get_metadata(hass, statistic_ids={split.old, split.new})
-            old, new = metadata[split.old][1], metadata[split.new][1]
-            living = _rows(hass, new, split.begins + timedelta(hours=1))
-            return new, _rows(hass, old, split.begins), living
-
-        if (answer := await _async_read(hass, _query)) is None:
-            continue
-        metadata, older, living = answer
-        unit = metadata["unit_of_measurement"]
-        scale = (
-            EnergyConverter.convert(1, UnitOfEnergy.KILO_WATT_HOUR, unit)
-            if metadata["has_sum"]
-            else 1.0
-        )
-        hours, shift = joined(split, older, living[0], scale=scale)
-        if not hours:
-            continue
+    splits = await async_find(hass, entry)
+    for split in splits:
+        unit = split.metadata["unit_of_measurement"] or ""
         _LOGGER.info(
-            "%s: putting %d hours of %s in front of %s, whose sums move by %s %s",
+            "%s: putting %d hours of %s into %s, whose sums move by %s %s",
             entry.title,
-            len(hours),
+            len(split.hours),
             split.old,
             split.new,
-            shift,
+            [shift for _, shift in split.shifts],
             unit,
         )
-        if shift:
-            recorder.async_adjust_statistics(split.new, split.begins, shift, unit or "")
-        async_import_statistics(hass, metadata, hours)
-        done.append(split)
-    return done
+        for start, shift in split.shifts:
+            recorder.async_adjust_statistics(split.new, start, shift, unit)
+        async_import_statistics(hass, split.metadata, split.hours)
+    return splits
 
 
 def issue_id(entry: ConfigEntry) -> str:

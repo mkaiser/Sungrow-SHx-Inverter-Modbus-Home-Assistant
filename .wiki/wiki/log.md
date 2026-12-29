@@ -4093,3 +4093,7 @@ The PV cut is watched on P073 (10046 W, 68.5 W, 10027 W) and offered there; the 
 ## [2026-12-29] finding | a daily export that runs ahead of its total (#832)
 
 Reported on an SH15T on P073: daily export crept up at night with the total standing, then stood while the total rose. The stand-in took the lead for keeping up and came 1 kWh late; now a lead is no credit. Page: [SH-T](entities/device-sh-t.md).
+
+## [2026-12-29] code | hours of the old id inside a gap of the living series (#836)
+
+Where the package's two ids took turns, the repair joined only the hours before the living series. It fills gaps of a day and more too, and offers them to whoever confirmed the first join. Page: [adopting the legacy entity ids](concepts/legacy-id-adoption.md).

@@ -522,9 +522,10 @@ get advice and a script (`scripts/helpers/influx_migration.py`), and the
 owner is told: an id the integration changes -- by the options page's switch,
 or by a fresh setup beside recorded YAML history -- is recorded and raised as
 a repair, with the old and new ids in the diagnostics download
-(`id_changes.py`). Older years the package itself left under an id without its
-number are listed there too, and offered for joining inside Home Assistant's
-own statistics (`split_history.py`). A rename in a release changes no existing id, so it goes
+(`id_changes.py`). History the package itself left under an id without its
+number, before the living series or in a gap of it, is listed there too, and
+offered for joining inside Home Assistant's own statistics
+(`split_history.py`). A rename in a release changes no existing id, so it goes
 into the release note instead.
 
 Not a goal either: features built on top of the registers. The integration
