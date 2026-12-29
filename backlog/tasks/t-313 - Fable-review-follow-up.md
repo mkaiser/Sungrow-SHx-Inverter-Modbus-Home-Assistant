@@ -1,17 +1,19 @@
 ---
 id: T-313
 title: Fable review follow-up
-status: Ready
+status: Dependency
 assignee: []
 created_date: '2026-12-27T14:23:21Z'
-updated_date: '2026-12-28T11:07:15Z'
+updated_date: '2026-12-29T08:50:02Z'
 field_updated_at:
-  content: '2026-12-28T11:07:15.873Z'
+  content: '2026-12-29T08:50:02.993Z'
 labels:
   - integration
   - agent
 milestone: m-0
-dependencies: []
+dependencies:
+  - T-307
+  - T-312
 priority: high
 ordinal: 127000
 workflow_history:
@@ -107,4 +109,6 @@ Archive this task after its last part.
 2026-12-28 11:36 CET: on the maintainer's yes: main moved onto the 12 topic commits (git reset --soft under the lock, tree identical), tag v1.0.10 with the approved note, pushed 11:16 CET. release.yml run 52274152267 FAILED in Verify and build, nothing published (no PyPI upload, no GitHub release); validate.yml on main failed alike. Cause: scripts/dev/ha_venv.sh and marketplace_testbed.sh recorded 100644 in git (core.fileMode off here, chmod never reached the index; the test read the disk). Fixed in one local commit, unpushed: both 100755 in git, tests/test_makefile.py reads git's recorded mode too, doc/development.md's recipe corrected (commit.py with core.filemode=true for that call). Asked the maintainer: push the fix, delete v1.0.10 on GitHub and push it again on the fixed commit (recommended), or release 1.0.11; waiting. After the run: give the Review deployments link, gh run watch, make pin-check; #824 draft is in tmp/replies.md; then T-084 (Clean migration at gerd). Template gap to report: .agents/tools/precommit.sh is 100644 in git too.
 
 2026-12-28 12:07 CET: 1.0.10 released. The maintainer's yes to the fix and the moved tag; run 52278231301: Verify and build passed, validate.yml on main green (44fab6b), the maintainer approved pypi in the web interface (the GitHub app shows no review button), PyPI upload and GitHub release succeeded (published 11:06 UTC), make pin-check exit 0. Steps 1-8 of this task are done; the #824 draft is in tmp/replies.md for the maintainer to post. T-304 (Release publishing guards) verified and archived. Open parts, both waiting on hands: T-307 (InfluxDB helper recipes), T-312 (Wallbox 21364 echo); this task is archived after them. Next for the session: T-084 (Clean migration at gerd), read-only inventory first.
+
+2026-12-29 09:50 CET: only its two open parts are left, so it depends on them now and no longer shows as startable.
 <!-- SECTION:NOTES:END -->

@@ -4,11 +4,11 @@ title: Interactive diagnosis
 status: Verify
 assignee: []
 created_date: '2026-12-28T13:57:21Z'
-updated_date: '2026-12-28T15:48:12Z'
+updated_date: '2026-12-29T08:49:50Z'
 field_updated_at:
   status: '2026-12-28T14:48:16.360Z'
   labels: '2026-12-28T14:02:56.745Z'
-  content: '2026-12-28T15:48:12.086Z'
+  content: '2026-12-29T08:49:50.313Z'
 labels:
   - diagnosis
   - agent
@@ -68,4 +68,6 @@ Not in this task: whether the app's limit holds while 8028 reads off; that needs
 2026-12-28 16:38 CET: renamed by the maintainer to Interactive diagnosis (Interaktive Diagnose), everywhere: modules interactive_diagnosis.py, InteractiveDiagnosisRunner, runtime_data.interactive_diagnosis, websocket sungrow_modbus/interactive_diagnosis*, document key interactive_diagnosis (schema 35, unreleased), store sungrow_modbus.interactive_diagnosis.<entry_id>, card frontend/interactive.js (layout type interactive), wiki concepts/interactive-diagnosis. Gate green (15433 passed).
 
 2026-12-28 16:48 CET (save): this task's commits squashed into 97767d9 (unpushed); scratch HA :8127 and sim-ihm still running.
+
+2026-12-29 09:50 CET: released in 1.0.12, so an owner can run the steps now; the draft for #815 is in tmp/replies.md for the maintainer to post.
 <!-- SECTION:NOTES:END -->

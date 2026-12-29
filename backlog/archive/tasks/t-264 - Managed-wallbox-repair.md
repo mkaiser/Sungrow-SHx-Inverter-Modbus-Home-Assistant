@@ -1,14 +1,14 @@
 ---
 id: T-264
 title: Managed wallbox repair
-status: Verify
+status: Done
 assignee: []
 created_date: '2026-12-25T21:42:24Z'
-updated_date: '2026-12-26T14:12:19Z'
+updated_date: '2026-12-29T08:49:49Z'
 field_updated_at:
-  status: '2026-12-25T22:20:17.438Z'
+  status: '2026-12-29T08:49:49.402Z'
   labels: '2026-12-25T22:20:17.438Z'
-  content: '2026-12-26T14:12:19.045Z'
+  content: '2026-12-29T08:49:49.402Z'
 labels:
   - wallbox
   - agent
@@ -22,6 +22,9 @@ workflow_history:
   - at: '2026-12-25T22:20:17Z'
     from: Ready
     status: Verify
+  - at: '2026-12-29T08:49:49Z'
+    from: Verify
+    status: Done
 requires:
   - "event: the next release installed at gerd, then the wallbox repair confirmed there"
 ---
@@ -44,4 +47,6 @@ A standalone wallbox capability test's leftover snapshot on a wallbox the invert
 2026-12-26 13:45 CET save: exemption extended to the phase setpoint (INVERTER_OWNED = OUTPUT_CURRENT, PHASE_SETPOINT) in custom_components/sungrow_modbus/wallbox_capability_test.py; tests updated/added in tests/test_wallbox_repairs.py (12 pass); device-wallbox wiki page notes 21204. Gate running (/tmp/claude-sites/gate7.log); then commit; release 1.0.9 and push wait for the maintainer. gerd's inverter diagnosis mode set to read_only (no run had started).
 
 2026-12-26 15:12 save: gate7 green except the expected untracked-raw failure (14533 passed). Commit blocked by the pre-commit hook: another session's uncommitted capabilities.py/document_probes.py make doc/firmware_support.md stale. Ready to commit with /tmp/claude-sites/msg5.txt and the file list (wallbox_capability_test.py, test_wallbox_repairs.py, wiki device-wallbox/index/log/two sources/two raw notes, influx guide, both skills, T-052 (Preview users handover), T-264 (Managed wallbox repair)). 1.0.9 was released by another session without this fix: it goes into the next release.
+
+2026-12-29 09:50 CET: proven at gerd's on 1.0.11, 2026-12-28 17:19: the wallbox repair confirmed once and closed, no wallbox setting changed (T-323 (Wallbox run link)). The rule is on the wiki pages device-wallbox and capability-test-restore. Archived.
 <!-- SECTION:NOTES:END -->

@@ -4,16 +4,18 @@ title: Finish wallbox control
 status: Dependency
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-13T20:39:22Z'
+updated_date: '2026-12-29T08:49:51Z'
+field_updated_at:
+  content: '2026-12-29T08:49:51.507Z'
 labels:
   - wallbox
   - agent-live
 milestone: m-4
-priority: medium
-ordinal: 19000
 dependencies:
   - T-204
   - T-205
+priority: medium
+ordinal: 19000
 ---
 
 ## Description
@@ -38,4 +40,6 @@ The plan is shared: [Wallbox plan](../docs/doc-001%20-%20Wallbox-plan.md), secti
 2026-12-13 17:48 CET: the window's read-back done at gerd's over VPN, no car (raw: gerd-wallbox-window-2026-12-13): ev_charger.window_words as one four-word write in mode 163 read back word for word on P022, so EV_CHARGER_WINDOW_CONTROL is granted there and the Wallbox window entities go live on it with the next release. Found: in 163 the inverter moves a window whose end has passed on within seconds; the four words are one window whatever the mode. Everything put back word for word; tunnel down. Left: a car at gerd's for the mode select's timing and the managed test from Home Assistant, and a standalone wallbox.
 
 2026-12-13 21:39 CET: released in 0.1.73 (PyPI, GitHub release, preview mirror).
+
+2026-12-29 09:50 CET: josch88 (discussion #828) misses the wallbox controls behind an inverter on P023: EV_CHARGER_CONTROL is confirmed on P022 only. A run of the managed wallbox test with a car charging there would unlock them; the reply is drafted in tmp/replies.md.
 <!-- SECTION:NOTES:END -->

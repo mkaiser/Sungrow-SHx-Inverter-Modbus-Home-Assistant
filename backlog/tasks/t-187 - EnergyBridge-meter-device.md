@@ -20,6 +20,8 @@ requires:
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
+See the EnergyBridge's own meter device on a live EB80S (#806).
+
 #806 (KuzonCode): an EB80S EnergyBridge (whole-home backup, SH10RS + SBH300, WiNet-S2) answers at forwarding unit 3 as the standard Sungrow meter block from 4096 (device code 4212, firmware B2F100E_74013.S2.11), dead while the house islands. Requested: a read-only meter device at unit 3 (switch status 4161, two channels, its own resetting counters, identity), unavailable when it stops answering; and a sibling probe in SIBLING_PROBES that tells a meter from a wallbox at unit 3, so diagnoses capture it. The reporter offers a diagnosis and tests on hardware; the site runs the YAML package and its dongle takes one client.
 <!-- SECTION:DESCRIPTION:END -->
 

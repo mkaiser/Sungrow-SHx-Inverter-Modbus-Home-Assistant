@@ -1,15 +1,15 @@
 ---
 id: T-257
 title: Gated probes in diagnostics
-status: Verify
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-24T12:07:30Z'
-updated_date: '2026-12-24T14:51:40Z'
+updated_date: '2026-12-29T08:49:49Z'
 field_updated_at:
-  status: '2026-12-24T12:46:53.873Z'
+  status: '2026-12-29T08:49:49.016Z'
   assignee: '2026-12-24T12:28:27.843Z'
-  content: '2026-12-24T14:51:40.556Z'
+  content: '2026-12-29T08:49:49.016Z'
 labels:
   - diagnosis
   - agent
@@ -27,6 +27,9 @@ workflow_history:
   - at: '2026-12-24T12:46:53Z'
     from: WIP
     status: Verify
+  - at: '2026-12-29T08:49:49Z'
+    from: Verify
+    status: Done
 requires:
   - 'event: the reporter of #813 downloads the diagnostics on a release with it, and the polling carries on'
 ---
@@ -51,4 +54,6 @@ Leave out the document's firmware probes at 13250 where the firmware is known no
 2026-12-24 15:51 CET. Pushed and tagged v1.0.6 (0d87b62) on the maintainer's go; the release run 51605660738 was still building at this note (it waits 11 min before the GitHub release). Next: gh run view 51605660738, make pin-check, then confirm the release to the maintainer.
 
 2026-12-24 15:51 CET. 1.0.6 is out: PyPI and the GitHub release, pin-check green. Reply drafts in tmp/replies.md, not posted.
+
+2026-12-29 09:50 CET: proven: the reporter of #813 checked 1.0.9 and 1.0.11 on 51.05 behind the proxy: four downloads of the diagnostics without a timeout or a gap in the polling, setup in 0.4 to 4.7 s, no unanswered reads. Archived.
 <!-- SECTION:NOTES:END -->

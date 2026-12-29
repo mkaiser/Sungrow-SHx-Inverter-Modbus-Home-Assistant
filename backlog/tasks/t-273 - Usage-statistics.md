@@ -4,10 +4,10 @@ title: Usage statistics
 status: Verify
 assignee: []
 created_date: '2026-12-27T10:22:12Z'
-updated_date: '2026-12-29T08:37:48Z'
+updated_date: '2026-12-29T08:49:52Z'
 field_updated_at:
   status: '2026-12-28T23:58:27.119Z'
-  content: '2026-12-29T08:37:48.230Z'
+  content: '2026-12-29T08:49:52.249Z'
 labels:
   - tooling
   - agent
@@ -23,7 +23,7 @@ workflow_history:
     from: Ready
     status: Verify
 requires:
-  - "event: the first release that carries the zip"
+  - "hands: the maintainer connects GitHub on the Marketplace testbed; then an install of 1.0.12 and an update through it are watched there"
 ---
 
 ## Description
@@ -69,4 +69,6 @@ Which devices are used stays with the opt-in diagnoses (doc/compatibility.md, de
 2026-12-29 08:48 CET: 1.0.12 is the first release that carries sungrow_modbus.zip (1,091,995 bytes, on the GitHub release). Left: an install and an update through HACS from it, and the download count seen rising.
 
 2026-12-29 09:38 CET: GitHub counts 28 downloads of 1.0.12's sungrow_modbus.zip one hour after the release, so the counter works. Left: an install and an update through HACS watched on a test system.
+
+2026-12-29 09:50 CET: the install on the testbed is under way: it runs on :8126 and waits for the maintainer to connect GitHub with a device code (tmp/testbed_install.py, log tmp/testbed_install.log).
 <!-- SECTION:NOTES:END -->

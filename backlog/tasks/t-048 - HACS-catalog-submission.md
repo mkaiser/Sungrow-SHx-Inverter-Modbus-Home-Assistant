@@ -4,11 +4,11 @@ title: HACS catalog submission
 status: Event
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-23T10:28:51Z'
+updated_date: '2026-12-29T08:49:51Z'
 field_updated_at:
   status: '2026-12-22T13:45:10.055Z'
   assignee: '2026-12-22T13:59:28.230Z'
-  content: '2026-12-23T10:28:51.044Z'
+  content: '2026-12-29T08:49:51.128Z'
 labels:
   - release
   - person
@@ -55,4 +55,6 @@ Submit to the HACS catalog.
 2026-12-22 23:35 CET status: #17023 toggled draft→ready at 23:21; hacs-bot labelled it, posted the review-queue comment, and all checks passed (Hassfest, HACS action, Owner, Releases, Core domain conflict, Existing/Removed repository). Waiting for a HACS maintainer to review and merge. Bot misses analysed: independent ~31% coin flip, no PR property predicts it; likely cause hacs/bot index.ts 403 on cf.asOrganization while GitHub's hooks ranges now include 9.234.x/28 blocks (Microsoft AS8075). Issue draft for hacs/bot in tmp/replies.md (gitignored), not posted. Dropped: the doc/maintainer_setup.md note owed in earlier entries — the maintainer decided the bot's behaviour doesn't belong in this repository. Uncommitted files: none tracked.
 
 2026-12-23 11:05 CET close: requires moved from #17012 (closed) to hacs/default#17023 (labelled, checks green, in HACS's review queue). Next: wait for the merge; the hacs/bot issue draft in tmp/replies.md is the maintainer's to post. Nothing owed in this repository. Uncommitted: none.
+
+2026-12-29 09:50 CET: hacs/default#17023 has no conflict and all 14 checks pass; GitHub's blocked merge button only means that a HACS reviewer's approval is missing. 353 older requests for new repositories are open; about 39 a day were merged in the last 30 days, not strictly in order. Nothing to do; no comment and no rebase there, the HACS bot asks for neither.
 <!-- SECTION:NOTES:END -->

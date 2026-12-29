@@ -4,9 +4,9 @@ title: Included cards upkeep
 status: Verify
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-21T14:14:26Z'
+updated_date: '2026-12-29T08:49:50Z'
 field_updated_at:
-  content: '2026-12-21T14:14:26.852Z'
+  content: '2026-12-29T08:49:50.744Z'
 labels:
   - docs
   - agent
@@ -17,7 +17,8 @@ dependencies: []
 priority: medium
 ordinal: 6000
 requires:
-  - "event: Renovate's first pull request, due Monday 2026-12-28 (power-flow-card-plus v0.6.2, energy-flow-card-plus v0.5.2)"
+  - "event: Renovate's first pull request (power-flow-card-plus v0.6.2, energy-flow-card-plus v0.5.2), missed on 2026-12-28, next chance Monday 2027-01-04"
+  - "hands: if none comes then, the maintainer reads Renovate's job log at developer.mend.io"
 ---
 
 ## Description
@@ -144,4 +145,6 @@ In the README without the versions, so that a bump has one place to edit.
 2026-12-18 23:18 CET (save): committed as 37108cb, gate green, not pushed; the worktree named above is gone. Next: the maintainer posts the note to the author (tmp/replies.md); Renovate's first pull request, due 2026-12-28.
 
 2026-12-21 15:14 CET (close): the note to the author is posted: https://github.com/flixlix/flixlix-cards/discussions/573.
+
+2026-12-29 09:50 CET: no pull request came on Monday 2026-12-28, though both releases of 2026-12-18 were over a week old. Checked: renovate.json5's pattern finds both pins in fetch_cards.py, both releases are stable and carry their files, the app is installed (GitHub lists it on main's checks). The reason would be in Renovate's own job log at developer.mend.io, which needs the maintainer's login.
 <!-- SECTION:NOTES:END -->

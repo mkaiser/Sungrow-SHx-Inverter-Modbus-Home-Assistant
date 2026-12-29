@@ -4,10 +4,10 @@ title: K family silent block
 status: Verify
 assignee: []
 created_date: '2026-12-28T07:12:13Z'
-updated_date: '2026-12-29T07:57:55Z'
+updated_date: '2026-12-29T08:49:49Z'
 field_updated_at:
   status: '2026-12-29T07:43:19.201Z'
-  content: '2026-12-29T07:57:55.617Z'
+  content: '2026-12-29T08:49:49.932Z'
 labels:
   - inverter
   - agent
@@ -52,4 +52,6 @@ Options to weigh: the 5720 block in a component of its own (as 13200 is), gated 
 2026-12-29 08:57 CET: nothing committed yet. The full gate's last run is in /tmp/gate.log (make check); the run before it failed only on tests/test_plausibility.py, which pinned the documents with a broken charge counter and now names bigz2012's P073 reading too. Next, on exit 0: two commits with .agents/tools/commit.py. First T-061 (Ingest new diagnoses): both raw documents, bigz2012's wiki pages, the wanted list, the generated docs, tests/test_plausibility.py, and capabilities.py by --blob with /tmp/cap.py (HEAD plus the P073 lines only). Then this task: registers.py, layout.py, device.py, capabilities.py, block_test.py, coordinator.py, sensor_descriptions.py, generate_firmware_support.py, tests/test_capabilities.py, test_device.py, test_k_family.py, test_sungrow_diagnosis.py, the SH-K pages. git reset -q the intent-to-add files first. The push needs the maintainer's yes; bb1ba6d waits for it too. make pin-check fails on the worktree until the next release, because skipped_on_firmware is not in the published 1.0.12.
 
 2026-12-29 09:02 CET: gate exit 0 (15,662 passed, 1 skipped); the ingest is 596e625 and this task's change is the commit with this note, neither pushed. Next: the maintainer's yes for the push, then the next release, then an SH5K-30 owner's extended test on it.
+
+2026-12-29 09:50 CET: pushed (5327321), GitHub's checks green; not released, 1.0.12 is without it.
 <!-- SECTION:NOTES:END -->

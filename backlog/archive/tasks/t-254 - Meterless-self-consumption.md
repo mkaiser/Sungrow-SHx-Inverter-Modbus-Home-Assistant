@@ -1,15 +1,15 @@
 ---
 id: T-254
 title: Meterless self consumption
-status: Verify
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-24T09:48:33Z'
-updated_date: '2026-12-24T14:51:40Z'
+updated_date: '2026-12-29T08:49:48Z'
 field_updated_at:
-  status: '2026-12-24T12:39:48.298Z'
+  status: '2026-12-29T08:49:48.621Z'
   assignee: '2026-12-24T12:28:24.299Z'
-  content: '2026-12-24T14:51:40.104Z'
+  content: '2026-12-29T08:49:48.621Z'
 labels:
   - integration
   - agent
@@ -26,6 +26,9 @@ workflow_history:
   - at: '2026-12-24T12:39:48Z'
     from: WIP
     status: Verify
+  - at: '2026-12-29T08:49:48Z'
+    from: Verify
+    status: Done
 requires:
   - 'event: the owner of #820 runs a release with it on the SH6.0RT and reads the self consumption'
 ---
@@ -56,4 +59,6 @@ Compute the inverter's self consumption as PV + battery minus its own AC output 
 2026-12-24 15:51 CET. Pushed and tagged v1.0.6 (0d87b62) on the maintainer's go; the release run 51605660738 was still building at this note (it waits 11 min before the GitHub release). Next: gh run view 51605660738, make pin-check, then confirm the release to the maintainer.
 
 2026-12-24 15:51 CET. 1.0.6 is out: PyPI and the GitHub release, pin-check green. Reply drafts in tmp/replies.md, not posted.
+
+2026-12-29 09:50 CET: proven: the reporter of #820 closed it with 'Solved with 1.0.6'. How it is computed is on the wiki page inverter-self-consumption. Archived.
 <!-- SECTION:NOTES:END -->
