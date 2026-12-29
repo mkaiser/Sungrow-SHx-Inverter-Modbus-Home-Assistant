@@ -80,7 +80,7 @@ Unset, the launchers behave exactly as a contributor's.
 The format is `sungrow_modbus.diagnosis_document.SCHEMA`; the comment beside it
 says what each number from 17 admits.
 A document is read by its own number, which is often older. Sections in
-order: `schema`, `command_line`, `read_at`,
+order: `schema`, `library_version`, `command_line`, `read_at`,
 `user_inputs`, `ip_address_last_two_octets`, `lan_address` (where there is
 one), `device`, `firmware`,
 `connection`, `readings`, `capability_probes`, then whichever of
@@ -88,6 +88,10 @@ one), `device`, `firmware`,
 `network_names`, `capability_test`, `plausibility` and `export_scale` the run produced, and last
 `features`.
 Up to schema 24 the `capability_test` block is called `control_test`.
+`library_version` is the `sungrow-modbus` release that wrote the document
+(`diagnosis_document.LIBRARY_VERSION`); the integration pins the library to
+its own version, so it is the integration's release too. A document without
+it predates the field, which came without a schema bump.
 
 ### What a person typed, and what a wire said
 

@@ -104,7 +104,7 @@ async def _setup(
 async def test_the_document_leads_with_what_it_is_and_who_said_what(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
-    """The same five leading keys the committed documents carry, in order.
+    """The leading keys the committed documents carry, in order.
 
     `user_inputs` first among the substantive sections is the whole point of
     the format: the boundary between what a device said and what a person
@@ -113,8 +113,9 @@ async def test_the_document_leads_with_what_it_is_and_who_said_what(
     entry = await _setup(hass, sungrow_unit)
     document = await async_build(hass, entry)
 
-    assert list(document)[:5] == [
+    assert list(document)[:6] == [
         "schema",
+        "library_version",
         "command_line",
         "read_at",
         "user_inputs",

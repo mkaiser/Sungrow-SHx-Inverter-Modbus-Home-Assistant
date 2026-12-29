@@ -185,10 +185,11 @@ def document(
     ihomemanager: Mapping[str, object],
 ) -> dict[str, object]:
     """Build the document for an iHomeManager, from an already masked section."""
-    from ..diagnosis_document import SCHEMA
+    from ..diagnosis_document import LIBRARY_VERSION, SCHEMA
 
     return {
         "schema": SCHEMA,
+        "library_version": LIBRARY_VERSION,
         "document": IHOMEMANAGER_DOCUMENT,
         "command_line": command_line,
         "read_at": read_at,

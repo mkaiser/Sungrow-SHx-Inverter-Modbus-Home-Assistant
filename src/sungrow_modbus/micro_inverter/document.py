@@ -88,10 +88,11 @@ def document(
     network_names: Mapping[str, object] | None = None,
 ) -> dict[str, object]:
     """Build the document for a microinverter, from an already masked section."""
-    from ..diagnosis_document import SCHEMA
+    from ..diagnosis_document import LIBRARY_VERSION, SCHEMA
 
     return {
         "schema": SCHEMA,
+        "library_version": LIBRARY_VERSION,
         "document": MICRO_INVERTER_DOCUMENT,
         "command_line": command_line,
         "read_at": read_at,

@@ -17,6 +17,7 @@ reading itself belongs to whoever has the connection.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from importlib.metadata import PackageNotFoundError, version
 import json
 from typing import Any, cast
 
@@ -45,6 +46,22 @@ from .document_transport import measured_connection
 #: it where they should be measured again, or where a reader must tell the
 #: documents apart.
 SCHEMA = 35
+
+
+def _library_version() -> str:
+    try:
+        return version("sungrow-modbus")
+    except PackageNotFoundError:
+        return "unknown"
+
+
+#: The library release that wrote a document, beside `SCHEMA` at the top of
+#: every document. The integration pins the library to its own version
+#: (`scripts/release/sync_version.py`) and the diagnosis's PEP 723 header pins
+#: the wheel, so this one value says which release of either produced the
+#: reading; `command_line` says which of the two it was. Not a shape change:
+#: a document without it is one written before it existed.
+LIBRARY_VERSION = _library_version()
 
 #: The key part B's block is under, by schema: `control_test` before 25.
 CAPABILITY_TEST_KEY = "capability_test"
@@ -125,6 +142,7 @@ def wallbox_document(
     """
     document: dict[str, object] = {
         "schema": SCHEMA,
+        "library_version": LIBRARY_VERSION,
         "document": WALLBOX_DOCUMENT,
         "command_line": command_line,
         "read_at": read_at,
@@ -194,6 +212,7 @@ def assemble_document(
 
     document: dict[str, object] = {
         "schema": SCHEMA,
+        "library_version": LIBRARY_VERSION,
         "command_line": command_line,
         "read_at": read_at,
         "user_inputs": dict(user_inputs),

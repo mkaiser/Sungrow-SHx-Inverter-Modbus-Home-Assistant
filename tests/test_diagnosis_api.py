@@ -1,5 +1,6 @@
 """Tests for the backend-neutral diagnosis consumer API."""
 
+from importlib.metadata import version
 import json
 
 from modbus_connection import (
@@ -17,6 +18,7 @@ from sungrow_modbus import (
     battery_pack_section,
     capability_registers,
     connection_block,
+    diagnosis_document,
     document_probes,
     measured_connection,
     publish_document,
@@ -34,6 +36,10 @@ from sungrow_modbus.diagnosis import (
     summarise,
 )
 from sungrow_modbus.document_privacy import publishable
+from sungrow_modbus.ihomemanager.document import document as ihomemanager_document
+from sungrow_modbus.logger.document import document as logger_document
+from sungrow_modbus.micro_inverter.document import document as micro_inverter_document
+from sungrow_modbus.string_inverter.document import document as string_inverter_document
 
 
 def test_next_steps_are_structured_and_document_derived() -> None:
@@ -193,6 +199,34 @@ def test_assemble_document_keeps_common_privacy_shape() -> None:
     assert document["ip_address_last_two_octets"] == "178.035"
     assert document["lan_address"] == "192.168.178.35"
     assert document["device"]["serial_anonymized_hashed"].startswith("anon-")
+    assert document["library_version"] == version("sungrow-modbus")
+
+
+@pytest.mark.parametrize(
+    ("build", "section"),
+    [
+        (diagnosis_document.wallbox_document, {"wallbox": {}}),
+        (ihomemanager_document, {"ihomemanager": {}}),
+        (logger_document, {"logger": {}}),
+        (micro_inverter_document, {"micro_inverter": {}}),
+        (
+            string_inverter_document,
+            {"string_inverter": {}, "device": {}, "firmware": {}},
+        ),
+    ],
+)
+def test_every_document_names_the_release_that_wrote_it(build, section) -> None:
+    """A finding is tied to the code that read it, whichever device it is."""
+    document = build(
+        command_line="home assistant diagnostics",
+        read_at="2026-10-15T12:00:00Z",
+        user_inputs={},
+        host="192.168.178.35",
+        connection={},
+        **section,
+    )
+    assert list(document)[:2] == ["schema", "library_version"]
+    assert document["library_version"] == version("sungrow-modbus")
 
 
 def test_measured_connection_excludes_owner_testimony() -> None:
