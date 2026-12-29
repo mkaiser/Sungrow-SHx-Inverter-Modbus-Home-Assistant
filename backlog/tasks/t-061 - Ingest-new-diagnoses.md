@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-28T13:22:00Z'
+updated_date: '2026-12-29T07:18:54Z'
 field_updated_at:
-  content: '2026-12-28T13:22:00.936Z'
+  content: '2026-12-29T07:18:54.138Z'
 due_date: '2026-12-29'
 labels:
   - diagnosis
@@ -187,4 +187,8 @@ for 13080 writable (T-200 (Writable EMS heartbeat)). Before, 2026-12-14 07:23: K
 2026-12-28 22:40 UTC: checked #786 and the issues since 2026-12-28 12:00 UTC; one download (ST's SH10RT, the first on P019, #835), ingested and traced: the containment check's margin from 10 % to 25 %. #816's answer noted in T-260 (Charger mode through iHomeManager); three drafts in tmp/replies.md.
 
 2026-12-29 CET: #835 committed, not pushed.
+
+2026-12-29 03:56 CET: issues checked up to 2026-12-29 01:39 UTC, one reading not ingested yet: bigz2012's SH10RS in #786 (comment 8169344480, a gist), now SUNSTONE-H_B000.V002.P073 with WiNet-S2 P036: the PV cut works there (10046 W, 68.5 W, 10027 W); the forced discharge gave 174 W for 1250 W beside about 10 kW of PV, by the owner at the inverter's AC rating. Next: ingest it after 1.0.12.
+
+2026-12-29 08:18 CET: a second reading to ingest: ScotchlineHome's SH5K-30 in #786 (2026-12-29 06:15 UTC), an extended test on 1.0.11 with the other poller off; it settles what T-321 (K family silent block) waited for.
 <!-- SECTION:NOTES:END -->

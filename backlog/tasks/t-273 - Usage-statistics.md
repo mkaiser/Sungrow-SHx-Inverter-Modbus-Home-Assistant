@@ -4,10 +4,10 @@ title: Usage statistics
 status: Verify
 assignee: []
 created_date: '2026-12-27T10:22:12Z'
-updated_date: '2026-12-28T23:58:27Z'
+updated_date: '2026-12-29T02:56:26Z'
 field_updated_at:
-  content: '2026-12-28T23:58:13.665Z'
   status: '2026-12-28T23:58:27.119Z'
+  content: '2026-12-29T02:56:26.359Z'
 labels:
   - tooling
   - agent
@@ -61,4 +61,6 @@ Which devices are used stays with the opt-in diagnoses (doc/compatibility.md, de
 2026-12-29 01:00 CET: the maintainer chose the zip on the release; no scheduled job. Built: release.yml zips `HEAD:custom_components/sungrow_modbus`, hands it on as its own artifact and attaches it; hacs.json names it; tests/test_release_zip.py; doc/maintainer_setup.md. Tried in a throwaway configuration with the Marketplace's own install code (2026.12.3) and only GitHub's download replaced: a fresh install, back to 1.0.11 (its source archive), an update from it, and a missing zip, which leaves the installed version in place. Not tried: a real release, and the update through the Marketplace's page. Next: after the next release, install it once on the testbed, read the count, then add the README badge.
 
 2026-12-29 CET: the zip is committed, not pushed; full gate green. The trial script is tmp/zip-release/try.py (gitignored), run with .venv-marketplace's python.
+
+2026-12-29 03:56 CET: 1.0.12, the first release with the zip, is prepared and waits for the maintainer's go: ec7b965 and b08033c are local, gate and hassfest green, the release note is tmp/release-1.0.12.txt (gitignored), no tag yet. On the go: git tag -a v1.0.12 -F tmp/release-1.0.12.txt b08033c, git push --follow-tags origin main, print the approval link, gh run watch, make pin-check. Then install it on the testbed and read the zip's count; the maintainer posts tmp/replies.md.
 <!-- SECTION:NOTES:END -->

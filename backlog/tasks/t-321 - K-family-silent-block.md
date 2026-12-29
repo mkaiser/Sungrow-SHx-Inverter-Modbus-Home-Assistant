@@ -4,9 +4,9 @@ title: K family silent block
 status: Event
 assignee: []
 created_date: '2026-12-28T07:12:13Z'
-updated_date: '2026-12-28T07:52:05Z'
+updated_date: '2026-12-29T07:18:53Z'
 field_updated_at:
-  content: '2026-12-28T07:52:05.982Z'
+  content: '2026-12-29T07:18:53.725Z'
 labels:
   - inverter
   - agent
@@ -40,4 +40,6 @@ Options to weigh: the 5720 block in a component of its own (as 13200 is), gated 
 2026-12-28 08:46 CET: read before building, nothing changed. The document's dump has 5720-5728 answering with 0xFFFF in every word and 5729-5746 never answering; none of the other 113 documents with a dump fails this block. Its block read test (through Home Assistant, 3 rounds, 2 attempts) gives all five blocks the outcome 'timed out', with 13010 for 26 intermittent, and the owner names a second poller on the same inverter (another Sungrow integration). block_test.EVIDENCE leaves a timeout out on purpose: from this end a silent inverter and a lost answer are the same event, so by the project's own rule this document is no ground for a change in layout.py or a component of its own. What would be: a block read test at the K with the other poller stopped, showing a refusal or a drop, or the same timeouts alone on the link. The maintainer decides whether to split 5720-5746 off on this document anyway (it costs the 113 answering devices nothing) or to wait for that run.
 
 2026-12-28 08:52 CET: the maintainer decided: wait for a second reading; no split on this document.
+
+2026-12-29 08:18 CET: the second reading the maintainer waited for has arrived: ScotchlineHome's extended test in #786 (2026-12-29 05:51 UTC, comment of 06:15 UTC), with the other poller switched off. 5720 for 27 still never answers (timed out in 3 of 3 rounds, 5720 alone too), as do 13200, 13250, 13265 and 13280; 13010 for 26, intermittent before, now answers every time and nothing is intermittent. So the timeout is the machine's, not the second client's. Not ingested yet (T-061 (Ingest new diagnoses)). Next: ingest it, then the maintainer decides on splitting 5720-5746 off.
 <!-- SECTION:NOTES:END -->

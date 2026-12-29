@@ -7,6 +7,8 @@ description: Release a new version of the integration and library (PyPI, GitHub 
 
 `doc/maintainer_setup.md`, section 1, is the procedure; this is the checklist.
 **Every push needs the maintainer's yes for that push**, and a release is one.
+Before step 1, follow the skill `check-github`: a report that an earlier fix did
+not hold belongs in this release or in its note.
 
 1. `pip install -U -r requirements_dev.txt` first: CI gets the newest Home
    Assistant (`doc/development.md`, *Pitfalls*). Then `make check` green, with `$?`
