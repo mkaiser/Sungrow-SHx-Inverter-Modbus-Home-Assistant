@@ -4,10 +4,10 @@ title: Beta releases
 status: Done
 assignee: []
 created_date: '2026-12-29T15:10:04Z'
-updated_date: '2026-12-29T15:39:54Z'
+updated_date: '2026-12-29T16:09:44Z'
 field_updated_at:
   status: '2026-12-29T15:13:15.733Z'
-  content: '2026-12-29T15:39:54.151Z'
+  content: '2026-12-29T16:09:44.648Z'
 labels:
   - release
   - agent
@@ -37,4 +37,6 @@ Pre-releases (tag vX.Y.ZbN) already work in release.yml and reach only Marketpla
 2026-12-29 16:35 CET: done. Release skill has a beta section; doc/installing.md *Testing a pre-release* holds the tester steps; doc/maintainer_setup.md section 1 says a beta is tagged on main (release.yml refuses a tag off main, so a beta branch does not work) and that main's diagnosis launchers then pin the beta until the next version commit. The Marketplace switch's location is read from core's source, not yet seen on a live install.
 
 2026-12-29 16:40 CET: first beta 1.0.13b1 under way at the maintainer's ask: version set and built (uncommitted: pyproject.toml, manifest.json, the four diagnosis script headers); make check running (log /tmp/cyc/check2.log). Next: commit 'Beta 1.0.13b1', tag v1.0.13b1 with /tmp/cyc/tag-1.0.13b1.txt, then ask before the push (19+ commits incl. other sessions').
+
+2026-12-29 17:09 CET: gate green (15749 passed), hassfest clean; Beta 1.0.13b1 committed d4fa1dc, tag v1.0.13b1 on it (local, unpushed), notes 97529f2. Waiting for the maintainer's go to push (git push --follow-tags origin main, 17 commits incl. other sessions'); then the pypi approval link (gh run list -w release.yml -L 1 --json url -q '.[0].url').
 <!-- SECTION:NOTES:END -->
