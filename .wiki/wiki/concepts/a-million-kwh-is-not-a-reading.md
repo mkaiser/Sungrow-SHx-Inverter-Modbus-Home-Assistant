@@ -49,7 +49,8 @@ So the library refuses a reading for its **size**:
 
 A high word that is merely **one wrap short** reads perfectly plausibly:
 14,844.2 kWh at [bigz2012](../entities/installation-bigz2012.md)'s, 6,374.1 at
-[brendan](../entities/installation-brendan.md)'s. Nothing in either reading
+[brendan](../entities/installation-brendan.md)'s. The update to P073 did not mend
+bigz2012's: 16,216.0 against 22,217.4 discharged ([the reading](../sources/sh10rs-b000v002p073-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md)). Nothing in any of these readings
 says anything is wrong. Standing it beside a counter it has to contain does:
 
 - `total_battery_charge` >= `total_battery_charge_from_pv`, charging from PV
@@ -71,8 +72,8 @@ anonymous-334725's, 0.70 % at [sisu70](../entities/installation-sisu70.md)'s,
 barely started, and by **17.0 %** at [ST](../entities/installation-st.md)'s, where PV generation less direct
 consumption, export from PV and charge from PV still leaves 0.0
 ([the diagnosis](../sources/sh10rt-b001v000p019-3p-st-anon-824353-battery-unknown-meter-direct-lan-summary.md)). The broken ones are out by
-32.4 % and 40.6 % (bigz2012) and 97.3 % and 99.4 % (brendan). Over all 154 inverter documents the check matches
-140, finds 2 and leaves 12 without a verdict.
+32.4 % and 40.6 % (bigz2012 on P067), 29.1 % and 37.0 % (bigz2012 on P073) and 97.3 % and 99.4 % (brendan). Over all
+156 inverter documents the check matches 141, finds 3 and leaves 12 without a verdict.
 
 ## Containments Sungrow's counters do **not** honour
 

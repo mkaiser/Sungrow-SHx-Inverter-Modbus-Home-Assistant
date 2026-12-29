@@ -34,7 +34,7 @@ By the committed register dumps (asserted in `tests/test_pv_generation_cut.py`):
 | [PEARL-H_B000.V000.P073](firmware-pearl-h-b000-v000-p073.md) | 0x55; the cut confirmed, 1838 W, 1 W, 1133 W through a WiNet-S2 ([an anonymous SH15T](../sources/sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan-summary.md)); 910 W, 1 W, 772 W ([Tobi](../sources/sh15t-b000v000p073-3p-tobi-anon-386851-battery-sbh100-winet-lan-summary.md)) |
 | [PEARL-H_B000.V000.P069](firmware-pearl-h-b000-v000-p069.md) | 0x55; the cut confirmed, 7580 W, 30 W, 7411 W through a WiNet-S ([jusmop](installation-jusmop.md)) |
 | [SUNSTONE-H_B000.V002.P067](firmware-sunstone-h-b000-v002-p067.md) | 0x55 |
-| [SUNSTONE-H_B000.V002.P073](firmware-sunstone-h-b000-v002-p073.md) | 0x55 |
+| [SUNSTONE-H_B000.V002.P073](firmware-sunstone-h-b000-v002-p073.md) | 0x55; the cut confirmed, 10046 W, 68.5 W, 10027 W through a WiNet-S2 ([bigz2012](../sources/sh10rs-b000v002p073-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md)) |
 | [SUNSTONE-H_B000.V002.P059](firmware-sunstone-h-b000-v002-p059.md) | 0x55 |
 | [SUNSTONE-H_B000.V002.P057](firmware-sunstone-h-b000-v002-p057.md) | 0x55 (read in `readings`; the document has no dump) |
 

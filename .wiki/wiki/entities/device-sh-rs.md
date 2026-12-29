@@ -10,8 +10,8 @@ created: '2026-10-31'
 Sungrow lists the WiNet-S2 alone for the SH8.0/10RS and the SH5.0/6.0RS-20, and either module for the SH3.0-6.0RS
 ([the manual](../sources/winet-s-s2-user-manual-ver12-summary.md)), so "WiNet-S" at an SH10RS below is the S2.
 
-The single-phase hybrids, SH3.0RS to SH10RS, on firmware family `SUNSTONE-H`. Thirteen diagnoses in
-the corpus, nine of them named for a [WiNet-S](device-winet-s.md), two more measured behind
+The single-phase hybrids, SH3.0RS to SH10RS, on firmware family `SUNSTONE-H`. Fourteen diagnoses in
+the corpus, ten of them named for a [WiNet-S](device-winet-s.md), two more measured behind
 one and two over RS485: an anonymous
 [SH10RS](../sources/sh10rs-b000v002p059-1p-anonymous-anon-272416-battery-sungrow-winet-lan-summary.md) on
 [`SUNSTONE-H_B000.V002.P059`](firmware-sunstone-h-b000-v002-p059.md) with an SBR, an
@@ -30,7 +30,8 @@ on [`SUNSTONE-H_B000.V002.P065`](firmware-sunstone-h-b000-v002-p065.md) with an
 on the same firmware with two SBR192, read
 [again two days later](../sources/sh10rs-b000v002p067-1p-maximo101-anon-096514-battery-sungrow-direct-lan-2-summary.md), and [bigz2012](installation-bigz2012.md)'s
 [SH10RS](../sources/sh10rs-b000v002p067-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md)
-on the same firmware again with two SBR224 and the PV cut confirmed. And
+on the same firmware again with two SBR224 and the PV cut confirmed, read
+[again on P073](../sources/sh10rs-b000v002p073-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md) with the cut confirmed there too. And
 [icefest](installation-icefest.md)'s SH6.0RS on
 [`SUNSTONE-H_B000.V001.P066`](firmware-sunstone-h-b000-v001-p066.md) with an SBR192, read twice
 in ten minutes: through a [WiNet-S](../sources/sh60rs-b000v001p066-1p-icefest-anon-857531-battery-sbr192-winet-lan-summary.md) and
@@ -56,7 +57,7 @@ channel 2 out and reads negative while the SolaX charges the battery. And
   unchanged firmware string, see [P067](firmware-sunstone-h-b000-v002-p067.md) -- and
   `SUNSTONE-H_01011.02.65` on P065 and `SUNSTONE-H_01011.02.61` on P059: its own series, like the T's `PEARL-H_01011.01.45`
   (see [SH-T](device-sh-t.md)), never compared numerically with SH-RT's `.95.xx`.
-- **Three capability tests through the dongle**, beside icefest's over RS485. On P065 the PV cut did as it was told
+- **Capability tests through the dongle**, beside icefest's over RS485. On P065 the PV cut did as it was told
   (3465 W, 0 W, 3092 W) and the stop was refused with an exception. On
   [P067](firmware-sunstone-h-b000-v002-p067.md) it did as well, at
   [bigz2012](installation-bigz2012.md)'s (3467 W, 0 W, 3641 W), with the forced charge and
@@ -65,7 +66,7 @@ channel 2 out and reads negative while the SolaX charges the battery. And
 - **Neither start-power register answers on any SH-RS**: 33149 and 33150 are absent, which is
   what #743 concluded and what the P067 capability test states outright.
 - [13074](register-13074.md) **stores a written word as handed** on P065, P057 and P066.
-- **The PV cut is watched on P065, P066, P067 and P070** ([adelin](../sources/sh60rs-b000v001p070-1p-adelin-anon-713131-battery-sungrow-winet-lan-summary.md)), and the site import limit (32998) on P066
+- **The PV cut is watched on P065, P066, P067, P070 and P073** ([bigz2012](../sources/sh10rs-b000v002p073-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md); [adelin](../sources/sh60rs-b000v001p070-1p-adelin-anon-713131-battery-sungrow-winet-lan-summary.md)), and the site import limit (32998) on P066
   ([icefest](../sources/sh60rs-b000v001p066-1p-icefest-anon-857531-battery-sbr192-meter-direct-lan-2-summary.md))
   and P070 ([adelin](../sources/sh60rs-b000v001p070-1p-adelin-anon-524876-battery-sungrow-winet-lan-summary.md)), whose heartbeat (13080) was watched too.
 - **The daily import counter (13036) may stand still.** On P070 it read 0 through a night in which the lifetime one rose

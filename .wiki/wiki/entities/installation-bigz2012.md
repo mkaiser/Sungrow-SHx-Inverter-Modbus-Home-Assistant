@@ -7,19 +7,22 @@ created: '2026-11-18'
 
 # Installation bigz2012
 
-An [SH10RS](device-sh-rs.md) on [P067](firmware-sunstone-h-b000-v002-p067.md) with **two
+An [SH10RS](device-sh-rs.md) on [P073](firmware-sunstone-h-b000-v002-p073.md), before on [P067](firmware-sunstone-h-b000-v002-p067.md), with **two
 [SBR224](device-sbr-battery.md)** (44.8 kWh), read through a wired **WiNet-S2** on
-`WINET-SV300.001.03.P032`. One document: a read-only run after dark on 2026-11-16 with a daylight
+`WINET-SV300.001.03.P036`, before P032. Two documents: on P067 a read-only run after dark on 2026-11-16 with a daylight
 capability test merged into it on 2026-11-17, the inverter restart deliberately left out -- the
 owner has servers on the backup circuit
 ([the reading](../sources/sh10rs-b000v002p067-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md)).
+On P073 a reading with a capability test in full sun, on 2026-12-28 and 29, again without the restart ([the reading](../sources/sh10rs-b000v002p073-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md)).
 Stand-in `anon-100029`.
 
 - **The PV cut works on P067**, watched: 3467 W before, **0 W during**, 3641 W after. The
   behavioural leg, which a dongle cannot spoil, so
-  [31211](register-31211.md)'s control now ships on P065 and P067.
-- **Forced charge and forced discharge both act**: 1234 W and 1256 W against 1250 W commanded.
-- **The run's outcome 4 is not a device finding.** The one wrong slope is 13074 written divided
+  [31211](register-31211.md)'s control ships there. **And on P073**: 10046 W, **68.5 W**, 10027 W.
+- **Forced charge and forced discharge both act**: 1234 W and 1256 W against 1250 W commanded, on P067. On P073 the
+  discharge gave 174.5 W with 10 kW of PV, the inverter's rating: most likely no room on the AC side, not a scale
+  ([the test](../sources/sh10rs-b000v002p073-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md)).
+- **The P067 run's outcome 4 is not a device finding.** The one wrong slope is 13074 written divided
   by ten with feed-in limitation off and read back through the dongle's cache; the write scale
   here is unmeasured. It narrows the standing lead at [ra1k-0](installation-ra1k-0.md), where the
   same pattern was kept open as possible evidence of a 1:1 firmware
@@ -35,14 +38,16 @@ Stand-in `anon-100029`.
   identifying by [what answers](../concepts/identify-by-what-answers.md) rather than by unit.
   The dongle's reverse-DNS label is **`espressif`**, the first real one in the corpus.
 - **Four blocks are refused with 0x02** through the dongle: the sub-controller and battery
-  firmware, and both history blocks. The owner offers a run on the inverter's own LAN port to tell
-  the dongle's limit from absent hardware, which would settle 13074's write scale here too.
+  firmware, and both history blocks, on both firmwares. This SH10RS has no LAN port of its own, by the owner, so only
+  RS485 could tell the dongle's limit from absent hardware.
 - `battery_charging_start_power` and `battery_discharging_start_power` are absent on this model,
   as #743 concluded for the SH-RS.
 - **`total_battery_charge` reads 14,844.2 kWh against a discharge total of 20,874.6 kWh**, which no
   battery can do: its high word (13042) is missing a wrap, and the real figure is about 21,397.8 kWh.
-  The register is wrong on every [P067](firmware-sunstone-h-b000-v002-p067.md) machine read.
+  The register is wrong on every [P067](firmware-sunstone-h-b000-v002-p067.md) machine read, and the update to P073 did not
+  mend it: 16,216.0 against 22,217.4 kWh.
 
 ## Diagnoses
 
+- [SH10RS, B000.V002.P073, bigz2012, a WiNet-S2 on Ethernet: the PV cut works on P073](../sources/sh10rs-b000v002p073-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md)
 - [SH10RS, B000.V002.P067, bigz2012, a WiNet-S2 on Ethernet: the PV cut works on P067](../sources/sh10rs-b000v002p067-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md)

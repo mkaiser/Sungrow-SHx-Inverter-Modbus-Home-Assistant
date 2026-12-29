@@ -715,6 +715,9 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # during, 3641 W after. The dongle's readback is a stale cache there, so
     # the behavioural leg is the whole evidence -- which is what it is for.
     #   sh10rs-b000v002p067-1p-bigz2012-anon-100029-battery-sungrow-winet-lan.json
+    # The same inverter updated to P073, 2026-12-29: 10046 W before, 68.5 W
+    # during, 10027 W after; the behavioural leg again.
+    #   sh10rs-b000v002p073-1p-bigz2012-anon-100029-battery-sungrow-winet-lan.json
     # icefest's SH6.0RS over RS485 through a Waveshare converter, 2026-11-20:
     # 811 W before, 0 W during, 576 W after; 31211 read 0x55 after each run.
     #   sh60rs-b000v001p066-1p-icefest-anon-857531-battery-sbr192-meter-direct-lan-2.json  # noqa: E501
@@ -746,6 +749,7 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
             "SUNSTONE-H_B000.V001.P070",
             "SUNSTONE-H_B000.V002.P065",
             "SUNSTONE-H_B000.V002.P067",
+            "SUNSTONE-H_B000.V002.P073",
         }
     ),
     # Watched at bar12 (SH10RT-20, P023), over the cable and through a

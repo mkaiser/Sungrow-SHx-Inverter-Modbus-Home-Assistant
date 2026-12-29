@@ -22,6 +22,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh10rs-b000v002p067-1p-brendan-anon-013621-battery-sungrow-winet-lan` | brendan | SH10RS (`0x0D1B`) | WiNet-S, wired (reported) | — | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh10rs-b000v002p067-1p-maximo101-anon-096514-battery-sungrow-direct-lan-2` | Maximo101 | SH10RS (`0x0D1B`) | direct LAN port (reported); measured: WiNet-S / Logger, **via a Modbus proxy** | SBR192 x 2 | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh10rs-b000v002p067-1p-maximo101-anon-096514-battery-sungrow-direct-lan` | Maximo101 | SH10RS (`0x0D1B`) | direct LAN port (reported); measured: WiNet-S / Logger, **via a Modbus proxy** | SBR192 x 2 | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
+| `sh10rs-b000v002p073-1p-bigz2012-anon-100029-battery-sungrow-winet-lan` | bigz2012 | SH10RS (`0x0D1B`) | WiNet-S, wired (reported) | 2 x Sungrow SBR224 (44.8 kWh total) | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh10rs-b000v002p073-1p-kuzoncode-anon-290017-battery-sbh300-winet-wlan` | KuzonCode | SH10RS (`0x0D1B`) | WiNet-S, WiFi (reported) | — | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh10rt-20-3p-sw14-anon-256171-battery-none-direct-lan` | sw14 | SH10RT-20 (`0x0E13`) | direct LAN port (reported), **via a Modbus proxy** | none at this inverter (connected to host inverter) | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | no | — | no | — | no |
 | `sh10rt-20-3p-swo14-anon-005410-battery-thirdparty-meter-direct-lan-2` | swo14 | SH10RT-20 (`0x0E13`) | direct LAN port (reported), **via a Modbus proxy** | BYD HVM 11kWh | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | — | no |
@@ -144,6 +145,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh50rt-v112-b001v000p023-3p-mahagon-anon-111870-battery-sbr096-meter-direct-lan-2` | Mahagon | SH5.0RT-V112 (`0x0E0C`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh50rt-v112-b001v000p023-3p-mahagon-anon-111870-battery-sbr096-meter-direct-lan` | Mahagon | SH5.0RT-V112 (`0x0E0C`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh50rt-v112-b001v000p023-3p-mahagon-anon-111870-battery-sbr096-winet-wlan` | Mahagon | SH5.0RT-V112 (`0x0E0C`) | WiNet-S, WiFi (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
+| `sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2` | ScotchlineHome | SH5K-30 (`0x0D0C`) | direct LAN port (reported) | Troppo batteries, approximately 20kwh, 5 modules | `—` | single phase | yes | no | yes | — | — | — | yes |
 | `sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan` | ScotchlineHome | SH5K-30 (`0x0D0C`) | direct LAN port (reported) | Troppo batteries, approximately 20kwh, 5 modules | `—` | single phase | yes | no | yes | — | — | — | yes |
 | `sh60rs-b000v001p066-1p-icefest-anon-857531-battery-sbr192-meter-direct-lan-2` | icefest | SH6.0RS (`0x0D10`) | direct LAN port (reported) | SBR192 | `ARM_SUNSTONE-H_V11_V01_A` | single phase | no | no | yes | yes | yes | yes | no |
 | `sh60rs-b000v001p066-1p-icefest-anon-857531-battery-sbr192-meter-direct-lan` | icefest | SH6.0RS (`0x0D10`) | direct LAN port | SBR192 | `ARM_SUNSTONE-H_V11_V01_A` | single phase | no | no | yes | yes | yes | yes | no |
@@ -234,7 +236,7 @@ that got no answer is the link, not the firmware. What a house has
 fitted (battery, meter, wallbox) is left out.
 
 **No capability differs.** Every curated probe answered the
-same way on B000.V002.P059 and B000.V002.P065 and B000.V002.P067, which is a result worth having: it says this firmware
+same way on B000.V002.P059 and B000.V002.P065 and B000.V002.P067 and B000.V002.P073, which is a result worth having: it says this firmware
 change moved nothing this project reads.
 
 ### SH10RS, winet_wlan
@@ -380,6 +382,7 @@ that has only one would make the next pair.
 | SH10RS | winet_lan | B000.V002.P059 (1 reading) |
 | SH10RS | winet_lan | B000.V002.P065 (1 reading) |
 | SH10RS | winet_lan | B000.V002.P067 (2 readings) |
+| SH10RS | winet_lan | B000.V002.P073 (1 reading) |
 | SH10RS | winet_wlan | B000.V002.P057 (1 reading) |
 | SH10RS | winet_wlan | B000.V002.P073 (1 reading) |
 | SH10RT | direct_lan | B001.V000.P019 (1 reading) |
@@ -424,7 +427,7 @@ that has only one would make the next pair.
 | SH25T | winet_lan | B000.V000.P073 (1 reading) |
 | SH5.0RT-V112 | direct_lan | B001.V000.P023 (2 readings) |
 | SH5.0RT-V112 | winet_wlan | B001.V000.P023 (1 reading) |
-| SH5K-30 | direct_lan | unknown (1 reading) |
+| SH5K-30 | direct_lan | unknown (2 readings) |
 | SH6.0RS | direct (measured) | B000.V001.P066 (1 reading) |
 | SH6.0RS | direct_lan | B000.V001.P066 (1 reading) |
 | SH6.0RS | winet | B000.V001.P068 (1 reading) |

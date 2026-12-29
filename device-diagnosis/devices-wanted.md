@@ -29,7 +29,7 @@ details are under [Why each one](#why-each-one).
 | 5 | **A third wallbox model** (AC007-00), or a second AC011E-01 | One AC011E-01 and four AC22E-01s have been read. A second AC011E-01 tells a unit's values from a model's constants; an AC007-00 is unread entirely |
 | 6 | **A Sungrow wallbox that no inverter manages** (not set up as an inverter's EV charger in iSolarCloud), with a car charging, set up as an entry of its own with its extended test allowed | Whether its current, start/stop and phases can be set at the wallbox itself. Every wallbox tested so far was an inverter's, which overwrites those settings |
 | 7 | **Version 1 between `.95.03` and `.95.12`**, with the capability test and feed-in limitation on | Where the export limit's write scale changes ([#763](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/763)) |
-| 8 | **An SH-RS on `SUNSTONE-H` P057, P059, P068 or P073**, with the capability test, in daylight with over 500 W of PV | Whether the PV cut (register 31211) works there: it answers on all four, and has been watched cutting on P065, P066, P067 and P070 only |
+| 8 | **An SH-RS on `SUNSTONE-H` P057, P059 or P068**, with the capability test, in daylight with over 500 W of PV | Whether the PV cut (register 31211) works there: it answers on all three, and has been watched cutting on P065, P066, P067, P070 and P073 only |
 | 9 | **Any SG string inverter**, above all one **over its own LAN port or a WiNet-S** (not a WiNet-S2): a **recording** of 24 hours or longer across a sunny day, and the extended test in continuous mode | Its tracker and phase count, which decide its entities: the source's table is unverified for most models, and an SG answers 0 for hardware it lacks. Measured in daylight on the SG15RT, one SG15RT-P2 and an SG5.0RS. The extended test has watched the documented power limitation once, on the SG15RT through a WiNet-S (627 W cut to 295 W); through a WiNet-S2 the SG15RT-P2 refused its registers; on an SG5.0RS the owner's own limiting overtook it |
 | 10 | **Any inverter on a three-wire grid (3P3L, no neutral)**: the diagnosis shows the output type it reads from register 5002 | On 3P3L, registers 5019-5021 carry line voltages, and the integration creates no phase voltages or phase powers there. One reading shows what to create instead |
 | 11 | **Any hybrid in low-SoC standby**: the battery at its minimum, no PV, usually at night. Run `scripts/diagnosis.sh tests <host> --forced-startup`, or in Home Assistant the `run_capability_test` action with *Forced startup only* | Whether register 13017 (the *Low-SoC standby* switch) wakes this firmware and sends it back to sleep. Watched on P020, P022, P023 and one SH-T firmware (P038) only, so the switch is created there only: an SH-T on other firmware above all, and an SH-RT that has never run it, whose factory 0 the restore puts back as `0x55` |
@@ -86,7 +86,7 @@ Generated from [`results/`](results/) by `scripts/generate/generate_devices_want
 | Sungrow battery | SBH100, SBH150, SBH200, SBH300, SBH400, SBR064, SBR096, SBR128, SBR160, SBR192, SBR224, SBR256 | SBH250, SBH350 |
 | Third-party battery (as reported) | 4 inverters | other packs |
 | Transport | Logger, RS485, WiNet-S, WiNet-S or Logger, WiNet-S over WiFi, WiNet-S wired, direct LAN; 20 inverters through a Modbus proxy | any route not listed |
-| Capability test | 31 of 61 hybrid inverters | every other model and firmware |
+| Capability test | 32 of 61 hybrid inverters | every other model and firmware |
 | Wallbox | AC011E-01, AC22E-01 | AC007-00 |
 | iHomeManager | `SV930.001.00.P014`, `SV930.001.00.P020`, `SV930.001.00.P023` | any other firmware |
 | Sungrow Logger | the Logger itself unread; 2 inverters read through one | the Logger's own registers |
@@ -194,10 +194,10 @@ without the scale): `diagnosis.sh tests <host>
 --export-scale` asks with one write that changes nothing. That the factor is ten
 watts, and not a share of the rated power, was settled on a 6 kW inverter.
 
-### 8. An SH-RS on P057, P059, P068 or P073
+### 8. An SH-RS on P057, P059 or P068
 
-Register 31211, the PV cut, answers on all four, and has been watched cutting
-on P065, P066, P067 and P070, so the integration offers the switch on those
+Register 31211, the PV cut, answers on all three, and has been watched cutting
+on P065, P066, P067, P070 and P073, so the integration offers the switch on those
 ([register 31211](../.wiki/wiki/entities/register-31211.md)). A capability test
 in daylight, with the PV cut allowed, watches it on one more. P066 was settled
 over RS485: 811 W before, 0 W during, 576 W after.

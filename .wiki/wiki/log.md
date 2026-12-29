@@ -4085,3 +4085,7 @@ Registers 5000-5005 set 60 s ahead in one write, ran on from there, went back by
 ## [2026-12-29] code | MPPT3 after an update installed at night (#831)
 
 The list of seen trackers started empty, so the first setup after dark still read a night's zeros as absence. Setup now also takes in the trackers the saved daylight readings watched carrying current. Page: [zero means absent](concepts/zero-means-absent.md).
+
+## [2026-12-29] ingest | bigz2012's SH10RS on P073 and ScotchlineHome's SH5K-30, second reading (#786)
+
+The PV cut is watched on P073 (10046 W, 68.5 W, 10027 W) and offered there; the charge total still misses a wrap; the forced discharge judged off by a decade came with PV at the inverter's rating. The SH5K-30 leaves the same five blocks unanswered without a second client, so they are absent on its firmware and 5720 is a component of its own. Pages: [the SH10RS](sources/sh10rs-b000v002p073-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md), [the SH5K-30](sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2-summary.md), [P073](entities/firmware-sunstone-h-b000-v002-p073.md), [SH-K](entities/device-sh-k.md), [firmware gating](concepts/firmware-gating.md), [31211](entities/register-31211.md).

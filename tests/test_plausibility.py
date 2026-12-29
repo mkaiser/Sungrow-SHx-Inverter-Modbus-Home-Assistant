@@ -613,13 +613,14 @@ def _corpus_verdicts() -> dict[str, tuple[str | None, str]]:
     return out
 
 
-def test_the_check_finds_exactly_the_two_machines_that_read_plausibly() -> None:
+def test_the_check_finds_exactly_the_machines_that_read_plausibly() -> None:
     """bigz2012's and brendan's, and no honest house anywhere in the corpus.
 
     Both are SH-RS on SUNSTONE-H_B000.V002.P067, both read a counter a house
     could have -- 14,844.2 and 6,374.1 kWh -- and both are a whole wrap of
     6,553.6 kWh short at 13042. Nothing in either reading says so on its own;
-    standing it beside the discharge total it has to contain does.
+    standing it beside the discharge total it has to contain does. bigz2012's
+    is still short after the update to P073, at 16,216.0 kWh.
     """
     found = {
         name: detail
@@ -629,6 +630,7 @@ def test_the_check_finds_exactly_the_two_machines_that_read_plausibly() -> None:
     assert sorted(found) == [
         "sh10rs-b000v002p067-1p-bigz2012-anon-100029-battery-sungrow-winet-lan.json",
         "sh10rs-b000v002p067-1p-brendan-anon-013621-battery-sungrow-winet-lan.json",
+        "sh10rs-b000v002p073-1p-bigz2012-anon-100029-battery-sungrow-winet-lan.json",
     ], found
 
 
