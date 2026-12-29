@@ -40,6 +40,7 @@ from sungrow_modbus import (
     document_sections,
     dump as register_dump,
 )
+from sungrow_modbus.hybrid_inverter.capabilities import Capability
 
 from . import interactive_diagnosis, recording
 from .const import (
@@ -195,6 +196,10 @@ class DeviceDiagnosisRunner(DocumentedRuns):
     def has_capability_test(self) -> bool:
         """Whether the device has a test of its own: an iHomeManager, not a Logger."""
         return self.documented_tests and self._has_device()
+
+    def awaiting_test(self) -> frozenset[Capability]:
+        """Return no controls: only an inverter's wait for a watched write."""
+        return frozenset()
 
     def worth_sending(self) -> list[dict[str, Any]]:
         """Return no reasons: an inverter's firmware table is all they weigh."""

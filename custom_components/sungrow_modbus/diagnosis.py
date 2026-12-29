@@ -346,6 +346,18 @@ class DiagnosisRunner(DocumentedRuns):
         """Return the controls the kept runs watched work; see `watched_here`."""
         return frozenset(self.watched_here())
 
+    def awaiting_test(self) -> frozenset[Capability]:
+        """Return the controls an extended test could unlock here.
+
+        Not the clock's while its check is switched off, as it is by default:
+        the test would run without it, and the owner would wait for nothing.
+        """
+        runtime = self.entry.runtime_data
+        waiting = awaiting_test(runtime.capabilities, runtime.firmware)
+        if not permissions(self.entry.options)["clock"]:
+            waiting -= {Capability.CLOCK_CONTROL}
+        return waiting & unlock.UNLOCKABLE
+
     @callback
     def _async_follow_confirmations(self) -> frozenset[Capability]:
         """Take in what the kept runs now watched work; return what it adds.
@@ -1260,9 +1272,7 @@ class DiagnosisRunner(DocumentedRuns):
         tested = self.state.extended
         if tested and (count := unlock.findings(self._folded)):
             said.append({"reason": "findings", "count": count})
-        hidden = awaiting_test(runtime.capabilities, runtime.firmware) & (
-            unlock.UNLOCKABLE
-        )
+        hidden = self.awaiting_test()
         if hidden and not tested:
             said.append(
                 {"reason": "hidden", "controls": named(hidden), "firmware": firmware}

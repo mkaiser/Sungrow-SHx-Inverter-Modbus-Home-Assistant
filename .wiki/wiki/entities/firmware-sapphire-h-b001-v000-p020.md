@@ -65,6 +65,8 @@ SH-RT firmware in the B001 numbering ([SH-RT](device-sh-rt.md)). Version strings
   woke the inverter from low-SoC Standby (Running after 3 min 35 s), 0x55 sent it back, 0x01 and 0
   are refused; [the run](../sources/mkaiser-forced-startup-2026-11-08-summary.md). So the switch
   *Low-SoC standby* exists here.
+- **[The clock (5000-5005)](register-5000-to-5005.md) can be set**: 60 s ahead in one write, it ran on from there and went back
+  by its offset; [the run](../sources/mkaiser-inverter-clock-2026-12-29-summary.md). So the button *Set clock* exists here.
 - **A minimum SoC (13059) raised above the battery's SoC** made the inverter report 0x8000 (Stop)
   while charging the battery from the grid at its charge limit; [the run](../sources/mkaiser-forced-startup-2026-11-08-summary.md).
 

@@ -18,9 +18,8 @@ from homeassistant.const import ATTR_DEVICE_ID, CONF_HOST
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
-from sungrow_modbus.capability_test import results, unlock
+from sungrow_modbus.capability_test import results
 from sungrow_modbus.capability_test.labels import CONTROLS
-from sungrow_modbus.hybrid_inverter.capabilities import awaiting_test
 
 from . import cluster, diagnosis_settings, interactive_diagnosis, modes
 from .const import DIAGNOSIS_ISSUE_URL, DOMAIN
@@ -109,13 +108,10 @@ def ws_results(
     view["document_url"] = (
         async_download_url(hass, entry) if runner.state.document is not None else None
     )
-    runtime = entry.runtime_data
     view["hidden_controls"] = [
         CONTROLS.get(capability.value)
         or {"en": capability.value, "de": capability.value}
-        for capability in sorted(
-            awaiting_test(runtime.capabilities, runtime.firmware) & unlock.UNLOCKABLE
-        )
+        for capability in sorted(runner.awaiting_test())
     ]
     view["send_to"] = DIAGNOSIS_ISSUE_URL
     view["worth_sending"] = runner.worth_sending()

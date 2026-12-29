@@ -168,6 +168,7 @@ WATCHED_IN_RAW_NOTES: dict[Capability, str] = {
     Capability.DISCHARGE_SCHEDULE_CONTROL: "discharge-window",
     Capability.EMS_HEARTBEAT_CONTROL: "ems-heartbeat",
     Capability.GLOBAL_MPP_SCAN_CONTROL: "global-mpp-scan",
+    Capability.CLOCK_CONTROL: "inverter-clock",
 }
 RAW_NOTES = Path(__file__).resolve().parent.parent / ".wiki" / "raw"
 

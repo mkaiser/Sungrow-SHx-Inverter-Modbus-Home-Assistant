@@ -109,9 +109,10 @@ them too.
 **Sungrow documents no time server setting over Modbus**, so the integration
 cannot switch the inverter to NTP. A WiNet-S may offer it in its own web page. What works over
 Modbus is setting the clock: *Set clock* writes Home Assistant's local
-time, which on most systems comes from a time server. The button is there only
-on a hybrid whose own capability test watched its clock being set: switch on
-*Set the inverter's clock a minute ahead and back*
+time, which on most systems comes from a time server. The button is there on
+firmware where a test watched the clock being set, so far
+`SAPPHIRE-H_B001.V000.P020`. On any other hybrid your own test unlocks it:
+switch on *Set the inverter's clock a minute ahead and back*
 ([options](integration_options.md#what-the-capability-test-may-do)) and run an
 extended test. An automation then keeps the two together:
 

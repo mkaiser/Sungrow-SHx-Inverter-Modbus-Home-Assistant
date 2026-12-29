@@ -8,8 +8,9 @@ two together (`doc/integration_help.md`).
 
 The two sensors are on an SH and on an SG that answers all six registers,
 disabled until somebody enables them. The button is on an SH alone, and only
-where its own capability test watched the clock run on from a written time
-(`Capability.CLOCK_CONTROL`): nothing here has set an SG's clock.
+where a capability test watched the clock run on from a written time, on its
+firmware or on the device itself (`Capability.CLOCK_CONTROL`): nothing here
+has set an SG's clock.
 
 The clock has no zone, so it is read as Home Assistant's local time: an
 inverter that missed a change to daylight-saving time shows as an hour off.

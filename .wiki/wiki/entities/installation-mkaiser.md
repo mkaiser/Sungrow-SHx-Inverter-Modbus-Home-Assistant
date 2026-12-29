@@ -35,7 +35,8 @@ this inverter undoes neither by itself nor on PV
 ([the watch](../sources/mkaiser-forced-startup-left-on-2026-11-17-summary.md)). *Diagnosis: stop*
 pressed 60 s into part B here put all seventeen touched settings back with zero mismatches and
 started no restart, the first stop on hardware
-([the stop](../sources/mkaiser-stop-mid-run-2026-11-17-summary.md)). A 48-minute forced charge
+([the stop](../sources/mkaiser-stop-mid-run-2026-11-17-summary.md)). [Its clock](../entities/register-5000-to-5005.md), 0.3 s behind and on winter
+time, took a minute's shift and went back, the first watched clock write ([the run](../sources/mkaiser-inverter-clock-2026-12-29-summary.md)). A 48-minute forced charge
 from the grid the same morning, run from the scenes `doc/scenes.md` then had, took the pack from 0.0 % to
 25.5 % at a steady 4501 W, showed its state of charge advancing in ~1.1 point steps, and had the
 companion automation render `state_attr(..., 'max')` as 7420 W -- a ceiling that read 7148 W with

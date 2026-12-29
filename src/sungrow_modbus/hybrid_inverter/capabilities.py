@@ -885,8 +885,11 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
             "SAPPHIRE-H_B001.V000.P023",
         }
     ),
-    # No clock has been watched being set yet.
-    Capability.CLOCK_CONTROL: frozenset(),
+    # The clock set a minute ahead in one write, running on from there, and set
+    # back by its offset (the capability test's check):
+    # the maintainer's SH10RT on P020 over the cable, 2026-12-29: 59.4 s of
+    # 60 s, and back within 0.2 s (wiki raw: mkaiser-inverter-clock-2026-12-29).
+    Capability.CLOCK_CONTROL: frozenset({"SAPPHIRE-H_B001.V000.P020"}),
 }
 
 #: The read a confirmed write also needs, so a firmware entry can never grant

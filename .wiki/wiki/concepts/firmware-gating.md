@@ -25,7 +25,8 @@ The firmware decides what is read at all and what may be written, so it is
   A control this device would get but for its firmware's missing entry
   (`awaiting_test`: the read answered, nothing withholds it) is named on the
   dashboard's *Results*, which asks for the extended test and links #786
-  (`ws_results`, `custom_components/sungrow_modbus/websocket.py`).
+  (`ws_results`, `custom_components/sungrow_modbus/websocket.py`). The clock's is named only while its check, off by default,
+  is switched on (`DiagnosisRunner.awaiting_test`).
 - **A device's own capability test unlocks a control on that device alone**
   (`src/sungrow_modbus/capability_test/unlock.py`): a behavioural check whose
   newest settling run is CONFIRMED, in a run that put everything back and was

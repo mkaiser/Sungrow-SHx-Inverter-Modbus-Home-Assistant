@@ -4077,3 +4077,7 @@ A skill for owners' assistants, and no Sungrow device in evcc, a standalone wall
 ## [2026-12-29] ingested | gerd's wallbox: the two masked blocks, read raw
 
 Input 21211-21214 is AP001021 on three wallboxes and is published; the twenty digits at holding 21250-21259 differ, are not on the labels and stay masked. An image needs a recorded look before it is committed. Pages: [the reading](sources/gerd-wallbox-masked-blocks-2026-12-29-summary.md), [the wallbox](entities/device-wallbox.md), [Serial anonymization](concepts/serial-anonymization.md).
+
+## [2026-12-29] ingested | the first clock write, at mkaiser's SH10RT on P020
+
+Registers 5000-5005 set 60 s ahead in one write, ran on from there, went back by their offset. *Set clock* is granted on P020; elsewhere a device's own test unlocks it, and the dashboard names it only while that check is switched on. Pages: [the run](sources/mkaiser-inverter-clock-2026-12-29-summary.md), [registers 5000-5005](entities/register-5000-to-5005.md), [P020](entities/firmware-sapphire-h-b001-v000-p020.md), [mkaiser](entities/installation-mkaiser.md), [the capability test](concepts/capability-test.md), [firmware gating](concepts/firmware-gating.md).

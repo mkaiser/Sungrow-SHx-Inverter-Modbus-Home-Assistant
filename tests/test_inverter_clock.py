@@ -42,7 +42,6 @@ from sungrow_modbus.capability_test.clock_steps import CLOCK_OFFSET
 from sungrow_modbus.capability_test.effects_clock import CHECK
 from sungrow_modbus.capability_test.records import Snapshot
 from sungrow_modbus.hybrid_inverter.capabilities import (
-    CONFIRMED_ON_FIRMWARE,
     Capability,
     awaiting_test,
     resolve,
@@ -279,11 +278,26 @@ def test_only_the_devices_own_test_unlocks_it() -> None:
     assert Capability.CLOCK_CONTROL not in resolve(1, frozenset(), confirmed_here=here)
 
 
-def test_nobody_is_told_it_awaits_a_test_no_firmware_has_passed() -> None:
-    assert not CONFIRMED_ON_FIRMWARE[Capability.CLOCK_CONTROL]
-    assert Capability.CLOCK_CONTROL not in awaiting_test(
-        frozenset({Capability.CLOCK}), None
+def test_a_firmware_it_was_watched_on_has_it_and_the_others_await_it() -> None:
+    answered = frozenset({Capability.CLOCK})
+    assert Capability.CLOCK_CONTROL in resolve(1, answered, REFERENCE_FIRMWARE)
+    assert Capability.CLOCK_CONTROL not in awaiting_test(answered, REFERENCE_FIRMWARE)
+    assert Capability.CLOCK_CONTROL in awaiting_test(answered, None)
+
+
+async def test_it_is_promised_only_where_the_test_would_try_it(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """The check is off by default, and then a test unlocks no clock."""
+    entry = await _setup(hass, sungrow_unit)
+    runtime = entry.runtime_data
+    runtime.capabilities = frozenset({Capability.CLOCK})
+    runtime.firmware = (None, "SAPPHIRE-H_B001.V000.P999")
+    assert runtime.diagnosis.awaiting_test() == frozenset()
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, CONF_CAPABILITY_TEST_CLOCK: True}
     )
+    assert runtime.diagnosis.awaiting_test() == {Capability.CLOCK_CONTROL}
 
 
 def test_the_permission_is_off_until_switched_on() -> None:
@@ -367,9 +381,7 @@ async def test_a_missed_change_to_summer_time_is_an_hour(
 
 
 async def test_the_button_sets_home_assistants_time(
-    hass: HomeAssistant,
-    sungrow_unit: MockModbusUnit,
-    monkeypatch: pytest.MonkeyPatch,
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
     _show(sungrow_unit, dt_util.now() - timedelta(minutes=5))
     written: list[list[int]] = []
@@ -381,14 +393,9 @@ async def test_the_button_sets_home_assistants_time(
         await plain(address, values, **kwargs)
 
     sungrow_unit.write_registers = write  # type: ignore[method-assign]
-    # As though a watched write were on record for this firmware.
+    # The firmware its write was watched on.
     sungrow_unit.input[INVERTER_FIRMWARE_ADDRESS] = encode_string(
         REFERENCE_FIRMWARE, 15
-    )
-    monkeypatch.setitem(
-        CONFIRMED_ON_FIRMWARE,
-        Capability.CLOCK_CONTROL,
-        frozenset({REFERENCE_FIRMWARE}),
     )
     await _setup(hass, sungrow_unit)
     entity_id = er.async_get(hass).async_get_entity_id(

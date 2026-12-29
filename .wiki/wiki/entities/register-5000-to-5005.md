@@ -19,9 +19,11 @@ of inverter (`src/sungrow_modbus/clock.py`).
   Logger's web page, and by a user's account (#833) of the WiNet-S's, with daylight-saving trouble on some older firmware.
 - **An SG may not answer all six**: one SG5.0RS dump lacks the month and one SG15RT answers none, so the sensors exist only
   where the six make a date.
-- **Nobody has watched a write.** What a firmware does with one, and whether a WiNet-S sets the clock back afterwards, is
-  not measured. The button *Set clock* (`custom_components/sungrow_modbus/inverter_clock.py`) therefore appears
-  only on a device whose own capability test watched it (`Capability.CLOCK_CONTROL`, [firmware gating](../concepts/firmware-gating.md)),
+- **A write sets it, on [P020](firmware-sapphire-h-b001-v000-p020.md) over the cable**: all six in one write, 60 s ahead, read
+  back 59.4 s ahead and ran on for 12 s; set back by its offset within 0.2 s ([the run](../sources/mkaiser-inverter-clock-2026-12-29-summary.md)). One device, one run.
+  No other firmware is tried, nor whether a WiNet-S sets the clock back afterwards. The button *Set clock*
+  (`custom_components/sungrow_modbus/inverter_clock.py`) therefore appears on P020 and
+  on a device whose own capability test watched it (`Capability.CLOCK_CONTROL`, [firmware gating](../concepts/firmware-gating.md)),
   and the check (`src/sungrow_modbus/capability_test/effects_clock.py`) is off until an owner switches it on.
 
 The clock is what the schedules (33208 on for charging, 33151 on for discharging) and the daily counters run on, so the
