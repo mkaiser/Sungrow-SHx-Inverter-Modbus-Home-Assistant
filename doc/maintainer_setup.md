@@ -154,6 +154,15 @@ becomes a GitHub pre-release, which the Marketplace offers only where
 pre-releases are switched on for the integration. There is no other channel
 and no rehearsal upload.
 
+A beta is tagged on `main` like a release (`release.yml` refuses a tag
+whose commit is not on `main`). Until the next version commit, `main`'s
+diagnosis launchers pin the beta library (`sync_version.py` writes their pins
+too), so whoever clones `main` for the command-line diagnosis runs the beta;
+the dashboard's diagnosis runs whatever version that Home Assistant installed.
+Testers switch on the Marketplace's *Pre-release* entity for the integration
+([installing.md](installing.md#testing-a-pre-release)); the final release
+`X.Y.Z` is newer than every `X.Y.ZbN`, so it reaches them without a switch.
+
 Uploads are immutable -- a version number can never be reused -- and PyPI
 treats `sungrow-modbus` and `sungrow_modbus` as the same project.
 

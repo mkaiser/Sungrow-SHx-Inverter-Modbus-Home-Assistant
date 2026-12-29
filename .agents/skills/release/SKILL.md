@@ -41,3 +41,23 @@ not hold belongs in this release or in its note.
    `gh workflow run release.yml --ref vX.Y.Z -f tag=vX.Y.Z`.
 6. `Fixes #n` in a commit on `main` closes the issue at the push: answer it,
    with the maintainer's leave for the text.
+
+## A beta (`X.Y.ZbN`)
+
+For a change that should reach a few testers first (`doc/maintainer_setup.md`,
+section 1, the paragraph on a beta). Steps 1 to 5 as above, with these
+differences:
+
+- On `main`, as a release (`release.yml` refuses any other commit):
+  `make version VERSION=X.Y.ZbN`, commit `Beta X.Y.ZbN: ...`, tag
+  `vX.Y.ZbN` with a note saying it is a pre-release and what to try. From
+  then on `main`'s diagnosis launchers pin the beta: say so to the maintainer
+  before the push.
+- With leave: `git push --follow-tags origin main`. Check the GitHub release
+  came out as a pre-release: `gh release view vX.Y.ZbN --json isPrerelease`.
+- No announcement and no `Fixes #n`: the issue waits for the full release.
+  Draft each tester a short reply (the maintainer posts it) linking
+  `doc/installing.md#testing-a-pre-release`.
+- A broken beta is followed by `bN+1`; a number is never reused. The full
+  release is made as usual and supersedes it.
+

@@ -300,6 +300,36 @@ def marketplace_add_from_link(page: Page, url: str) -> Path:
     return target
 
 
+def marketplace_pre_release(page: Page, url: str) -> Path:
+    """Shoot the Marketplace's device for this repository, Pre-release shown.
+
+    `make marketplace`'s instance, with the integration downloaded through
+    the Marketplace: only a repository it installed gets the switch. The
+    switch is disabled by default, so the shot unfolds the hidden entities
+    of the device's Configuration card, where a tester finds it.
+    """
+    settle(page)
+    device = page.evaluate(
+        """() => Object.values(document.querySelector("home-assistant").hass.devices)
+            .find(d => d.name === "Sungrow Modbus"
+                && d.identifiers.some(i => i[0] === "marketplace"))?.id"""
+    )
+    if device is None:
+        sys.exit("no Marketplace device named Sungrow Modbus: download it first")
+    page.goto(f"{url}/config/devices/device/{device}")
+    page.wait_for_load_state("networkidle")
+    card = page.locator("ha-card").filter(has_text="Configuration").first
+    card.get_by_text("disabled entit").click()
+    card.get_by_text("Pre-release").first.wait_for()
+    page.wait_for_timeout(1_000)
+    target = IMAGES / "HA-marketplace-pre-release.png"
+    # The page's header and both cards, without the sidebar.
+    page.screenshot(
+        path=str(target), clip={"x": 256, "y": 0, "width": 690, "height": 560}
+    )
+    return target
+
+
 def open_dashboard(page: Page, url: str, view: str) -> None:
     """Open a view of the strategy dashboard, creating the dashboard if missing.
 
@@ -662,6 +692,7 @@ SHOTS: dict[str, Callable[[Page, str], Path]] = {
     "setup-menu": setup_menu,
     "device-diagnosis": device_diagnosis,
     "marketplace-add-from-link": marketplace_add_from_link,
+    "marketplace-pre-release": marketplace_pre_release,
     "options-capability-test": options_capability_test,
     "options-cluster": options_cluster,
     "options-site-retrofit": options_site_retrofit,
