@@ -583,7 +583,9 @@ automation the owner made from one, can edit and can delete.
   waits for the total to rise 1 kWh while the register, at 0 or anywhere
   else, rises by less than half of that. A register that moves again has not
   made up what it missed, so it is believed again only after a day in which it
-  kept up. The day turns with the inverter's own
+  kept up. One that rises while its total stands gets no credit for it, but is
+  not replaced for that alone: the total could be the one that does not count.
+  The day turns with the inverter's own
   clock, as its other daily counters do.
 - **A PV power of 0 W is replaced by the tracker sum while a tracker carries
   current.** SH-RT firmware P023 reads 0 W at 5017 below about 100 W of PV and

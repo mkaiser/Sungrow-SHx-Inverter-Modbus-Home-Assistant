@@ -10,6 +10,11 @@ the day is the total now less the total when the day began. A register that
 moves again has not made up what it missed, so it is believed again only after
 a day in which it kept up.
 
+A register can also run ahead, rising through a night without export while its
+total stands. That is no credit for the hours it then stands still, so the
+comparison starts again from there. It is not replaced for that alone: where
+the total is the one that does not count, the register is all there is.
+
 The day is the inverter's, not the host's: the other daily counters begin again
 by its clock, and a consumption computed from both must not see two midnights.
 
@@ -41,6 +46,9 @@ _MAX_GAP = 600.0
 #: More than any house trades between two polls, in kWh.
 _JUMP = 50.0
 _STEP = 0.05
+#: A daily register this far ahead of its total, in kWh, counted what the total
+#: did not: more than the two rounding apart.
+_LEAD = 0.3
 
 
 @dataclass
@@ -60,7 +68,8 @@ class _Counter:
     daily: float
     #: Whether the day is counted from the total.
     stuck: bool = False
-    #: Whether the register was seen to fall behind this day.
+    #: Whether the register was seen to fall behind this day, or to run ahead
+    #: while the day is counted from the total.
     behind: bool = False
     proof: int = 0
     doubted: int = 0
@@ -82,7 +91,8 @@ class _Counter:
             self.day, self.behind = day, False
             if gap <= _MAX_GAP:
                 self.baseline = self.last
-                self._compare_from(self.last, 0.0)
+                # Not zeroed yet, it still holds yesterday's.
+                self._compare_from(self.last, 0.0 if daily < self.daily else daily)
             else:
                 self.baseline = total - daily
                 self._compare_from(total, daily)
@@ -100,6 +110,10 @@ class _Counter:
             self._compare_from(self.last, daily)
             return
         rose = self.last - self.from_total
+        if daily - self.from_daily - rose >= _LEAD - _STEP:
+            self.behind = self.behind or self.stuck
+            self._compare_from(self.last, daily)
+            return
         if rose < _RISE - _STEP:
             return
         if daily - self.from_daily >= rose / 2:

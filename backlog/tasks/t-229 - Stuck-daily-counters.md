@@ -5,12 +5,12 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-21T09:09:49Z'
-updated_date: '2026-12-28T14:08:57Z'
+updated_date: '2026-12-29T14:26:40Z'
 field_updated_at:
   status: '2026-12-24T12:46:52.947Z'
   assignee: '2026-12-24T12:28:20.936Z'
   labels: '2026-12-21T09:10:44.138Z'
-  content: '2026-12-28T14:08:57.344Z'
+  content: '2026-12-29T14:26:40.123Z'
 labels:
   - inverter
   - agent
@@ -69,4 +69,6 @@ Takes in T-072 (Daily import at night), the same registers: on an SH6.0RS the da
 2026-12-28 13:38 CET: built, uncommitted, the full gate running (/tmp/gate.log, last line 'exit N'). On green commit: src/sungrow_modbus/hybrid_inverter/{grid_day,device}.py, custom_components/sungrow_modbus/grid_day.py, tests/test_grid_day.py, doc/architecture.md, and separately the ingest (the diagnosis json, .wiki, README.md, doc/compatibility.md, doc/firmware_support.md, devices-wanted.md, backlog). Release note draft: /tmp/release-1.0.11.txt; reply drafts for #832 and #786 in tmp/replies.md.
 
 2026-12-28 15:08 CET: released in 1.0.11. Left: musialczyk's answer in #832 whether the daily value still drops.
+
+2026-12-29 15:27 CET (save): musialczyk (#832) on 1.0.12: the daily import follows the total now. The daily export does not: 0 to 1.7 kWh overnight with the total standing, then still while the total rose 1.4 kWh. grid_day.py judges only a register that falls behind; replayed with synthetic values it takes over at 2.0 kWh of export. Goes on in T-335 (Daily register runs ahead).
 <!-- SECTION:NOTES:END -->

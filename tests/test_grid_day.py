@@ -258,3 +258,54 @@ async def test_the_house_consumption_uses_the_day_and_the_registers_stay_raw(
     assert inverter.field(NAME) == 0
     assert inverter.shown(NAME) == 2.0
     assert inverter.derived.daily_consumed_energy == pytest.approx(before - 2.0)
+
+
+def _night(house: _House, day: int) -> None:
+    """Let the daily register creep to 1.7 kWh with the total standing (#832)."""
+    for step in range(18):
+        house.poll(_at(day, step // 2, step % 2 * 30), daily=step / 10)
+
+
+def test_a_register_that_ran_ahead_gives_way_after_a_kilowatt_hour() -> None:
+    """Its lead of the night is no credit for standing still by day."""
+    house = _House()
+    _night(house, 2)
+    assert house.value is None
+    for minute in range(1, 11):
+        house.poll(_at(2, 13, minute), rise=0.1, daily=1.7)
+    for minute in range(11, 13):
+        house.poll(_at(2, 13, minute), daily=1.7)
+    assert house.value == 1.0
+
+
+def test_a_day_it_ran_ahead_is_no_day_it_kept_up(stuck: _House) -> None:
+    stuck.poll(_at(1, 23, 59))
+    _night(stuck, 2)
+    assert stuck.value == 0.0
+    for minute in range(1, 21):
+        stuck.poll(_at(2, 13, minute), rise=0.1, daily=round(1.7 + minute / 10, 1))
+    stuck.poll(_at(2, 23, 59), daily=3.7)
+    stuck.poll(_at(3, 0, 0))
+    assert stuck.value == 0.0
+
+
+def test_a_total_that_never_counts_leaves_the_register_alone() -> None:
+    house = _House()
+    for hour in range(8, 23):
+        house.poll(_at(2, hour), daily=hour - 8.0)
+    assert house.value is None
+
+
+def test_a_register_zeroed_late_is_believed_again(stuck: _House) -> None:
+    """It holds the old day's figure for some polls into the new one."""
+    stuck.poll(_at(1, 23, 59))
+    stuck.poll(_at(2, 0, 0))
+    for minute in range(1, 21):
+        stuck.poll(_at(2, 12, minute), rise=0.1, daily=minute / 10)
+    stuck.poll(_at(2, 23, 59), daily=2.0)
+    for minute in range(3):
+        stuck.poll(_at(3, 0, minute), daily=2.0)
+    assert stuck.value is None
+    for minute in range(3, 6):
+        stuck.poll(_at(3, 0, minute), daily=0.0)
+    assert stuck.value is None

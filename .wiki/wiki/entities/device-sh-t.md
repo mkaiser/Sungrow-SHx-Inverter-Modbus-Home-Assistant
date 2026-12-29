@@ -99,6 +99,10 @@ daily export (13045) read 0 while total export (13046-13047) rose 1 kWh five tim
 (13036) read 0 too, while export *from PV* (13005) kept up with its total
 ([the diagnosis](../sources/sh15t-b000v000p069-3p-jusmop-anon-401780-battery-sbr224-winet-wlan-summary.md)). The totals are right, so the integration counts the day from them once a daily register is seen falling behind
 (`src/sungrow_modbus/hybrid_inverter/grid_day.py`); the diagnosis keeps reading the registers themselves.
+A daily register can also run **ahead** of its total: on [tobi's SH15T](installation-tobi.md) (P073, WiNet-S2, a proxy in
+between) the owner saw daily export rise from 0 to 1.7 kWh overnight, about 0.1 every 40 min, while total export stood
+still, then stand while the total rose 1.4 kWh (issue #832, integration 1.0.12; reported, no recording here). `grid_day.py`
+gives such a lead no credit, so it takes over once 1 kWh was exported without the register, and stays.
 **On P073 at [Tobi](installation-tobi.md) daily import counts short**: it stood at 0, 1.8 and 1.9 kWh while its total rose
 1 kWh each time, through a WiNet-S2 and a proxy, with daily export keeping up ([the diagnosis](../sources/sh15t-b000v000p073-3p-tobi-anon-386851-battery-sbh100-winet-lan-summary.md)). So a register that
 leaves 0 has not made up what it missed, and the integration goes on counting from the total until a day in which the
