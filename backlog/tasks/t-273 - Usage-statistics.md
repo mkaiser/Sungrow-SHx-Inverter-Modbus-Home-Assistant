@@ -68,5 +68,5 @@ Which devices are used stays with the opt-in diagnoses (doc/compatibility.md, de
 
 2026-12-29 08:48 CET: 1.0.12 is the first release that carries sungrow_modbus.zip (1,091,995 bytes, on the GitHub release). Left: an install and an update through HACS from it, and the download count seen rising.
 
-2026-12-29 09:38 CET: GitHub counts 28 downloads of 1.0.12's sungrow_modbus.zip two hours after the release, so the counter works. Left: an install and an update through HACS watched on a test system.
+2026-12-29 09:38 CET: GitHub counts 28 downloads of 1.0.12's sungrow_modbus.zip one hour after the release, so the counter works. Left: an install and an update through HACS watched on a test system.
 <!-- SECTION:NOTES:END -->
