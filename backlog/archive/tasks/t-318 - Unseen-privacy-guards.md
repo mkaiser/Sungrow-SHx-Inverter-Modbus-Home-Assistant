@@ -1,7 +1,7 @@
 ---
 id: T-318
 title: Unseen privacy guards
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-27T23:28:59Z'
 updated_date: '2026-12-27T23:31:52Z'
@@ -40,4 +40,8 @@ Each brings false positives: measure them over the tracked tree before turning o
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-29 00:16 CET: built: scripts/dev/check_privacy.py finds IPv6 addresses (global, unique local, link-local from a MAC), MAC addresses and names under known DynDNS services. Measured over the tracked tree first: the only hits were five invented MACs in tests, now on FABRICATED_MACS. Not built: hostnames in general (31 hits, nearly all of them service names or web sites), serials of other shapes (none has been seen). Left, the maintainer's call: tracked images (22 screenshots; a guard could only ask for a reviewed list by hash), and 'nothing from a production Home Assistant', which has no shape a script could find.
+
+2026-12-29 00:26 CET: committed (92ce275), not pushed; full gate green. Asked the maintainer: should a new or changed screenshot need a recorded check before it can be committed (recommended: yes)? Next: their answer.
+
+2026-12-29 00:46 CET: the maintainer said yes to the screenshot check. Built: check_privacy.py refuses an image whose hash is not in scripts/dev/reviewed_images.txt, `--reviewed IMAGE` adds it; all 30 tracked images recorded, the 22 screenshots looked at one by one (only placeholder serials and 127.0.0.1). Not possible: a guard for 'nothing from a production Home Assistant', which has no shape.
 <!-- SECTION:NOTES:END -->

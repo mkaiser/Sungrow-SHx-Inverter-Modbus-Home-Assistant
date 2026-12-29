@@ -132,3 +132,29 @@ def test_the_hooks_call_it() -> None:
     assert "check_privacy.py --staged" in (hooks / "pre-commit").read_text()
     assert "check_privacy.py --message" in (hooks / "commit-msg").read_text()
     assert "check_privacy.py --push" in (hooks / "pre-push").read_text()
+
+
+def test_an_image_is_refused_until_somebody_has_looked_at_it(
+    repo: Path,
+    script: ModuleType,
+    tmp_path_factory: pytest.TempPathFactory,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    reviewed = tmp_path_factory.mktemp("reviewed") / "reviewed_images.txt"
+    reviewed.write_text("# looked at\n")
+    monkeypatch.setattr(script, "REVIEWED", reviewed)
+    image = repo / "shot.PNG"
+    image.write_bytes(b"\x89PNG one")
+    _git(repo, "add", "shot.PNG")
+    assert script.main(["--staged"]) == 1
+    assert "--reviewed shot.PNG" in capsys.readouterr().err
+
+    assert script.main(["--reviewed", str(image)]) == 0
+    assert script.main(["--reviewed", str(image)]) == 0
+    assert reviewed.read_text().count("shot.PNG") == 1
+    assert script.main(["--staged"]) == 0
+
+    image.write_bytes(b"\x89PNG two")
+    _git(repo, "add", "shot.PNG")
+    assert script.main(["--staged"]) == 1

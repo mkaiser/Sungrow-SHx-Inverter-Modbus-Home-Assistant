@@ -4,7 +4,8 @@
 The two halves of the rule in `AGENTS.md`, in one place: what counts as a
 device serial and what counts as an address nobody may publish (IPv4, IPv6, a
 MAC address, a DynDNS name), with the lists of strings known to be neither.
-Not seen: any other hostname, and what an image shows.
+Not seen: any other hostname. An image is refused until somebody has looked at
+it: `--reviewed FILE...` records that in `reviewed_images.txt`.
 `tests/test_no_real_serials.py` and `tests/test_no_real_addresses.py` hold the
 whole tracked tree to it; the hooks call this file, because the tests run only
 in the gate, and by then the commit exists:
@@ -25,6 +26,7 @@ which is the moment to ask whether it was copied from a reading.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import ipaddress
 from pathlib import Path
 import re
@@ -269,11 +271,49 @@ def unknown_addresses(text: str) -> set[str]:
     return (public_addresses(text) - ALLOWED_ADDRESSES.keys()) | names_of_a_house(text)
 
 
+# --- images ----------------------------------------------------------------
+
+#: Files a person has to look at, because no pattern reads them.
+IMAGE_SUFFIXES = frozenset(
+    {".bmp", ".gif", ".ico", ".jpeg", ".jpg", ".pdf", ".png", ".webp"}
+)
+
+#: The images somebody has looked at for a serial, an address or a name: a
+#: line each, the SHA-256 and the path it had. A line stays when its image
+#: changes, because a push reads every commit it adds, the older ones too.
+REVIEWED = Path(__file__).resolve().parent / "reviewed_images.txt"
+
+
+def reviewed_images() -> set[str]:
+    """Return the hash of every image somebody has looked at."""
+    lines = REVIEWED.read_text(encoding="utf-8").splitlines()
+    return {line.split()[0] for line in lines if line and not line.startswith("#")}
+
+
+def record_reviewed(paths: list[Path]) -> None:
+    """Add a line for each image that has none yet."""
+    known = reviewed_images()
+    with REVIEWED.open("a", encoding="utf-8") as out:
+        for path in paths:
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if digest not in known:
+                name = path.resolve().relative_to(REPO).as_posix()
+                out.write(f"{digest}  {name}\n")
+
+
 # --- one text --------------------------------------------------------------
 
 
 def findings(name: str, data: bytes) -> list[str]:
     """Return what `data`, the content of `name`, must not carry."""
+    if Path(name).suffix.lower() in IMAGE_SUFFIXES:
+        if hashlib.sha256(data).hexdigest() in reviewed_images():
+            return []
+        return [
+            f"{name}: an image nobody has looked at yet. Look for a serial, an "
+            "address or a name in it, then run "
+            f"python3 scripts/dev/check_privacy.py --reviewed {name}"
+        ]
     found = []
     text = data.decode("utf-8", errors="ignore")
     if serials := sorted(unknown_serials(text)):
@@ -370,7 +410,12 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--message", type=Path)
     mode.add_argument("--push", action="store_true")
     mode.add_argument("--all", action="store_true")
+    mode.add_argument("--reviewed", nargs="+", type=Path, metavar="IMAGE")
     args = parser.parse_args(argv)
+
+    if args.reviewed:
+        record_reviewed(args.reviewed)
+        return 0
 
     if args.staged:
         files = staged()
