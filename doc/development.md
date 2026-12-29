@@ -632,7 +632,7 @@ What the frontend needs, for a new shot:
 The *Add integration* screenshot (`HACS-add-integration-sungrow-modbus.png`,
 named for where it was first taken) is Home Assistant's own dialog, so any
 instance with the integration installed retakes it (`add-integration`). The
-*Add from link* one (`marketplace-add-from-link`) and the *Pre-release* one
+*Add from link* one (`marketplace-add-from-link`) and the *Include pre-releases* one
 (`marketplace-pre-release`, which needs the integration downloaded there)
 need the Marketplace: `make marketplace`, then `--url http://127.0.0.1:8126`.
 

@@ -4,10 +4,10 @@ title: Beta releases
 status: Done
 assignee: []
 created_date: '2026-12-29T15:10:04Z'
-updated_date: '2026-12-29T16:09:44Z'
+updated_date: '2026-12-29T16:39:42Z'
 field_updated_at:
   status: '2026-12-29T15:13:15.733Z'
-  content: '2026-12-29T16:09:44.648Z'
+  content: '2026-12-29T16:39:42.870Z'
 labels:
   - release
   - agent
@@ -39,4 +39,6 @@ Pre-releases (tag vX.Y.ZbN) already work in release.yml and reach only Marketpla
 2026-12-29 16:40 CET: first beta 1.0.13b1 under way at the maintainer's ask: version set and built (uncommitted: pyproject.toml, manifest.json, the four diagnosis script headers); make check running (log /tmp/cyc/check2.log). Next: commit 'Beta 1.0.13b1', tag v1.0.13b1 with /tmp/cyc/tag-1.0.13b1.txt, then ask before the push (19+ commits incl. other sessions').
 
 2026-12-29 17:09 CET: gate green (15749 passed), hassfest clean; Beta 1.0.13b1 committed d4fa1dc, tag v1.0.13b1 on it (local, unpushed), notes 97529f2. Waiting for the maintainer's go to push (git push --follow-tags origin main, 17 commits incl. other sessions'); then the pypi approval link (gh run list -w release.yml -L 1 --json url -q '.[0].url').
+
+2026-12-29 17:39 CET: pushed (main 5e1a3ff, tag v1.0.13b1); release run 52563445151 built and verified, waiting for the maintainer's pypi approval (https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/actions/runs/52563445151). Then: gh run watch 52563445151 --exit-status, make pin-check, gh release view v1.0.13b1 --json isPrerelease. check-github skill now asks for the full comment link under each draft (d632bbc).
 <!-- SECTION:NOTES:END -->

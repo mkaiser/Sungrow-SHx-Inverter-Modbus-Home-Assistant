@@ -301,31 +301,40 @@ def marketplace_add_from_link(page: Page, url: str) -> Path:
 
 
 def marketplace_pre_release(page: Page, url: str) -> Path:
-    """Shoot the Marketplace's device for this repository, Pre-release shown.
+    """Shoot the Marketplace's page for this repository, its menu open.
 
     `make marketplace`'s instance, with the integration downloaded through
-    the Marketplace: only a repository it installed gets the switch. The
-    switch is disabled by default, so the shot unfolds the hidden entities
-    of the device's Configuration card, where a tester finds it.
+    the Marketplace: the menu offers *Include pre-releases* only for a
+    repository it installed. The page is found by the repository's id, which
+    the Marketplace's device for it carries.
     """
     settle(page)
-    device = page.evaluate(
+    repository = page.evaluate(
         """() => Object.values(document.querySelector("home-assistant").hass.devices)
-            .find(d => d.name === "Sungrow Modbus"
-                && d.identifiers.some(i => i[0] === "marketplace"))?.id"""
+            .find(d => d.name === "Sungrow Modbus")
+            ?.identifiers.find(i => i[0] === "marketplace")?.[1]"""
     )
-    if device is None:
-        sys.exit("no Marketplace device named Sungrow Modbus: download it first")
-    page.goto(f"{url}/config/devices/device/{device}")
+    if repository is None:
+        sys.exit("the Marketplace has no Sungrow Modbus: download it first")
+    page.goto(f"{url}/marketplace/repository/{repository}")
     page.wait_for_load_state("networkidle")
-    card = page.locator("ha-card").filter(has_text="Configuration").first
-    card.get_by_text("disabled entit").click()
-    card.get_by_text("Pre-release").first.wait_for()
+    page.set_viewport_size({"width": 1280, "height": 800})
+    page.get_by_role("button", name="Menu").last.click()
+    entry = page.get_by_role("menuitem", name="Include pre-releases")
+    entry.wait_for()
     page.wait_for_timeout(1_000)
+    # A red frame around the entry, set on the entry itself: the open menu
+    # sits in the browser's top layer, above anything drawn on the page.
+    entry.evaluate(
+        """item => Object.assign(item.style, {
+            outline: "3px solid #d32f2f", outlineOffset: "-3px",
+            borderRadius: "6px",
+        })"""
+    )
     target = IMAGES / "HA-marketplace-pre-release.png"
-    # The page's header and both cards, without the sidebar.
+    # The integration's card and the menu, without the sidebar.
     page.screenshot(
-        path=str(target), clip={"x": 256, "y": 0, "width": 690, "height": 560}
+        path=str(target), clip={"x": 256, "y": 0, "width": 1024, "height": 340}
     )
     return target
 

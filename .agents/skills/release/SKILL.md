@@ -33,8 +33,9 @@ not hold belongs in this release or in its note.
    **Always print the maintainer the run's full link, unasked**, as soon as
    the run is `waiting`, on a line of its own:
    `gh run list -w release.yml -L 1 --json url -q '.[0].url'`. Say with it: in
-   a browser (the GitHub app shows no button), *Review deployments*, tick
-   *pypi*, *Approve and deploy*. Print it again in every status report until
+   a browser (the GitHub app shows no button), the box *Deployment protection
+   rules*, *Start all waiting jobs* (tick *pypi* and approve if it asks); the
+   run reads *Queued* meanwhile, `gh` says `queued` or `waiting`. Print it again in every status report until
    it is approved. Then `gh run watch <release.yml run> --exit-status`, then
    `make pin-check`.
    A run started by hand starts from the tag:

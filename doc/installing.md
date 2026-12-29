@@ -187,22 +187,20 @@ delay. To see it at once: **Settings → Marketplace →** the integration
 
 A pre-release (a version such as `1.0.13b1`) is offered only to those who ask
 for it, so a change can be tried on a few installations before everyone gets
-it. The switch belongs to the Marketplace, not to the integration:
+it:
 
-1. **Settings → Devices & services → Marketplace →** its devices **→ Sungrow
-   Modbus** (the Marketplace's device for the download, not your inverter).
-2. Under *Configuration*, **+1 disabled entity → Pre-release → ⚙ → Enabled →
-   Update**. It appears after about half a minute.
+1. **Settings → Marketplace → Sungrow Modbus → ⋮ → Include pre-releases**.
 
-   <img src="images/HA-marketplace-pre-release.png" width="520" alt="The Marketplace's device Sungrow Modbus: Service info names the Marketplace, and the Configuration card, unfolded, shows the disabled entity Pre-release below the update">
+   <img src="images/HA-marketplace-pre-release.png" width="600" alt="The Marketplace's page for Sungrow Modbus with its menu open: Repository, Refresh information, Reinstall, Install another version, Include pre-releases, Issue tracker, Uninstall">
 
-3. Switch **Pre-release** on (*Pre-releases preferred*), then
-   **Settings → Marketplace →** the integration **→ ⋮ → Refresh information**.
+2. **⋮ → Refresh information**; the update is then offered like a release.
+   **Update**, then restart.
 
-Disabled entities are hidden in the Entities list, so searching there finds
-the switch only with disabled entities shown in the filter. Every later
-pre-release is offered too, until you switch it off; the next full release is
-newer than its pre-releases, so it reaches you either way.
+The menu then reads *Exclude pre-releases*, which switches it back. Until you
+do, every later pre-release is offered too; the next full release is newer
+than its pre-releases, so it reaches you either way. The same setting is the
+*Pre-release* switch on the Marketplace's device for Sungrow Modbus (disabled
+until you enable it).
 
 ## Going back
 

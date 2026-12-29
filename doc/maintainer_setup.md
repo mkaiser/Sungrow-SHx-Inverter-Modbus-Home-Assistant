@@ -47,7 +47,8 @@ repository and workflow, so **no API token is stored in secrets** -- and only
 then does the last job create the GitHub release (marked pre-release by PEP
 440's rule), so HACS never offers a release whose pin is not on PyPI. It waits
 eleven minutes first: PyPI lets a client keep its index for ten, and a Home
-Assistant holding an older one finds no such version. A
+Assistant holding an older one finds no such version. A pre-release does not wait:
+only testers are offered it, and they can try again. A
 failed run is re-run from the Actions page: the upload skips the files PyPI
 already has. Two checks stand before the upload: the tagged commit must be on
 `main`, and where PyPI already has the version, the files built must be
@@ -74,8 +75,9 @@ gh api repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/releases \
 ```
 
 **The upload waits for an approval.** The `pypi` job stops at *Waiting for
-review*: open the run on the Actions page, *Review deployments*, tick `pypi`,
-*Approve and deploy*. Look at the tag and the commit it names first: this
+review* (the run reads *Queued*): open the run on the Actions page, and in
+the box *Deployment protection rules* press *Start all waiting jobs* (tick
+`pypi` and approve if it asks). Look at the tag and the commit it names first: this
 click is the last thing between a tag and an upload PyPI never takes back.
 A run started by hand must start from the tag, or the environment refuses it:
 
@@ -159,7 +161,7 @@ whose commit is not on `main`). Until the next version commit, `main`'s
 diagnosis launchers pin the beta library (`sync_version.py` writes their pins
 too), so whoever clones `main` for the command-line diagnosis runs the beta;
 the dashboard's diagnosis runs whatever version that Home Assistant installed.
-Testers switch on the Marketplace's *Pre-release* entity for the integration
+Testers choose *Include pre-releases* in the Marketplace's menu for the integration
 ([installing.md](installing.md#testing-a-pre-release)); the final release
 `X.Y.Z` is newer than every `X.Y.ZbN`, so it reaches them without a switch.
 
