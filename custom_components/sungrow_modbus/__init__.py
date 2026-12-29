@@ -359,6 +359,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
     # Probed after the first poll, not before: every optional block looks
     # absent until something has actually been read. A tracker seen before is
     # kept through a night's zeros, and one seen now is kept for the next.
+    await seen_trackers.async_recall(hass, entry)
     inverter.seen = seen_trackers.kept(entry)
     capabilities = _with_owned_channel_2(hass, entry, inverter, inverter.capabilities())
     seen_trackers.async_keep(hass, entry, capabilities)

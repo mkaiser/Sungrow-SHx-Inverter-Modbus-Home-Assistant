@@ -6,15 +6,22 @@
 
 from __future__ import annotations
 
+from typing import Any
 from unittest.mock import patch
 
 from modbus_connection.mock import MockModbusUnit
+import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
+from custom_components.sungrow_modbus.capability_test import (
+    PLAUSIBILITY_KEY,
+    PLAUSIBILITY_VERSION,
+)
 from custom_components.sungrow_modbus.const import CONF_SEEN_TRACKERS, DOMAIN
 from custom_components.sungrow_modbus.entry_setup import build_inputs
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from sungrow_modbus.capability_test.plausibility import Plausibility
 from sungrow_modbus.hybrid_inverter.registers import InverterFastInput
 
 from .conftest import SERIAL
@@ -30,10 +37,17 @@ def _mppt3(unit: MockModbusUnit, volts_tenths: int, amps_tenths: int) -> None:
 
 
 async def _set_up(
-    hass: HomeAssistant, unit: MockModbusUnit, **data: object
+    hass: HomeAssistant,
+    unit: MockModbusUnit,
+    entry_id: str | None = None,
+    **data: object,
 ) -> MockConfigEntry:
     entry = MockConfigEntry(
-        domain=DOMAIN, data={**ENTRY_DATA, **data}, unique_id=SERIAL, title="SH10RT"
+        domain=DOMAIN,
+        data={**ENTRY_DATA, **data},
+        unique_id=SERIAL,
+        title="SH10RT",
+        entry_id=entry_id,
     )
     entry.add_to_hass(hass)
     with patch(
@@ -88,6 +102,43 @@ async def test_zeros_on_an_entry_that_never_saw_the_tracker_make_nothing(
 
     assert CONF_SEEN_TRACKERS not in entry.data
     assert not any(
+        e.unique_id.endswith("mppt3_voltage")
+        for e in er.async_get(hass).entities.values()
+        if e.platform == DOMAIN
+    )
+
+
+def _saved_readings(entry_id: str, **counts: int) -> dict[str, Any]:
+    """Return the store a release before the list of seen trackers left."""
+    readings = Plausibility()
+    check = next(c for c in readings.checks if c.name == "mppt3 carries a string")
+    check.load(counts)
+    return {
+        f"{PLAUSIBILITY_KEY}.{entry_id}": {
+            "version": PLAUSIBILITY_VERSION,
+            "data": {"firmware": "another", "state": readings.as_dict()},
+        }
+    }
+
+
+@pytest.mark.parametrize(
+    ("counts", "made"),
+    [({"live": 434}, True), ({"idle": 434}, False), ({"dark": 434}, False)],
+)
+async def test_the_saved_daylight_readings_count_as_seen(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    sungrow_unit: MockModbusUnit,
+    counts: dict[str, int],
+    made: bool,
+) -> None:
+    """#831 again: an update from 1.0.8 to 1.0.11 installed after dark."""
+    hass_storage.update(_saved_readings("tracker", **counts))
+    _mppt3(sungrow_unit, 0, 0)
+    entry = await _set_up(hass, sungrow_unit, entry_id="tracker")
+
+    assert (entry.data.get(CONF_SEEN_TRACKERS) == ["mppt3"]) is made
+    assert made is any(
         e.unique_id.endswith("mppt3_voltage")
         for e in er.async_get(hass).entities.values()
         if e.platform == DOMAIN

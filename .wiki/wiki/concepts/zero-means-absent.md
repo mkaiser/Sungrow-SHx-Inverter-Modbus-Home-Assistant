@@ -53,5 +53,7 @@ Capabilities are re-probed every poll, and the entry reloads when they
   (#831; [one of them, read after dark](../sources/sh15t-b000v000p069-3p-anonymous-anon-820508-battery-sbh150-winet-lan-summary.md): four trackers at 0 V and 0 A, no `mppt3` among the entry's
   capabilities, and a string on tracker 3 by day). So a tracker the probe has once granted is kept in the entry
   (`custom_components/sungrow_modbus/seen_trackers.py`, `KEPT_ONCE_SEEN` in `capabilities.py`):
-  from then on its zeros are a night, and only the sentinel is absence. Not the battery or the
+  from then on its zeros are a night, and only the sentinel is absence. So does one whose saved
+  daylight readings show it carrying current (the *carries a string* check, `TrackerCheck`), or an update from a release
+  before that list, installed after dark, would hide it for one more night (two owners in #831, 1.0.8 to 1.0.11). Not the battery or the
   second meter channel, which do not go to zero on a schedule.

@@ -4081,3 +4081,7 @@ Input 21211-21214 is AP001021 on three wallboxes and is published; the twenty di
 ## [2026-12-29] ingested | the first clock write, at mkaiser's SH10RT on P020
 
 Registers 5000-5005 set 60 s ahead in one write, ran on from there, went back by their offset. *Set clock* is granted on P020; elsewhere a device's own test unlocks it, and the dashboard names it only while that check is switched on. Pages: [the run](sources/mkaiser-inverter-clock-2026-12-29-summary.md), [registers 5000-5005](entities/register-5000-to-5005.md), [P020](entities/firmware-sapphire-h-b001-v000-p020.md), [mkaiser](entities/installation-mkaiser.md), [the capability test](concepts/capability-test.md), [firmware gating](concepts/firmware-gating.md).
+
+## [2026-12-29] code | MPPT3 after an update installed at night (#831)
+
+The list of seen trackers started empty, so the first setup after dark still read a night's zeros as absence. Setup now also takes in the trackers the saved daylight readings watched carrying current. Page: [zero means absent](concepts/zero-means-absent.md).
