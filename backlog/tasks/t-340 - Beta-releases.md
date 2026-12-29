@@ -4,10 +4,10 @@ title: Beta releases
 status: Done
 assignee: []
 created_date: '2026-12-29T15:10:04Z'
-updated_date: '2026-12-29T16:39:42Z'
+updated_date: '2026-12-29T17:35:57Z'
 field_updated_at:
   status: '2026-12-29T15:13:15.733Z'
-  content: '2026-12-29T16:39:42.870Z'
+  content: '2026-12-29T17:35:57.130Z'
 labels:
   - release
   - agent
@@ -41,4 +41,6 @@ Pre-releases (tag vX.Y.ZbN) already work in release.yml and reach only Marketpla
 2026-12-29 17:09 CET: gate green (15749 passed), hassfest clean; Beta 1.0.13b1 committed d4fa1dc, tag v1.0.13b1 on it (local, unpushed), notes 97529f2. Waiting for the maintainer's go to push (git push --follow-tags origin main, 17 commits incl. other sessions'); then the pypi approval link (gh run list -w release.yml -L 1 --json url -q '.[0].url').
 
 2026-12-29 17:39 CET: pushed (main 5e1a3ff, tag v1.0.13b1); release run 52563445151 built and verified, waiting for the maintainer's pypi approval (https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/actions/runs/52563445151). Then: gh run watch 52563445151 --exit-status, make pin-check, gh release view v1.0.13b1 --json isPrerelease. check-github skill now asks for the full comment link under each draft (d632bbc).
+
+2026-12-29 18:36 CET: 1.0.13b1 installed at bar12 (18:19) and gerd (18:23) at the maintainer's ask, over the tunnels (now down): Pre-release switch enabled and on, update.install with version v1.0.13b1 (the entity kept offering v1.0.12 otherwise), restart; every entry loaded, no id lost or changed. Raw note .wiki/raw/sites-beta-install-2026-12-29.md + summary page, index, log: uncommitted. Owed: doc/installing.md *Testing a pre-release* should say the version may have to be picked by hand. Open question to the maintainer: clock check (#22 of devices-wanted) at bar12 (P023) and gerd (P022).
 <!-- SECTION:NOTES:END -->

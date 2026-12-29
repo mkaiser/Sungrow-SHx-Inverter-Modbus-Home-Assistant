@@ -4097,3 +4097,7 @@ Reported on an SH15T on P073: daily export crept up at night with the total stan
 ## [2026-12-29] code | hours of the old id inside a gap of the living series (#836)
 
 Where the package's two ids took turns, the repair joined only the hours before the living series. It fills gaps of a day and more too, and offers them to whoever confirmed the first join. Page: [adopting the legacy entity ids](concepts/legacy-id-adoption.md).
+
+## [2026-12-29] ingest | the first beta at bar12 and gerd
+
+1.0.13b1 installed at both through the Marketplace; with the *Pre-release* switch on, the update entity still offered v1.0.12 until the version was picked by hand. No id lost. Page: [sites-beta-install-2026-12-29.md](sources/sites-beta-install-2026-12-29-summary.md).
