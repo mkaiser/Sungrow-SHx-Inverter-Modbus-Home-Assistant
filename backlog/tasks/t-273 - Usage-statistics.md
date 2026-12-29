@@ -4,10 +4,10 @@ title: Usage statistics
 status: Verify
 assignee: []
 created_date: '2026-12-27T10:22:12Z'
-updated_date: '2026-12-29T07:43:39Z'
+updated_date: '2026-12-29T08:37:48Z'
 field_updated_at:
   status: '2026-12-28T23:58:27.119Z'
-  content: '2026-12-29T07:43:39.169Z'
+  content: '2026-12-29T08:37:48.230Z'
 labels:
   - tooling
   - agent
@@ -67,4 +67,6 @@ Which devices are used stays with the opt-in diagnoses (doc/compatibility.md, de
 2026-12-29 08:26 CET: v1.0.12 is tagged and pushed with ec7b965 and b08033c; the release run 52470839452 passed its checks and is 'waiting ' (waiting = the maintainer's approval of the pypi environment, https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/actions/runs/52470839452). A background job of this session waits for its end and runs make pin-check. Local, not pushed: bb1ba6d (T-331 (GitHub news check)). Next: after the approval check the release has sungrow_modbus.zip, make pin-check, install it on the testbed, read the count; the maintainer posts tmp/replies.md. Open question to the maintainer: ingest the two diagnoses from #786 and split the SH5K-30's silent block (T-321 (K family silent block)).
 
 2026-12-29 08:48 CET: 1.0.12 is the first release that carries sungrow_modbus.zip (1,091,995 bytes, on the GitHub release). Left: an install and an update through HACS from it, and the download count seen rising.
+
+2026-12-29 09:38 CET: GitHub counts 28 downloads of 1.0.12's sungrow_modbus.zip two hours after the release, so the counter works. Left: an install and an update through HACS watched on a test system.
 <!-- SECTION:NOTES:END -->
