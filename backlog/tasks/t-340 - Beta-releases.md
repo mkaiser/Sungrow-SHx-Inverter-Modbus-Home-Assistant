@@ -4,10 +4,10 @@ title: Beta releases
 status: Done
 assignee: []
 created_date: '2026-12-29T15:10:04Z'
-updated_date: '2026-12-29T17:35:57Z'
+updated_date: '2026-12-29T21:35:36Z'
 field_updated_at:
   status: '2026-12-29T15:13:15.733Z'
-  content: '2026-12-29T17:35:57.130Z'
+  content: '2026-12-29T21:35:36.879Z'
 labels:
   - release
   - agent
@@ -43,4 +43,6 @@ Pre-releases (tag vX.Y.ZbN) already work in release.yml and reach only Marketpla
 2026-12-29 17:39 CET: pushed (main 5e1a3ff, tag v1.0.13b1); release run 52563445151 built and verified, waiting for the maintainer's pypi approval (https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/actions/runs/52563445151). Then: gh run watch 52563445151 --exit-status, make pin-check, gh release view v1.0.13b1 --json isPrerelease. check-github skill now asks for the full comment link under each draft (d632bbc).
 
 2026-12-29 18:36 CET: 1.0.13b1 installed at bar12 (18:19) and gerd (18:23) at the maintainer's ask, over the tunnels (now down): Pre-release switch enabled and on, update.install with version v1.0.13b1 (the entity kept offering v1.0.12 otherwise), restart; every entry loaded, no id lost or changed. Raw note .wiki/raw/sites-beta-install-2026-12-29.md + summary page, index, log: uncommitted. Owed: doc/installing.md *Testing a pre-release* should say the version may have to be picked by hand. Open question to the maintainer: clock check (#22 of devices-wanted) at bar12 (P023) and gerd (P022).
+
+2026-12-29 22:35 CET: committed 525206d (architecture.md: the clock check's default-off reason, no longer 'never watched') and the beta-install notes; both unpushed, waiting for the maintainer's go. Maintainer guided by hand through the clock check (#22) at bar12 and gerd; their diagnostics JSON to be ingested when handed over. Still owed: doc/installing.md, the version may have to be picked by hand.
 <!-- SECTION:NOTES:END -->
