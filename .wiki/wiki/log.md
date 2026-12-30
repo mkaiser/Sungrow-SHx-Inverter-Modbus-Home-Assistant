@@ -4105,3 +4105,7 @@ Where the package's two ids took turns, the repair joined only the hours before 
 ## [2026-12-29] finding | deleting the old InfluxDB series after a copy
 
 Step 6 of the InfluxDB guide tested on a local InfluxDB 1.13.2: its bound matches nothing after a copy, the plan's cut-off does; space comes back at the next full compaction. Page: [The old InfluxDB series after a copy](concepts/influxdb-old-series.md).
+
+## [2026-12-30] update | switched-off tests said
+
+A run records the permissions it lacked (`not_allowed`); the feature report says *switched off* for a set whose only check had no leave; the clock and wallbox switches are labelled experimental. Page: [The capability test](concepts/capability-test.md).

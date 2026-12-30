@@ -633,6 +633,11 @@ class ContinuousCapabilityTest:
             "continuous": self.active,
             "continuous_waiting": self.waiting,
             "continuous_runs_started": self.runs_started,
+            # When a person switched it on: a scheduler left for days
+            # otherwise says only its last run.
+            "continuous_since": (
+                self.started_at.isoformat() if self.active and self.started_at else None
+            ),
             "continuous_last_start": (
                 self.last_start.isoformat() if self.last_start else None
             ),

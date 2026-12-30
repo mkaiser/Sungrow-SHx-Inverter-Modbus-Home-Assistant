@@ -86,6 +86,46 @@ async def test_the_card_counts_what_the_extended_test_could_unlock(
     ]
 
 
+async def test_the_card_names_the_tests_switched_off_and_when_a_run_began(
+    hass: HomeAssistant, hass_ws_client: Any, sungrow_unit: MockModbusUnit
+) -> None:
+    """The clock is off by default and experimental; nothing has started yet."""
+    entry = await _setup(hass, sungrow_unit)
+    result = (await _ask(await hass_ws_client(hass), _device(hass, entry.entry_id)))[
+        "result"
+    ]
+    assert result["switched_off"] == [
+        {"key": "capability_test_clock", "experimental": True}
+    ]
+    assert result["settings_step"] == "init"
+    assert result["started"] is None
+    assert result["continuous_since"] is None
+
+    hass.config_entries.async_update_entry(
+        entry,
+        options={
+            **entry.options,
+            "capability_test_clock": True,
+            "capability_test_restart": False,
+        },
+    )
+    result = (await _ask(await hass_ws_client(hass), _device(hass, entry.entry_id)))[
+        "result"
+    ]
+    assert result["switched_off"] == [
+        {"key": "capability_test_restart", "experimental": False}
+    ]
+
+
+def test_a_wallbox_names_its_own_test() -> None:
+    """Its writes are off by default and experimental; its answers are no test."""
+    entry = MockConfigEntry(domain=DOMAIN, data={CONF_KIND: KIND_WALLBOX})
+    assert diagnosis_settings.step_of(entry) == "wallbox"
+    assert diagnosis_settings.switched_off(entry) == [  # type: ignore[arg-type]
+        {"key": "capability_test_wallbox", "experimental": True}
+    ]
+
+
 async def test_the_address_and_the_serial_stay_out(
     hass: HomeAssistant, hass_ws_client: Any, sungrow_unit: MockModbusUnit
 ) -> None:

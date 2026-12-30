@@ -12,19 +12,18 @@ Waiting (see [Waiting](#waiting)): Decision 2, On-demand 2, Go 2, Dependency 8, 
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (5)
+### Agent (4)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
 | [T-332 (Discharge at full PV)](tasks/t-332%20-%20Discharge-at-full-PV.md) | medium | agent | Next |  | Stop the capability test calling a scale fault on a forced charge or discharge that something else held back. |
-| [T-343 (Switched-off tests shown)](tasks/t-343%20-%20Switched-off-tests-shown.md) | medium | agent | Next |  | Make the capability test's switched-off and experimental steps visible on the dashboard's Diagnosis tab, and show when a run started. |
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
 | [T-333 (Battery maximum flickers)](tasks/t-333%20-%20Battery-maximum-flickers.md) | low | agent | Next |  | Keep the maximum of the battery power settings still while the battery's voltage wobbles. |
 | [T-336 (InfluxDB copy fills gaps)](tasks/t-336%20-%20InfluxDB-copy-fills-gaps.md) | low | agent | Next |  | Copy the points an older id holds inside a gap of the living series too, not only those before its first point (#836). scripts/helpers/influx_copy.py decides one cut-off per pair and copies the old series' points before it. |
 
-### Maintainer (39)
+### Maintainer (40)
 
 Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands, an account or hardware (Hands), or a person does it.
 
@@ -40,6 +39,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-246 (WiNet-S blueprint runs)](tasks/t-246%20-%20WiNet-S-blueprint-runs.md) | medium | Hands | Next |  | hands: an inverter behind a WiNet-S whose owner lets the blueprints write |
 | [T-251 (Dialogs in one language)](tasks/t-251%20-%20Dialogs-in-one-language.md) | medium | Verify | Next |  | hands: the maintainer opens the converted dialogs on a Home Assistant whose system language is German and profile English; hands: a Home Assistant with system language de and profile language en opens a config flow and a repair |
 | [T-326 (Interactive diagnosis)](tasks/t-326%20-%20Interactive-diagnosis.md) | medium | Verify | Next |  | hands: an iHomeManager owner (#815) and an SG owner with a meter (devices-wanted item 15) each run their interactive diagnosis step once from a release that has it |
+| [T-343 (Switched-off tests shown)](tasks/t-343%20-%20Switched-off-tests-shown.md) | medium | Verify | Next |  | hands: on a beta with this change, the Diagnosis tab shows the switched-off box at the top, its link scrolls to Allowed tests, and an extended run with the clock off names it in the finished notice |
 | [T-090 (Import limit support)](tasks/t-090%20-%20Import-limit-support.md) | medium | Hands | Future |  | hands: a cluster with backup mode off measured (devices-wanted row 13; benji-beit offered a cluster on #786), or a lone inverter on untried firmware |
 | [T-026 (13074 scale on P071)](tasks/t-026%20-%2013074-scale-on-P071.md) | medium | Hands | Future |  | hands: an SH-T on P071 running one capability test (--enable-export-limit) while the house exports (s-hamann offered on #786; oligraf is asked there, not expected before March) |
 | [T-063 (Forced startup on SH-T)](tasks/t-063%20-%20Forced-startup-on-SH-T.md) | medium | Hands | Future |  | hands: a watched run after dark, in low-SoC standby, at an SH-T on P071, P067 or P041 |
@@ -103,7 +103,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-335 (Daily register runs ahead)](tasks/t-335%20-%20Daily-register-runs-ahead.md) | Verify |  |  | @claude | 2026-12-29 | inverter, agent | Count the day from the total sooner where a daily grid register rises while its total stands (#832). |  | event: musialczyk (#832) sees the day's export right on a release with it |
 | [T-336 (InfluxDB copy fills gaps)](tasks/t-336%20-%20InfluxDB-copy-fills-gaps.md) | Ready |  |  |  | 2026-12-29 | tooling, agent | Copy the points an older id holds inside a gap of the living series too, not only those before its first point (#836). scripts/helpers/influx_copy.py decides one cut-off per pair and copies the old series' points before it. |  |  |
 | [T-339 (Clock write P023)](tasks/t-339%20-%20Clock-write-P023.md) | Hands |  |  |  | 2026-12-30 | integration, person, firmware | Prove the clock write (5000-5005, CLOCK_CONTROL) on SAPPHIRE-H P023, the most common hybrid firmware (62 diagnoses), at bar12's SH10RT-20; follows T-330 (Clock write P020). |  | hands: the maintainer switches the clock check on and runs an extended test at bar12 (and gerd), not within an hour of the inverter's midnight |
-| [T-343 (Switched-off tests shown)](tasks/t-343%20-%20Switched-off-tests-shown.md) | Ready |  |  |  | 2026-12-30 | diagnosis, agent | Make the capability test's switched-off and experimental steps visible on the dashboard's Diagnosis tab, and show when a run started. |  |  |
+| [T-343 (Switched-off tests shown)](tasks/t-343%20-%20Switched-off-tests-shown.md) | Verify |  |  | @claude-beta-session | 2026-12-30 | diagnosis, agent | Make the capability test's switched-off and experimental steps visible on the dashboard's Diagnosis tab, and show when a run started. |  | hands: on a beta with this change, the Diagnosis tab shows the switched-off box at the top, its link scrolls to Allowed tests, and an extended run with the clock off names it in the finished notice |
 
 ## Decision
 

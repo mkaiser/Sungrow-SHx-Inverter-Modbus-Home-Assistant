@@ -652,6 +652,31 @@ CLEAR_BUTTON = "button.sh10rt_diagnosis_tests_clear_history"
 COUNTS = ("passed", "failed", "not_supported", "inconclusive", "not_run_yet")
 
 
+async def test_a_run_says_which_tests_were_switched_off(
+    hass: HomeAssistant, ready_unit: MockModbusUnit
+) -> None:
+    """bar12: the clock's step was off and the run said only *readable*.
+
+    The document records what was not allowed (`test_features` holds what
+    its feature list makes of it), the finished notice names the switch, and
+    the result sensor says when the run started.
+    """
+    entry = await setup_capability_entry(hass, ready_unit)
+    await _press(hass, CONTROL_BUTTON)
+
+    document = entry.runtime_data.diagnosis.state.document
+    block = document["capability_test"]
+    assert "clock" in block["conditions"]["not_allowed"]
+    assert "clock" in block["runs"][-1]["conditions"]["not_allowed"]
+    notifications = persistent_notification._async_get_or_create_notifications(hass)
+    message = notifications[f"{DOMAIN}_diagnosis_{entry.entry_id}"]["message"]
+    off = message.split("**Switched off for this run:** ", 1)[1]
+    assert "Experimental: set the inverter's clock a minute ahead and back" in off
+    finished = hass.states.get("sensor.sh10rt_diagnosis_last_finished")
+    assert finished is not None
+    assert finished.attributes["started"]
+
+
 async def test_runs_are_kept_folded_and_survive_a_reload(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:

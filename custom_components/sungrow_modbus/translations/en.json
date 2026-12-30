@@ -2212,6 +2212,7 @@
         "summary_features_wrong_scale": "- wrong scale: {names}",
         "summary_features_write_refused": "- write refused: {names}",
         "summary_features_inconclusive": "- inconclusive: {names}",
+        "summary_features_switched_off": "- switched off for this run (*Allowed tests* on the Diagnosis tab): {names}",
         "summary_features_readable": "- readable: {names}",
         "summary_features_not_available": "- not available: {names}",
         "summary_features_not_read": "- not read: {names}",
@@ -2243,6 +2244,7 @@
         "notice_expired": "The download link in this notification has expired. Press **Diagnosis: start** again for a fresh one.",
         "notice_never_expires": "**Download diagnostics** on the device page carries the same document and never expires.",
         "notice_send": "It carries a stand-in rather than the real serial number, and the device's address only where it is a home-network one (such as 192.168.1.20), which says nothing about where you live. Send it to [the diagnosis issue]({url}).",
+        "notice_switched_off": "**Switched off for this run:** {steps}. Switch them on under *Allowed tests* on the Diagnosis tab if you want them tested.",
         "notice_send_why": "What varies between installations is the thing no specification has told this project reliably.",
         "notice_unlocked": "**This run watched {controls} work on your inverter.** No test in this release had confirmed that on firmware {firmware}, so they appear here once no test is running and continuous mode has ended. Send this document to [the diagnosis issue]({url}): it brings them to every inverter on this firmware.",
         "notice_unseen": "**No diagnosis of firmware {firmware} has reached this project yet**, so this document is the first. Please send it.",
@@ -2581,7 +2583,7 @@
               "capability_test_discharge_window": "Move the discharge windows away from now",
               "capability_test_import_limit": "Limit grid import during a short forced charge",
               "capability_test_ems_heartbeat": "Charge under External EMS until its heartbeat runs out",
-              "capability_test_clock": "Set the inverter's clock a minute ahead and back",
+              "capability_test_clock": "Experimental: set the inverter's clock a minute ahead and back",
               "capability_test_sg_limitation": "Switch the power limitation on and change it",
               "capability_test_sg_start_stop": "Stop the string inverter and start it again"
             },
@@ -2637,7 +2639,7 @@
             "name": "What the wallbox capability test may do",
             "description": "An extended test, started on the device page with \"Diagnosis: start\", writes the wallbox's settings, reads each one back, watches what the car draws and puts your value back. It writes nothing until you switch it on here.",
             "data": {
-              "capability_test_wallbox": "Write to the wallbox while a car charges",
+              "capability_test_wallbox": "Experimental: write to the wallbox while a car charges",
               "wallbox_standalone": "No inverter manages this wallbox",
               "wallbox_managed_by": "Which inverter manages this wallbox?",
               "wallbox_max_amps": "Highest charging current in the test"

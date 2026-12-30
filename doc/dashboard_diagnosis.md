@@ -53,7 +53,16 @@ as you allowed (section 6).
 
 Beside it, **Allowed tests** says what an extended test may do. Switch off what
 you do not want before you start
-([every test](capability_tests.md)).
+([every test](capability_tests.md)). Hold the bar to unlock it, as with the
+other settings. These are the switches *Configure* shows, so either place works.
+Two are off until you switch them on, and say *Experimental*: the inverter clock
+and the wallbox's writes. Each has been watched on very few devices, so a run
+with one of them on is worth sending.
+
+The tests card names every test that is switched off at the top, with a link
+to *Allowed tests*. A run that had one switched off says so in its finished
+notification, and its feature list shows the test as *switched off* rather
+than *readable*.
 
 ## 4. Start the diagnosis
 
@@ -89,7 +98,9 @@ Home Assistant, evcc): a Sungrow accepts very few connections.
 
 ## 5. Wait for the run
 
-*Run → Now* shows how far it is and what it measures. The run is in the
+*Run → Now* shows how far it is and what it measures, and the tests card
+underneath says when the run started, and since when *continuous* has been
+starting runs. The run is in the
 background: you can leave the page, and a notification tells you when it has
 finished. Please do not restart Home Assistant while it runs.
 

@@ -115,6 +115,12 @@ def ws_results(
     ]
     view["send_to"] = DIAGNOSIS_ISSUE_URL
     view["worth_sending"] = runner.worth_sending()
+    # What a run started now would leave out, and when the last one began.
+    view["switched_off"] = diagnosis_settings.switched_off(entry)
+    view["settings_step"] = diagnosis_settings.step_of(entry)
+    view["started"] = runner.state.started.isoformat() if runner.state.started else None
+    since = runner.continuous.started_at if runner.continuous.active else None
+    view["continuous_since"] = since.isoformat() if since else None
     connection.send_result(msg["id"], view)
 
 

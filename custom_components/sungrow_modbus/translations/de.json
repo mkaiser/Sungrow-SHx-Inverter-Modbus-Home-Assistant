@@ -2212,6 +2212,7 @@
         "summary_features_wrong_scale": "- falsche Skalierung: {names}",
         "summary_features_write_refused": "- Schreiben abgelehnt: {names}",
         "summary_features_inconclusive": "- nicht eindeutig: {names}",
+        "summary_features_switched_off": "- für diesen Lauf ausgeschaltet (*Erlaubte Tests* im Diagnose-Tab): {names}",
         "summary_features_readable": "- lesbar: {names}",
         "summary_features_not_available": "- nicht verfügbar: {names}",
         "summary_features_not_read": "- nicht gelesen: {names}",
@@ -2243,6 +2244,7 @@
         "notice_expired": "Der Link in dieser Benachrichtigung ist abgelaufen. **Diagnose: starten** gibt einen neuen.",
         "notice_never_expires": "**Diagnosedaten herunterladen** auf der Geräteseite enthält dasselbe Dokument und läuft nie ab.",
         "notice_send": "Es enthält einen Platzhalter statt der echten Seriennummer und die Adresse des Geräts nur, wenn sie eine aus dem Heimnetz ist (etwa 192.168.1.20), die nichts darüber verrät, wo du wohnst. Schicke es an [das Diagnose-Issue]({url}).",
+        "notice_switched_off": "**Für diesen Lauf ausgeschaltet:** {steps}. Unter *Erlaubte Tests* im Diagnose-Tab kannst du sie einschalten, wenn sie getestet werden sollen.",
         "notice_send_why": "Was sich zwischen Anlagen unterscheidet, hat diesem Projekt noch keine Spezifikation verlässlich gesagt.",
         "notice_unlocked": "**Dieser Lauf hat {controls} an deinem Wechselrichter wirken sehen.** Kein Test in dieser Version hatte das auf Firmware {firmware} bestätigt; sie erscheinen hier, sobald kein Test läuft und der fortlaufende Modus beendet ist. Schicke dieses Dokument an [das Diagnose-Issue]({url}): Dann bekommt sie jeder Wechselrichter mit dieser Firmware.",
         "notice_unseen": "**Von Firmware {firmware} hat dieses Projekt noch keine Diagnose**, dieses Dokument wäre die erste. Bitte schicke es.",
@@ -2581,7 +2583,7 @@
               "capability_test_discharge_window": "Entladefenster von jetzt weg verschieben",
               "capability_test_import_limit": "Netzbezug während kurzer Zwangsladung begrenzen",
               "capability_test_ems_heartbeat": "Laden im Modus „Externes EMS“, bis der Heartbeat abläuft",
-              "capability_test_clock": "Uhr des Wechselrichters eine Minute vor- und zurückstellen",
+              "capability_test_clock": "Experimentell: Uhr des Wechselrichters eine Minute vor- und zurückstellen",
               "capability_test_sg_limitation": "Leistungsbegrenzung einschalten und ändern",
               "capability_test_sg_start_stop": "String-Wechselrichter stoppen und wieder starten"
             },
@@ -2637,7 +2639,7 @@
             "name": "Was der Wallbox-Funktionstest darf",
             "description": "Ein erweiterter Test, auf der Geräteseite mit „Diagnose: starten“ gestartet, schreibt die Einstellungen der Wallbox, liest jede zurück, beobachtet, was das Auto zieht, und setzt deinen Wert zurück. Er schreibt nichts, bis du ihn hier einschaltest.",
             "data": {
-              "capability_test_wallbox": "Auf die Wallbox schreiben, während ein Auto lädt",
+              "capability_test_wallbox": "Experimentell: auf die Wallbox schreiben, während ein Auto lädt",
               "wallbox_standalone": "Kein Wechselrichter verwaltet diese Wallbox",
               "wallbox_managed_by": "Welcher Wechselrichter verwaltet diese Wallbox?",
               "wallbox_max_amps": "Höchster Ladestrom im Test"

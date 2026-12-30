@@ -153,6 +153,15 @@ into 3 ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431
   Both signs err towards stamped: a real inverter behind a proxy or tunnel on 127.0.0.1 gets no behavioural checks
   from Home Assistant, and a simulator on another host with a serial of its own is not seen
   (`tests/test_simulated.py`).
+- **A step without leave is said, not left as *readable***. A run records the
+  permissions it lacked in its conditions (`not_allowed`, `src/sungrow_modbus/capability_test/engine.py`),
+  and the feature report puts a set whose only check is such a step at *switched off*
+  (`ALLOWED_BY` in `src/sungrow_modbus/features.py`; `tests/test_features.py`,
+  `tests/test_capability_test_ha.py`). Before, an extended run with the clock's step off by default
+  reported the clock as *readable*, the words of a step with nothing to write. The dashboard's tests
+  card and the finished notice name the switches that are off
+  (`switched_off` in `custom_components/sungrow_modbus/diagnosis_settings.py`); the clock and the wallbox's
+  writes are labelled *experimental* there, each watched on one device.
 - **A run holds this entry's own polling off the inverter**, through
   `SungrowRuntimeData.async_paused()` and the `polling_paused` flag that each
   coordinator reads at the *poll*. Clearing `update_interval` does not cancel

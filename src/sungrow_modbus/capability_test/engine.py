@@ -122,6 +122,8 @@ class CapabilityTest(WritePathSteps):
             )
         self.conditions["simulated"] = self.options.simulated
         self.conditions["dry_run"] = self.options.dry_run
+        if not (self.options.forced_startup or self.options.restart_only):
+            self.conditions["not_allowed"] = not_allowed(self.options)
         return Outcome(
             code=self.code,
             probes=tuple(probes),
@@ -131,6 +133,27 @@ class CapabilityTest(WritePathSteps):
             conditions=dict(self.conditions),
             unestablished=tuple(self.unestablished),
         )
+
+
+#: The steps a run needs the owner's leave for, by their `Options` field.
+PERMISSIONS: tuple[str, ...] = (
+    "restart",
+    "enable_export_limit",
+    "cut_pv",
+    "charge_window",
+    "discharge_window",
+    "import_limit",
+    "ems_heartbeat",
+    "clock",
+)
+
+
+def not_allowed(options: Options) -> list[str]:
+    """Return the steps the run had no leave for.
+
+    So a reader can tell a step switched off from one that had nothing to write.
+    """
+    return [name for name in PERMISSIONS if not getattr(options, name)]
 
 
 def planned_steps(options: Options) -> int:

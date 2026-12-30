@@ -14,6 +14,8 @@ one state, from the strongest evidence the document holds:
   a dongle, one that settles nothing (`model.SETTLES_NOTHING`: a busy WiNet-S
   answers 0x04 to writes it forwards in other minutes) is *inconclusive*;
 * **inconclusive** -- tested, and nothing settled it either way;
+* **switched off** -- its only check is a step the owner had not allowed for
+  the run (`ALLOWED_BY`, the block's `not_allowed`);
 * **readable** -- its registers answered, and nothing wrote to them;
 * **not available** -- the integration does not grant its capability here;
 * **not read** -- nothing in the document speaks for it.
@@ -42,6 +44,7 @@ CONFIRMED = "confirmed"
 WRONG_SCALE = "wrong scale"
 REFUSED = "write refused"
 INCONCLUSIVE = "inconclusive"
+SWITCHED_OFF = "switched off"
 READABLE = "readable"
 NOT_AVAILABLE = "not available"
 NOT_READ = "not read"
@@ -53,6 +56,7 @@ STATES: tuple[str, ...] = (
     WRONG_SCALE,
     REFUSED,
     INCONCLUSIVE,
+    SWITCHED_OFF,
     READABLE,
     NOT_AVAILABLE,
     NOT_READ,
@@ -101,6 +105,20 @@ _FORCED_CHARGING_FIELDS = tuple(
     for part in ("start", "end")
     for unit in ("hour", "minute")
 )
+
+#: The feature sets whose only test is a step the owner has to allow, by that
+#: step's `Options` field. A run without that leave leaves the set *switched
+#: off*, not merely readable: the step was not done, rather than done with
+#: nothing to write. Export limiting is not here: without its leave the step
+#: still runs where limitation is already on.
+ALLOWED_BY: dict[str, str] = {
+    "pv_cut": "cut_pv",
+    "forced_charging_schedule": "charge_window",
+    "discharge_schedule": "discharge_window",
+    "site_import_limit": "import_limit",
+    "ems_heartbeat": "ems_heartbeat",
+    "clock": "clock",
+}
 
 FEATURE_SETS: tuple[FeatureSet, ...] = (
     FeatureSet(
@@ -382,7 +400,10 @@ def feature_report(document: Mapping[str, Any]) -> list[dict[str, Any]]:
     """Return one row per feature set: its key, name, state and why."""
     block = _block(document)
     evidence = _evidence(block)
-    granted = (block.get("conditions") or {}).get("capabilities") if evidence else None
+    conditions = block.get("conditions") or {}
+    granted = conditions.get("capabilities") if evidence else None
+    # A fact about the run rather than the device, so a simulator's says it too.
+    off = set(conditions.get("not_allowed") or ())
     rows: list[dict[str, Any]] = []
     for feature in FEATURE_SETS:
         found = _states(feature, block) if evidence else []
@@ -395,6 +416,9 @@ def feature_report(document: Mapping[str, Any]) -> list[dict[str, Any]]:
             ):
                 state = NOT_AVAILABLE
                 why = [f"the integration does not grant {feature.requires.value} here"]
+            elif ALLOWED_BY.get(feature.key) in off:
+                state = SWITCHED_OFF
+                why = ["its check was not allowed in this run"]
             elif _readable(document, feature.fields):
                 state = READABLE
                 why = ["its registers answered; nothing wrote to them"]

@@ -1,6 +1,6 @@
 # The texts, for review
 
-**699 texts**: everything in `strings.json` that is not an entity name, by its
+**701 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1466,7 +1466,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (207)
+## Selector options (209)
 
 ### `selector.meter_channel_2.options.not_set`
 
@@ -2272,6 +2272,12 @@ and bold are kept.
 
 > **DE** - nicht eindeutig: {names}
 
+### `selector.flow_text.options.summary_features_switched_off`
+
+> **EN** - switched off for this run (*Allowed tests* on the Diagnosis tab): {names}
+
+> **DE** - für diesen Lauf ausgeschaltet (*Erlaubte Tests* im Diagnose-Tab): {names}
+
 ### `selector.flow_text.options.summary_features_readable`
 
 > **EN** - readable: {names}
@@ -2457,6 +2463,12 @@ and bold are kept.
 > **EN** It carries a stand-in rather than the real serial number, and the device's address only where it is a home-network one (such as 192.168.1.20), which says nothing about where you live. Send it to [the diagnosis issue]({url}).
 
 > **DE** Es enthält einen Platzhalter statt der echten Seriennummer und die Adresse des Geräts nur, wenn sie eine aus dem Heimnetz ist (etwa 192.168.1.20), die nichts darüber verrät, wo du wohnst. Schicke es an [das Diagnose-Issue]({url}).
+
+### `selector.flow_text.options.notice_switched_off`
+
+> **EN** **Switched off for this run:** {steps}. Switch them on under *Allowed tests* on the Diagnosis tab if you want them tested.
+
+> **DE** **Für diesen Lauf ausgeschaltet:** {steps}. Unter *Erlaubte Tests* im Diagnose-Tab kannst du sie einschalten, wenn sie getestet werden sollen.
 
 ### `selector.flow_text.options.notice_send_why`
 
@@ -3710,9 +3722,9 @@ and bold are kept.
 
 ### `options.step.init.sections.capability_test.data.capability_test_clock`
 
-> **EN** Set the inverter's clock a minute ahead and back
+> **EN** Experimental: set the inverter's clock a minute ahead and back
 
-> **DE** Uhr des Wechselrichters eine Minute vor- und zurückstellen
+> **DE** Experimentell: Uhr des Wechselrichters eine Minute vor- und zurückstellen
 
 ### `options.step.init.sections.capability_test.data.capability_test_sg_limitation`
 
@@ -3986,9 +3998,9 @@ and bold are kept.
 
 ### `options.step.wallbox.sections.capability_test.data.capability_test_wallbox`
 
-> **EN** Write to the wallbox while a car charges
+> **EN** Experimental: write to the wallbox while a car charges
 
-> **DE** Auf die Wallbox schreiben, während ein Auto lädt
+> **DE** Experimentell: auf die Wallbox schreiben, während ein Auto lädt
 
 ### `options.step.wallbox.sections.capability_test.data.wallbox_standalone`
 

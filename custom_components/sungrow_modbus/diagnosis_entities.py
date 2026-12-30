@@ -565,6 +565,9 @@ class DiagnosisResultSensor(DiagnosisEntity, SensorEntity):
         state = self._runner.state
         capability_test = state.capability_test or {}
         return {
+            # When the run it describes started, or the one in flight: a run a
+            # schedule started has no button press to tell it by.
+            "started": state.started.isoformat() if state.started else None,
             "fields_read": state.fields_read,
             "error": state.error,
             "has_document": state.document is not None,

@@ -12,7 +12,11 @@ from collections.abc import Mapping
 from typing import Any, TypedDict
 
 from homeassistant.const import CONF_HOST, CONF_PORT
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.translation import (
+    async_get_cached_translations,
+    async_get_translations,
+)
 from sungrow_modbus import simulated
 from sungrow_modbus.diagnosis_document import OTHER_INVERTER_CLAIMS
 from sungrow_modbus.document_transport import PROXY_CLAIMS, TRANSPORT_CLAIMS
@@ -88,6 +92,53 @@ _WALLBOX_ALLOWED: dict[str, Field] = {
     CONF_WALLBOX_STANDALONE: ("boolean", DEFAULT_WALLBOX_STANDALONE),
     CONF_WALLBOX_MAX_AMPS: ("number", (6, 32)),
 }
+
+
+#: The tests watched on so few devices that their switch says *experimental*
+#: (in its label, `strings.json`): the clock on one firmware, and the
+#: wallbox's writes, whose first run left a wallbox disabled.
+EXPERIMENTAL = frozenset({CONF_CAPABILITY_TEST_CLOCK, CONF_CAPABILITY_TEST_WALLBOX})
+
+
+def step_of(entry: SungrowConfigEntry) -> str:
+    """Return the options page whose texts name this entry's fields."""
+    return "wallbox" if entry.data.get(CONF_KIND) == KIND_WALLBOX else "init"
+
+
+def switched_off(entry: SungrowConfigEntry) -> list[dict[str, Any]]:
+    """Return the tests this entry's *Allowed tests* leave off, in their order.
+
+    What a run would not do if it started now, so the Diagnosis tab and the
+    finished notice can say a step was off rather than leave it as a quiet
+    *readable*. Each with whether it is `EXPERIMENTAL`.
+    """
+    return [
+        {"key": key, "experimental": key in EXPERIMENTAL}
+        for key, (kind, default) in parts(entry)[TESTS].items()
+        if kind == "boolean"
+        and key.startswith("capability_test_")
+        and not entry.options.get(key, default)
+    ]
+
+
+async def async_load_labels(hass: HomeAssistant) -> None:
+    """Load the options page's texts, so `label` finds them without waiting."""
+    for language in {hass.config.language, "en"}:
+        await async_get_translations(hass, language, "options", [DOMAIN])
+
+
+@callback
+def label(hass: HomeAssistant, entry: SungrowConfigEntry, key: str) -> str:
+    """Return a test's switch as *Allowed tests* words it, in the system language."""
+    path = (
+        f"component.{DOMAIN}.options.step.{step_of(entry)}"
+        f".sections.capability_test.data.{key}"
+    )
+    for language in (hass.config.language, "en"):
+        found = async_get_cached_translations(hass, language, "options", DOMAIN)
+        if path in found:
+            return found[path]
+    return key
 
 
 class Permissions(TypedDict):
@@ -215,7 +266,6 @@ def view(hass: HomeAssistant, entry: SungrowConfigEntry) -> dict[str, Any]:
     `missing` is what an extended test is refused without, and the entry whose
     answers those are: a managed wallbox's are its inverter's.
     """
-    wallbox = entry.data.get(CONF_KIND) == KIND_WALLBOX
     shown: dict[str, list[dict[str, Any]]] = {}
     for part, fields in parts(entry).items():
         rows = shown[part] = []
@@ -242,7 +292,7 @@ def view(hass: HomeAssistant, entry: SungrowConfigEntry) -> dict[str, Any]:
             "title": answering.title,
             "keys": [key for key in missing if key in asked],
         },
-        "step": "wallbox" if wallbox else "init",
+        "step": step_of(entry),
         "running": entry.runtime_data.diagnosis.state.running,
         "addresses": addresses(hass, entry),
         **shown,

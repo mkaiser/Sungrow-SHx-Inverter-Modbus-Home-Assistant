@@ -8,7 +8,7 @@
 // about the installation (`answers`), and what the test may do (`tests`, which
 // the layout puts behind the lock). Each field is saved when it is left.
 
-const { el, language, loadTexts, say, SHOW_ANSWERS } = await import(new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url));
+const { el, language, loadTexts, say, SHOW_ANSWERS, SHOW_TESTS } = await import(new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url));
 
 const DOMAIN = "sungrow_modbus";
 const SECTION = { answers: "diagnosis", tests: "capability_test" };
@@ -38,11 +38,22 @@ export class SungrowModbusSettingsCard extends HTMLElement {
 
   connectedCallback() {
     this._onShow = (event) => this._showAnswers(event);
+    this._onShowTests = (event) => this._showTests(event);
     window.addEventListener(SHOW_ANSWERS, this._onShow);
+    window.addEventListener(SHOW_TESTS, this._onShowTests);
   }
 
   disconnectedCallback() {
     window.removeEventListener(SHOW_ANSWERS, this._onShow);
+    window.removeEventListener(SHOW_TESTS, this._onShowTests);
+  }
+
+  // Scrolled to, not unlocked: its lock asks for a hold so a stray tap
+  // changes nothing, and the hold is right there.
+  _showTests(event) {
+    if (this._config?.part !== "tests" || event.detail.device_id !== this._config.device_id) return;
+    event.preventDefault();
+    this.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   // Cancelling tells the asker that there is a card to go to.

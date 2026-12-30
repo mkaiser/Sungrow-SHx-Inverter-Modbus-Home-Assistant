@@ -80,6 +80,13 @@ const TEXT = {
     worth_known: "Firmware {firmware} is known, and these results show nothing new on it.",
     worth_hidden: "Firmware {firmware} is known, and this read-only run shows nothing new on it. An extended test would tell the project more.",
     hidden_one: "1 control is hidden on your firmware, because no test has watched it work there yet: {names}. The extended test can unlock it; best run in daylight with export.",
+    run_started: "Last run started {when}",
+    continuous_since: "continuous since {when}",
+    off_one: "1 test is switched off, and no run does it",
+    off: "{n} tests are switched off, and no run does them",
+    off_go: "Switch them on under Allowed tests",
+    off_elsewhere: "Allowed tests are on this device's Diagnosis tab, under Settings.",
+    experimental_why: "Experimental: watched on very few devices so far. A run that does it is worth sending.",
     hidden: "{n} controls are hidden on your firmware, because no test has watched them work there yet: {names}. The extended test can unlock them; best run in daylight with export.",
     download_failed: "The document is no longer there: it is kept until Home Assistant restarts. Download diagnostics on the device page has the results.",
     test_docs: "What the tests do",
@@ -191,6 +198,13 @@ const TEXT = {
     worth_known: "Firmware {firmware} ist bekannt, und diese Ergebnisse zeigen darauf nichts Neues.",
     worth_hidden: "Firmware {firmware} ist bekannt, und dieser Lauf, der nur liest, zeigt darauf nichts Neues. Ein erweiterter Test würde dem Projekt mehr sagen.",
     hidden_one: "1 Steuerung ist auf deiner Firmware ausgeblendet, weil noch kein Test sie dort hat wirken sehen: {names}. Der erweiterte Test kann sie freischalten, am besten bei Tageslicht und Einspeisung.",
+    run_started: "Letzter Lauf gestartet {when}",
+    continuous_since: "fortlaufend seit {when}",
+    off_one: "1 Test ist ausgeschaltet, kein Lauf macht ihn",
+    off: "{n} Tests sind ausgeschaltet, kein Lauf macht sie",
+    off_go: "Unter Erlaubte Tests einschalten",
+    off_elsewhere: "Die erlaubten Tests stehen im Diagnose-Tab dieses Geräts unter Einstellungen.",
+    experimental_why: "Experimentell: bisher an sehr wenigen Geräten beobachtet. Ein Lauf damit ist das Einsenden wert.",
     hidden: "{n} Steuerungen sind auf deiner Firmware ausgeblendet, weil noch kein Test sie dort hat wirken sehen: {names}. Der erweiterte Test kann sie freischalten, am besten bei Tageslicht und Einspeisung.",
     download_failed: "Das Dokument ist nicht mehr da: es bleibt bis zum Neustart von Home Assistant. Diagnosedaten herunterladen auf der Geräteseite enthält die Ergebnisse.",
     test_docs: "Was die Tests tun",
@@ -377,3 +391,6 @@ export const checkOf = (state, names, steps) => {
 
 // Asks the settings card of an entry to show its questions.
 export const SHOW_ANSWERS = "sungrow-modbus-show-answers";
+
+// Asks the settings card of a device to show its allowed tests.
+export const SHOW_TESTS = "sungrow-modbus-show-tests";

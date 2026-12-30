@@ -113,8 +113,9 @@ Modbus is setting the clock: the button *Set clock to Home Assistant
 time* writes Home Assistant's local time, which on most systems comes from a
 time server. It is there on firmware where a test watched the clock being set, so far
 `SAPPHIRE-H_B001.V000.P020`. On any other hybrid your own test unlocks it:
-switch on *Set the inverter's clock a minute ahead and back*
-([options](integration_options.md#what-the-capability-test-may-do)) and run an
+switch on *Experimental: set the inverter's clock a minute ahead and back*
+(the dashboard's Diagnosis tab, *Allowed tests*, or the
+[options](integration_options.md#what-the-capability-test-may-do)) and run an
 extended test. An automation then keeps the two together:
 
 ```yaml

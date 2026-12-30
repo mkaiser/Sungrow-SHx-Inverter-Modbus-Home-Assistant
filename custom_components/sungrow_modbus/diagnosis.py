@@ -84,7 +84,7 @@ from .const import (
     LINK_VALID,
 )
 from .continuous import INTERVAL, ContinuousCapabilityTest
-from .diagnosis_settings import permissions
+from .diagnosis_settings import async_load_labels, label, permissions, switched_off
 from .documented_runs import DocumentedRuns
 from .kept_firmware import kept_for, to_keep
 from .lazy_save import LazySave
@@ -993,6 +993,9 @@ class DiagnosisRunner(DocumentedRuns):
                 self.attach_kept(document)
                 await recording.async_attach(document, self.entry)
                 await interactive_diagnosis.async_attach(document, self.entry)
+                # The finished notice names the switches that were off by
+                # their labels, and it is a callback.
+                await async_load_labels(self.hass)
         except Exception as err:  # a button press must not be able to crash the loop
             # `exception`, not `warning`: this catches everything, so the type
             # alone is often useless -- a bare `KeyError: 'realtime'` says
@@ -1219,7 +1222,8 @@ class DiagnosisRunner(DocumentedRuns):
         )
         persistent_notification.async_create(
             self.hass,
-            f"{offer} {texts('notice_send_why')}{self._worth_sending(texts)}",
+            f"{offer} {texts('notice_send_why')}{self._worth_sending(texts)}"
+            f"{self._switched_off(texts)}",
             title=self._finished_title(texts),
             notification_id=self._notification_id,
         )
@@ -1319,6 +1323,20 @@ class DiagnosisRunner(DocumentedRuns):
             title=texts("notice_title_started", title=self.entry.title),
             notification_id=self._notification_id,
         )
+
+    def _switched_off(self, texts: Texts) -> str:
+        """Name the tests an extended run had no leave for, and where to give it.
+
+        A read-only run writes nothing anyway, and its notice says what that
+        leaves hidden.
+        """
+        if not self.state.extended:
+            return ""
+        off = switched_off(self.entry)
+        if not off:
+            return ""
+        steps = ", ".join(label(self.hass, self.entry, one["key"]) for one in off)
+        return f"\n\n{texts('notice_switched_off', steps=steps)}"
 
     def _finished_title(self, texts: Texts) -> str:
         """Return the title of a run's result: it finished, or was stopped."""

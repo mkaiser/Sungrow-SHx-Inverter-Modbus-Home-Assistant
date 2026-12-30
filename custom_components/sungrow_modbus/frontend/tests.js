@@ -7,7 +7,7 @@
 // The server judges; this only lays out what `sungrow_modbus/diagnosis/results`
 // answers, and asks again when the status sensor changes.
 
-const { checkOf, DOCS, el, isWaiting, language, readStep, say, text, WAITING } = await import(new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url));
+const { checkOf, DOCS, el, isWaiting, language, loadTexts, readStep, say, SHOW_TESTS, text, WAITING } = await import(new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url));
 
 // Each outcome's mark and colour, worst first: the order of a list and of the bar.
 const BUCKETS = [
@@ -91,6 +91,8 @@ export class SungrowModbusTestsCard extends HTMLElement {
     let view;
     try {
       view = await this._hass.callWS({ type: "sungrow_modbus/diagnosis/results", device_id: this._config.device_id });
+      // The switches are named as *Allowed tests* names them.
+      if (view?.switched_off?.length) this._localize = await loadTexts(this._hass, lang);
     } catch (err) {
       console.warn("sungrow-modbus: no results", err);
     }
@@ -196,6 +198,9 @@ export class SungrowModbusTestsCard extends HTMLElement {
       .advice div div + div { margin-top: 6px; }
       .advice.send { border: 2px solid var(--primary-color); background: color-mix(in srgb, var(--primary-color) 14%, transparent); }
       .advice.send ha-icon { color: var(--primary-color); }
+      .advice.off { border: 2px solid var(--warning-color, #ff9800); }
+      .advice.off ha-icon { color: var(--warning-color, #ff9800); }
+      .advice ul { margin: 6px 0 0; padding-inline-start: 20px; }
       dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0 0 10px; font-size: 13px; }
       dt { color: var(--secondary-text-color); }
       dd { margin: 0; overflow-wrap: anywhere; }
@@ -212,6 +217,10 @@ export class SungrowModbusTestsCard extends HTMLElement {
     content.append(el("div", "title", view.total ? say("tests_done", lang, { n: view.established, total: view.total }) : say("tests_none", lang)));
     this._step = el("div", "step");
     content.append(this._step);
+    const started = this._started(view, lang);
+    if (started) content.append(started);
+    const off = this._switchedOff(view, lang);
+    if (off) content.append(off);
     this._marks = new Map();
     this._running = undefined;
     this._steps = view.steps;
@@ -259,6 +268,47 @@ export class SungrowModbusTestsCard extends HTMLElement {
     links.append(docs);
     content.append(links);
     this._updateStep();
+  }
+
+  // When the last run began, and since when continuous mode has been starting
+  // them: a run left for days otherwise says only when it finished.
+  _started(view, lang) {
+    const parts = [];
+    if (view.started) parts.push(say("run_started", lang, { when: this._when(view.started) }));
+    if (view.continuous_since) parts.push(say("continuous_since", lang, { when: this._when(view.continuous_since) }));
+    return parts.length ? el("div", "step", parts.join(" · ")) : undefined;
+  }
+
+  // The tests a run started now would leave out, near the top: a step that is
+  // off otherwise reads only as "readable" further down.
+  _switchedOff(view, lang) {
+    const off = view.switched_off ?? [];
+    if (!off.length) return undefined;
+    const box = el("div", "advice off");
+    const icon = el("ha-icon");
+    icon.setAttribute("icon", "mdi:toggle-switch-off-outline");
+    const body = el("div");
+    body.append(el("div", "head", say(off.length === 1 ? "off_one" : "off", lang, { n: off.length })));
+    const list = el("ul");
+    for (const { key, experimental } of off) {
+      const path = `component.sungrow_modbus.options.step.${view.settings_step}.sections.capability_test.data.${key}`;
+      const item = el("li", "", this._localize?.options?.(path) || key);
+      if (experimental) item.title = say("experimental_why", lang);
+      list.append(item);
+    }
+    body.append(list);
+    if (off.some((one) => one.experimental)) body.append(el("div", "", say("experimental_why", lang)));
+    const go = el("a", "", say("off_go", lang));
+    go.href = "#";
+    go.addEventListener("click", (event) => {
+      event.preventDefault();
+      const ask = new CustomEvent(SHOW_TESTS, { cancelable: true, detail: { device_id: this._config.device_id } });
+      // The settings may not be on this page.
+      if (window.dispatchEvent(ask)) go.replaceWith(el("span", "note", say("off_elsewhere", lang)));
+    });
+    body.append(el("div", "", go));
+    box.append(icon, body);
+    return box;
   }
 
   // Whether the document is worth sending, and why. Hidden controls have their

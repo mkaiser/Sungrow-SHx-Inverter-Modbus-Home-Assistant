@@ -786,6 +786,9 @@ SUMMARY_TEXTS: dict[str, str] = {
     "features_wrong_scale": "- wrong scale: {names}",
     "features_write_refused": "- write refused: {names}",
     "features_inconclusive": "- inconclusive: {names}",
+    "features_switched_off": (
+        "- switched off for this run (*Allowed tests* on the Diagnosis tab): {names}"
+    ),
     "features_readable": "- readable: {names}",
     "features_not_available": "- not available: {names}",
     "features_not_read": "- not read: {names}",

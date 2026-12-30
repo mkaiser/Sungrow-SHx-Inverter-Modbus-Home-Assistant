@@ -129,6 +129,32 @@ def test_a_simulated_run_settles_nothing() -> None:
     assert _state(document, "battery_soc_limits") == features.READABLE
 
 
+def test_a_check_not_allowed_is_switched_off_not_readable() -> None:
+    """bar12: the clock read, its step was off, and the report said *readable*."""
+    clock = next(f for f in features.FEATURE_SETS if f.key == "clock")
+    values = dict.fromkeys(clock.fields, 1)
+    allowed = _document(conditions={"not_allowed": []}, values=values)
+    off = _document(conditions={"not_allowed": ["clock", "restart"]}, values=values)
+    assert _state(allowed, "clock") == features.READABLE
+    assert _state(off, "clock") == features.SWITCHED_OFF
+    # A simulator settles nothing, but what the run was allowed is still said.
+    simulated = _document(
+        conditions={"not_allowed": ["clock"], "simulated": True}, values=values
+    )
+    assert _state(simulated, "clock") == features.SWITCHED_OFF
+
+
+def test_every_set_a_permission_gates_exists() -> None:
+    from sungrow_modbus.capability_test.engine import PERMISSIONS, not_allowed
+    from sungrow_modbus.capability_test.records import Options
+
+    assert not_allowed(Options()) == list(PERMISSIONS)
+    assert "clock" not in not_allowed(Options(clock=True))
+    keys = {feature.key for feature in features.FEATURE_SETS}
+    assert set(features.ALLOWED_BY) <= keys
+    assert set(features.ALLOWED_BY.values()) <= set(PERMISSIONS)
+
+
 def test_a_capability_the_integration_withholds_is_not_available() -> None:
     document = _document(conditions={"capabilities": ["battery"]})
     assert _state(document, "pv_cut") == features.NOT_AVAILABLE
