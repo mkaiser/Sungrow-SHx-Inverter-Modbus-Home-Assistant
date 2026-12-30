@@ -1,431 +1,88 @@
-<svg xmlns="http://www.w3.org/2000/svg" style="background: #ffffff; background-color: light-dark(#ffffff, #121212); color-scheme: light;" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="792px" height="792px" viewBox="0 0 792 792" id="ge-svg-cKf5jhxcO-9W2HTKMI4K" content="&lt;mxfile&gt;&lt;diagram id=&quot;development-cycle&quot; name=&quot;Development cycle&quot;&gt;5Vpbc6s2EP41fmwGg8Hk0XFOTtqZ03bqds7jGRkW0FggRsiX9Nd3BRIX45whDrbTSV4Cq11Z2u/Taldi4izTw1dB8uQbD4FNbCs8TJzHiW1PZ5aL/5TkpZL49rQSxIKGWqkRrOi/oIWWlm5pCEVHUXLOJM27woBnGQSyIyNC8H1XLeKs+6s5iaEnWAWE9aXfaSiTSnpvWY38GWicSDM93bAmwSYWfJvpn5vYTlT+Vc0pMV1p/SIhId+3RM6XibMUnMvqKT0sgSnXGq9Vdk+vtNbDFpDJIQYJYdGPEHZ9O91VIV+MT3CsuXpMD7EC/W5NChrc5RRlD4UkQi6yuNS17uYuyiALG4mtJBFlbMkZF2WHTkjAjwKU85wEVCqqzNyyM8E30FL0Ah/WEbZUY9oRtgXj31IAQsKhNW492a/AU5DiBVWSFlrze+39fQNtLdPduJrAmr9T/Uo0r+K658a5+KD9+xNfbwsxsq/tnq/np3ztgh/OBvjat9eO5/3ffc3WbCitcTbY9pDIFDt7nOIjYTTO8DlAK0C3PKg5UwwOC92Q0jBU5g8Rz+QTSSlTQ38GtgOlpxt0VMMVWL23nIxwEN867WSPqeGs8SFWD4+wA8ZzEIVpwrnXrbW6MBKZUNS0BOS8oJKXgBAMR+gbqRoKmm4ZwYaz4HS9HpqzWRdN27E6cLrTceAcuHJuAmfkrR13EJz/FIORfOFboXyQ4YJnCBnlONiFwnabqf0wAbXBUhJniDT2uVSOgBLqqg1DAFwL5bl9/36Y4QfNYihk1ROEvT26Dzz6KNBabdsWIYKt2EGouaDipEoP8HXNeLCpRE+UGbK0eNMLjbPyr24xiYFdA4+BOQY9QFIU2xRO+1qAgnPXnd0px5WmOGDy0lLIOc3UUq57/lMJWtBYTgcaRwfUBoSqxwaSemgDUWrm9naU2ra3R0lqxlwbI8dxjva82cgYybPXkfxAqwh3q1vA4967F4ZHT+zt6NSGtwcHMQBS3CTGeffzC8e41uTeDlLH+AMApRKG24PkWqODVE3sDICM4QcIcWXKdn10Zm43g/PmY6NjZnZGkKstb49Pk1beOpEbe/20E+afF1XliVbteyICXQxNlcv2CZWwykkJ3l6QvOv9o4OIKIrsIDiFSuitPdfroTK9cweWZlNnUAn2q562rpJ+W/3x+7CCDMHhtdmebmhVc1XvAmJaqPqyZ5aSvKiLcFOZiXSPHlcnnQTzrfOOVvxelVafn+pe/O4Sd+Yj1OLtBP5qrKmPCl8/G7wwaxZ62kOIEgmOSZq12maxClG2R9K8VHQO9lwNVRXuPMD+yvV/bF4xBYhgVPHJ1PiXo8nU9bvprj97P0/k9WPL7VnyXeB4lePUUi8dMOzMjqh4lHAWFiZG9Eih+JeXh0AjsWDqdlngzI+KnjEOYuty5ROR4O/S+1RBypuTutbB6xBOKAaVJ9jWM1dxx8IAhBsMKRMEEhN1LHjaqgBQ8UMHoePdyaq2o8sEEtexxw8knWLqE+Upf5l5DwshOPc4qQH/RsQGZM7UbHvKE9t/XixXE3NmOz4RvOkFMo+6aLteLDG3Zq9fk12aBKfP+odQ4rFRx4Jmre8OgIS/8AxH1tNXkcmCg4TSe2b/uk6gcE0G8q69pq4aPxFBVu0bn+G1DJGSBInZppq65livxTmLYgqifgVnN/e9ayWjo1BD3f0J+Aj3h9N5//7QI7PAN/eKKz0WRUY1mJX5REQpMLIGhis1BGHsM55B3VJ/fmJaQ4jIVvPhiEqL6vsZpKfyFMlzrDhOVCM8C7oZrbUnMkgg1OQ51t9zsTGZj77CbMrdMyjj9z8gsL2jzNU+3m2sN1MGX5vPbqrDlObTJufLfw==&lt;/diagram&gt;&lt;/mxfile&gt;">
-    <style type="text/css">
-        @supports (color: light-dark(#000, #fff)) { #ge-svg-cKf5jhxcO-9W2HTKMI4K { --ge-adaptive-bg: light-dark(#ffffff, var(--ge-dark-color, #121212)); --ge-adaptive-fg: light-dark(#000000, var(--ge-light-color, #ffffff)); } }
-    </style>
-    <defs/>
-    <rect fill="#ffffff" width="100%" height="100%" x="0" y="0" style="fill: light-dark(rgb(255, 255, 255), rgb(18, 18, 18));"/>
-    <g>
-        <g data-cell-id="0">
-            <g data-cell-id="1">
-                <g data-cell-id="half_dev">
-                    <g transform="translate(0.5,0.5)">
-                        <path d="M 395 395 L 0 395 C 0 176.85 176.85 0 395 0 C 613.15 0 790 176.85 790 395 Z" fill-opacity="0.45" fill="#dae8fc" stroke="#6c8ebf" stroke-opacity="0.45" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(218, 232, 252), rgb(29, 41, 59)); stroke: light-dark(rgb(108, 142, 191), rgb(92, 121, 163));"/>
-                    </g>
-                </g>
-                <g data-cell-id="half_usr">
-                    <g transform="translate(0.5,0.5)">
-                        <path d="M 395 395 L 790 395 C 790 613.15 613.15 790 395 790 C 176.85 790 0 613.15 0 395 Z" fill-opacity="0.45" fill="#d5e8d4" stroke="#82b366" stroke-opacity="0.45" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(213, 232, 212), rgb(31, 47, 30)); stroke: light-dark(rgb(130, 179, 102), rgb(68, 110, 44));"/>
-                    </g>
-                </g>
-                <g data-cell-id="lbl_dev">
-                    <g>
-                        <rect x="175" y="36" width="440" height="56" fill="none" stroke="none" pointer-events="all"/>
-                    </g>
-                    <g>
-                        <g>
-                            <switch>
-                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 64px; margin-left: 395px;">
-                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #3d5a80; ">
-                                            <div style="display: inline-block; font-size: 20px; font-family: Helvetica; color: light-dark(#3d5a80, #8da6c7); line-height: 1.2; pointer-events: all; white-space: nowrap; ">
-                                                <b>
-                                                    Developers
-                                                </b>
-                                                <br/>
-                                                this repository and its simulator
-                                            </div>
-                                        </div>
-                                    </div>
-                                </foreignObject>
-                                <text x="395" y="58" fill="#3d5a80" font-family="Helvetica" font-size="20px" text-anchor="middle" style="fill: light-dark(rgb(61, 90, 128), rgb(141, 166, 199));">
-                                    <tspan x="395" y="58">
-                                        Developers
-                                    </tspan>
-                                    <tspan x="395" y="82">
-                                        this repository and its simulator
-                                    </tspan>
-                                </text>
-                            </switch>
-                        </g>
-                    </g>
-                </g>
-                <g data-cell-id="lbl_usr">
-                    <g>
-                        <rect x="175" y="714" width="440" height="56" fill="none" stroke="none" pointer-events="all"/>
-                    </g>
-                    <g>
-                        <g>
-                            <switch>
-                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 742px; margin-left: 395px;">
-                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #3f6b35; ">
-                                            <div style="display: inline-block; font-size: 20px; font-family: Helvetica; color: light-dark(#3f6b35, #82a879); line-height: 1.2; pointer-events: all; white-space: nowrap; ">
-                                                <b>
-                                                    Users
-                                                </b>
-                                                <br/>
-                                                your installation: run the diagnosis, send the file
-                                            </div>
-                                        </div>
-                                    </div>
-                                </foreignObject>
-                                <text x="395" y="736" fill="#3f6b35" font-family="Helvetica" font-size="20px" text-anchor="middle" style="fill: light-dark(rgb(63, 107, 53), rgb(130, 168, 121));">
-                                    <tspan x="395" y="736">
-                                        Users
-                                    </tspan>
-                                    <tspan x="395" y="760">
-                                        your installation: run the diagnosis, send the file
-                                    </tspan>
-                                </text>
-                            </switch>
-                        </g>
-                    </g>
-                </g>
-                <g data-cell-id="e_ingest">
-                    <g>
-                        <path d="M 137.39 356 Q 148 300 176.97 255.57" fill="none" stroke="#444444" stroke-width="2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(68, 68, 68), rgb(179, 179, 179));"/>
-                        <path d="M 181.34 248.87 L 180.32 257.76 L 173.62 253.39 Z" fill="#444444" stroke="#444444" stroke-width="2" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(68, 68, 68), rgb(179, 179, 179)); stroke: light-dark(rgb(68, 68, 68), rgb(179, 179, 179));"/>
-                    </g>
-                </g>
-                <g data-cell-id="e_assume">
-                    <g>
-                        <path d="M 270 169 Q 278 139 312 139" fill="none" stroke="#444444" stroke-width="2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(68, 68, 68), rgb(179, 179, 179));"/>
-                        <path d="M 320 139 L 311 143 L 311 135 Z" fill="#444444" stroke="#444444" stroke-width="2" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(68, 68, 68), rgb(179, 179, 179)); stroke: light-dark(rgb(68, 68, 68), rgb(179, 179, 179));"/>
-                    </g>
-                </g>
-                <g data-cell-id="e_test">
-                    <g>
-                        <path d="M 470 139 Q 540 139 548 161" fill="none" stroke="#444444" stroke-width="2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(68, 68, 68), rgb(179, 179, 179));"/>
-                        <path d="M 551 169 L 544.2 162.4 L 551.8 159.6 Z" fill="#444444" stroke="#444444" stroke-width="2" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(68, 68, 68), rgb(179, 179, 179)); stroke: light-dark(rgb(68, 68, 68), rgb(179, 179, 179));"/>
-                    </g>
-                </g>
-                <g data-cell-id="e_sim">
-                    <g>
-                        <path d="M 607.43 247 Q 642 300 650.7 345.94" fill="none" stroke="#444444" stroke-width="2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(68, 68, 68), rgb(179, 179, 179));"/>
-                        <path d="M 652.19 353.8 L 646.77 346.69 L 654.64 345.2 Z" fill="#444444" stroke="#444444" stroke-width="2" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(68, 68, 68), rgb(179, 179, 179)); stroke: light-dark(rgb(68, 68, 68), rgb(179, 179, 179));"/>
-                    </g>
-                </g>
-                <g data-cell-id="e_release">
-                    <g>
-                        <path d="M 652.61 434 Q 642 490 613.03 534.43" fill="none" stroke="#444444" stroke-width="2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(68, 68, 68), rgb(179, 179, 179));"/>
-                        <path d="M 608.66 541.13 L 609.68 532.24 L 616.38 536.61 Z" fill="#444444" stroke="#444444" stroke-width="2" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(68, 68, 68), rgb(179, 179, 179)); stroke: light-dark(rgb(68, 68, 68), rgb(179, 179, 179));"/>
-                    </g>
-                </g>
-                <g data-cell-id="e_run">
-                    <g>
-                        <path d="M 488.5 621 Q 395 660 310.95 624.94" fill="none" stroke="#444444" stroke-width="2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(68, 68, 68), rgb(179, 179, 179));"/>
-                        <path d="M 303.56 621.86 L 312.49 621.25 L 309.41 628.63 Z" fill="#444444" stroke="#444444" stroke-width="2" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(68, 68, 68), rgb(179, 179, 179)); stroke: light-dark(rgb(68, 68, 68), rgb(179, 179, 179));"/>
-                    </g>
-                </g>
-                <g data-cell-id="e_send">
-                    <g>
-                        <path d="M 182.57 543 Q 148 490 139.3 444.06" fill="none" stroke="#444444" stroke-width="2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(68, 68, 68), rgb(179, 179, 179));"/>
-                        <path d="M 137.81 436.2 L 143.23 443.31 L 135.36 444.8 Z" fill="#444444" stroke="#444444" stroke-width="2" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(68, 68, 68), rgb(179, 179, 179)); stroke: light-dark(rgb(68, 68, 68), rgb(179, 179, 179));"/>
-                    </g>
-                </g>
-                <g data-cell-id="ingest">
-                    <g>
-                        <rect x="25" y="356" width="210" height="78" rx="9.36" ry="9.36" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5" pointer-events="all" style="fill: light-dark(rgb(255, 242, 204), rgb(40, 29, 0)); stroke: light-dark(rgb(214, 182, 86), rgb(109, 81, 0));"/>
-                    </g>
-                    <g>
-                        <g>
-                            <switch>
-                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 208px; height: 1px; padding-top: 395px; margin-left: 26px;">
-                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
-                                            <div style="display: inline-block; font-size: 13px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                                <b>
-                                                    Ingest the JSON
-                                                </b>
-                                                <br/>
-                                                into the wiki, the register
-                                                <br/>
-                                                maps and the firmware gates
-                                            </div>
-                                        </div>
-                                    </div>
-                                </foreignObject>
-                                <text x="130" y="383" fill="#000000" font-family="Helvetica" font-size="13px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
-                                    <tspan x="130" y="383">
-                                        Ingest the JSON
-                                    </tspan>
-                                    <tspan x="130" y="399">
-                                        into the wiki, the register
-                                    </tspan>
-                                    <tspan x="130" y="415">
-                                        maps and the firmware gates
-                                    </tspan>
-                                </text>
-                            </switch>
-                        </g>
-                    </g>
-                </g>
-                <g data-cell-id="assume">
-                    <g>
-                        <rect x="103" y="169" width="210" height="78" rx="9.36" ry="9.36" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" pointer-events="all" style="fill: light-dark(rgb(218, 232, 252), rgb(29, 41, 59)); stroke: light-dark(rgb(108, 142, 191), rgb(92, 121, 163));"/>
-                    </g>
-                    <g>
-                        <g>
-                            <switch>
-                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 208px; height: 1px; padding-top: 208px; margin-left: 104px;">
-                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
-                                            <div style="display: inline-block; font-size: 13px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                                <b>
-                                                    Assume
-                                                </b>
-                                                <br/>
-                                                from Sungrow's documents
-                                                <br/>
-                                                and earlier diagnoses
-                                            </div>
-                                        </div>
-                                    </div>
-                                </foreignObject>
-                                <text x="208" y="196" fill="#000000" font-family="Helvetica" font-size="13px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
-                                    <tspan x="208" y="196">
-                                        Assume
-                                    </tspan>
-                                    <tspan x="208" y="212">
-                                        from Sungrow's documents
-                                    </tspan>
-                                    <tspan x="208" y="228">
-                                        and earlier diagnoses
-                                    </tspan>
-                                </text>
-                            </switch>
-                        </g>
-                    </g>
-                </g>
-                <g data-cell-id="test">
-                    <g>
-                        <rect x="320" y="100" width="150" height="78" rx="9.36" ry="9.36" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" pointer-events="all" style="fill: light-dark(rgb(218, 232, 252), rgb(29, 41, 59)); stroke: light-dark(rgb(108, 142, 191), rgb(92, 121, 163));"/>
-                    </g>
-                    <g>
-                        <g>
-                            <switch>
-                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 148px; height: 1px; padding-top: 139px; margin-left: 321px;">
-                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
-                                            <div style="display: inline-block; font-size: 13px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                                <b>
-                                                    Write a test
-                                                </b>
-                                                <br/>
-                                                that holds the
-                                                <br/>
-                                                assumption
-                                            </div>
-                                        </div>
-                                    </div>
-                                </foreignObject>
-                                <text x="395" y="127" fill="#000000" font-family="Helvetica" font-size="13px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
-                                    <tspan x="395" y="127">
-                                        Write a test
-                                    </tspan>
-                                    <tspan x="395" y="143">
-                                        that holds the
-                                    </tspan>
-                                    <tspan x="395" y="159">
-                                        assumption
-                                    </tspan>
-                                </text>
-                            </switch>
-                        </g>
-                    </g>
-                </g>
-                <g data-cell-id="sim">
-                    <g>
-                        <rect x="477" y="169" width="210" height="78" rx="9.36" ry="9.36" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" pointer-events="all" style="fill: light-dark(rgb(218, 232, 252), rgb(29, 41, 59)); stroke: light-dark(rgb(108, 142, 191), rgb(92, 121, 163));"/>
-                    </g>
-                    <g>
-                        <g>
-                            <switch>
-                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 208px; height: 1px; padding-top: 208px; margin-left: 478px;">
-                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
-                                            <div style="display: inline-block; font-size: 13px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                                <b>
-                                                    Try it on the simulator
-                                                </b>
-                                                <br/>
-                                                a dev Home Assistant against
-                                                <br/>
-                                                a seed from the register maps
-                                            </div>
-                                        </div>
-                                    </div>
-                                </foreignObject>
-                                <text x="582" y="196" fill="#000000" font-family="Helvetica" font-size="13px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
-                                    <tspan x="582" y="196">
-                                        Try it on the simulator
-                                    </tspan>
-                                    <tspan x="582" y="212">
-                                        a dev Home Assistant against
-                                    </tspan>
-                                    <tspan x="582" y="228">
-                                        a seed from the register maps
-                                    </tspan>
-                                </text>
-                            </switch>
-                        </g>
-                    </g>
-                </g>
-                <g data-cell-id="release">
-                    <g>
-                        <rect x="555" y="356" width="210" height="78" rx="9.36" ry="9.36" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5" pointer-events="all" style="fill: light-dark(rgb(255, 242, 204), rgb(40, 29, 0)); stroke: light-dark(rgb(214, 182, 86), rgb(109, 81, 0));"/>
-                    </g>
-                    <g>
-                        <g>
-                            <switch>
-                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 208px; height: 1px; padding-top: 395px; margin-left: 556px;">
-                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
-                                            <div style="display: inline-block; font-size: 13px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                                <b>
-                                                    Release
-                                                </b>
-                                                <br/>
-                                                through the Marketplace
-                                                <br/>
-                                                (HACS)
-                                            </div>
-                                        </div>
-                                    </div>
-                                </foreignObject>
-                                <text x="660" y="383" fill="#000000" font-family="Helvetica" font-size="13px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
-                                    <tspan x="660" y="383">
-                                        Release
-                                    </tspan>
-                                    <tspan x="660" y="399">
-                                        through the Marketplace
-                                    </tspan>
-                                    <tspan x="660" y="415">
-                                        (HACS)
-                                    </tspan>
-                                </text>
-                            </switch>
-                        </g>
-                    </g>
-                </g>
-                <g data-cell-id="run">
-                    <g>
-                        <rect x="477" y="543" width="210" height="78" rx="9.36" ry="9.36" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" pointer-events="all" style="fill: light-dark(rgb(213, 232, 212), rgb(31, 47, 30)); stroke: light-dark(rgb(130, 179, 102), rgb(68, 110, 44));"/>
-                    </g>
-                    <g>
-                        <g>
-                            <switch>
-                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 208px; height: 1px; padding-top: 582px; margin-left: 478px;">
-                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
-                                            <div style="display: inline-block; font-size: 13px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                                <b>
-                                                    Run the diagnosis
-                                                </b>
-                                                <br/>
-                                                Diagnosis tab: read-only
-                                                <br/>
-                                                or extended test
-                                            </div>
-                                        </div>
-                                    </div>
-                                </foreignObject>
-                                <text x="582" y="570" fill="#000000" font-family="Helvetica" font-size="13px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
-                                    <tspan x="582" y="570">
-                                        Run the diagnosis
-                                    </tspan>
-                                    <tspan x="582" y="586">
-                                        Diagnosis tab: read-only
-                                    </tspan>
-                                    <tspan x="582" y="602">
-                                        or extended test
-                                    </tspan>
-                                </text>
-                            </switch>
-                        </g>
-                    </g>
-                </g>
-                <g data-cell-id="send">
-                    <g>
-                        <rect x="103" y="543" width="210" height="78" rx="9.36" ry="9.36" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" pointer-events="all" style="fill: light-dark(rgb(213, 232, 212), rgb(31, 47, 30)); stroke: light-dark(rgb(130, 179, 102), rgb(68, 110, 44));"/>
-                    </g>
-                    <g>
-                        <g>
-                            <switch>
-                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 208px; height: 1px; padding-top: 582px; margin-left: 104px;">
-                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
-                                            <div style="display: inline-block; font-size: 13px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
-                                                <b>
-                                                    Send the JSON
-                                                </b>
-                                                <br/>
-                                                attach it to the
-                                                <br/>
-                                                diagnosis issue #786
-                                            </div>
-                                        </div>
-                                    </div>
-                                </foreignObject>
-                                <text x="208" y="570" fill="#000000" font-family="Helvetica" font-size="13px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
-                                    <tspan x="208" y="570">
-                                        Send the JSON
-                                    </tspan>
-                                    <tspan x="208" y="586">
-                                        attach it to the
-                                    </tspan>
-                                    <tspan x="208" y="602">
-                                        diagnosis issue #786
-                                    </tspan>
-                                </text>
-                            </switch>
-                        </g>
-                    </g>
-                </g>
-                <g data-cell-id="centre">
-                    <g>
-                        <rect x="265" y="355" width="260" height="80" fill="none" stroke="none" pointer-events="all"/>
-                    </g>
-                    <g>
-                        <g>
-                            <switch>
-                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
-                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 395px; margin-left: 395px;">
-                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #6a4c80; background-color: #ffffff; ">
-                                            <div style="display: inline-block; font-size: 17px; font-family: Helvetica; color: light-dark(#6a4c80, #b49ac7); line-height: 1.2; pointer-events: all; font-style: italic; background-color: var(--ge-adaptive-bg, #ffffff); white-space: nowrap; ">
-                                                A control appears
-                                                <br/>
-                                                once a test watched it
-                                                <br/>
-                                                work on your firmware
-                                            </div>
-                                        </div>
-                                    </div>
-                                </foreignObject>
-                                <text x="395" y="380" fill="#6a4c80" font-family="Helvetica" font-size="17px" text-anchor="middle" font-style="italic" style="fill: light-dark(rgb(106, 76, 128), rgb(180, 154, 199));">
-                                    <tspan x="395" y="380">
-                                        A control appears
-                                    </tspan>
-                                    <tspan x="395" y="400">
-                                        once a test watched it
-                                    </tspan>
-                                    <tspan x="395" y="420">
-                                        work on your firmware
-                                    </tspan>
-                                </text>
-                            </switch>
-                        </g>
-                    </g>
-                </g>
-            </g>
-        </g>
-    </g>
-    <switch>
-        <g requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility"/>
-        <a transform="translate(0,-5)" xlink:href="https://www.drawio.com/doc/faq/svg-export-text-problems" target="_blank">
-            <text text-anchor="middle" font-size="10px" x="50%" y="100%">
-                Text is not SVG - cannot display
-            </text>
-        </a>
-    </switch>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="792px" height="792px" viewBox="0 0 792 792" style="background: #ffffff; background-color: light-dark(#ffffff, #121212); color-scheme: light dark;" content="&lt;mxfile&gt;&lt;diagram id=&quot;development-cycle&quot; name=&quot;Development cycle&quot;&gt;&lt;mxGraphModel grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;900&quot; pageHeight=&quot;820&quot; background=&quot;#ffffff&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot;/&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;&lt;mxCell id=&quot;e_sim&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;sim&quot; target=&quot;release&quot; style=&quot;curved=1;endArrow=block;endFill=1;html=1;strokeColor=#444444;strokeWidth=2;&quot; value=&quot;&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;332&quot; y=&quot;197&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_test&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;test&quot; target=&quot;sim&quot; style=&quot;curved=1;endArrow=block;endFill=1;html=1;strokeColor=#444444;strokeWidth=2;&quot; value=&quot;&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;181&quot; y=&quot;329&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_assume&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;assume&quot; target=&quot;test&quot; style=&quot;curved=1;endArrow=block;endFill=1;html=1;strokeColor=#444444;strokeWidth=2;&quot; value=&quot;&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;181&quot; y=&quot;491&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_ingest&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;ingest&quot; target=&quot;assume&quot; style=&quot;curved=1;endArrow=block;endFill=1;html=1;strokeColor=#444444;strokeWidth=2;&quot; value=&quot;&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;332&quot; y=&quot;627&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_send&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;send&quot; target=&quot;ingest&quot; style=&quot;curved=1;endArrow=block;endFill=1;html=1;strokeColor=#444444;strokeWidth=2;&quot; value=&quot;&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;568&quot; y=&quot;627&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_run&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;run&quot; target=&quot;send&quot; style=&quot;curved=1;endArrow=block;endFill=1;html=1;strokeColor=#444444;strokeWidth=2;fontStyle=2;fontSize=14;fontColor=#3f6b35;labelBackgroundColor=default;&quot; value=&quot;if the notification&amp;lt;br&amp;gt;asks for it&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;685&quot; y=&quot;410&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e_release&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;release&quot; target=&quot;run&quot; style=&quot;curved=1;endArrow=block;endFill=1;html=1;strokeColor=#444444;strokeWidth=2;&quot; value=&quot;&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;568&quot; y=&quot;197&quot;/&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;half_dev&quot; parent=&quot;1&quot; style=&quot;shape=mxgraph.basic.pie;startAngle=0.5;endAngle=1;fillColor=#dae8fc;opacity=45;strokeColor=#6c8ebf;&quot; value=&quot;&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;55&quot; y=&quot;15&quot; width=&quot;790&quot; height=&quot;790&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;half_usr&quot; parent=&quot;1&quot; style=&quot;shape=mxgraph.basic.pie;startAngle=0;endAngle=0.5;fillColor=#d5e8d4;opacity=45;strokeColor=#82b366;&quot; value=&quot;&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;55&quot; y=&quot;15&quot; width=&quot;790&quot; height=&quot;790&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;dev_head0&quot; parent=&quot;1&quot; style=&quot;ellipse;fillColor=#3d5a80;strokeColor=none;&quot; value=&quot;&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;248&quot; y=&quot;76&quot; width=&quot;14&quot; height=&quot;14&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;dev_body0&quot; parent=&quot;1&quot; style=&quot;shape=mxgraph.basic.pie;startAngle=0.75;endAngle=0.25;fillColor=#3d5a80;strokeColor=none;&quot; value=&quot;&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;242&quot; y=&quot;92&quot; width=&quot;26&quot; height=&quot;26&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;dev_head1&quot; parent=&quot;1&quot; style=&quot;ellipse;fillColor=#3d5a80;strokeColor=none;&quot; value=&quot;&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;270&quot; y=&quot;76&quot; width=&quot;14&quot; height=&quot;14&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;dev_body1&quot; parent=&quot;1&quot; style=&quot;shape=mxgraph.basic.pie;startAngle=0.75;endAngle=0.25;fillColor=#3d5a80;strokeColor=none;&quot; value=&quot;&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;264&quot; y=&quot;92&quot; width=&quot;26&quot; height=&quot;26&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;lbl_dev&quot; parent=&quot;1&quot; style=&quot;text;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontColor=#3d5a80;&quot; value=&quot;&amp;lt;b&amp;gt;Developers&amp;lt;/b&amp;gt;&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;176&quot; y=&quot;130&quot; width=&quot;180&quot; height=&quot;32&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;sub_dev&quot; parent=&quot;1&quot; style=&quot;text;html=1;align=center;verticalAlign=top;fontFamily=Helvetica;fontSize=15;fontColor=#3d5a80;&quot; value=&quot;this repository&amp;lt;br&amp;gt;and its simulator&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;176&quot; y=&quot;160&quot; width=&quot;180&quot; height=&quot;40&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;usr_head0&quot; parent=&quot;1&quot; style=&quot;ellipse;fillColor=#3f6b35;strokeColor=none;&quot; value=&quot;&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;606&quot; y=&quot;76&quot; width=&quot;14&quot; height=&quot;14&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;usr_body0&quot; parent=&quot;1&quot; style=&quot;shape=mxgraph.basic.pie;startAngle=0.75;endAngle=0.25;fillColor=#3f6b35;strokeColor=none;&quot; value=&quot;&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;600&quot; y=&quot;92&quot; width=&quot;26&quot; height=&quot;26&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;usr_head1&quot; parent=&quot;1&quot; style=&quot;ellipse;fillColor=#3f6b35;strokeColor=none;&quot; value=&quot;&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;627&quot; y=&quot;76&quot; width=&quot;14&quot; height=&quot;14&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;usr_body1&quot; parent=&quot;1&quot; style=&quot;shape=mxgraph.basic.pie;startAngle=0.75;endAngle=0.25;fillColor=#3f6b35;strokeColor=none;&quot; value=&quot;&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;621&quot; y=&quot;92&quot; width=&quot;26&quot; height=&quot;26&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;usr_head2&quot; parent=&quot;1&quot; style=&quot;ellipse;fillColor=#3f6b35;strokeColor=none;&quot; value=&quot;&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;649&quot; y=&quot;76&quot; width=&quot;14&quot; height=&quot;14&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;usr_body2&quot; parent=&quot;1&quot; style=&quot;shape=mxgraph.basic.pie;startAngle=0.75;endAngle=0.25;fillColor=#3f6b35;strokeColor=none;&quot; value=&quot;&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;643&quot; y=&quot;92&quot; width=&quot;26&quot; height=&quot;26&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;lbl_usr&quot; parent=&quot;1&quot; style=&quot;text;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontColor=#3f6b35;&quot; value=&quot;&amp;lt;b&amp;gt;Users&amp;lt;/b&amp;gt;&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;544&quot; y=&quot;130&quot; width=&quot;180&quot; height=&quot;32&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;sub_usr&quot; parent=&quot;1&quot; style=&quot;text;html=1;align=center;verticalAlign=top;fontFamily=Helvetica;fontSize=15;fontColor=#3f6b35;&quot; value=&quot;your installation&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;544&quot; y=&quot;160&quot; width=&quot;180&quot; height=&quot;40&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;release&quot; parent=&quot;1&quot; style=&quot;rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;&quot; value=&quot;&amp;lt;b&amp;gt;Release&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;through the Marketplace&amp;lt;br&amp;gt;(HACS)&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;350&quot; y=&quot;135&quot; width=&quot;200&quot; height=&quot;78&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;run&quot; parent=&quot;1&quot; style=&quot;rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;&quot; value=&quot;&amp;lt;b&amp;gt;Run the diagnosis&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;Diagnosis tab: read-only&amp;lt;br&amp;gt;or extended test&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;555&quot; y=&quot;227&quot; width=&quot;210&quot; height=&quot;78&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;send&quot; parent=&quot;1&quot; style=&quot;rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;&quot; value=&quot;&amp;lt;b&amp;gt;Send the JSON&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;attach it to the&amp;lt;br&amp;gt;diagnosis issue #786&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;555&quot; y=&quot;515&quot; width=&quot;210&quot; height=&quot;78&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ingest&quot; parent=&quot;1&quot; style=&quot;rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;&quot; value=&quot;&amp;lt;b&amp;gt;Ingest the JSON&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;into the wiki, the register&amp;lt;br&amp;gt;maps and the firmware gates&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;345&quot; y=&quot;615&quot; width=&quot;210&quot; height=&quot;78&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;assume&quot; parent=&quot;1&quot; style=&quot;rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;&quot; value=&quot;&amp;lt;b&amp;gt;Assume&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;from Sungrow’s documents&amp;lt;br&amp;gt;and earlier diagnoses&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;135&quot; y=&quot;515&quot; width=&quot;210&quot; height=&quot;78&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;test&quot; parent=&quot;1&quot; style=&quot;rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;&quot; value=&quot;&amp;lt;b&amp;gt;Write a test&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;that holds the&amp;lt;br&amp;gt;assumption&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;105&quot; y=&quot;371&quot; width=&quot;150&quot; height=&quot;78&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;sim&quot; parent=&quot;1&quot; style=&quot;rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;&quot; value=&quot;&amp;lt;b&amp;gt;Try it on the simulator&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;a dev Home Assistant against&amp;lt;br&amp;gt;a seed from the register maps&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;135&quot; y=&quot;227&quot; width=&quot;210&quot; height=&quot;78&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;centre&quot; parent=&quot;1&quot; style=&quot;text;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=17;fontColor=#6a4c80;fontStyle=2;labelBackgroundColor=default;&quot; value=&quot;A control appears&amp;lt;br&amp;gt;once a test watched it&amp;lt;br&amp;gt;work on your firmware&quot; vertex=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;320&quot; y=&quot;370&quot; width=&quot;260&quot; height=&quot;80&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#444444" style="fill: light-dark(#444444, #bbbbbb);"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff" style="fill: light-dark(#ffffff, #121212);"/>
+<path d="M 396 1 A 395 395 0 0 0 396 791 Z" fill="#dae8fc" fill-opacity="0.45" stroke="#6c8ebf" stroke-opacity="0.45" style="fill: light-dark(#dae8fc, rgb(29, 41, 59)); stroke: light-dark(#6c8ebf, rgb(92, 121, 163));"/>
+<path d="M 396 1 A 395 395 0 0 1 396 791 Z" fill="#d5e8d4" fill-opacity="0.45" stroke="#82b366" stroke-opacity="0.45" style="fill: light-dark(#d5e8d4, rgb(31, 47, 30)); stroke: light-dark(#82b366, rgb(68, 110, 44));"/>
+<circle cx="201.125" cy="68.8" r="6.8" fill="#3d5a80" style="fill: light-dark(#3d5a80, #8da6c7);"/>
+<path d="M 188.4 90.5 A 12.8 12.8 0 0 1 213.9 90.5 Z" fill="#3d5a80" style="fill: light-dark(#3d5a80, #8da6c7);"/>
+<circle cx="222.875" cy="68.8" r="6.8" fill="#3d5a80" style="fill: light-dark(#3d5a80, #8da6c7);"/>
+<path d="M 210.1 90.5 A 12.8 12.8 0 0 1 235.6 90.5 Z" fill="#3d5a80" style="fill: light-dark(#3d5a80, #8da6c7);"/>
+<text x="212" y="139.0" font-family="Helvetica, Arial, sans-serif" font-size="20px" text-anchor="middle" fill="#3d5a80" style="fill: light-dark(#3d5a80, #8da6c7);">
+<tspan x="212" y="139.0" font-weight="bold">Developers</tspan>
+</text>
+<text x="212" y="158.2" font-family="Helvetica, Arial, sans-serif" font-size="15px" text-anchor="middle" fill="#3d5a80" style="fill: light-dark(#3d5a80, #8da6c7);">
+<tspan x="212" y="158.2">this repository</tspan>
+<tspan x="212" y="176.2">and its simulator</tspan>
+</text>
+<circle cx="558.25" cy="68.8" r="6.8" fill="#3f6b35" style="fill: light-dark(#3f6b35, #82a879);"/>
+<path d="M 545.5 90.5 A 12.8 12.8 0 0 1 571.0 90.5 Z" fill="#3f6b35" style="fill: light-dark(#3f6b35, #82a879);"/>
+<circle cx="580.0" cy="68.8" r="6.8" fill="#3f6b35" style="fill: light-dark(#3f6b35, #82a879);"/>
+<path d="M 567.2 90.5 A 12.8 12.8 0 0 1 592.8 90.5 Z" fill="#3f6b35" style="fill: light-dark(#3f6b35, #82a879);"/>
+<circle cx="601.75" cy="68.8" r="6.8" fill="#3f6b35" style="fill: light-dark(#3f6b35, #82a879);"/>
+<path d="M 589.0 90.5 A 12.8 12.8 0 0 1 614.5 90.5 Z" fill="#3f6b35" style="fill: light-dark(#3f6b35, #82a879);"/>
+<text x="580" y="139.0" font-family="Helvetica, Arial, sans-serif" font-size="20px" text-anchor="middle" fill="#3f6b35" style="fill: light-dark(#3f6b35, #82a879);">
+<tspan x="580" y="139.0" font-weight="bold">Users</tspan>
+</text>
+<text x="580" y="158.2" font-family="Helvetica, Arial, sans-serif" font-size="15px" text-anchor="middle" fill="#3f6b35" style="fill: light-dark(#3f6b35, #82a879);">
+<tspan x="580" y="158.2">your installation</tspan>
+</text>
+<path d="M 496.0 179.7 Q 513.6 183.2 553.6 213.0" fill="none" stroke="#444444" stroke-width="2" marker-end="url(#arr)" style="stroke: light-dark(#444444, #bbbbbb);"/>
+<path d="M 612.8 291.0 Q 631.2 396.0 612.8 501.0" fill="none" stroke="#444444" stroke-width="2" marker-end="url(#arr)" style="stroke: light-dark(#444444, #bbbbbb);"/>
+<rect x="552.0" y="376.0" width="140" height="40" rx="6" fill="#ffffff" fill-opacity="0.85" style="fill: light-dark(#ffffff, #121212);"/>
+<text x="622.0" y="392.4" font-family="Helvetica, Arial, sans-serif" font-size="14px" text-anchor="middle" fill="#3f6b35" font-style="italic" style="fill: light-dark(#3f6b35, #82a879);">
+<tspan x="622.0" y="392.4">if the notification</tspan>
+<tspan x="622.0" y="409.4">asks for it</tspan>
+</text>
+<path d="M 556.8 579.0 Q 513.6 613.3 501.0 616.1" fill="none" stroke="#444444" stroke-width="2" marker-end="url(#arr)" style="stroke: light-dark(#444444, #bbbbbb);"/>
+<path d="M 291.0 616.1 Q 278.4 613.3 235.2 579.0" fill="none" stroke="#444444" stroke-width="2" marker-end="url(#arr)" style="stroke: light-dark(#444444, #bbbbbb);"/>
+<path d="M 149.8 501.0 Q 127.2 476.6 126.6 435.0" fill="none" stroke="#444444" stroke-width="2" marker-end="url(#arr)" style="stroke: light-dark(#444444, #bbbbbb);"/>
+<path d="M 126.6 357.0 Q 127.2 315.4 149.8 291.0" fill="none" stroke="#444444" stroke-width="2" marker-end="url(#arr)" style="stroke: light-dark(#444444, #bbbbbb);"/>
+<path d="M 238.4 213.0 Q 278.4 183.2 296.0 179.7" fill="none" stroke="#444444" stroke-width="2" marker-end="url(#arr)" style="stroke: light-dark(#444444, #bbbbbb);"/>
+<rect x="296.0" y="121.0" width="200" height="78" rx="9.4" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5" style="fill: light-dark(#fff2cc, rgb(40, 29, 0)); stroke: light-dark(#d6b656, rgb(109, 81, 0));"/>
+<text x="396" y="148.6" font-family="Helvetica, Arial, sans-serif" font-size="13px" text-anchor="middle" fill="#000000" style="fill: light-dark(#000000, #ededed);">
+<tspan x="396" y="148.6" font-weight="bold">Release</tspan>
+<tspan x="396" y="164.6">through the Marketplace</tspan>
+<tspan x="396" y="180.6">(HACS)</tspan>
+</text>
+<rect x="501.0" y="213.0" width="210" height="78" rx="9.4" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" style="fill: light-dark(#d5e8d4, rgb(31, 47, 30)); stroke: light-dark(#82b366, rgb(68, 110, 44));"/>
+<text x="606" y="240.6" font-family="Helvetica, Arial, sans-serif" font-size="13px" text-anchor="middle" fill="#000000" style="fill: light-dark(#000000, #ededed);">
+<tspan x="606" y="240.6" font-weight="bold">Run the diagnosis</tspan>
+<tspan x="606" y="256.6">Diagnosis tab: read-only</tspan>
+<tspan x="606" y="272.6">or extended test</tspan>
+</text>
+<rect x="501.0" y="501.0" width="210" height="78" rx="9.4" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" style="fill: light-dark(#d5e8d4, rgb(31, 47, 30)); stroke: light-dark(#82b366, rgb(68, 110, 44));"/>
+<text x="606" y="528.5" font-family="Helvetica, Arial, sans-serif" font-size="13px" text-anchor="middle" fill="#000000" style="fill: light-dark(#000000, #ededed);">
+<tspan x="606" y="528.5" font-weight="bold">Send the JSON</tspan>
+<tspan x="606" y="544.5">attach it to the</tspan>
+<tspan x="606" y="560.5">diagnosis issue #786</tspan>
+</text>
+<rect x="291.0" y="601.0" width="210" height="78" rx="9.4" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5" style="fill: light-dark(#fff2cc, rgb(40, 29, 0)); stroke: light-dark(#d6b656, rgb(109, 81, 0));"/>
+<text x="396" y="628.5" font-family="Helvetica, Arial, sans-serif" font-size="13px" text-anchor="middle" fill="#000000" style="fill: light-dark(#000000, #ededed);">
+<tspan x="396" y="628.5" font-weight="bold">Ingest the JSON</tspan>
+<tspan x="396" y="644.5">into the wiki, the register</tspan>
+<tspan x="396" y="660.5">maps and the firmware gates</tspan>
+</text>
+<rect x="81.0" y="501.0" width="210" height="78" rx="9.4" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" style="fill: light-dark(#dae8fc, rgb(29, 41, 59)); stroke: light-dark(#6c8ebf, rgb(92, 121, 163));"/>
+<text x="186" y="528.5" font-family="Helvetica, Arial, sans-serif" font-size="13px" text-anchor="middle" fill="#000000" style="fill: light-dark(#000000, #ededed);">
+<tspan x="186" y="528.5" font-weight="bold">Assume</tspan>
+<tspan x="186" y="544.5">from Sungrow’s documents</tspan>
+<tspan x="186" y="560.5">and earlier diagnoses</tspan>
+</text>
+<rect x="51.0" y="357.0" width="150" height="78" rx="9.4" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" style="fill: light-dark(#dae8fc, rgb(29, 41, 59)); stroke: light-dark(#6c8ebf, rgb(92, 121, 163));"/>
+<text x="126" y="384.6" font-family="Helvetica, Arial, sans-serif" font-size="13px" text-anchor="middle" fill="#000000" style="fill: light-dark(#000000, #ededed);">
+<tspan x="126" y="384.6" font-weight="bold">Write a test</tspan>
+<tspan x="126" y="400.6">that holds the</tspan>
+<tspan x="126" y="416.6">assumption</tspan>
+</text>
+<rect x="81.0" y="213.0" width="210" height="78" rx="9.4" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" style="fill: light-dark(#dae8fc, rgb(29, 41, 59)); stroke: light-dark(#6c8ebf, rgb(92, 121, 163));"/>
+<text x="186" y="240.6" font-family="Helvetica, Arial, sans-serif" font-size="13px" text-anchor="middle" fill="#000000" style="fill: light-dark(#000000, #ededed);">
+<tspan x="186" y="240.6" font-weight="bold">Try it on the simulator</tspan>
+<tspan x="186" y="256.6">a dev Home Assistant against</tspan>
+<tspan x="186" y="272.6">a seed from the register maps</tspan>
+</text>
+<text x="396" y="381.9" font-family="Helvetica, Arial, sans-serif" font-size="17px" text-anchor="middle" fill="#6a4c80" font-style="italic" style="fill: light-dark(#6a4c80, #b49ac7);">
+<tspan x="396" y="381.9">A control appears</tspan>
+<tspan x="396" y="401.9">once a test watched it</tspan>
+<tspan x="396" y="421.9">work on your firmware</tspan>
+</text>
 </svg>
