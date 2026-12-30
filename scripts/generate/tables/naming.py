@@ -920,7 +920,7 @@ GERMAN: dict[str, str] = {
     "inverter_clock_offset": "Uhr, Abweichung von Home Assistant",
     "set_inverter_clock": "Uhr auf Home-Assistant-Zeit stellen",
     "diagnosis_mode": "Diagnose: Modus",
-    "diagnosis_continuous": "Diagnose: Modus, fortlaufend",
+    "diagnosis_continuous": "Diagnose: Modus, kontinuierlich",
     "diagnosis_what_follows": "Diagnose: Modus, wie es weitergeht",
     "diagnosis_start": "Diagnose: starten",
     "diagnosis_stop": "Diagnose: stoppen",

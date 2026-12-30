@@ -103,7 +103,7 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 |  |  | Diagnosis: current step | Diagnose: aktueller Schritt | `sensor.sh10rt_diagnosis_current_step` |  |  |
 |  |  | Diagnosis: last finished | Diagnose: zuletzt beendet | `sensor.sh10rt_diagnosis_last_finished` |  |  |
 |  |  | Diagnosis: mode | Diagnose: Modus | `select.sh10rt_diagnosis_mode` |  |  |
-|  |  | Diagnosis: mode, continuous | Diagnose: Modus, fortlaufend | `switch.sh10rt_diagnosis_mode_continuous` |  |  |
+|  |  | Diagnosis: mode, continuous | Diagnose: Modus, kontinuierlich | `switch.sh10rt_diagnosis_mode_continuous` |  |  |
 |  |  | Diagnosis: mode, what follows | Diagnose: Modus, wie es weitergeht | `sensor.sh10rt_diagnosis_mode_what_follows` |  |  |
 |  |  | Diagnosis: next attempt | Diagnose: nächster Versuch | `sensor.sh10rt_diagnosis_next_attempt` |  |  |
 |  |  | Diagnosis: progress | Diagnose: Fortschritt | `sensor.sh10rt_diagnosis_progress` |  |  |
@@ -443,7 +443,7 @@ An entry of its own beside a master/slave cluster's inverters: the house's value
 |  |  | Daily consumed energy | Tägliche Energieaufnahme Verbraucher | `sensor.site_daily_consumed_energy` |  | kWh |
 |  |  | Diagnosis: current step | Diagnose: aktueller Schritt | `sensor.site_diagnosis_current_step` |  |  |
 |  |  | Diagnosis: mode | Diagnose: Modus | `select.site_diagnosis_mode` |  |  |
-|  |  | Diagnosis: mode, continuous | Diagnose: Modus, fortlaufend | `switch.site_diagnosis_mode_continuous` |  |  |
+|  |  | Diagnosis: mode, continuous | Diagnose: Modus, kontinuierlich | `switch.site_diagnosis_mode_continuous` |  |  |
 |  |  | Diagnosis: mode, what follows | Diagnose: Modus, wie es weitergeht | `sensor.site_diagnosis_mode_what_follows` |  |  |
 |  |  | Diagnosis: start | Diagnose: starten | `button.site_diagnosis_start` |  |  |
 |  |  | Diagnosis: stop | Diagnose: stoppen | `button.site_diagnosis_stop` |  |  |

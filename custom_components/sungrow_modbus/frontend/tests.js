@@ -227,6 +227,8 @@ export class SungrowModbusTestsCard extends HTMLElement {
     if (started) content.append(started);
     const off = this._switchedOff(view, lang);
     if (off) content.append(off);
+    const hidden = this._hidden(view.hidden_controls ?? [], lang);
+    if (hidden) content.append(hidden);
     this._marks = new Map();
     this._running = undefined;
     this._steps = view.steps;
@@ -241,13 +243,6 @@ export class SungrowModbusTestsCard extends HTMLElement {
     }
     if (view.runs.length) content.append(this._runs(view.runs, lang));
     if (this._config.step) content.append(this._logGroup(lang));
-    const hidden = view.hidden_controls ?? [];
-    if (hidden.length) {
-      const names = hidden.map((one) => text(one, lang)).join(", ");
-      content.append(el("div", "note", hidden.length === 1
-        ? say("hidden_one", lang, { names })
-        : say("hidden", lang, { n: hidden.length, names })));
-    }
     const links = el("div", "links");
     if (view.document_url) {
       const link = el("a", "", say("download", lang));
@@ -283,6 +278,38 @@ export class SungrowModbusTestsCard extends HTMLElement {
     return parts.length ? el("div", "step", parts.join(" · ")) : undefined;
   }
 
+  // The controls an extended test could unlock here, one bullet each, and
+  // where the tests that may run are chosen.
+  _hidden(hidden, lang) {
+    if (!hidden.length) return undefined;
+    const box = el("div", "advice");
+    const icon = el("ha-icon");
+    icon.setAttribute("icon", "mdi:lock-outline");
+    const body = el("div");
+    body.append(el("div", "", hidden.length === 1 ? say("hidden_one", lang) : say("hidden", lang, { n: hidden.length })));
+    const list = el("ul");
+    for (const one of hidden) list.append(el("li", "", text(one, lang)));
+    body.append(list, el("div", "", say("hidden_hint", lang)));
+    body.append(this._toTests(say("hidden_go", lang), lang));
+    box.append(icon, body);
+    return box;
+  }
+
+  // A line with a link that scrolls to this device's Allowed tests.
+  _toTests(label, lang) {
+    const line = el("div");
+    const go = el("a", "", label);
+    line.append(go);
+    go.href = "#";
+    go.addEventListener("click", (event) => {
+      event.preventDefault();
+      const ask = new CustomEvent(SHOW_TESTS, { cancelable: true, detail: { device_id: this._config.device_id } });
+      // The settings may not be on this page.
+      if (window.dispatchEvent(ask)) go.replaceWith(el("span", "note", say("off_elsewhere", lang)));
+    });
+    return line;
+  }
+
   // The tests a run started now would leave out, near the top: a step that is
   // off otherwise reads only as "readable" further down.
   _switchedOff(view, lang) {
@@ -302,15 +329,7 @@ export class SungrowModbusTestsCard extends HTMLElement {
     }
     body.append(list);
     if (off.some((one) => one.experimental)) body.append(el("div", "", say("experimental_why", lang)));
-    const go = el("a", "", say("off_go", lang));
-    go.href = "#";
-    go.addEventListener("click", (event) => {
-      event.preventDefault();
-      const ask = new CustomEvent(SHOW_TESTS, { cancelable: true, detail: { device_id: this._config.device_id } });
-      // The settings may not be on this page.
-      if (window.dispatchEvent(ask)) go.replaceWith(el("span", "note", say("off_elsewhere", lang)));
-    });
-    body.append(el("div", "", go));
+    body.append(this._toTests(say("off_go", lang), lang));
     box.append(icon, body);
     return box;
   }

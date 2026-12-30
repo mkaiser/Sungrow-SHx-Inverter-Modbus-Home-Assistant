@@ -5,11 +5,11 @@ status: Verify
 assignee:
   - '@claude-beta-session'
 created_date: '2026-12-30T11:21:29Z'
-updated_date: '2026-12-30T12:35:40Z'
+updated_date: '2026-12-30T14:38:06Z'
 field_updated_at:
   status: '2026-12-30T11:43:08.270Z'
   assignee: '2026-12-30T11:23:42.371Z'
-  content: '2026-12-30T12:35:40.760Z'
+  content: '2026-12-30T14:38:06.314Z'
 labels:
   - diagnosis
   - agent
@@ -56,4 +56,10 @@ Tests: a run with the clock switched off reports it as switched off, not readabl
 2026-12-30 12:42 CET: make check green (15781 passed, 1 skipped). Verify on a real dashboard with the next beta.
 
 2026-12-30 13:35 CET: after bar12's screenshot, the maintainer's changes: the worth-sending box first on the tests card, red when worth sending, one bullet a reason and one a control it unlocks, the German rewritten (box and notice, no 'wirken sehen'); awaiting_test leaves out what the kept runs confirmed (the clock was called hidden beside its unlock). Release 1.0.13b2 stopped for it, tag deleted unpushed; gate rerunning.
+
+2026-12-30 14:40 CET: released as 1.0.13b2 (pushed at the maintainer's go, PyPI approved, GitHub pre-release); installed at bar12 and gerd by update.install v1.0.13b2, config valid, restarting; the maintainer reruns the clock test at bar12 on it.
+
+2026-12-30 15:20 CET: the maintainer's next round, uncommitted: the hidden-controls note as a box with one bullet a control and a link to Allowed tests, German 'fortlaufend' renamed 'kontinuierlich' (layout revision 23), the unlock sentence rephrased. Screenshots on the scratch instance (:8127) found the links in both boxes rendered as the page URL (el() given an element as text), also in the published 1.0.13b2: fixed in the tree. Goes out as 1.0.13b3. Commit only these lines: T-345 (Managed test via dongle) edits the same text table.
+
+2026-12-30 16:00 CET: committed the round: hidden controls as a box with bullets and a link to Allowed tests, the switched-off heading 'wird übersprungen', German 'kontinuierlich' (layout revision 23), the unlock sentence 'Wenn du uns diese Diagnosedaten schickst ...', and the fix for both links rendering as the page URL (also in the published 1.0.13b2). Gated on 34d7f77 in a temp worktree: green but for one test that fails on HEAD's T-345 (Managed test via dongle) task file. Next: the release session ships it as 1.0.13b3; Verify stays open for the hands check.
 <!-- SECTION:NOTES:END -->
