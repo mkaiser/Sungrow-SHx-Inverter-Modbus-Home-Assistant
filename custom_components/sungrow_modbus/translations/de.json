@@ -2680,7 +2680,7 @@
               "capability_test_ihm_readback": "Einspeise- und Wirkleistungsbegrenzung bei 100 % einschalten und zurücklesen",
               "capability_test_ihm_feed_in": "Die Einspeisung eine halbe Minute begrenzen, während das Haus einspeist",
               "capability_test_ihm_forced": "Die Batterie je eine Minute zum Laden und zum Entladen zwingen",
-              "capability_test_ihm_charger": "Den Lademodus der Wallbox zwischen schnell und eco umschalten und zurücklesen"
+              "capability_test_ihm_charger": "Experimentell: den Lademodus der Wallbox zwischen schnell und eco umschalten und zurücklesen"
             },
             "data_description": {
               "capability_test_ihm_readback": "An, bis du es ausschaltest. Jede Begrenzung wird auf 100 % gesetzt, eingeschaltet und zurückgelesen; die Einspeisebegrenzung ein zweites Mal zuerst eingeschaltet, dann gesetzt. Jede wird zurückgesetzt, der Wert zuerst. Bei 100 % begrenzt sie nichts; in dem Moment, in dem der Schalter an ist, bevor der Wert gesetzt ist, gilt dein eigener Wert.",

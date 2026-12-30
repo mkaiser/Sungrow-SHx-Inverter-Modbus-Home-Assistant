@@ -29,6 +29,7 @@ from .const import (
     CONF_CAPABILITY_TEST_DISCHARGE_WINDOW,
     CONF_CAPABILITY_TEST_EMS_HEARTBEAT,
     CONF_CAPABILITY_TEST_EXPORT,
+    CONF_CAPABILITY_TEST_IHM_CHARGER,
     CONF_CAPABILITY_TEST_IMPORT_LIMIT,
     CONF_CAPABILITY_TEST_PV_CUT,
     CONF_CAPABILITY_TEST_RESTART,
@@ -54,8 +55,11 @@ from .const import (
     DEFAULT_WALLBOX_STANDALONE,
     DIAGNOSIS_ONLY_KINDS,
     DOMAIN,
+    IHM_CAPABILITY_TEST_OPTIONS,
+    KIND_IHOMEMANAGER,
     KIND_STRING_INVERTER,
     KIND_WALLBOX,
+    SG_CAPABILITY_TEST_OPTIONS,
     UNIT_247_KINDS,
     WALLBOX_TLS_PORT,
     WALLBOX_TLS_UNIT,
@@ -84,6 +88,8 @@ _SAID: dict[str, Field] = {
 _WALLBOX_SAID: dict[str, Field] = {
     key: _SAID[key] for key in (CONF_REPORTER, CONF_DIAGNOSIS_COMMENT)
 }
+#: What an iHomeManager's *Configure* asks, as a wallbox's does.
+_IHM_SAID = _WALLBOX_SAID
 _ALLOWED: dict[str, Field] = {
     key: ("boolean", capability_test_default(key)) for key in CAPABILITY_TEST_OPTIONS
 }
@@ -91,6 +97,14 @@ _WALLBOX_ALLOWED: dict[str, Field] = {
     CONF_CAPABILITY_TEST_WALLBOX: ("boolean", DEFAULT_CAPABILITY_TEST_WALLBOX),
     CONF_WALLBOX_STANDALONE: ("boolean", DEFAULT_WALLBOX_STANDALONE),
     CONF_WALLBOX_MAX_AMPS: ("number", (6, 32)),
+}
+#: An SG's and an iHomeManager's own tests, with their defaults, as their
+#: *Configure* pages have them (`const.py`).
+_SG_ALLOWED: dict[str, Field] = {
+    key: ("boolean", default) for key, default in SG_CAPABILITY_TEST_OPTIONS
+}
+_IHM_ALLOWED: dict[str, Field] = {
+    key: ("boolean", default) for key, default in IHM_CAPABILITY_TEST_OPTIONS
 }
 #: A hybrid entry's own wallbox, read behind its dongle: the leave for the
 #: managed test and its cap, never *No inverter manages this wallbox* --
@@ -102,9 +116,16 @@ _DONGLE_WALLBOX_ALLOWED: dict[str, Field] = {
 
 
 #: The tests watched on so few devices that their switch says *experimental*
-#: (in its label, `strings.json`): the clock on one firmware, and the
-#: wallbox's writes, whose first run left a wallbox disabled.
-EXPERIMENTAL = frozenset({CONF_CAPABILITY_TEST_CLOCK, CONF_CAPABILITY_TEST_WALLBOX})
+#: (in its label, `strings.json`): the clock on one firmware, the wallbox's
+#: writes, whose first run left a wallbox disabled, and the iHomeManager's
+#: charger mode, which no unit has run (`device-diagnosis/devices-wanted.md`).
+EXPERIMENTAL = frozenset(
+    {
+        CONF_CAPABILITY_TEST_CLOCK,
+        CONF_CAPABILITY_TEST_WALLBOX,
+        CONF_CAPABILITY_TEST_IHM_CHARGER,
+    }
+)
 
 
 def tests_dongle_wallbox(entry: SungrowConfigEntry) -> bool:
@@ -125,7 +146,10 @@ def tests_dongle_wallbox(entry: SungrowConfigEntry) -> bool:
 
 def step_of(entry: SungrowConfigEntry) -> str:
     """Return the options page whose texts name this entry's fields."""
-    return "wallbox" if entry.data.get(CONF_KIND) == KIND_WALLBOX else "init"
+    kind = entry.data.get(CONF_KIND)
+    if kind == KIND_WALLBOX:
+        return "wallbox"
+    return "ihomemanager" if kind == KIND_IHOMEMANAGER else "init"
 
 
 def switched_off(entry: SungrowConfigEntry) -> list[dict[str, Any]]:
@@ -206,7 +230,7 @@ def on_a_simulator(entry: Any) -> bool:
 
 
 #: Read when a run starts and by nothing at setup.
-RUN_OPTIONS = frozenset({*_SAID, *_ALLOWED})
+RUN_OPTIONS = frozenset({*_SAID, *_ALLOWED, *_SG_ALLOWED, *_IHM_ALLOWED})
 
 #: What an extended test is refused without.
 _REQUIRED = frozenset(key for key, _ in testimony.REQUIRED)
@@ -218,12 +242,14 @@ MAX_TEXT = 2000
 def parts(entry: SungrowConfigEntry) -> dict[str, dict[str, Field]]:
     """Return the fields this entry has, by part; none where nothing is asked."""
     kind = entry.data.get(CONF_KIND)
+    if kind == KIND_IHOMEMANAGER:
+        return {ANSWERS: _IHM_SAID, TESTS: _IHM_ALLOWED}
     if kind in DIAGNOSIS_ONLY_KINDS:
         return {ANSWERS: {}, TESTS: {}}
     if kind == KIND_WALLBOX:
         return {ANSWERS: _WALLBOX_SAID, TESTS: _WALLBOX_ALLOWED}
     if kind == KIND_STRING_INVERTER:
-        return {ANSWERS: _SAID, TESTS: {}}
+        return {ANSWERS: _SAID, TESTS: _SG_ALLOWED}
     if tests_dongle_wallbox(entry):
         return {ANSWERS: _SAID, TESTS: {**_ALLOWED, **_DONGLE_WALLBOX_ALLOWED}}
     return {ANSWERS: _SAID, TESTS: _ALLOWED}

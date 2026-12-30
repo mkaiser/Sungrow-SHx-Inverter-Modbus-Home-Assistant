@@ -131,7 +131,7 @@ mode* to *Extended test*, leave *Diagnosis: mode, continuous* on and press *Diag
 reads back the feed-in and the active power limitation, each switched on at
 100 % and put back, and while the house exports it caps export for half a
 minute and watches it follow. It writes only where a limitation is off, and
-*Configure* switches either check off. A third one, off until you switch it on there, forces the
+the dashboard's Diagnosis tab (*Settings → Allowed tests*) or *Configure* switches either check off. A third one, off until you switch it on there, forces the
 battery to charge and to discharge for a minute each; one unit allowed it with its battery at 10 %, too low to try, so no unit has run it yet. It may also silence
 inverter registers 5741-5746 (#647, #651). See
 [iHomeManager](../.wiki/wiki/entities/device-ihomemanager.md).
@@ -221,7 +221,8 @@ mode* to *Extended test*, leave *Diagnosis: mode, continuous* on and press *Diag
 the inverter feeds in over 400 W, it limits it to half of that, watches the
 output follow and come back once the limit is put back, until each check has
 an answer. Stopping and
-starting the inverter is a further check, off until allowed under *Configure*.
+starting the inverter is a further check, off until allowed in the dashboard's Diagnosis tab
+(*Settings → Allowed tests*) or under *Configure*.
 
 ### 10. An inverter on a three-wire grid (3P3L)
 

@@ -4148,9 +4148,9 @@ and bold are kept.
 
 ### `options.step.ihomemanager.sections.capability_test.data.capability_test_ihm_charger`
 
-> **EN** Switch the charger's mode between fast and eco and read it back
+> **EN** Experimental: switch the charger's mode between fast and eco and read it back
 
-> **DE** Den Lademodus der Wallbox zwischen schnell und eco umschalten und zurücklesen
+> **DE** Experimentell: den Lademodus der Wallbox zwischen schnell und eco umschalten und zurücklesen
 
 ### `options.step.ihomemanager.sections.capability_test.data_description.capability_test_ihm_readback`
 

@@ -12,14 +12,13 @@ Waiting (see [Waiting](#waiting)): Decision 2, On-demand 2, Go 2, Dependency 9, 
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (3)
+### Agent (2)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
-| [T-344 (SG iHM allowed tests)](tasks/t-344%20-%20SG-iHM-allowed-tests.md) | low | agent | Next |  | The dashboard's *Allowed tests* (Diagnosis tab, Settings) has no switches for a string inverter or an iHomeManager: `diagnosis_settings.parts()` gives an SG no TESTS and an iHM (DIAGNOSIS_ONLY_KINDS) nothing at all. |
 | [T-351 (Betas from a branch)](tasks/t-351%20-%20Betas-from-a-branch.md) | low | agent | Next |  | release.yml refuses a tag whose commit is not on main (the step *The tagged commit must be on main*, against a mistake: a tag runs the tagged commit's own copy of the file). |
 
 ### Maintainer (41)
@@ -104,7 +103,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-336 (InfluxDB copy fills gaps)](tasks/t-336%20-%20InfluxDB-copy-fills-gaps.md) | Verify |  |  |  | 2026-12-30 | tooling, agent | Copy the points an older id holds inside a gap of the living series too, not only those before its first point (#836). scripts/helpers/influx_copy.py decides one cut-off per pair and copies the old series' points before it. |  | hands: the #836 owner runs the dry run and the copy on their InfluxDB 1.x and the gaps fill |
 | [T-339 (Clock write P023)](tasks/t-339%20-%20Clock-write-P023.md) | Hands |  |  |  | 2026-12-30 | integration, person, firmware | Prove the clock write (5000-5005, CLOCK_CONTROL) on SAPPHIRE-H P023, the most common hybrid firmware (62 diagnoses), at bar12's SH10RT-20; follows T-330 (Clock write P020). |  | hands: the maintainer switches the clock check on and runs an extended test at bar12 (and gerd), not within an hour of the inverter's midnight |
 | [T-343 (Switched-off tests shown)](tasks/t-343%20-%20Switched-off-tests-shown.md) | Verify |  |  | @claude-beta-session | 2026-12-30 | diagnosis, agent | Make the capability test's switched-off and experimental steps visible on the dashboard's Diagnosis tab, and show when a run started. |  | hands: on a beta with this change, the Diagnosis tab shows the switched-off box at the top, its link scrolls to Allowed tests, and an extended run with the clock off names it in the finished notice |
-| [T-344 (SG iHM allowed tests)](tasks/t-344%20-%20SG-iHM-allowed-tests.md) | Ready |  |  |  | 2026-12-30 | diagnosis, agent | The dashboard's *Allowed tests* (Diagnosis tab, Settings) has no switches for a string inverter or an iHomeManager: `diagnosis_settings.parts()` gives an SG no TESTS and an iHM (DIAGNOSIS_ONLY_KINDS) nothing at all. |  |  |
+| [T-344 (SG iHM allowed tests)](tasks/t-344%20-%20SG-iHM-allowed-tests.md) | Done |  |  |  | 2026-12-30 | diagnosis, agent | The dashboard's *Allowed tests* (Diagnosis tab, Settings) has no switches for a string inverter or an iHomeManager: `diagnosis_settings.parts()` gives an SG no TESTS and an iHM (DIAGNOSIS_ONLY_KINDS) nothing at all. |  |  |
 | [T-345 (Managed test via dongle)](tasks/t-345%20-%20Managed-test-via-dongle.md) | Verify |  |  |  | 2026-12-30 | wallbox, agent, firmware | Let an inverter entry that reads its wallbox behind its own WiNet-S run the managed wallbox test (sungrow_modbus.wallbox.managed_test) itself, opted in by the experimental switch Wallbox test under its Allowed tests. |  | event: a managed wallbox test run from an inverter entry with a car charging, on a release that has it |
 | [T-346 (Parallel stacks power limit)](tasks/t-346%20-%20Parallel-stacks-power-limit.md) | Verify |  |  |  | 2026-12-30 | battery, agent | Give a site with several SBR or SBH stacks in parallel the datasheet power limit, not its BMS's, where 5639 reports their summed capacity (#839). #839 (apgrieger): SH25T on P071, two SBR192 through a WiNet-S2, 5639 reads 38.4 kWh. |  | event: a release carrying it, and a house with parallel stacks (#839) sees them named and limited by the datasheet |
 | [T-347 (Second battery pack)](tasks/t-347%20-%20Second-battery-pack.md) | WIP | 1 |  | @session-839 | 2026-12-30 | battery, agent | Read a second (third, fourth) SBR or SBH stack's own registers as a device of its own, at the units after the first pack's (#839). | T-349 (Dongle unit sweep) |  |

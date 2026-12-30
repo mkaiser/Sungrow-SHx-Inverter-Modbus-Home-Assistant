@@ -2680,7 +2680,7 @@
               "capability_test_ihm_readback": "Switch the feed-in and active power limitation on at 100 % and read them back",
               "capability_test_ihm_feed_in": "Cap export for half a minute while the house exports",
               "capability_test_ihm_forced": "Force the battery to charge and to discharge for a minute each",
-              "capability_test_ihm_charger": "Switch the charger's mode between fast and eco and read it back"
+              "capability_test_ihm_charger": "Experimental: switch the charger's mode between fast and eco and read it back"
             },
             "data_description": {
               "capability_test_ihm_readback": "On unless you switch it off. Each limitation is set to 100 %, switched on and read back; the feed-in limitation once more switched on first, then set. Each is put back, the ratio first. At 100 % it limits nothing; for the moment the switch is on before the ratio is set, your own ratio applies.",

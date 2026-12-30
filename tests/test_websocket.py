@@ -17,6 +17,9 @@ from custom_components.sungrow_modbus.const import (
     CONF_WALLBOX_MANAGED_BY,
     DIAGNOSIS_ISSUE_URL,
     DOMAIN,
+    KIND_IHOMEMANAGER,
+    KIND_LOGGER,
+    KIND_MICRO_INVERTER,
     KIND_WALLBOX,
 )
 from custom_components.sungrow_modbus.websocket import _without
@@ -352,3 +355,74 @@ def test_a_host_named_like_a_key_leaves_the_keys_alone() -> None:
         "inverter": ["no the device:502", {"why": "lost the device"}],
         "runs": 1,
     }
+
+
+def _any_device(hass: HomeAssistant, entry_id: str) -> str:
+    registry = dr.async_get(hass)
+    return dr.async_entries_for_config_entry(registry, entry_id)[0].id
+
+
+async def test_an_sg_allows_its_own_tests_on_the_dashboard(
+    hass: HomeAssistant, hass_ws_client: Any
+) -> None:
+    """Its limitation check on, its stop and start off, as under *Configure*."""
+    from .sg_helpers import setup_sg
+
+    assert await async_setup_component(hass, "websocket_api", {})
+    entry = await setup_sg(hass)
+    client = await hass_ws_client(hass)
+    device = _any_device(hass, entry.entry_id)
+
+    view = (await _settings(client, device))["result"]
+    assert view["step"] == "init"
+    assert _values(view, "tests") == {
+        "capability_test_sg_limitation": True,
+        "capability_test_sg_start_stop": False,
+    }
+    results = (await _ask(client, device))["result"]
+    assert results["switched_off"] == [
+        {"key": "capability_test_sg_start_stop", "experimental": False}
+    ]
+
+    runtime = entry.runtime_data
+    await _settings(client, device, "tests", capability_test_sg_start_stop=True)
+    await hass.async_block_till_done()
+    assert entry.options["capability_test_sg_start_stop"] is True
+    assert entry.runtime_data is runtime  # read when a run starts: no reload
+    assert (await _ask(client, device))["result"]["switched_off"] == []
+
+
+async def test_an_ihomemanager_allows_its_own_tests_on_the_dashboard(
+    hass: HomeAssistant, hass_ws_client: Any
+) -> None:
+    """Its charger test is off and experimental: no unit has run it."""
+    from .unit_247_helpers import setup_unit_247
+
+    assert await async_setup_component(hass, "websocket_api", {})
+    entry = await setup_unit_247(hass, KIND_IHOMEMANAGER)
+    client = await hass_ws_client(hass)
+    device = _any_device(hass, entry.entry_id)
+
+    view = (await _settings(client, device))["result"]
+    assert view["step"] == "ihomemanager"
+    assert set(_values(view, "tests")) == {
+        "capability_test_ihm_readback",
+        "capability_test_ihm_feed_in",
+        "capability_test_ihm_forced",
+        "capability_test_ihm_charger",
+    }
+    assert [row["key"] for row in view["answers"]] == ["reporter", "diagnosis_comment"]
+    results = (await _ask(client, device))["result"]
+    assert {"key": "capability_test_ihm_charger", "experimental": True} in results[
+        "switched_off"
+    ]
+    assert results["settings_step"] == "ihomemanager"
+
+
+def test_a_logger_and_a_microinverter_ask_nothing() -> None:
+    for kind in (KIND_LOGGER, KIND_MICRO_INVERTER):
+        entry = MockConfigEntry(domain=DOMAIN, data={CONF_KIND: kind})
+        assert diagnosis_settings.parts(entry) == {  # type: ignore[arg-type]
+            "answers": {},
+            "tests": {},
+        }
