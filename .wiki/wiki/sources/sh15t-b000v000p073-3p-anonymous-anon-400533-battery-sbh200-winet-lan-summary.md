@@ -54,7 +54,8 @@ is a stale cache, so the restore was not read).
   EMS, and the battery was still charging 1251 W 66 s later (451 W before). The first firmware where the check ran and
   the charge went on. Through a dongle the test cannot read the EMS mode afterwards, so what kept it running is open:
   the firmware, the WiNet-S2 not passing the write of 13080 on, or something in the house writing 13080 again (on the
-  other P073 machine an iHomeManager did). P073 stays out of `EMS_HEARTBEAT_CONTROL`.
+  other P073 machine an iHomeManager did). P073 is in `EMS_HEARTBEAT_CONTROL` all the same, from two other machines
+  that ended the charge ([13080](../entities/register-13080.md)), so this one is a single house's exception.
 - **A restart**: stopped after 2.0 s (13000 read `0x1300`), running again 129 s after the start command, settings kept.
 - [13074](../entities/register-13074.md) stores a written word as handed: the held 13000 written back was accepted,
   and 600 W read back 600 through the dongle. As at [WS](../entities/installation-ws.md)'s SH25T.
@@ -78,4 +79,5 @@ The plausibility checks had eight observations in seven minutes: nothing judged 
 
 - The PV cut and the global MPP scan on P073, both in the firmware table now.
 - 13074 stored as handed on a second P073 machine, an SH15T.
-- A heartbeat that did not end a charge, once, through a WiNet-S2: asked again in `device-diagnosis/devices-wanted.md`, item 16.
+- A heartbeat that did not end a charge, once, through a WiNet-S2; at [Tobi's](sh15t-b000v000p073-3p-tobi-anon-386851-battery-sbh100-winet-lan-summary.md) a WiNet-S2 on P073 passed the write on, so a
+  second Modbus client in this house (a Nibe heat pump talks to the inverter, by the owner in #786) is the likelier cause, unmeasured.
