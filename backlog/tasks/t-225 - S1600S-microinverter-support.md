@@ -4,9 +4,9 @@ title: S1600S microinverter support
 status: Event
 assignee: []
 created_date: '2026-12-20T19:21:34Z'
-updated_date: '2026-12-30T21:37:06Z'
+updated_date: '2026-12-30T21:52:52Z'
 field_updated_at:
-  content: '2026-12-30T21:37:06.937Z'
+  content: '2026-12-30T21:52:52.037Z'
 labels:
   - integration
   - agent
@@ -109,4 +109,8 @@ The owner's SG8.0RT: supported already, a diagnosis of it is wanted.
 2026-12-30 20:59 CET: the guided step built: micro_inverter_power_limit (src/sungrow_modbus/micro_inverter/interactive_diagnosis.py) watches input 5506/5509, asks the limit in W, judges 5509's unit; the micro entry sets it up over its unit with the firmware read at setup. devices-wanted item 19 asks for it. It uses 5506/5509 from the owner's list, so the leave asked in #773 now covers them too; the reply draft asks again. Next: a run on a unit, then a control only after a watched write.
 
 2026-12-30 22:37 CET: the owner's register overview from #773 ingested (raw/s1600s-register-overview-pvsonnenfreund-2026-12-30.md, its source page, device-s1600s), with their leave to use the list and the overview, credited as PVSonnenfreund (doc/architecture.md, Register sources). It answers open questions 1 (4990 and 5000 answer neither as input nor as holding; 2505 is the serial), 3 (the codes of 5221; 5506 0 off, 2 on) and part of 4 (holding 31204 the switch, 0xAA/0x55, followed when switched in the app; 31206 the limit in 0.1 W, one value). The diagnosis dumps are keyed by protocol address: 5506 and 5509 hold 0 and 800, not 5 and 0 (wiki and the two docstrings in src/sungrow_modbus/micro_inverter/ corrected). Follow-ups: (a) micro_inverter_power_limit watches only the input readback 5506/5509; add holding 31204 and 31206, the registers a write would go to, before 1.1.0b1 is pushed, or in the next beta; (b) the standalone diagnosis reads neither: add holding 31200-31226 to dump.MICRO_INVERTER_BANDS, so an owner who will not run Home Assistant (this one) can settle the limit with two read-only runs, one with a limit set in the app (the #773 reply in tmp/replies.md promises this); (c) the owner's scans got exception responses in input 4950-5215 and holding 5000-5159 where the dumps say no_answer: check whether the dump records a refusal as no_answer there (failed-read-is-not-refusal); (d) a block read across input 30339 came back shifted by one address on both units: keep a band from spanning it, as with padded frames. Uncommitted: the files of this ingest, committed next.
+
+2026-12-30 22:43 CET: follow-ups (a) and (b) done, uncommitted: the library's Step reads once per register space (spans, watching; decode takes one read per span, a refused one leaves its fields out; Sample.refused, the run's refused_fields, section schema 2), the HA runner's tick reads each span (a refused space keeps the other's values, a timeout in either is a gap); micro_inverter_power_limit watches holding 31204/31206 (MicroInverterPowerLimitSetting) beside input 5506/5509 and judges 31206's unit (setting_changed, switch_changed, setting_counts_per_w, setting_unit); dump.MICRO_INVERTER_BANDS reads holding 31200-31229. The script pins 1.1.0b1, so it reads the band from the next release after it. Tests: test_interactive_diagnosis.py, test_interactive_diagnosis_entry.py (171 passed with the micro tests). Docs: architecture (Interactive diagnosis), reference (Microinverter documents), devices-wanted item 19, wiki interactive-diagnosis and device-s1600s, log. Running: make check (/tmp/micro-step-check.log). Next: on green, commit. Open: (c) rejections vs no_answer, (d) the 30339 shift.
+
+2026-12-30 22:52 CET: make check green (exit 0, 16086 passed); committed. The script reads holding 31200-31229 from the release after 1.1.0b1 (its pin). Open: (c) rejections vs no_answer, (d) the 30339 shift; the #773 reply (tmp/replies.md) waits for that release.
 <!-- SECTION:NOTES:END -->

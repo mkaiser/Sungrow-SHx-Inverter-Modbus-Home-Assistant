@@ -34,8 +34,10 @@ from modbus_connection.model import Component
 
 from .addresses import register_number
 
-#: The section's own version, beside the document's `SCHEMA`.
-SCHEMA = 1
+#: The section's own version, beside the document's `SCHEMA`. 2: a run names
+#: the fields whose read was refused while the others answered
+#: (`refused_fields`).
+SCHEMA = 2
 
 type Label = dict[str, str]
 
@@ -134,28 +136,48 @@ class Step:
     """The item of `device-diagnosis/devices-wanted.md` it answers, if any."""
 
     def __post_init__(self) -> None:
-        """Refuse watches that one read cannot cover."""
-        if len({watch.space for watch in self.watches}) != 1:
-            raise ValueError(f"{self.id}: its watches are not in one register space")
-        if self.span[2] > 32:
-            raise ValueError(f"{self.id}: its watches span more than 32 words")
+        """Refuse watches that one read per register space cannot cover."""
+        for space, _address, count in self.spans:
+            if count > 32:
+                raise ValueError(
+                    f"{self.id}: its {space} watches span more than 32 words"
+                )
 
     @property
-    def span(self) -> tuple[str, int, int]:
-        """The one read that covers every watch: space, address, count."""
-        start = min(watch.address for watch in self.watches)
-        end = max(watch.address + watch.count for watch in self.watches)
-        return self.watches[0].space, start, end - start
+    def spans(self) -> tuple[tuple[str, int, int], ...]:
+        """Return the reads that cover every watch: space, address, count.
 
-    def decode(self, words: Sequence[int]) -> Values:
-        """Every watched field's value from one read of `span`."""
-        _space, start, _count = self.span
-        return {
-            watch.field: watch.decode(
-                words[watch.address - start : watch.address - start + watch.count]
-            )
-            for watch in self.watches
-        }
+        One per register space, in the order the watches first name each
+        space. Two spaces are two reads: a microinverter's power limit is read
+        back at input registers and set at holding ones, and a step watches
+        both.
+        """
+        spans = []
+        for space in dict.fromkeys(watch.space for watch in self.watches):
+            watches = self.watching(space)
+            start = min(watch.address for watch in watches)
+            end = max(watch.address + watch.count for watch in watches)
+            spans.append((space, start, end - start))
+        return tuple(spans)
+
+    def watching(self, space: str) -> tuple[Watch, ...]:
+        """Return the watches read from one register space."""
+        return tuple(watch for watch in self.watches if watch.space == space)
+
+    def decode(self, reads: Sequence[Sequence[int] | None]) -> Values:
+        """Every watched field's value from the reads of `spans`, in their order.
+
+        A read that is None was refused: its fields are left out, never None,
+        so a refusal does not read as a value that is absent.
+        """
+        values: Values = {}
+        for (space, start, _count), words in zip(self.spans, reads, strict=True):
+            if words is None:
+                continue
+            for watch in self.watching(space):
+                offset = watch.address - start
+                values[watch.field] = watch.decode(words[offset : offset + watch.count])
+        return values
 
     def typed(self, values: Mapping[str, float]) -> dict[str, float]:
         """Return the owner's values, checked; raise ValueError on a bad one."""
@@ -203,6 +225,8 @@ class Sample:
     t_s: float
     values: Values | None = None
     error: str | None = None
+    refused: tuple[str, ...] = ()
+    """The fields whose read was refused while the step's other read answered."""
 
 
 @dataclass
@@ -223,21 +247,20 @@ class Run:
     def changes(self) -> list[dict[str, Any]]:
         """Each change of a watched field, with the second it was first seen."""
         changes: list[dict[str, Any]] = []
-        last: Values | None = None
+        last: Values = {}
         for sample in self.readings:
             assert sample.values is not None
-            if last is not None:
-                changes.extend(
-                    {
-                        "t_s": round(sample.t_s),
-                        "field": name,
-                        "from": last[name],
-                        "to": value,
-                    }
-                    for name, value in sample.values.items()
-                    if value != last.get(name)
-                )
-            last = sample.values
+            changes.extend(
+                {
+                    "t_s": round(sample.t_s),
+                    "field": name,
+                    "from": last[name],
+                    "to": value,
+                }
+                for name, value in sample.values.items()
+                if name in last and value != last[name]
+            )
+            last = {**last, **sample.values}
         return changes
 
     def result(self, ended: str, ended_by: str) -> dict[str, Any]:
@@ -257,7 +280,13 @@ class Run:
             "interval_s": int(self.step.interval.total_seconds()),
             "reads": len(readings),
             "gaps": sum(sample.error == "gap" for sample in self.samples),
-            "refused": sum(sample.error == "refused" for sample in self.samples),
+            "refused": sum(
+                sample.error == "refused" or bool(sample.refused)
+                for sample in self.samples
+            ),
+            "refused_fields": sorted(
+                {name for sample in self.samples for name in sample.refused}
+            ),
             "before": before,
             "after": after,
             "changes": self.changes(),

@@ -75,6 +75,24 @@ class MicroInverterPowerLimit(Component):
     """The power limit in W: 800 against the app's 800 W, by the owner's overview."""
 
 
+class MicroInverterPowerLimitSetting(Component):
+    """The power limitation's settings, holding 31204 and 31206, by an owner.
+
+    Where a write would go: 31204 followed the app's switch both ways, 31206
+    held 8000 beside an 800 W limit. Only read, by the power-limit step, until
+    that step has watched them follow a limit the owner set in the app; nothing
+    writes them.
+    """
+
+    register_space = "holding"
+
+    power_limitation_raw = integer(reg(31204), signed=False, nan=65535)
+    """The switch: 0xAA on, 0x55 off, by the owner's overview."""
+
+    power_limit_setting_raw = integer(reg(31206), signed=False, nan=65535)
+    """The limit, in 0.1 W by one value (8000 at 800 W) in the owner's overview."""
+
+
 #: The components, by the name a document groups them under.
 COMPONENTS: dict[str, type[Component]] = {"identity": MicroInverterIdentity}
 

@@ -63,8 +63,8 @@ def test_a_watch_names_a_field_of_the_map() -> None:
         Watch(IHomeManagerSettings, "no_such_field", label("a", "a"))
 
 
-def test_a_step_reads_once_in_one_space() -> None:
-    space, address, count = FEED_IN_LIMIT.span
+def test_a_step_reads_once_per_register_space() -> None:
+    ((space, address, count),) = FEED_IN_LIMIT.spans
     settings = IHomeManagerSettings.declared_fields
     assert space == "holding"
     assert address == settings["feed_in_limitation_raw"].address
@@ -74,15 +74,15 @@ def test_a_step_reads_once_in_one_space() -> None:
         8029,
         8031,
     ]
-    with pytest.raises(ValueError, match="one register space"):
+    with pytest.raises(ValueError, match="holding watches span more than 32"):
         Step(
-            id="mixed",
-            kind="string_inverter",
+            id="wide",
+            kind="ihomemanager",
             title=label("a", "a"),
             instruction=label("a", "a"),
             watches=(
+                Watch(IHomeManagerSettings, "feed_in_limitation_raw", label("a", "a")),
                 Watch(SgExportLimit, "export_limit_raw", label("a", "a")),
-                Watch(sg_registers.SgRealtime, "daily_pv_generation", label("a", "a")),
             ),
             judge=lambda *_: {},
             verdicts={},
@@ -92,13 +92,20 @@ def test_a_step_reads_once_in_one_space() -> None:
 def test_the_sg_export_limit_is_not_polled() -> None:
     # Its unit is the open question; it reads only through the step.
     assert SgExportLimit not in sg_registers.COMPONENTS.values()
-    assert EXPORT_LIMIT.span[2] == 6
+    ((_space, _address, count),) = EXPORT_LIMIT.spans
+    assert count == 6
 
 
 def test_decode_one_read() -> None:
     # 8028 0x55, 8029 73 (U32 low word first), 8031 600.
-    values = FEED_IN_LIMIT.decode([0x55, 73, 0, 600])
+    values = FEED_IN_LIMIT.decode([[0x55, 73, 0, 600]])
     assert values == _ihm(0x55, 7.3, 60.0)
+
+
+def test_a_refused_read_leaves_its_fields_out() -> None:
+    # Input 5506 0, 5509 800; holding 31204 and 31206 refused, not None.
+    values = POWER_LIMIT.decode([[0, 0, 0, 800], None])
+    assert values == {"power_limit_status_raw": 0, "power_limit_raw": 800}
 
 
 def test_typed_values_are_checked() -> None:
@@ -146,7 +153,32 @@ def test_a_run_with_no_reading_has_no_verdict() -> None:
     run.samples.append(Sample(0, error="gap"))
     result = run.result("t", "lost")
     assert result["before"] is None and result["verdict"] == {}
-    assert interactive_diagnosis.section([result]) == {"schema": 1, "steps": [result]}
+    assert interactive_diagnosis.section([result]) == {"schema": 2, "steps": [result]}
+
+
+def test_a_partly_refused_tick_keeps_what_answered() -> None:
+    run = Run(POWER_LIMIT, "t", {"limit_w": 600.0})
+    setting = {"power_limitation_raw": 0x55, "power_limit_setting_raw": 8000}
+    run.samples += [
+        Sample(0, {"power_limit_status_raw": 0, "power_limit_raw": 800, **setting}),
+        Sample(
+            10,
+            {"power_limit_status_raw": 2, "power_limit_raw": 600},
+            refused=("power_limitation_raw", "power_limit_setting_raw"),
+        ),
+        Sample(20, {"power_limit_status_raw": 2, "power_limit_raw": 600, **setting}),
+    ]
+    result = run.result("t", "done")
+    assert (result["reads"], result["refused"]) == (3, 1)
+    assert result["refused_fields"] == [
+        "power_limit_setting_raw",
+        "power_limitation_raw",
+    ]
+    # A field missing from one tick is no change to None and back.
+    assert [change["field"] for change in result["changes"]] == [
+        "power_limit_status_raw",
+        "power_limit_raw",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -213,7 +245,7 @@ def test_export_limit_verdict_without_a_value() -> None:
 def test_the_micro_power_limit_is_not_polled() -> None:
     # Which register holds the limit is the open question; read only by the step.
     assert MicroInverterPowerLimit not in micro_registers.COMPONENTS.values()
-    assert POWER_LIMIT.span == ("input", 5505, 4)
+    assert POWER_LIMIT.spans == (("input", 5505, 4), ("holding", 31203, 3))
 
 
 @pytest.mark.parametrize(
@@ -221,11 +253,23 @@ def test_the_micro_power_limit_is_not_polled() -> None:
     [(800, 800.0, "W"), (8000, 800.0, "0.1 W"), (80, 800.0, "10 W"), (5, 800.0, None)],
 )
 def test_micro_power_limit_verdict(raw: int, limit_w: float, unit: str | None) -> None:
-    before = {"power_limit_status_raw": 5, "power_limit_raw": 0}
-    after = {"power_limit_status_raw": 6, "power_limit_raw": raw}
+    before = {
+        "power_limit_status_raw": 0,
+        "power_limit_raw": 1600,
+        "power_limitation_raw": 0x55,
+        "power_limit_setting_raw": 16000,
+    }
+    after = {
+        "power_limit_status_raw": 2,
+        "power_limit_raw": raw,
+        "power_limitation_raw": 0xAA,
+        "power_limit_setting_raw": raw,
+    }
     verdict = POWER_LIMIT.judge(before, after, {"limit_w": limit_w})
     assert verdict["limit_unit"] == unit
+    assert verdict["setting_unit"] == unit
     assert verdict["limit_changed"] and verdict["status_changed"]
+    assert verdict["setting_changed"] and verdict["switch_changed"]
 
 
 def test_micro_power_limit_verdict_without_a_value() -> None:
@@ -233,3 +277,6 @@ def test_micro_power_limit_verdict_without_a_value() -> None:
     verdict = POWER_LIMIT.judge(absent, absent, {"limit_w": 0.0})
     assert verdict["counts_per_w"] is None and verdict["limit_unit"] is None
     assert verdict["limit_changed"] is None
+    # The holding read refused throughout: its verdicts are unknown, not False.
+    assert verdict["setting_changed"] is None and verdict["switch_changed"] is None
+    assert verdict["setting_unit"] is None

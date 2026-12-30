@@ -113,6 +113,27 @@ async def test_a_refusal_is_an_answer_and_a_timeout_a_gap(
     assert (await runner._async_tick(run)).error == "gap"
 
 
+async def test_a_refused_space_leaves_the_other_read(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A microinverter's step reads input and holding; holding refused here.
+    runner = (await setup_sg(hass)).runtime_data.interactive_diagnosis
+
+    async def read(space: str, address: int, count: int) -> list[int]:
+        if space == "holding":
+            raise ModbusExceptionError.from_code(2)
+        return [0, 0, 0, 800]
+
+    monkeypatch.setattr(runner, "_read", lambda: read)
+    run = interactive_diagnosis.library.Run(
+        interactive_diagnosis.library.find("micro_inverter_power_limit"), "t", {}
+    )
+    sample = await runner._async_tick(run)
+    assert sample.error is None
+    assert sample.values == {"power_limit_status_raw": 0, "power_limit_raw": 800}
+    assert sample.refused == ("power_limitation_raw", "power_limit_setting_raw")
+
+
 async def test_a_step_waits_for_a_diagnosis(hass: HomeAssistant) -> None:
     entry = await setup_sg(hass)
     entry.runtime_data.write_owners.append(object())

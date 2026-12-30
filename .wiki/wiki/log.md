@@ -4157,3 +4157,7 @@ The summary said P073 stays out of `EMS_HEARTBEAT_CONTROL`; two other P073 machi
 ## [2026-12-30] ingested | the S1600S register overview, by its owner
 
 PVSonnenfreund's overview from #773, frozen in `raw/` with their leave to use it: the power limitation is holding 31204 (switch, followed when switched in the app) and 31206 (the limit in 0.1 W, one value), input 5506 and 5509 its readback, and the codes of 5221. The diagnoses' dumps are keyed by protocol address, so the "5 and 0" the S1600S page gave for 5506 and 5509 were 5507 and 5510: the two hold 0 and 800. Their scans got exception responses where the diagnoses recorded `no_answer`, and a read across input 30339 shifted by one. Pages: [the overview](sources/s1600s-register-overview-pvsonnenfreund-2026-12-30-summary.md), [S1600S](entities/device-s1600s.md), [the October list](sources/s1600s-registers-pvsonnenfreund-2026-10-24-summary.md).
+
+## [2026-12-30] update | the S1600S power-limit step watches the settings too
+
+`micro_inverter_power_limit` now watches holding 31204 and 31206 beside input 5506 and 5509 and judges 31206's unit too; a step reads once per register space, and a refused read leaves out only its fields (`refused_fields`, section schema 2). The microinverter's diagnosis reads holding 31200-31229. Pages: [interactive diagnosis](concepts/interactive-diagnosis.md), [S1600S](entities/device-s1600s.md).

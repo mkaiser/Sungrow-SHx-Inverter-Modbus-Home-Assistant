@@ -156,6 +156,7 @@ class InteractiveDiagnosisRunner:
                         "t_s": round(sample.t_s),
                         "values": sample.values,
                         "error": sample.error,
+                        "refused": list(sample.refused),
                     }
                     for sample in running.samples[-60:]
                 ],
@@ -230,15 +231,21 @@ class InteractiveDiagnosisRunner:
         raise ConnectionError("no connection to the device")
 
     async def _async_tick(self, run: library.Run) -> library.Sample:
+        """Read each of the step's spans; a refused one leaves only its fields out."""
         t_s = self._elapsed(run)
-        space, address, count = run.step.span
-        try:
-            words = await self._read()(space, address, count)
-        except ModbusExceptionError:
+        reads: list[list[int] | None] = []
+        refused: list[str] = []
+        for space, address, count in run.step.spans:
+            try:
+                reads.append(await self._read()(space, address, count))
+            except ModbusExceptionError:
+                reads.append(None)
+                refused.extend(watch.field for watch in run.step.watching(space))
+            except (ModbusError, TimeoutError, OSError):
+                return library.Sample(t_s, error="gap")
+        if all(words is None for words in reads):
             return library.Sample(t_s, error="refused")
-        except (ModbusError, TimeoutError, OSError):
-            return library.Sample(t_s, error="gap")
-        return library.Sample(t_s, run.step.decode(words))
+        return library.Sample(t_s, run.step.decode(reads), refused=tuple(refused))
 
     async def _async_watch(self, run: library.Run) -> None:
         ended_by = "time"

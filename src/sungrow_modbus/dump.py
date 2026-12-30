@@ -261,6 +261,7 @@ MICRO_INVERTER_BANDS: tuple[tuple[str, int, int, str], ...] = (
     ("input", reg(5790), 40, "product and firmware texts"),
     ("input", reg(6000), 20, "yield per MPPT"),
     ("holding", reg(32200), 50, "power, insulation, temperature, by owners"),
+    ("holding", reg(31200), 30, "the power limitation's settings, by an owner"),
     ("input", reg(4950), 60, "an inverter's identity block, if it answers one"),
     ("input", reg(5010), 190, "undocumented, below the yield"),
     ("input", reg(5390), 110, "undocumented, above the PV inputs"),

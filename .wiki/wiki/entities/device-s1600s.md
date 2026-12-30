@@ -56,11 +56,11 @@ What finding one takes beyond that:
   lists port 5353 for the units finding each other.
 
 Which register holds its power limit is what the interactive diagnosis step `micro_inverter_power_limit` asks
-([interactive diagnosis](../concepts/interactive-diagnosis.md)): it watches input 5506 and 5509 while the owner sets a
-limit in the app and types it in W, and judges 5509's unit against the typed value
-(`src/sungrow_modbus/micro_inverter/interactive_diagnosis.py`). They hold 0 and 800 on the two units: the diagnoses'
-dumps are keyed by protocol address, 5505 and 5508. The step does not watch holding 31204 and 31206, the registers a
-write would go to, and the diagnosis does not read them. The firmware is read once at setup and files the runs (`custom_components/sungrow_modbus/entry_kinds.py`).
+([interactive diagnosis](../concepts/interactive-diagnosis.md)): it watches input 5506 and 5509 and holding 31204 and
+31206 while the owner sets a limit in the app and types it in W, and judges the unit of 5509 and of 31206 against the
+typed value (`src/sungrow_modbus/micro_inverter/interactive_diagnosis.py`). The readback holds 0 and 800 on the two
+units: the diagnoses' dumps are keyed by protocol address, 5505 and 5508. The diagnosis reads holding 31200-31229 too
+(`dump.MICRO_INVERTER_BANDS`), so two runs without Home Assistant, one with a limit set in the app, answer the same. The firmware is read once at setup and files the runs (`custom_components/sungrow_modbus/entry_kinds.py`).
 
 Open: whether 0x0904 at input 2515 is a type code (one model read), how many connections it takes, and whether the
 limitation can be written at 31204 and 31206, with what scale and after a restart. The work is T-225 (S1600S microinverter support).

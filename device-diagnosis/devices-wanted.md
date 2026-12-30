@@ -313,11 +313,12 @@ Sungrow publishes no register list for its microinverters, and owners have found
 its diagnosis only, which reads its ranges raw. It answers only in daylight, and only once Modbus TCP is switched on in
 the iSolarCloud app's local access; a unit that joined the others' mesh instead of the WLAN may not answer at all.
 
-Its power limit is what a control would set. An owner's scan names input 5506 its status and 5509 its value in W, and
-both units read so far held 5 and 0 there. The interactive diagnosis step *Power limit in the app* (Run → Start →
-Interactive diagnosis) watches both while you set a limit in iSolarCloud and type it in W; set it back afterwards. Its
-result goes into the next diagnosis document. Without Home Assistant: one diagnosis with a limit set, one without, and
-the value you set.
+Its power limit is what a control would set. An owner's overview puts the setting at holding 31204 (the switch) and
+31206 (the limit), read back at input 5506 (the state) and 5509 (the limit in W); both units read so far held 0 and
+800 at the readback. The interactive diagnosis step *Power limit in the app* (Run → Start → Interactive diagnosis)
+watches all four while you set a limit in iSolarCloud and type it in W; set it back afterwards. Its result goes into
+the next diagnosis document. Without Home Assistant: one diagnosis with a limit set, one without, and the value you
+set; the diagnosis reads holding 31200-31229.
 
 ### 20. A feed-in ratio written
 

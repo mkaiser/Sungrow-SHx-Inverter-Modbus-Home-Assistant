@@ -18,6 +18,9 @@ step's watched registers every 10 s for up to 10 minutes
 - **Read only**: no leave, no snapshot, no restore. Refused while a diagnosis
   runs or a test holds the entry's writes, since their writes would read as
   the owner's change; it never pauses polling.
+- **One read per register space**: a step's watches in input and holding registers are two reads a tick
+  (`Step.spans`). A refused read leaves out only its own fields, never as None, and the run names them
+  (`refused_fields`, section schema 2); a timeout in either makes the tick a gap.
 - **A timeout is a gap, an exception response is `refused`**
   ([a failed read is not a refusal](failed-read-is-not-refusal.md)); after a
   gap the next read waits by the contention back-off
@@ -37,7 +40,7 @@ step's watched registers every 10 s for up to 10 minutes
 | --- | --- | --- | --- | --- |
 | `ihomemanager_feed_in_limit` | [iHomeManager](../entities/device-ihomemanager.md) | 8028, 8029, 8031 | PV array in kWp | whether 8029 is 8031 times the array, and whether 8028 reports the app's switch |
 | `string_inverter_export_limit` | [SG-RT](../entities/device-sg-rt.md) | holding 5010, 5011, 5015 | the limit in kW | the unit of 5011 (devices-wanted item 15) |
-| `micro_inverter_power_limit` | [S1600S](../entities/device-s1600s.md) | input 5506, 5509 | the limit in W | whether 5509 holds the limit and in what unit, and what 5506's change means (devices-wanted item 19) |
+| `micro_inverter_power_limit` | [S1600S](../entities/device-s1600s.md) | input 5506, 5509; holding 31204, 31206 | the limit in W | whether 5509 and the setting 31206 hold the limit and in what unit, and whether 5506 and the switch 31204 follow the app (devices-wanted item 19) |
 
 A microinverter's entry has no capability test, so its runner reads over the entry's unit and files its runs under the firmware text read at setup (`custom_components/sungrow_modbus/interactive_diagnosis.py`, `async_setup`).
 
