@@ -4,10 +4,10 @@ title: Clock write P023
 status: Hands
 assignee: []
 created_date: '2026-12-29T15:10:01Z'
-updated_date: '2026-12-30T07:54:04Z'
+updated_date: '2026-12-30T11:05:37Z'
 field_updated_at:
-  content: '2026-12-30T07:54:04.032Z'
   labels: '2026-12-30T07:54:04.032Z'
+  content: '2026-12-30T11:05:37.570Z'
 labels:
   - integration
   - person
@@ -35,4 +35,6 @@ Prove the clock write (5000-5005, CLOCK_CONTROL) on SAPPHIRE-H P023, the most co
 2026-12-29 16:10 CET: maintainer's go (bar12 with leave; maintainer runs the extended test himself). Agent does: read HA and integration version and snapshot (scratchpad only), update to 1.0.12 through the Marketplace if older, restart, check entry loads and ids unchanged, switch on capability_test_clock in the options keeping the other answers, check the Diagnosis tab lists the clock as awaiting. Blocked: bar12's WireGuard tunnel down at 16:02 (ha.py bar12 GET /api/ timed out, no wg interface in the container). Resume: python3 /tmp/claude-sites/ha.py bar12 GET /api/config once the maintainer brings the tunnel up. Not within an hour of the inverter's midnight.
 
 2026-12-30 09:00 CET: bar12 runs 1.0.13b1 since 2026-12-29 18:19 (installed through the Marketplace), so no update is needed. The maintainer switches the clock check on and runs the extended test himself, by hand; guided in the session of 2026-12-29. gerd (SAPPHIRE-H P022) qualifies the same way and is on 1.0.13b1 too. The diagnostics download comes to an agent to ingest.
+
+2026-12-30 11:40 CET: the maintainer's extended run at bar12 on 1.0.13b1 (10:13-10:24 UTC) did not include the clock check: capability_test_clock is not in the entry's options (default off), so the document has the clock as readable ('its registers answered; nothing wrote to them'). Next: switch the option on under Configure > What the capability test may do, then Diagnosis: start in extended mode again (skip completed tests is on, so the rest is skipped).
 <!-- SECTION:NOTES:END -->
