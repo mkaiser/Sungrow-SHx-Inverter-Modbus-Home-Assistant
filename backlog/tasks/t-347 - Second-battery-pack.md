@@ -1,19 +1,18 @@
 ---
 id: T-347
 title: Second battery pack
-status: WIP
-assignee:
-  - '@session-839'
+status: Decision
+assignee: []
 created_date: '2026-12-30T13:57:02Z'
-updated_date: '2026-12-30T14:25:25Z'
+updated_date: '2026-12-30T14:42:33Z'
 field_updated_at:
-  status: '2026-12-30T14:07:22.503Z'
-  assignee: '2026-12-30T14:07:22.503Z'
-  content: '2026-12-30T14:25:25.177Z'
+  status: '2026-12-30T14:42:33.901Z'
+  assignee: '2026-12-30T14:42:33.901Z'
+  content: '2026-12-30T14:42:33.901Z'
 labels:
   - battery
   - agent
-milestone: m-4
+milestone: m-1
 dependencies:
   - T-349
 priority: low
@@ -25,6 +24,9 @@ workflow_history:
   - at: '2026-12-30T14:07:22Z'
     from: Ready
     status: WIP
+  - at: '2026-12-30T14:42:33Z'
+    from: WIP
+    status: Ready
 ---
 
 ## Description

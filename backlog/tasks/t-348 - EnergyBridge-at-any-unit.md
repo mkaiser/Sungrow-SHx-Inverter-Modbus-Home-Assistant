@@ -1,14 +1,13 @@
 ---
 id: T-348
 title: EnergyBridge at any unit
-status: WIP
-assignee:
-  - '@session-839'
+status: Dependency
+assignee: []
 created_date: '2026-12-30T13:57:05Z'
-updated_date: '2026-12-30T14:25:22Z'
+updated_date: '2026-12-30T14:42:43Z'
 field_updated_at:
-  status: '2026-12-30T14:08:08.652Z'
-  assignee: '2026-12-30T14:08:08.652Z'
+  status: '2026-12-30T14:42:43.433Z'
+  assignee: '2026-12-30T14:42:43.433Z'
   content: '2026-12-30T14:25:22.237Z'
 labels:
   - integration
@@ -25,6 +24,11 @@ workflow_history:
   - at: '2026-12-30T14:08:08Z'
     from: Ready
     status: WIP
+  - at: '2026-12-30T14:42:43Z'
+    from: WIP
+    status: Ready
+requires:
+  - "hands: an EB80T diagnosis"
 ---
 
 ## Description

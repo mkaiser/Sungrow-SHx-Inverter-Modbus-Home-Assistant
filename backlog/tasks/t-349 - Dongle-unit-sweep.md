@@ -1,14 +1,13 @@
 ---
 id: T-349
 title: Dongle unit sweep
-status: WIP
-assignee:
-  - '@session-839'
+status: Verify
+assignee: []
 created_date: '2026-12-30T14:04:30Z'
-updated_date: '2026-12-30T14:25:17Z'
+updated_date: '2026-12-30T14:42:23Z'
 field_updated_at:
-  status: '2026-12-30T14:06:34.511Z'
-  assignee: '2026-12-30T14:06:34.511Z'
+  status: '2026-12-30T14:42:23.268Z'
+  assignee: '2026-12-30T14:42:23.268Z'
   content: '2026-12-30T14:25:17.802Z'
 labels:
   - integration
@@ -24,6 +23,11 @@ workflow_history:
   - at: '2026-12-30T14:06:34Z'
     from: Ready
     status: WIP
+  - at: '2026-12-30T14:42:23Z'
+    from: WIP
+    status: Verify
+requires:
+  - "event: a release carrying the sweep, and a WiNet-S house with a device past unit 3 (#839) reads it"
 ---
 
 ## Description
