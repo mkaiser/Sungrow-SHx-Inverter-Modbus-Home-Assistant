@@ -6,10 +6,12 @@ changed means other firmware, and everything kept starts again. The devices
 differ in what they report, never in the rule, so the rule is here once.
 
 They are kept under the diagnosis document's schema and the integration's
-version too. Any update may ask or judge differently, and a document it writes
-must not carry results an earlier release gathered: whoever updates the
-integration measures all of it again. The schema stays beside the version for
-a development install, whose version does not move.
+minor release too (`1.0` of `1.0.13`). A minor release may ask or judge
+differently, and a document it writes must not carry results an earlier one
+gathered: whoever updates to it measures all of it again. A patch keeps them,
+so a release that changes what the diagnosis asks or judges is a minor one
+(`.agents/skills/release/SKILL.md`). The schema stays beside it for a
+development install, whose version does not move.
 """
 
 from __future__ import annotations
@@ -17,10 +19,25 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from datetime import timedelta
 from itertools import zip_longest
+import re
 from typing import Any
 
 from homeassistant.util import dt as dt_util
 from sungrow_modbus.diagnosis_document import LIBRARY_VERSION, SCHEMA
+
+
+def minor_of(version: str) -> str:
+    """Return a version's major and minor part: `1.0` of `1.0.13b2`."""
+    match = re.match(r"(\d+)\.(\d+)", version)
+    return f"{match[1]}.{match[2]}" if match else version
+
+
+#: The release whose results a store keeps: the library's version is the
+#: integration's, because the manifest pins it (`scripts/release/sync_version.py`).
+KEPT_RELEASE = minor_of(LIBRARY_VERSION)
+
+#: What a store from before `release` was kept is from: every one is a 1.0's.
+UNMARKED_RELEASE = "1.0"
 
 #: How often a runner compares the polled version strings with the kept ones.
 FOLLOW_EVERY = timedelta(minutes=1)
@@ -66,7 +83,7 @@ def to_keep(firmware: str | None, **evidence: Any) -> dict[str, Any]:
     """Return evidence as a store holds it, with what it is evidence for."""
     return {
         "schema": SCHEMA,
-        "version": LIBRARY_VERSION,
+        "release": KEPT_RELEASE,
         "firmware": firmware,
         **evidence,
     }
@@ -75,13 +92,13 @@ def to_keep(firmware: str | None, **evidence: Any) -> dict[str, Any]:
 def kept_under(data: Mapping[str, Any] | None, now: str) -> str | None:
     """Return the key a store's evidence goes on under, or None to start again.
 
-    A store without a schema or a version was written before it was kept, so
-    by another release. The library's version is the integration's: the
-    manifest pins it (`scripts/release/sync_version.py`).
+    A store without a schema was written before it was kept, so by another.
+    One from another minor release (`KEPT_RELEASE`) starts again; a patch
+    keeps it.
     """
     if not data or data.get("schema") != SCHEMA:
         return None
-    if data.get("version") != LIBRARY_VERSION:
+    if data.get("release", UNMARKED_RELEASE) != KEPT_RELEASE:
         return None
     return kept_for(data.get("firmware"), now)
 

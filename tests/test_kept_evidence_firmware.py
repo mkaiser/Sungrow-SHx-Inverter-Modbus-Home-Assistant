@@ -19,10 +19,17 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.sungrow_modbus import (
     capability_test as cct,
     documented_capability_test as dct,
+    kept_firmware,
     wallbox_capability_test as wbt,
 )
 from custom_components.sungrow_modbus.const import CONF_KIND, DOMAIN, KIND_IHOMEMANAGER
-from custom_components.sungrow_modbus.kept_firmware import kept_for, key_of, to_keep
+from custom_components.sungrow_modbus.kept_firmware import (
+    kept_for,
+    kept_under,
+    key_of,
+    minor_of,
+    to_keep,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 from sungrow_modbus.diagnosis_document import SCHEMA
@@ -133,15 +140,15 @@ async def test_a_devices_own_test_starts_again_with_the_firmware(
 
 @pytest.mark.parametrize(
     ("key", "kept_as"),
-    [("schema", None), ("schema", SCHEMA - 1), ("version", None), ("version", "0.0.1")],
+    [("schema", None), ("schema", SCHEMA - 1), ("release", "0.9")],
 )
-async def test_kept_results_start_again_with_the_schema_or_an_update(
+async def test_kept_results_start_again_with_the_schema_or_a_minor_release(
     hass: HomeAssistant, key: str, kept_as: Any
 ) -> None:
     """On the same firmware too, and where the store predates the key.
 
-    Any other release of the integration, not only another schema: whoever
-    updates it measures everything again.
+    Another minor release of the integration, not only another schema:
+    whoever updates to it measures everything again.
     """
     entry: Any = MockConfigEntry(
         domain=DOMAIN, entry_id="ledger", data={CONF_KIND: KIND_IHOMEMANAGER}
@@ -243,3 +250,31 @@ def test_an_sg_is_asked_for_a_version_that_moves() -> None:
     asked = {(space, start) for space, start, _count, _why in SG_BANDS}
 
     assert {("input", 2581), ("input", 13249)} <= asked
+
+
+@pytest.mark.parametrize(
+    ("version", "minor"),
+    [
+        ("1.0.13b2", "1.0"),
+        ("1.1.0", "1.1"),
+        ("2.0.0.dev3", "2.0"),
+        ("unknown", "unknown"),
+    ],
+)
+def test_the_kept_release_is_the_minor_one(version: str, minor: str) -> None:
+    assert minor_of(version) == minor
+
+
+def test_a_patch_keeps_results_and_a_minor_release_drops_them(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """1.0.12 to 1.0.13 keeps what was gathered; 1.0 to 1.1 starts again."""
+    monkeypatch.setattr(kept_firmware, "KEPT_RELEASE", "1.0")
+    kept = to_keep("one")
+    assert kept_under(kept, "one") == "one"
+    del kept["release"]  # a store from before the key: a 1.0 release's
+    assert kept_under(kept, "one") == "one"
+
+    monkeypatch.setattr(kept_firmware, "KEPT_RELEASE", "1.1")
+    assert kept_under(kept, "one") is None
+    assert kept_under(to_keep("one"), "one") == "one"

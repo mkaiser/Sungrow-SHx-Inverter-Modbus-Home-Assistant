@@ -42,9 +42,9 @@ from .document_transport import measured_connection
 #: new number there.
 #:
 #: Home Assistant keeps test runs and the readings' checks under this number
-#: and `LIBRARY_VERSION` (`kept_firmware.py`): every release starts them again
-#: anyway, so a raise costs nothing more there, only a development install,
-#: whose version stays, notices it.
+#: and the minor part of `LIBRARY_VERSION` (`kept_firmware.py`): a minor
+#: release starts them again anyway, so a raise costs a house its kept results
+#: only in a patch, which then should be a minor release (the release skill).
 SCHEMA = 35
 
 

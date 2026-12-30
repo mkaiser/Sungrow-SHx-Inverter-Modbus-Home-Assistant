@@ -885,11 +885,13 @@ automation the owner made from one, can edit and can delete.
   revision (`CHECK_REVISIONS` in `capability_test.plausibility` and
   `capability_test.coverage`), which drops that check's evidence at every
   house on update with nothing for anyone to press.
-- **An update starts every kept result again.** Test runs, the readings'
-  checks and the interactive diagnosis's runs are kept under the
-  integration's version beside the firmware and the schema
-  (`kept_firmware.py`), so a document never mixes what two releases measured;
-  the owner gathers it again after each update.
+- **A minor release starts every kept result again; a patch does not.** Test
+  runs, the readings' checks and the interactive diagnosis's runs are kept
+  under the integration's minor release beside the firmware and the schema
+  (`kept_firmware.py`), so a document never mixes what two of them measured,
+  while a fix shipped as a patch costs nobody days of readings. So a release
+  that changes what the diagnosis asks or judges is a minor one (the release
+  skill).
 - **A write entity's bound comes from the device wherever the device states
   one**, because for everything but the state of charge the bound is the only
   guard there is: the inverter stores a battery power above its own maximum

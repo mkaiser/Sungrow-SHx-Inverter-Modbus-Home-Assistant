@@ -16,7 +16,13 @@ not hold belongs in this release or in its note.
    `make hassfest` (after `make refs` once), with no `Invalid integrations`.
    `make check` does not run hassfest, and `release.yml` does: a finding
    there stops the release after the tag is pushed.
-2. `make version VERSION=X.Y.Z`, then `make build`: it builds this version's
+2. Pick the number: **a minor release (`X.Y+1.0`) where the release changes what
+   the diagnosis asks or how it judges**, a patch otherwise. A minor release starts
+   every house's kept diagnosis results again (test runs, the readings' checks,
+   the interactive diagnosis's runs; `KEPT_RELEASE` in
+   `custom_components/sungrow_modbus/kept_firmware.py`), a patch keeps them, so
+   its note says so. Its betas share the minor and keep them among themselves.
+   `make version VERSION=X.Y.Z`, then `make build`: it builds this version's
    wheel and runs `scripts/release/check_pinned_library.py --wheel` on it by
    name (`dist/` keeps older wheels, so a glob there is not one path).
 3. Commit `Release X.Y.Z: ...` naming any issue it fixes; `git tag -a vX.Y.Z`
