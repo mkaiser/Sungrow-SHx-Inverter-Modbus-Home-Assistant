@@ -439,10 +439,11 @@ revision has moved, **that check alone**: a corrected check forgets what it judg
 no longer runs, while its neighbours keep days of ratios and trails. Nothing has to be pressed
 afterwards, because ordinary polling fills a dropped row again.
 
-**An update voids no kept run by itself.** The integration's ledger starts again only on a new
-firmware (the rule is one for every device, `custom_components/sungrow_modbus/kept_firmware.py`: on an SH a change in 2582, 13250, the battery's 13280 or the module's 13265; a wallbox's 21226; an iHomeManager's 8318; an SG reports nothing known to change, see [firmware gating](firmware-gating.md); a string that is only unread drops nothing), another diagnosis schema (`diagnosis_document.SCHEMA`), a cable run beside a dongle's or the reverse, a simulated run, or runs older than 30 days
-(`custom_components/sungrow_modbus/capability_test.py`). A fix to a behavioural check's verdict
-reaches a house only through `CHECK_REVISIONS` in `coverage.py`: a raised number makes the check's
+**An update voids every kept run.** The integration keeps its ledger, the readings' checks and the interactive
+diagnosis's runs under its own version (`LIBRARY_VERSION`, which the manifest pins), so any other release starts them
+again, as does a new firmware (the rule is one for every device, `custom_components/sungrow_modbus/kept_firmware.py`: on an SH a change in 2582, 13250, the battery's 13280 or the module's 13265; a wallbox's 21226; an iHomeManager's 8318; an SG reports nothing known to change, see [firmware gating](firmware-gating.md); a string that is only unread drops nothing), another diagnosis schema (`diagnosis_document.SCHEMA`), a cable run beside a dongle's or the reverse, a simulated run, or runs older than 30 days
+(`custom_components/sungrow_modbus/capability_test.py`). Between releases, on a development install whose version stays,
+a fix to a behavioural check's verdict reaches the kept runs only through `CHECK_REVISIONS` in `coverage.py`: a raised number makes the check's
 kept rows stop counting as established, so it is measured again once, while every row stays in
 `runs`. That matters because `NO_EFFECT` ranks as established and is never asked again. The stop
 fix of 2026-11-21, signed power where `abs` took a charging battery for a discharge ignored

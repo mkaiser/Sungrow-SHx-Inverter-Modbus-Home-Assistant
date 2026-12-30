@@ -42,9 +42,9 @@ from .document_transport import measured_connection
 #: new number there.
 #:
 #: Home Assistant keeps test runs and the readings' checks under this number
-#: (`kept_firmware.py`), so raising it costs every house its kept results: do
-#: it where they should be measured again, or where a reader must tell the
-#: documents apart.
+#: and `LIBRARY_VERSION` (`kept_firmware.py`): every release starts them again
+#: anyway, so a raise costs nothing more there, only a development install,
+#: whose version stays, notices it.
 SCHEMA = 35
 
 

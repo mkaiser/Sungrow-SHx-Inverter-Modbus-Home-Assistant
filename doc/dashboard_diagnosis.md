@@ -117,7 +117,8 @@ or how an iHomeManager turns the app's feed-in percentage into kilowatts.
 while the card watches the registers it should move: type the value it asks
 for, press **Start**, make the change in the app, and press **Done** once the
 values in the card have moved (the cloud can take a few minutes). Nothing is
-written to the device. The result is kept for this firmware and goes into the
+written to the device. The result is kept for this firmware and this version of
+the integration, and goes into the
 next diagnosis document; **Run again** adds another run. An SH hybrid has no
 interactive diagnosis steps, and the card does not show.
 

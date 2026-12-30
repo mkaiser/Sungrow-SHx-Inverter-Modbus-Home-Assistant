@@ -5,9 +5,11 @@ readings, under a key: the version strings it reports, joined. A string that
 changed means other firmware, and everything kept starts again. The devices
 differ in what they report, never in the rule, so the rule is here once.
 
-They are kept under the diagnosis document's schema too. A new schema means
-the diagnosis asks or judges differently, and a document in it must not carry
-results from before: whoever updates the integration measures all of it again.
+They are kept under the diagnosis document's schema and the integration's
+version too. Any update may ask or judge differently, and a document it writes
+must not carry results an earlier release gathered: whoever updates the
+integration measures all of it again. The schema stays beside the version for
+a development install, whose version does not move.
 """
 
 from __future__ import annotations
@@ -18,7 +20,7 @@ from itertools import zip_longest
 from typing import Any
 
 from homeassistant.util import dt as dt_util
-from sungrow_modbus.diagnosis_document import SCHEMA
+from sungrow_modbus.diagnosis_document import LIBRARY_VERSION, SCHEMA
 
 #: How often a runner compares the polled version strings with the kept ones.
 FOLLOW_EVERY = timedelta(minutes=1)
@@ -62,15 +64,24 @@ def kept_for(kept: object, now: str) -> str | None:
 
 def to_keep(firmware: str | None, **evidence: Any) -> dict[str, Any]:
     """Return evidence as a store holds it, with what it is evidence for."""
-    return {"schema": SCHEMA, "firmware": firmware, **evidence}
+    return {
+        "schema": SCHEMA,
+        "version": LIBRARY_VERSION,
+        "firmware": firmware,
+        **evidence,
+    }
 
 
 def kept_under(data: Mapping[str, Any] | None, now: str) -> str | None:
     """Return the key a store's evidence goes on under, or None to start again.
 
-    A store without a schema was written before it was kept, so by another.
+    A store without a schema or a version was written before it was kept, so
+    by another release. The library's version is the integration's: the
+    manifest pins it (`scripts/release/sync_version.py`).
     """
     if not data or data.get("schema") != SCHEMA:
+        return None
+    if data.get("version") != LIBRARY_VERSION:
         return None
     return kept_for(data.get("firmware"), now)
 

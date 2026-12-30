@@ -131,11 +131,18 @@ async def test_a_devices_own_test_starts_again_with_the_firmware(
     assert await add("P020") == 1
 
 
-@pytest.mark.parametrize("schema", [None, SCHEMA - 1])
-async def test_kept_results_start_again_with_the_diagnosis_schema(
-    hass: HomeAssistant, schema: int | None
+@pytest.mark.parametrize(
+    ("key", "kept_as"),
+    [("schema", None), ("schema", SCHEMA - 1), ("version", None), ("version", "0.0.1")],
+)
+async def test_kept_results_start_again_with_the_schema_or_an_update(
+    hass: HomeAssistant, key: str, kept_as: Any
 ) -> None:
-    """On the same firmware too, and where the store predates the number."""
+    """On the same firmware too, and where the store predates the key.
+
+    Any other release of the integration, not only another schema: whoever
+    updates it measures everything again.
+    """
     entry: Any = MockConfigEntry(
         domain=DOMAIN, entry_id="ledger", data={CONF_KIND: KIND_IHOMEMANAGER}
     )
@@ -152,10 +159,10 @@ async def test_kept_results_start_again_with_the_diagnosis_schema(
         ]
 
     async def store(as_kept: dict[str, Any]) -> None:
-        if schema is None:
-            del as_kept["schema"]
-        else:
-            as_kept["schema"] = schema
+        if not current and kept_as is None:
+            del as_kept[key]
+        elif not current:
+            as_kept[key] = kept_as
         for ledger in (
             cct._ledger_store(hass, entry),
             wbt._ledger_store(hass, entry),
@@ -167,10 +174,11 @@ async def test_kept_results_start_again_with_the_diagnosis_schema(
                 {**as_kept, "state": {"observations": 5}}
             )
 
+    current = False
     await store(to_keep("one"))
     assert await kept() == [[], [], [], None, None]
 
-    schema = SCHEMA
+    current = True
     await store(to_keep("one"))
     assert await kept() == [runs, runs, runs, *[{"observations": 5}] * 2]
 
