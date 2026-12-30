@@ -183,7 +183,13 @@ its own writes to it (`custom_components/sungrow_modbus/entry_kinds.py`,
 `wallbox_capability_test.py`). **A wallbox with no Modbus at its own address**
 -- an AC011E-01 whose 502, 516 and 443 refused connections, by its owner's
 check in discussion #828, not in a diagnosis -- can only be read behind the
-dongle, so the inverter entry that reads it runs the managed test itself, with
+dongle. evcc's users report the same of the AC011E-01 generally: its WLAN
+serves the app and OCPP, and Modbus is RTU on its RS485 at unit 248, reached
+through the WiNet-S or through an RS485 gateway that takes it from the
+inverter; whether a newer firmware opens 516 is unknown
+([the reports](../sources/ac011e-01-own-address-2026-12-30-summary.md)). A
+plain gateway at unit 248 is only the last unit tried behind another entry
+(`src/sungrow_modbus/wallbox/discovery.py`), never an entry of its own. So the inverter entry that reads it runs the managed test itself, with
 the experimental *Wallbox test* among its own allowed tests: it writes that
 entry's EV charger block on its own session and reads the wallbox at the
 dongle's unit, never the wallbox's registers (`tests_dongle_wallbox` in

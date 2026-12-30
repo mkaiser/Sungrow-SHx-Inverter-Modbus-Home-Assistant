@@ -4161,3 +4161,7 @@ PVSonnenfreund's overview from #773, frozen in `raw/` with their leave to use it
 ## [2026-12-30] update | the S1600S power-limit step watches the settings too
 
 `micro_inverter_power_limit` now watches holding 31204 and 31206 beside input 5506 and 5509 and judges 31206's unit too; a step reads once per register space, and a refused read leaves out only its fields (`refused_fields`, section schema 2). The microinverter's diagnosis reads holding 31200-31229. Pages: [interactive diagnosis](concepts/interactive-diagnosis.md), [S1600S](entities/device-s1600s.md).
+
+## [2026-12-30] ingested | whether an AC011E-01 answers Modbus at its own address
+
+#828's owner found 502, 516 and 443 refused on an AC011E-01 on WLAN; four evcc discussions, evcc's template and KevinD987/sungrow-ac011e agree that its WLAN serves the app and OCPP and that Modbus is RTU on its RS485 at unit 248, reached through the WiNet-S or a gateway that takes it from the inverter. Whether a newer firmware opens 516 is unknown. Pages: [the reports](sources/ac011e-01-own-address-2026-12-30-summary.md), [wallbox](entities/device-wallbox.md).

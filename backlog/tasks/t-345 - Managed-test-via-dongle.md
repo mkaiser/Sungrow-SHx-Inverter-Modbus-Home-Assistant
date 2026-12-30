@@ -4,11 +4,11 @@ title: Managed test via dongle
 status: Verify
 assignee: []
 created_date: '2026-12-30T13:28:52Z'
-updated_date: '2026-12-30T14:17:43Z'
+updated_date: '2026-12-30T22:18:05Z'
 field_updated_at:
   status: '2026-12-30T14:17:43.051Z'
   assignee: '2026-12-30T14:17:43.051Z'
-  content: '2026-12-30T14:17:43.051Z'
+  content: '2026-12-30T22:18:05.713Z'
 labels:
   - wallbox
   - agent
@@ -61,4 +61,6 @@ Meanwhile device-diagnosis/scripts/python/sungrow_managed_wallbox_test.py runs t
 2026-12-30 15:03 CET: shared-tree make check: 15795 passed, 1 failed (test_dashboard_layout revision: another session's uncommitted layout.json/German rename, not this task). Running: isolated gate in worktree /tmp/t345wt (HEAD + T-345 (Managed test via dongle) only, make gen then make check; log /tmp/t345wt-check.log). Next: on green, commit with commit.py; german_texts.json, translations/de.json, doc/text_translation_review.md via --blob from /tmp/t345wt (the other session edits them); then git worktree remove /tmp/t345wt. Owed: the other session's fortlaufend->kontinuierlich rename must catch the new init capability_test_wallbox German text; the #828 reply.
 
 2026-12-30 15:17 CET: gate green in isolation (a worktree of HEAD plus this task's change only: make check exit 0, 15796 passed); committed. Verify: an inverter entry with a wallbox behind its WiNet-S and a car charging runs the managed test from Home Assistant after the next release; a passed run on P023 adds it to CONFIRMED_ON_FIRMWARE[EV_CHARGER_CONTROL] by hand. Owed: the other session's German rename (fortlaufend -> kontinuierlich) must include options.step.init...capability_test_wallbox.
+
+2026-12-30 23:35 CET: the #828 reply drafted in tmp/replies.md (the test at the inverter after the next release; the file to the maintainer, who adds P023). Investigated whether an AC011E-01 can be an entry of its own: no Modbus over its WLAN by evcc's reports, only RTU on RS485 at 248 (via WiNet-S or a gateway taken from the inverter); ingested as the wiki source ac011e-01-own-address-2026-12-30, the wallbox page updated. Open: whether a newer AC011E-01 firmware opens 516 (the owner's wallbox firmware not reported).
 <!-- SECTION:NOTES:END -->
