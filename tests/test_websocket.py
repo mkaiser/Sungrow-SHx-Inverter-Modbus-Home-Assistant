@@ -6,6 +6,7 @@ from dataclasses import replace
 import json
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 from modbus_connection.mock import MockModbusUnit
 from pytest_homeassistant.common import MockConfigEntry, MockUser
@@ -84,6 +85,25 @@ async def test_the_card_counts_what_the_extended_test_could_unlock(
         "unseen",
         "hidden",
     ]
+
+
+async def test_a_control_the_runs_watched_is_no_longer_hidden(
+    hass: HomeAssistant, hass_ws_client: Any, sungrow_unit: MockModbusUnit
+) -> None:
+    """bar12: the tab called the clock hidden beside the box saying it unlocked."""
+    entry = await _setup(hass, sungrow_unit)
+    runtime = entry.runtime_data
+    runtime.capabilities = frozenset({Capability.BATTERY})
+    runtime.firmware = ("SAPPHIRE-H_01011.95.99", "SAPPHIRE-H_B001.V000.P999")
+    runner = runtime.diagnosis
+    assert Capability.EMS_HEARTBEAT_CONTROL in runner.awaiting_test()
+    with patch.object(
+        type(runner),
+        "watched_here",
+        lambda self: {Capability.EMS_HEARTBEAT_CONTROL: None},
+    ):
+        answer = await _ask(await hass_ws_client(hass), _device(hass, entry.entry_id))
+    assert answer["result"]["hidden_controls"] == []
 
 
 async def test_the_card_names_the_tests_switched_off_and_when_a_run_began(

@@ -4,10 +4,10 @@ title: Clock write P023
 status: Hands
 assignee: []
 created_date: '2026-12-29T15:10:01Z'
-updated_date: '2026-12-30T11:05:37Z'
+updated_date: '2026-12-30T12:30:19Z'
 field_updated_at:
   labels: '2026-12-30T07:54:04.032Z'
-  content: '2026-12-30T11:05:37.570Z'
+  content: '2026-12-30T12:30:19.206Z'
 labels:
   - integration
   - person
@@ -37,4 +37,6 @@ Prove the clock write (5000-5005, CLOCK_CONTROL) on SAPPHIRE-H P023, the most co
 2026-12-30 09:00 CET: bar12 runs 1.0.13b1 since 2026-12-29 18:19 (installed through the Marketplace), so no update is needed. The maintainer switches the clock check on and runs the extended test himself, by hand; guided in the session of 2026-12-29. gerd (SAPPHIRE-H P022) qualifies the same way and is on 1.0.13b1 too. The diagnostics download comes to an agent to ingest.
 
 2026-12-30 11:40 CET: the maintainer's extended run at bar12 on 1.0.13b1 (10:13-10:24 UTC) did not include the clock check: capability_test_clock is not in the entry's options (default off), so the document has the clock as readable ('its registers answered; nothing wrote to them'). Next: switch the option on under Configure > What the capability test may do, then Diagnosis: start in extended mode again (skip completed tests is on, so the rest is skipped).
+
+2026-12-30 13:40 CET: bar12's extended run with the clock switched on (Allowed tests) watched the clock work on P023: the tab's box says unlocked, clock control (raw: bar12-clock-p023-2026-12-30, from a screenshot). The document is not in hand; the maintainer reruns on the next beta and sends it, then CONFIRMED_ON_FIRMWARE gets P023 from it.
 <!-- SECTION:NOTES:END -->

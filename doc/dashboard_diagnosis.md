@@ -157,9 +157,10 @@ a home-network one (such as `192.168.1.20`), which says nothing about where you 
 Look at it, then attach it to
 [the diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786):
 **Send it to the diagnosis thread (#786)**, beside the download, opens it.
-**Whether it is worth sending** is said above the links, and in the
-notification at the end of a run: controls your tests watched work where no
-release had, a firmware the project has no diagnosis of, or a finding. Where
+**Whether it is worth sending** is said at the top of the tests card, in red
+when it is, one bullet a reason, and in the notification at the end of a run:
+controls your tests watched work where no release had, a firmware the project
+has no diagnosis of, or a finding. Where
 none of those holds, the tab says there is no need to send it, and after a
 read-only run that left controls hidden, that an extended test would tell the
 project more. The advice is

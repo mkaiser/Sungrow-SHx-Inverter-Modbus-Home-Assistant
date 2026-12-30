@@ -2480,7 +2480,7 @@ and bold are kept.
 
 > **EN** **This run watched {controls} work on your inverter.** No test in this release had confirmed that on firmware {firmware}, so they appear here once no test is running and continuous mode has ended. Send this document to [the diagnosis issue]({url}): it brings them to every inverter on this firmware.
 
-> **DE** **Dieser Lauf hat {controls} an deinem Wechselrichter wirken sehen.** Kein Test in dieser Version hatte das auf Firmware {firmware} bestätigt; sie erscheinen hier, sobald kein Test läuft und der fortlaufende Modus beendet ist. Schicke dieses Dokument an [das Diagnose-Issue]({url}): Dann bekommt sie jeder Wechselrichter mit dieser Firmware.
+> **DE** **Dieser Lauf hat gesehen, dass {controls} an deinem Wechselrichter funktioniert.** Auf Firmware {firmware} hatte das bisher kein Test dieser Version bestätigt; sie erscheinen hier, sobald kein Test läuft und der fortlaufende Modus beendet ist. Schicke dieses Dokument an [das Diagnose-Issue]({url}): Dann bekommt sie jeder Wechselrichter mit dieser Firmware.
 
 ### `selector.flow_text.options.notice_unseen`
 
@@ -2498,7 +2498,7 @@ and bold are kept.
 
 > **EN** {count} control(s) stay hidden on this firmware until a test watches them work: {controls}. The extended test can unlock them, best run in daylight with export.
 
-> **DE** {count} Steuerung(en) bleiben auf dieser Firmware ausgeblendet, bis ein Test sie wirken sieht: {controls}. Der erweiterte Test kann sie freischalten, am besten bei Tageslicht und Einspeisung.
+> **DE** {count} Steuerung(en) bleiben auf dieser Firmware ausgeblendet, bis ein Test sieht, dass sie funktionieren: {controls}. Der erweiterte Test kann sie freischalten, am besten bei Tageslicht und Einspeisung.
 
 ### `selector.flow_text.options.notice_known`
 

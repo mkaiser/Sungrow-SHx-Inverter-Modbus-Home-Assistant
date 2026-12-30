@@ -351,12 +351,14 @@ class DiagnosisRunner(DocumentedRuns):
 
         Not the clock's while its check is switched off, as it is by default:
         the test would run without it, and the owner would wait for nothing.
+        Nor what the kept runs watched work already: bar12's tab called the
+        clock hidden beside the box saying its run had just unlocked it.
         """
         runtime = self.entry.runtime_data
         waiting = awaiting_test(runtime.capabilities, runtime.firmware)
         if not permissions(self.entry.options)["clock"]:
             waiting -= {Capability.CLOCK_CONTROL}
-        return waiting & unlock.UNLOCKABLE
+        return (waiting - self.confirmed_here()) & unlock.UNLOCKABLE
 
     @callback
     def _async_follow_confirmations(self) -> frozenset[Capability]:

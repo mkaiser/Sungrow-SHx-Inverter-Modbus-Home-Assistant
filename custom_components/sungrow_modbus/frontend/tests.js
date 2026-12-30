@@ -196,11 +196,12 @@ export class SungrowModbusTestsCard extends HTMLElement {
       .advice ha-icon { --mdc-icon-size: 28px; color: var(--secondary-text-color); }
       .advice .head { font-size: 16px; font-weight: 500; }
       .advice div div + div { margin-top: 6px; }
-      .advice.send { border: 2px solid var(--primary-color); background: color-mix(in srgb, var(--primary-color) 14%, transparent); }
-      .advice.send ha-icon { color: var(--primary-color); }
+      .advice.send { border: 2px solid var(--error-color, #db4437); background: color-mix(in srgb, var(--error-color, #db4437) 12%, transparent); }
+      .advice.send ha-icon { color: var(--error-color, #db4437); }
       .advice.off { border: 2px solid var(--warning-color, #ff9800); }
       .advice.off ha-icon { color: var(--warning-color, #ff9800); }
       .advice ul { margin: 6px 0 0; padding-inline-start: 20px; }
+      .advice li + li { margin-top: 4px; }
       dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0 0 10px; font-size: 13px; }
       dt { color: var(--secondary-text-color); }
       dd { margin: 0; overflow-wrap: anywhere; }
@@ -217,6 +218,11 @@ export class SungrowModbusTestsCard extends HTMLElement {
     content.append(el("div", "title", view.total ? say("tests_done", lang, { n: view.established, total: view.total }) : say("tests_none", lang)));
     this._step = el("div", "step");
     content.append(this._step);
+    // First, or nobody reads it: whether to send the document, and why.
+    if (view.document_url) {
+      const advice = this._advice(view.worth_sending ?? [], lang);
+      if (advice) content.append(advice);
+    }
     const started = this._started(view, lang);
     if (started) content.append(started);
     const off = this._switchedOff(view, lang);
@@ -251,8 +257,6 @@ export class SungrowModbusTestsCard extends HTMLElement {
         this._download(link, lang);
       });
       links.append(link);
-      const advice = this._advice(view.worth_sending ?? [], lang);
-      if (advice) content.append(advice);
       if (view.send_to) {
         const send = el("a", "", say("send", lang));
         send.href = view.send_to;
@@ -322,10 +326,19 @@ export class SungrowModbusTestsCard extends HTMLElement {
     icon.setAttribute("icon", news.length ? "mdi:send-circle" : "mdi:information-outline");
     const body = el("div");
     body.append(el("div", "head", say(news.length ? "worth_yes" : "worth_no", lang)));
+    // One bullet a finding, and one a control it unlocks.
+    const list = el("ul");
     for (const one of said) {
-      const controls = (one.controls ?? []).map((control) => text(control, lang)).join(", ");
-      body.append(el("div", "", say(`worth_${one.reason}`, lang, { ...one, controls })));
+      const controls = (one.controls ?? []).map((control) => text(control, lang));
+      const item = el("li", "", say(`worth_${one.reason}`, lang, { ...one, controls: controls.join(", ") }));
+      if (one.reason === "unlocked" && controls.length) {
+        const named = el("ul");
+        for (const control of controls) named.append(el("li", "", control));
+        item.append(named, el("div", "", say("worth_unlocked_then", lang)));
+      }
+      list.append(item);
     }
+    body.append(list);
     box.append(icon, body);
     return box;
   }
