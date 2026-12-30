@@ -6,7 +6,7 @@ with its serial replaced by a stand-in (`document`).
 """
 
 from .device import SungrowWallbox
-from .discovery import MODEL_NAME, UNITS, model_name, probe_units
+from .discovery import MODEL_NAME, UNITS, model_name, probe, probe_units
 from .document import (
     SERIAL_COUNT,
     SERIAL_SPACE,
@@ -30,6 +30,7 @@ __all__ = [
     "async_serial_stand_in",
     "block_stand_ins",
     "model_name",
+    "probe",
     "probe_units",
     "readings",
     "serial",

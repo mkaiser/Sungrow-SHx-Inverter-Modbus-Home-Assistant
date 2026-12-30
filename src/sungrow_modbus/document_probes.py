@@ -148,10 +148,19 @@ PACK_PROBES: dict[int, str] = {
     unit: f"unit {unit} SBR battery module block" for unit in PACK_UNITS
 }
 
-#: The probe for a Sungrow meter at forwarding unit 3 -- an EB80S
-#: EnergyBridge answers there as the meter block from 4096 (#806), and a
-#: wallbox's serial probe at unit 3 finds nothing on it.
-METER_PROBE = "unit 3 meter device code"
+#: The probes for a Sungrow meter, by forwarding unit. An EB80S EnergyBridge
+#: answers at 3 as the meter block from 4096 (#806), and a wallbox's serial
+#: probe there finds nothing on it; where two packs take 2 and 3, a dongle
+#: forwards an EB80T at 4 (#839).
+METER_PROBES: dict[int, str] = {
+    3: "unit 3 meter device code",
+    4: "unit 4 meter device code",
+}
+
+#: Units asked only where the unit before them answered, words or a refusal:
+#: behind a dongle forwarding has no gap at the houses read, and each unit
+#: nobody answers on costs its retries' timeouts, 20 s apiece behind a proxy.
+AFTER_ANSWER: dict[int, int] = {4: 3}
 
 #: Devices that live on unit ids of their own behind the inverter's endpoint,
 #: as (published label, unit, input address). Any answer is `present`; a
@@ -171,7 +180,7 @@ SIBLING_PROBES: tuple[tuple[str, int, int], ...] = (
     ),
     ("unit 3 wallbox serial", 3, WALLBOX_SERIAL.address),
     ("unit 248 wallbox serial (direct)", 248, WALLBOX_SERIAL.address),
-    (METER_PROBE, 3, METER_DEVICE_CODE.address),
+    *((label, unit, METER_DEVICE_CODE.address) for unit, label in METER_PROBES.items()),
 )
 
 #: The wallbox labels by unit, through a dongle and at its own address.
@@ -213,18 +222,19 @@ def wallbox_unit(states: Mapping[str, object]) -> int | None:
 def meter_unit(
     states: Mapping[str, object], values: Mapping[str, Sequence[int]]
 ) -> int | None:
-    """Return 3 where a meter answered there, from the sibling probes.
+    """Return the unit a meter answered on, 3 or 4, from the sibling probes.
 
     The device code must be a code: a dongle's 0 and the unavailable
-    sentinel are not evidence of a device (`classify`), and a wallbox at
-    unit 3 is a wallbox, whatever else that unit answers.
+    sentinel are not evidence of a device (`classify`), and a wallbox's unit
+    is a wallbox's, whatever else it answers.
     """
-    if states.get(METER_PROBE) != State.PRESENT or wallbox_unit(states) == 3:
-        return None
-    words = values.get(METER_PROBE) or []
-    if not words or int(words[0]) == 0 or int(words[0]) in UNAVAILABLE:
-        return None
-    return 3
+    for unit, label in METER_PROBES.items():
+        if states.get(label) != State.PRESENT or wallbox_unit(states) == unit:
+            continue
+        words = values.get(label) or []
+        if words and int(words[0]) != 0 and int(words[0]) not in UNAVAILABLE:
+            return unit
+    return None
 
 
 def classify(words: list[int] | tuple[int, ...] | None) -> State:

@@ -8,24 +8,14 @@ from __future__ import annotations
 from datetime import timedelta
 import logging
 
-from modbus_connection import ModbusError
-
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from sungrow_modbus import DEFAULT_INTERVALS, SungrowInverter
-from sungrow_modbus.battery import probe_units
 from sungrow_modbus.battery.device import SungrowBattery
-from sungrow_modbus.energybridge import (
-    UNIT as ENERGYBRIDGE_UNIT,
-    SungrowEnergyBridge,
-    async_probe as energybridge_probe,
-)
+from sungrow_modbus.energybridge import SungrowEnergyBridge
 from sungrow_modbus.prober import Prober
-from sungrow_modbus.wallbox import (
-    UNITS as WALLBOX_UNITS,
-    probe_units as wallbox_probe_units,
-)
+from sungrow_modbus.sweep import Found, async_sweep
 from sungrow_modbus.wallbox.device import SungrowWallbox
 
 from .battery_descriptions import MODULE_DESCRIPTIONS
@@ -37,9 +27,30 @@ from .coordinator import (
     SungrowWallboxCoordinator,
 )
 from .entry_setup import polled, unit_factory
-from .route import pack_units
+from .route import ROUTE_MODULE, ROUTE_WINET
 
 _LOGGER = logging.getLogger(__name__)
+
+
+async def async_find(
+    entry: SungrowConfigEntry, prober: Prober, route: str | None
+) -> Found:
+    """Sweep the units behind this endpoint for a pack, a wallbox and a bridge.
+
+    Which unit each answers on is **not** a setting and is never asked: it
+    moves with the transport and with what else the dongle forwards
+    (`sungrow_modbus.sweep`). Logged whole, because an owner whose device is
+    not found wants to see which units were asked and what each said (#839).
+    """
+    found = await async_sweep(prober, route in (ROUTE_WINET, ROUTE_MODULE))
+    _LOGGER.debug("%s: units behind the endpoint: %s", entry.title, found.describe())
+    if len(found.packs) > 1:
+        _LOGGER.debug(
+            "%s: packs at units %s; only the first is read as a device (T-347)",
+            entry.title,
+            ", ".join(map(str, found.packs)),
+        )
+    return found
 
 
 async def async_battery(
@@ -47,32 +58,15 @@ async def async_battery(
     entry: SungrowConfigEntry,
     inverter: SungrowInverter,
     intervals: dict[str, int],
-    prober: Prober,
-    route: str | None = None,
+    pack_unit: int | None,
 ) -> tuple[SungrowBatteryCoordinator | None, bool, tuple[int, ...]]:
-    """Find a Sungrow pack on this endpoint and start polling it, or not.
+    """Start polling the Sungrow pack the sweep found, or not.
 
-    Which unit id it answers on is **not** a setting and is never asked. It
-    moves with the transport rather than with the hardware -- 200 over the
-    inverter's own LAN port, 2 through a WiNet-S, measured at three houses --
-    so `battery.probe_units` looks for it, discriminating against a slave
-    inverter, which also lives at unit 2 on a direct connection and answers a
-    device type code where a pack does not.
-
-    Finding nothing is the common case and not a failure. Most installations
-    have no Sungrow pack, and a house on a dongle may have one this path does
-    not reach. Either way the inverter's own battery entities are unaffected:
-    they read the inverter's view of the pack, which is a different set of
-    registers on a different unit.
+    Finding none is the common case and not a failure. Most installations
+    have no Sungrow pack. Either way the inverter's own battery entities are
+    unaffected: they read the inverter's view of the pack, which is a
+    different set of registers on a different unit.
     """
-    try:
-        pack_unit = await probe_units(prober, pack_units(route))
-    except ModbusError as err:
-        # Not fatal, and not even worth a warning. The inverter is already
-        # set up and working; this is an optional device that did not answer.
-        _LOGGER.debug("%s: could not probe for a battery pack: %s", entry.title, err)
-        return None, False, ()
-
     if pack_unit is None:
         _LOGGER.debug("%s: no Sungrow battery pack on this endpoint", entry.title)
         return None, False, ()
@@ -145,11 +139,11 @@ async def async_wallbox(
     entry: SungrowConfigEntry,
     inverter: SungrowInverter,
     intervals: dict[str, int],
-    prober: Prober,
-) -> tuple[SungrowWallboxCoordinator | None, str | None, int | None]:
-    """Find the wallbox behind this inverter's dongle and poll it, or not.
+    wallbox_unit: int | None,
+) -> tuple[SungrowWallboxCoordinator | None, str | None]:
+    """Poll the wallbox the sweep found behind this inverter's dongle, or not.
 
-    Unit 3 behind a WiNet-S, asked of the endpoint this entry already has.
+    Usually unit 3 behind a WiNet-S, asked of the endpoint this entry already has.
     A wallbox never answers through the inverter's own LAN port. One with an
     address of its own is not read from here at all: the search offers it as
     an entry of its own (`async_setup_wallbox`), over TLS on port 516, and
@@ -157,14 +151,8 @@ async def async_wallbox(
     the same wallbox (its own serial), this entry leaves it out and removes
     the sub-device an earlier setup made, so one wallbox is one device.
 
-    Returns the coordinator, or None; the serial of a wallbox left to its
-    own entry, so that entry's removal can hand it back; and the unit a
-    wallbox answered at, read here or not, which nothing else is asked at.
-
-    The probe reads the model *name*, not the serial below it (input
-    registers 21201-21206) and not the device type code: a name is
-    self-validating where a code has to be matched against a three-entry
-    table, and reading the name keeps a serial out of the probe entirely.
+    Returns the coordinator, or None; and the serial of a wallbox left to its
+    own entry, so that entry's removal can hand it back.
 
     Finding nothing is the common case and never fails the entry. Where
     nothing answers here but a wallbox entry names this inverter as the one
@@ -174,15 +162,9 @@ async def async_wallbox(
     """
     paired = _wallbox_managed_by(hass, entry)
     unit_for = unit_factory(hass, entry)
-    try:
-        wallbox_unit = await wallbox_probe_units(prober, WALLBOX_UNITS)
-    except ModbusError as err:
-        _LOGGER.debug("%s: could not probe for a wallbox: %s", entry.title, err)
-        return None, paired, None
-
     if wallbox_unit is None:
         _LOGGER.debug("%s: no Sungrow wallbox on this endpoint", entry.title)
-        return None, paired, None
+        return None, paired
 
     device = polled(SungrowWallbox(unit_for(wallbox_unit), wallbox_unit))
     coordinator = SungrowWallboxCoordinator(
@@ -202,7 +184,7 @@ async def async_wallbox(
             entry.title,
             wallbox_unit,
         )
-        return None, paired, wallbox_unit
+        return None, paired
 
     if (own := coordinator.own_serial) is not None and _wallbox_entry_for(hass, own):
         # Read at its own address by an entry of its own: not here as well.
@@ -212,7 +194,7 @@ async def async_wallbox(
             entry.title,
         )
         _async_remove_wallbox_device(hass, entry, coordinator)
-        return None, own, wallbox_unit
+        return None, own
 
     _LOGGER.debug(
         "%s: wallbox on unit %s, model %s",
@@ -220,7 +202,7 @@ async def async_wallbox(
         wallbox_unit,
         device.model or "not named",
     )
-    return coordinator, None, wallbox_unit
+    return coordinator, None
 
 
 def _wallbox_managed_by(hass: HomeAssistant, entry: SungrowConfigEntry) -> str | None:
@@ -273,26 +255,21 @@ async def async_energybridge(
     entry: SungrowConfigEntry,
     inverter: SungrowInverter,
     intervals: dict[str, int],
-    prober: Prober,
+    bridge_unit: int | None,
 ) -> SungrowEnergyBridgeCoordinator | None:
-    """Find an EnergyBridge at unit 3 behind this inverter's dongle and poll it.
+    """Poll the EnergyBridge the sweep found behind this inverter's dongle, or not.
 
-    An EB80S answers there as the Sungrow meter block from 4096 (#806), and
-    a wallbox, which this is asked after, has unit 3 to itself where it
-    answers. Asked by its device code (input 4127), not by the block's start,
-    whose second word is the serial's first. Finding nothing is the common
-    case, and so is a bridge dead in an outage; neither fails the entry.
+    An EB80S answers at unit 3 as the Sungrow meter block from 4096 (#806);
+    the dongle at #839 forwards an EB80T at 4, after two packs. Found by its
+    device code (input 4127), not by the block's start, whose second word is
+    the serial's first. Finding nothing is the common case, and so is a
+    bridge dead in an outage; neither fails the entry.
     """
-    unit = unit_factory(hass, entry)(ENERGYBRIDGE_UNIT)
-    try:
-        found = await energybridge_probe(prober(ENERGYBRIDGE_UNIT))
-    except (ModbusError, TimeoutError, OSError) as err:
-        _LOGGER.debug("%s: could not probe for an EnergyBridge: %s", entry.title, err)
-        return None
-    if not found:
+    if bridge_unit is None:
         _LOGGER.debug("%s: no EnergyBridge on this endpoint", entry.title)
         return None
-    device = polled(SungrowEnergyBridge(unit, ENERGYBRIDGE_UNIT))
+    unit = unit_factory(hass, entry)(bridge_unit)
+    device = polled(SungrowEnergyBridge(unit, bridge_unit))
     coordinator = SungrowEnergyBridgeCoordinator(
         hass,
         entry,
@@ -306,13 +283,13 @@ async def async_energybridge(
         _LOGGER.debug(
             "%s: an EnergyBridge answered at unit %s but its first read failed",
             entry.title,
-            ENERGYBRIDGE_UNIT,
+            bridge_unit,
         )
         return None
     _LOGGER.debug(
         "%s: EnergyBridge on unit %s, model %s",
         entry.title,
-        ENERGYBRIDGE_UNIT,
+        bridge_unit,
         device.model or "not named",
     )
     return coordinator

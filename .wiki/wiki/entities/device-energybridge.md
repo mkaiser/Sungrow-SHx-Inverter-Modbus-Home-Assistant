@@ -24,6 +24,7 @@ SH protocol document. The map is the dongle's point table, quoted in #806; one d
 | Four energy counters at 4209-4215, 32-bit low word first, 0.01 kWh; they **reset when the bridge is energised** | #806 |
 | **Dead while the house islands**: every register gone within ten seconds of the inverter going off-grid, back about a minute after the grid | #806 |
 | It does not answer the wallbox serial at unit 3 | #806 |
+| **Its forwarding unit follows the devices before it**: at an SH25T with two SBR192 and an EB80T, the WiNet-S2's device list forwards the packs at 2 and 3 and the bridge (COM1 address 246) at **4**; that dongle's mDNS record names the packs and not the bridge | #839, [the house's diagnosis](../sources/sh25t-b000v000p071-3p-adam-grieger-anon-542140-battery-sungrow-winet-lan-summary.md) for the mDNS record |
 | Model `EB80S` at 4107, maker **`LAZZEN`** at 4117; switch, voltage, frequency, both channels' power and the four counters decode as the table says | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-290017-battery-sbh300-winet-wlan-summary.md) |
 | 4173 and 4184, the per-phase powers, repeat the channel totals on this single-phase bridge | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-290017-battery-sbh300-winet-wlan-summary.md) |
 | 4179 and 4190 read as currents at 0.01 A, and 4193 and 4201 as the channels' reactive power (the table's eight reactive registers, each channel's total then its phases): 1267 var beside 5.84 A at -9 W, and channel 2's 4566 W and 1933 var make 20.6 A against 20.68 A. Mapped as sensors | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-290017-battery-sbh300-winet-wlan-summary.md), #806 |
@@ -35,7 +36,11 @@ In the integration it is a read-only device under the inverter
 mapped from the table, unavailable while dead and asked once a minute then
 (`SungrowEnergyBridgeCoordinator`). The diagnosis asks unit 3 for its device code and reads the
 whole window raw, serial masked (`document_probes.meter_unit`, `meter_from_dump`): that reading
-is what confirms the map. Unit 3 is otherwise a [wallbox](device-wallbox.md)'s.
+is what confirms the map; it asks unit 4 too where unit 3 answered (`document_probes.AFTER_ANSWER`), once
+the diagnosis's pinned library carries it.
+The integration finds it at whichever unit its device code answers, by the sweep of the units behind the
+dongle (`src/sungrow_modbus/sweep.py`), never at 2. Unit 3 is otherwise a [wallbox](device-wallbox.md)'s,
+or a second pack's.
 
 ## What Sungrow's datasheet and guide add
 

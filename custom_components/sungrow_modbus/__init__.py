@@ -25,7 +25,6 @@ from homeassistant.helpers import (
 )
 from homeassistant.helpers.typing import ConfigType
 from sungrow_modbus import TIER_COMPONENTS, Capability, SungrowInverter
-from sungrow_modbus.energybridge import UNIT as ENERGYBRIDGE_UNIT
 from sungrow_modbus.hybrid_inverter.capabilities import grant, with_sungrow_battery
 from sungrow_modbus.prober import Prober
 
@@ -95,7 +94,12 @@ from .entry_setup import (
     refuse_nothing_to_poll,
     unit_factory,
 )
-from .entry_subdevices import async_battery, async_energybridge, async_wallbox
+from .entry_subdevices import (
+    async_battery,
+    async_energybridge,
+    async_find,
+    async_wallbox,
+)
 from .external_descriptions import EXTERNAL_SENSORS
 from .migration import (
     async_adopted_ids,
@@ -378,8 +382,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         entry.data[CONF_UNIT_ID],
         silent_units.skipped(hass, entry, serial, route),
     )
+    found = await async_find(entry, prober, route)
     battery, battery_has_cells, battery_modules = await async_battery(
-        hass, entry, inverter, intervals, prober, route
+        hass, entry, inverter, intervals, found.pack
     )
     # Only now: the pack is on a unit of its own, which the inverter's
     # registers cannot see, and a Sungrow pack is what lets a battery's write bounds
@@ -390,15 +395,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         capacity_kwh=_capacity(inverter),
         battery_firmware=inverter.field("battery_firmware_version"),
     )
-    wallbox, wallbox_elsewhere, wallbox_unit = await async_wallbox(
-        hass, entry, inverter, intervals, prober
+    wallbox, wallbox_elsewhere = await async_wallbox(
+        hass, entry, inverter, intervals, found.wallbox
     )
-    # Not where a wallbox answered at its unit, read here or left to an entry
-    # of its own: the unit is the wallbox's, and the read would be wasted.
-    energybridge = (
-        await async_energybridge(hass, entry, inverter, intervals, prober)
-        if wallbox_unit != ENERGYBRIDGE_UNIT
-        else None
+    energybridge = await async_energybridge(
+        hass, entry, inverter, intervals, found.energybridge
     )
     silent_units.async_keep(hass, entry, prober.silent, route)
     inverter_device_id = async_register_inverter(hass, entry, coordinators, route)

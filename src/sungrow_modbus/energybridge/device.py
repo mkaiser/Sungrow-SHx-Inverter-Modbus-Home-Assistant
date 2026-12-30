@@ -1,4 +1,4 @@
-"""An EnergyBridge as a device, at forwarding unit 3 behind a WiNet-S.
+"""An EnergyBridge as a device, on a forwarding unit of its own behind a WiNet-S.
 
 Like the wallbox, separate hardware on a unit of its own, reached through the
 inverter entry's connection and hung off the inverter in the registry. Read
@@ -26,8 +26,10 @@ from .registers import (
 if TYPE_CHECKING:
     from modbus_connection import ModbusUnit
 
-#: The unit a WiNet-S forwards it on: device address 246 in the dongle's
-#: device list, forwarding address 3 (#806).
+#: The unit a WiNet-S forwards it on where nothing else comes first: device
+#: address 246 in the dongle's device list, forwarding address 3 (#806). At
+#: #839 two packs took 2 and 3 and the bridge got 4, so setup takes the unit
+#: the sweep found (`sungrow_modbus.sweep`), and the cable path asks this one.
 UNIT = 3
 
 #: Worth reading often: switch, voltage, frequency, power and current. The

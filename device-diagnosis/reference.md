@@ -160,7 +160,7 @@ The rest of what is removed before anything is published:
   another. A block that read all 0 (a dongle) or lacks a word gets none.
   Older documents mask input 21211-21214 too, which is the same on every
   wallbox read and is published now;
-* a meter's serial at unit 3 (input 4097-4106, schema 33), masked the same
+* a meter's serial at unit 3, or 4 where unit 3 answered first (input 4097-4106, schema 33), masked the same
   way, with its stand-in in `meter.serial_anonymized_hashed`; its presence
   probe reads the device code at 4127, not the block's start, whose second
   word is the serial's first;

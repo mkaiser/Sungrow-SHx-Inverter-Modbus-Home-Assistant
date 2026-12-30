@@ -1,0 +1,167 @@
+"""One sweep names every unit behind an endpoint by what it answers (T-349).
+
+The layouts are measured ones: #839's WiNet-S2 forwards two SBR192 at 2 and 3
+and an EB80T at 4; bigz2012's two SBR224 at 2 and 3; an AC011E-01 sat at 4.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Generator
+from unittest.mock import patch
+
+from modbus_connection.mock import MockModbusConnection
+import pytest
+from pytest_homeassistant.common import MockConfigEntry
+
+from custom_components.sungrow_modbus.const import DOMAIN
+from custom_components.sungrow_modbus.route import ROUTE_WINET
+from homeassistant.core import HomeAssistant
+from sungrow_modbus.addresses import METER_DEVICE_CODE
+from sungrow_modbus.prober import Prober
+from sungrow_modbus.sweep import (
+    ENERGYBRIDGE,
+    LAST_DONGLE_UNIT,
+    PACK,
+    WALLBOX,
+    async_sweep,
+)
+
+from .conftest import SERIAL
+from .flow_helpers import ENTRY_DATA
+from .test_battery_entities import CELL_WORDS, PACK_WORDS
+from .test_energybridge import bridge_words
+from .test_prober import (
+    INVERTER,
+    PACK as PACK_VOLTAGE_WORDS,
+    WALLBOX as WALLBOX_NAME,
+    Held,
+)
+from .test_subdevice_retry import House
+
+BRIDGE = {METER_DEVICE_CODE.address: 4212}
+
+
+async def _sweep(units: dict[int, dict[int, int]], module: bool = True, **kw):
+    link = Held({1: INVERTER, **units})
+    return await async_sweep(Prober(link, 1), module=module, **kw), link
+
+
+async def test_two_packs_and_a_bridge_behind_a_winet_s2() -> None:
+    """#839: the bridge at 4, where unit 3 is the second pack."""
+    found, link = await _sweep(
+        {2: PACK_VOLTAGE_WORDS, 3: PACK_VOLTAGE_WORDS, 4: BRIDGE}
+    )
+
+    assert found.packs == (2, 3)
+    assert (found.pack, found.energybridge, found.wallbox) == (2, 4, None)
+    # 4 answered, so 5 is asked; 5 is silent, so nothing past it.
+    assert 5 in link.asked
+    assert not {6, 7, 200} & set(link.asked)
+    assert found.describe().startswith("2 pack, 3 pack, 4 energybridge, 5 silent")
+
+
+async def test_the_sweep_stops_at_the_first_silent_unit_past_4() -> None:
+    """bigz2012: two packs, nothing at 4, so 5 is never asked."""
+    found, link = await _sweep({2: PACK_VOLTAGE_WORDS, 3: PACK_VOLTAGE_WORDS})
+
+    assert found.packs == (2, 3)
+    assert found.energybridge is None
+    assert 4 in link.asked
+    assert 5 not in link.asked
+
+
+async def test_2_to_4_are_asked_whatever_is_silent() -> None:
+    """An AC011E-01 at 4 where nobody knows what unit 3 is."""
+    found, _link = await _sweep({2: PACK_VOLTAGE_WORDS, 4: WALLBOX_NAME})
+
+    assert (found.pack, found.wallbox) == (2, 4)
+    assert found.units[3] == "silent"
+
+
+async def test_a_slave_inverter_at_2_is_no_pack_and_no_bridge() -> None:
+    """A slave names a device type code at 2, and serves the meter block too."""
+    slave = {**PACK_VOLTAGE_WORDS, **INVERTER, **BRIDGE}
+    found, _link = await _sweep({2: slave})
+
+    assert (found.pack, found.energybridge) == (None, None)
+    assert found.units[2] == "answered"
+
+
+async def test_an_endpoint_that_refuses_every_unit_is_not_asked_them_all() -> None:
+    found, link = await _sweep({unit: {} for unit in range(2, 248)})
+
+    assert max(u for u in link.asked if u < 200) == LAST_DONGLE_UNIT
+    assert found == type(found)(units=found.units)
+
+
+async def test_over_the_cable_a_second_pack_is_asked_at_201() -> None:
+    found, link = await _sweep(
+        {200: PACK_VOLTAGE_WORDS, 201: PACK_VOLTAGE_WORDS}, module=False
+    )
+
+    assert found.packs == (200, 201)
+    assert 202 in link.asked
+    assert 203 not in link.asked
+
+
+async def test_over_the_cable_the_bridge_is_asked_at_3_alone() -> None:
+    found, _link = await _sweep({3: BRIDGE}, module=False)
+    assert found.energybridge == 3
+
+    found, _link = await _sweep({3: {}, 4: BRIDGE}, module=False)
+    assert found.energybridge is None
+
+
+@pytest.mark.parametrize(("kind", "unit"), [(PACK, 3), (WALLBOX, 4), (ENERGYBRIDGE, 4)])
+async def test_a_look_for_one_kind_asks_for_that_kind_alone(kind, unit) -> None:
+    units = {2: {}, 3: PACK_VOLTAGE_WORDS, 4: BRIDGE | WALLBOX_NAME}
+    found, _link = await _sweep(units, kinds=(kind,))
+
+    assert found.unit_of(kind) == unit
+    for other in {PACK, WALLBOX, ENERGYBRIDGE} - {kind}:
+        assert found.unit_of(other) is None
+
+
+@pytest.fixture
+def house(sungrow_unit) -> Generator[House]:
+    """Serve one house through a WiNet-S for the whole test."""
+    house = House(sungrow_unit)
+
+    async def route(_inverter: object) -> str:
+        return ROUTE_WINET
+
+    with (
+        patch(
+            "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+            side_effect=house.get,
+        ),
+        patch("custom_components.sungrow_modbus.async_route", route),
+    ):
+        yield house
+
+
+def _at(house: House, unit_id: int, words: dict[int, int]) -> None:
+    unit = MockModbusConnection().for_unit(unit_id)
+    unit.input, unit.holding = dict(words), {}
+    house.there[unit_id] = unit
+
+
+async def test_setup_finds_the_bridge_after_two_packs(
+    hass: HomeAssistant, house: House
+) -> None:
+    """#839 in Home Assistant: the pack at 2 read, the bridge at 4 its own device."""
+    _at(house, 2, {**PACK_WORDS, **CELL_WORDS})
+    _at(house, 3, {**PACK_WORDS, **CELL_WORDS})
+    _at(house, 4, bridge_words())
+    entry = MockConfigEntry(
+        domain=DOMAIN, data=ENTRY_DATA, unique_id=SERIAL, title="SH25T"
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    runtime = entry.runtime_data
+    assert runtime.battery is not None
+    assert runtime.battery.device.unit_id == 2
+    assert runtime.energybridge is not None
+    assert runtime.energybridge.device.unit_id == 4

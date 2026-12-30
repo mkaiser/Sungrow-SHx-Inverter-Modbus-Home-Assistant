@@ -1,4 +1,4 @@
-"""The Sungrow EnergyBridge: a meter block of its own, at forwarding unit 3.
+"""The Sungrow EnergyBridge: a meter block of its own, on a unit of its own.
 
 Mapped from the point table (`registers`), read as a device (`device`).
 """

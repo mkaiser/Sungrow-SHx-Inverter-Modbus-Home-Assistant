@@ -84,26 +84,38 @@ async def probe_units(
     answered one, with words or a refusal: a timeout or a lost read is not an
     answer, and asking a silent endpoint more units only costs more timeouts.
     """
-    from modbus_connection import ModbusError, ModbusExceptionError
+    from modbus_connection import ModbusError
 
     answered = False
     for unit in units:
         if unit in DONGLE_ONLY_UNITS and not answered:
             continue
         try:
-            words = await read(unit_for(unit), MODEL_NAME)
-        except ModbusExceptionError:
-            answered = True
-            continue
+            found = await probe(unit_for(unit))
         except (ModbusError, TimeoutError, OSError):
             continue
         answered = True
-        if not words or all(int(word) in IMPLAUSIBLE for word in words):
-            continue
-        name = model_name(words)
-        if name and name.upper().startswith(NAME_PREFIX):
+        if found:
             return unit
     return None
+
+
+async def probe(unit: Any) -> bool:
+    """Whether a Sungrow wallbox names itself on this one unit.
+
+    A refusal is an answer, False; a timeout or a lost link raises, so the
+    caller can tell "something else is here" from "nothing answered".
+    """
+    from modbus_connection import ModbusExceptionError
+
+    try:
+        words = await read(unit, MODEL_NAME)
+    except ModbusExceptionError:
+        return False
+    if not words or all(int(word) in IMPLAUSIBLE for word in words):
+        return False
+    name = model_name(words)
+    return bool(name and name.upper().startswith(NAME_PREFIX))
 
 
 def model_name(words: list[int]) -> str | None:

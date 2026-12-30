@@ -19,18 +19,12 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.sungrow_modbus.const import DOMAIN
-from custom_components.sungrow_modbus.route import (
-    ROUTE_DIRECT,
-    ROUTE_MODULE,
-    ROUTE_WINET,
-    pack_units,
-)
 from homeassistant.core import HomeAssistant
 from sungrow_modbus.addresses import DIRECT_ONLY_PROBE
-from sungrow_modbus.battery import PACK_VOLTAGE, probe_units
+from sungrow_modbus.battery import PACK_UNITS, PACK_VOLTAGE, probe_units
 from sungrow_modbus.device import LINK_BACK_ASKS
 from sungrow_modbus.prober import Prober
-from sungrow_modbus.wallbox import probe_units as wallbox_probe_units
+from sungrow_modbus.sweep import async_sweep
 
 from .conftest import SERIAL
 from .flow_helpers import ENTRY_DATA
@@ -85,35 +79,35 @@ WALLBOX = dict(WALLBOX_WORDS["input"])
 
 async def test_the_pack_and_the_wallbox_are_found_past_a_silent_unit() -> None:
     link = Held({1: INVERTER, 2: PACK, 3: WALLBOX})
-    prober = Prober(link, 1)
 
     # 200 first, as where the route is unknown.
-    assert await probe_units(prober, pack_units(None)) == 2
-    assert await wallbox_probe_units(prober) == 3
+    found = await async_sweep(Prober(link, 1), module=False)
+    assert (found.pack, found.wallbox) == (2, 3)
 
 
 async def test_without_the_wait_both_are_lost() -> None:
     """What the wait is for: the same link, asked as before."""
     link = Held({1: INVERTER, 2: PACK, 3: WALLBOX})
 
-    assert await probe_units(link, pack_units(None)) is None
+    assert await probe_units(link, PACK_UNITS) is None
 
 
 async def test_through_a_module_the_pack_is_asked_where_it_is() -> None:
     link = Held({1: INVERTER, 2: PACK})
 
-    assert await probe_units(Prober(link, 1), pack_units(ROUTE_WINET)) == 2
+    assert (await async_sweep(Prober(link, 1), module=True)).packs == (2,)
     assert 200 not in link.asked
 
 
-@pytest.mark.parametrize(
-    ("route", "first"),
-    [(ROUTE_DIRECT, 200), (None, 200), (ROUTE_WINET, 2), (ROUTE_MODULE, 2)],
-)
-def test_both_units_are_asked_whatever_the_route(route, first) -> None:
-    units = pack_units(route)
-    assert units[0] == first
-    assert set(units) == {2, 200}
+@pytest.mark.parametrize(("module", "unit"), [(False, 200), (True, 2)])
+async def test_both_pack_units_are_asked_whatever_the_route(module, unit) -> None:
+    """200 first on the cable; through a module last, where none answered nearer."""
+    link = Held({1: INVERTER, unit: PACK})
+    assert (await async_sweep(Prober(link, 1), module=module)).pack == unit
+
+    link = Held({1: INVERTER})
+    await async_sweep(Prober(link, 1), module=module)
+    assert {2, 200} <= set(link.asked)
 
 
 async def test_a_refusal_waits_for_nothing() -> None:

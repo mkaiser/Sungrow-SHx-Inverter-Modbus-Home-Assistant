@@ -23,18 +23,10 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util.hass_dict import HassKey
 from sungrow_modbus import UpdateReport
-from sungrow_modbus.battery import probe_units as battery_probe_units
 from sungrow_modbus.battery.device import SungrowBattery
-from sungrow_modbus.energybridge import (
-    UNIT as ENERGYBRIDGE_UNIT,
-    SungrowEnergyBridge,
-    async_probe as energybridge_probe,
-)
+from sungrow_modbus.energybridge import SungrowEnergyBridge
 from sungrow_modbus.prober import Prober
-from sungrow_modbus.wallbox import (
-    UNITS as WALLBOX_UNITS,
-    probe_units as wallbox_probe_units,
-)
+from sungrow_modbus.sweep import ENERGYBRIDGE, PACK, WALLBOX, async_sweep
 from sungrow_modbus.wallbox.device import SungrowWallbox
 
 from .const import CONF_UNIT_ID, DOMAIN
@@ -45,10 +37,17 @@ from .coordinator import (
     SungrowWallboxCoordinator,
 )
 from .entry_setup import unit_factory
-from .route import pack_units
+from .route import ROUTE_MODULE, ROUTE_WINET
 from .silent_units import known
 
 _LOGGER = logging.getLogger(__name__)
+
+#: The sweep's name for each kind of sub-device.
+_SWEEP_KIND = {
+    SungrowBatteryCoordinator.kind: PACK,
+    SungrowWallboxCoordinator.kind: WALLBOX,
+    SungrowEnergyBridgeCoordinator.kind: ENERGYBRIDGE,
+}
 
 #: The first look after a setup, doubled after every one that found nothing.
 FIRST_LOOK = timedelta(minutes=10)
@@ -86,9 +85,7 @@ def missing(hass: HomeAssistant, entry: SungrowConfigEntry) -> tuple[str, ...]:
         kinds.append(SungrowBatteryCoordinator.kind)
     if runtime.wallbox is None and runtime.wallbox_elsewhere is None:
         kinds.append(SungrowWallboxCoordinator.kind)
-    if runtime.energybridge is None and (
-        runtime.wallbox is None or runtime.wallbox.device.unit_id != ENERGYBRIDGE_UNIT
-    ):
+    if runtime.energybridge is None:
         kinds.append(SungrowEnergyBridgeCoordinator.kind)
     had = known(hass, entry, str(runtime.inverter_coordinator.device.serial_number))
     return tuple(kind for kind in kinds if kind in had)
@@ -106,22 +103,19 @@ async def async_answers(
     alone would reload the entry for nothing.
     """
     report: UpdateReport
+    wanted = _SWEEP_KIND[kind]
+    found = await async_sweep(prober, route in (ROUTE_WINET, ROUTE_MODULE), (wanted,))
+    if (unit := found.unit_of(wanted)) is None:
+        return False
     try:
         if kind == SungrowBatteryCoordinator.kind:
-            if (unit := await battery_probe_units(prober, pack_units(route))) is None:
-                return False
             report = await SungrowBattery(unit_for(unit), unit).async_update()
         elif kind == SungrowWallboxCoordinator.kind:
-            if (unit := await wallbox_probe_units(prober, WALLBOX_UNITS)) is None:
-                return False
             report = await SungrowWallbox(unit_for(unit), unit).async_update(
                 only=SungrowWallboxCoordinator.fast
             )
         else:
-            bridge = unit_for(ENERGYBRIDGE_UNIT)
-            if not await energybridge_probe(prober(ENERGYBRIDGE_UNIT)):
-                return False
-            report = await SungrowEnergyBridge(bridge, ENERGYBRIDGE_UNIT).async_update(
+            report = await SungrowEnergyBridge(unit_for(unit), unit).async_update(
                 only=SungrowEnergyBridgeCoordinator.fast
             )
     except (ModbusError, TimeoutError, OSError) as err:

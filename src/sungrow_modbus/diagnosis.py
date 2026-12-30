@@ -237,14 +237,20 @@ async def async_probe_siblings(
     answers is what separates `battery-sbr096` from `battery-unknown` in a
     filename: a miss there is a published claim about somebody's hardware,
     and a retry inside a contended link's 90 seconds is no retry. The other
-    units get `attempts` short retries.
+    units get `attempts` short retries. A unit in `AFTER_ANSWER` is asked only
+    where the unit before it answered, words or a refusal.
 
     `on_probe(label, words)` follows each read, with None for a failure.
     """
     raw: dict[str, list[int]] = {}
     states: dict[str, str] = {}
+    answered: set[int] = set()
     pack_labels = set(document_probes.PACK_PROBES.values())
     for label, unit_id, address in document_probes.SIBLING_PROBES:
+        before = document_probes.AFTER_ANSWER.get(unit_id)
+        if before is not None and before not in answered:
+            # Not asked, so the label is absent: nothing was claimed either way.
+            continue
         try:
             values = await async_read_retrying(
                 unit_for(unit_id).read_input_registers,
@@ -255,11 +261,14 @@ async def async_probe_siblings(
             )
         except (ModbusError, TimeoutError, OSError) as error:
             states[label] = failure_state(error)
+            if states[label] == State.REFUSED:
+                answered.add(unit_id)
             if on_probe is not None:
                 on_probe(label, None)
             continue
         raw[label] = values
         states[label] = str(State.PRESENT)
+        answered.add(unit_id)
         if on_probe is not None:
             on_probe(label, values)
     return raw, states

@@ -27,10 +27,19 @@ is a Sungrow, and an inverter is not always unit 1.
 | Device | Inverter's LAN port | Through a WiNet-S | Own address |
 | --- | --- | --- | --- |
 | inverter | 1 (slave: 2) | 1 | |
-| [SBR battery](../entities/device-sbr-battery.md) | 200 | 2 | |
+| [SBR battery](../entities/device-sbr-battery.md) | 200 (a second: 201) | 2 (a second: 3) | |
 | [wallbox](../entities/device-wallbox.md) | never | 3 (2 or 4 [reported](../queries/which-unit-does-a-winet-s-give-a-wallbox.md)) | 248, TLS on 516 |
+| [EnergyBridge](../entities/device-energybridge.md) | | 3, or 4 after two packs (#839) | |
 | [iHomeManager](../entities/device-ihomemanager.md) | | | 247 on 502, 503 or 504 |
 | [Logger](../entities/device-logger.md) | | | 247 on 502, or TLS on 516 (by Sungrow's manual) |
+
+**Behind a dongle the unit follows what else it forwards**: two packs at 2 and 3 put an EB80T at 4 (#839),
+and an AC011E-01 sat at 4 where nobody knows unit 3. So setup sweeps the units once and names each by what it
+answers (`src/sungrow_modbus/sweep.py`): 2 to 4 always, past 4 while the unit before answered, at most to 10;
+over the cable the units fixed by kind. A pack and a bridge refuse the other kinds' registers
+([bigz2012](../sources/sh10rs-b000v002p073-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md),
+[KuzonCode](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-290017-battery-sbh300-winet-wlan-summary.md)), so asking
+an answering unit for every kind costs a refusal each.
 
 Sub-devices are found again whenever an entry's endpoint changes. So moving
 to a cable keeps the pack, and loses a wallbox the dongle was carrying; one

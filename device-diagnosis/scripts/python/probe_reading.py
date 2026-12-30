@@ -497,7 +497,7 @@ class _TerminalSource:
         return {"unit": wallbox_at, "register_dump": dump}
 
     async def meter(self, diagnosis: CapabilityDiagnosis) -> dict | None:
-        # A Sungrow meter at unit 3 -- an EB80S EnergyBridge answers there as
+        # A Sungrow meter at unit 3 or 4 -- an EnergyBridge answers there as
         # the meter block from 4096 -- read whole and raw, as the wallbox is:
         # no device maps it yet, and this reading is what the map follows.
         meter_at = meter_unit(diagnosis.probe_states, diagnosis.probe_values)

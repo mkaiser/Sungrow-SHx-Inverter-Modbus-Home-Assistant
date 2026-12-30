@@ -35,7 +35,7 @@ flowchart TD
         links["links<br/>the wallbox's own address:<br/>Modbus inside TLS, unverified"]
     end
 
-    lib["sungrow_modbus &mdash; the library, installed from PyPI<br/>no Home Assistant imports anywhere<br/><br/>hybrid_inverter/: the SH &mdash; device, registers, components<br/>(block reads, per tier), layout (registers read alone),<br/>capabilities, faults, derived, smoothing, daily_cycle, grid_day, export_scale,<br/>ev_charger (the managed wallbox's controls)<br/>string_inverter/: the SG &mdash; device, registers, document,<br/>firmware, capability_test<br/>battery/: the SBR pack &mdash; device, registers, discovery, power<br/>wallbox/: the charge point &mdash; device, registers, discovery,<br/>document, management, capability_test, managed_test,<br/>ledger, plausibility<br/>energybridge/: the EB80S at unit 3 &mdash; device, registers<br/>ihomemanager/: unit 247 &mdash; device, registers, document,<br/>capability_test<br/>logger/: unit 247, diagnosed only &mdash; registers, document<br/>micro_inverter/: the S450S-S1600S, diagnosed only &mdash;<br/>registers, document<br/>capability_test/: the engine &mdash; preflight,<br/>readback, effects, restore, ledger, plausibility, coverage,<br/>over its data: probes, thresholds, states, verdicts, choosing, records<br/>cards/: the dashboard's card bundles<br/>top level: device and identity (the seams every device shares),<br/>addresses, model, discovery (identify, LAN sweep, reverse DNS),<br/>network_names (mDNS, MAC prefix), energy_integral, dump,<br/>recording, shield,<br/>diagnosis_document and its document_* parts, diagnosis, features,<br/>block_test with raw_client"]
+    lib["sungrow_modbus &mdash; the library, installed from PyPI<br/>no Home Assistant imports anywhere<br/><br/>hybrid_inverter/: the SH &mdash; device, registers, components<br/>(block reads, per tier), layout (registers read alone),<br/>capabilities, faults, derived, smoothing, daily_cycle, grid_day, export_scale,<br/>ev_charger (the managed wallbox's controls)<br/>string_inverter/: the SG &mdash; device, registers, document,<br/>firmware, capability_test<br/>battery/: the SBR pack &mdash; device, registers, discovery, power<br/>wallbox/: the charge point &mdash; device, registers, discovery,<br/>document, management, capability_test, managed_test,<br/>ledger, plausibility<br/>energybridge/: the EnergyBridge &mdash; device, registers<br/>ihomemanager/: unit 247 &mdash; device, registers, document,<br/>capability_test<br/>logger/: unit 247, diagnosed only &mdash; registers, document<br/>micro_inverter/: the S450S-S1600S, diagnosed only &mdash;<br/>registers, document<br/>capability_test/: the engine &mdash; preflight,<br/>readback, effects, restore, ledger, plausibility, coverage,<br/>over its data: probes, thresholds, states, verdicts, choosing, records<br/>cards/: the dashboard's card bundles<br/>top level: device and identity (the seams every device shares),<br/>addresses, model, discovery (identify, LAN sweep, reverse DNS),<br/>sweep (which device at which unit behind one endpoint),<br/>network_names (mDNS, MAC prefix), energy_integral, dump,<br/>recording, shield,<br/>diagnosis_document and its document_* parts, diagnosis, features,<br/>block_test with raw_client"]
 
     subgraph modbus["homeassistant.components.modbus &mdash; owns the connection"]
         direction TB
@@ -145,8 +145,8 @@ tiers, the platforms) `entry_setup.py`, where every unit is opened. Connect and 
 (`_async_connect`), then read the firmware (`_async_read_firmware`); build and first-refresh the tier coordinators
 (`_async_tier_coordinators`); resolve capabilities from that first poll; probe
 for the path (`async_route`, first, because behind a Modbus proxy the question
-right after a silent unit is lost), a pack (`async_battery`), a wallbox (`async_wallbox`) and, where no
-wallbox answered at unit 3, an EnergyBridge (`async_energybridge`); register the
+right after a silent unit is lost), then sweep the units behind it once (`async_find`) and set up the pack
+(`async_battery`), the wallbox (`async_wallbox`) and the EnergyBridge (`async_energybridge`) it found; register the
 inverter's device so a sub-device can hang off it
 (`async_register_inverter`); assemble the runtime data and the diagnosis runner;
 drop correction entities the options no longer ask for; claim the legacy ids
@@ -168,19 +168,29 @@ is what tells them apart.
 ## Several devices, and why the unit ids are not settings
 
 One entry can hold four kinds of device, and **which unit id each answers
-on moves with the transport**, so none of them is asked for:
+on moves with the transport, and behind a dongle with what else it forwards**,
+so none of them is asked for. One sweep names every unit by what it answers
+(`sungrow_modbus.sweep`):
 
 | Device | Unit | Found by |
 | --- | --- | --- |
 | Inverter | **1**, or **2** for a cluster slave on its own LAN port | `identify()` sweeping 1 to 5. A dongle presents whatever is behind it as unit 1 regardless, so the address is only the role on a direct path |
-| SBR pack | **200** direct, **2** through a WiNet-S | `battery.probe_units`, discriminating against a slave inverter — which also sits at 2 and answers a device type code where a pack does not |
-| Wallbox | **3** through a WiNet-S; 2 and 4 are tried once the endpoint has answered, 248 last | `wallbox.probe_units`, reading the model *name* rather than the code or the serial. Left out when a wallbox entry of its own has the same serial (below) |
-| EnergyBridge | **3** through a WiNet-S | its device code (input 4127), asked only where no wallbox answered at unit 3, read by this entry or left to one of its own (below) |
+| SBR pack | **200** direct (a further one at 201 on), **2** through a WiNet-S (a further one at 3) | `battery.probe_units`, discriminating against a slave inverter — which also sits at 2 and answers a device type code where a pack does not. Only the first pack is a device; the others are logged (T-347 (Second battery pack)) |
+| Wallbox | **3** through a WiNet-S, measured at 4; direct 3, 248 | `wallbox.probe`, reading the model *name* rather than the code or the serial. Left out when a wallbox entry of its own has the same serial (below) |
+| EnergyBridge | **3** through a WiNet-S, **4** where two packs come first (#839) | its device code (input 4127); never at 2, where a slave inverter serves the same block; direct at 3 only |
+
+**Behind a module the sweep asks 2 to 4 always**, each for a pack, then a wallbox,
+then a bridge, and a unit past 4 only while the one before it answered, up to
+10: forwarding has no gap at the houses read, but a wallbox has sat at 4 where
+nobody knows unit 3. A pack and a bridge refuse the other kinds' registers, so
+asking an answering unit for each kind costs a refusal apiece. Over the cable
+the units are fixed by kind, as in the table.
 
 **A probe that got no answer waits for the inverter to answer again** before the
 next unit is asked (`sungrow_modbus.prober.Prober`), because a Modbus proxy can hold the
 link for about 20 s after a unit nobody answers on (wiki: contention). Behind a
-module the pack is asked for at unit 2 first, elsewhere at 200.
+module the pack is asked for at unit 2 first and 200 last, elsewhere at 200 first.
+The sweep's findings, unit by unit, are logged at debug level.
 
 **A device that setup missed** is looked for again while the entry runs only if
 the entry has had it before, because each look costs sessions on an
@@ -342,10 +352,9 @@ The pack is polled on the inverter's *medium* interval. The wallbox fires on
 the *fast* one and reads only its live block, refreshing identity, ratings and
 settings every 30th firing (`SLOW_EVERY`).
 
-An **EnergyBridge** answers at unit 3 behind a WiNet-S as the meter block
-from 4096; asked by its device code (input 4127) only where no wallbox
-answered at unit 3 (one read by this entry, or one left to an entry of its
-own, has the unit to itself), and polled like the wallbox (`SungrowTieredCoordinator`):
+An **EnergyBridge** answers behind a WiNet-S as the meter block from 4096, at
+whichever unit the sweep finds its device code (input 4127) on and no wallbox
+answered, and is polled like the wallbox (`SungrowTieredCoordinator`):
 switch, voltage, frequency, power and current every firing; identity,
 counters and reactive power (diagnostic sensors) every 30th. It is dead while the house islands, so its entities go unavailable, and
 after a firing it does not answer it is asked once in six

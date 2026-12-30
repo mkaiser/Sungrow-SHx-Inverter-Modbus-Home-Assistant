@@ -69,6 +69,10 @@ class Prober:
             return _SkippedUnit()
         return _ProbedUnit(self._unit_for(unit_id), unit_id, self)
 
+    def has_answered(self, unit_id: int) -> bool:
+        """Whether this unit gave words or a refusal, to any probe so far."""
+        return unit_id in self._answered
+
     def answered(self, unit_id: int) -> None:
         """Note that this unit is there: it gave words, or a refusal."""
         self._answered.add(unit_id)

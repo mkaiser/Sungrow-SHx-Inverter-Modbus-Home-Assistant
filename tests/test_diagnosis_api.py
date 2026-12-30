@@ -652,6 +652,15 @@ def test_a_wallbox_is_found_through_a_dongle_or_at_its_own_address() -> None:
             {"unit 3 meter device code": [4212, 0]},
             None,
         ),
+        # #839: two packs at 2 and 3, the bridge forwarded at 4.
+        (
+            {
+                "unit 3 meter device code": "refused",
+                "unit 4 meter device code": "present",
+            },
+            {"unit 4 meter device code": [4212, 0]},
+            4,
+        ),
     ],
 )
 def test_a_meter_is_found_at_unit_3_by_its_device_code(states, values, unit) -> None:
@@ -807,6 +816,9 @@ async def test_a_sibling_refusal_is_recorded_as_one(monkeypatch) -> None:
     assert reads[200] == 1
     # Unit 3 is asked twice: for a wallbox, then for a meter.
     assert reads[3] == 2 + 2
+    # Unit 4 only where unit 3 answered: it did not, so it costs nothing.
+    assert 4 not in reads
+    assert "unit 4 meter device code" not in states
     # Unit 2 is asked twice: the module block with the back-off, then the
     # device type code with two short attempts.
     assert reads[2] == len(CONTENTION_BACKOFF) + 1 + 2
@@ -930,3 +942,24 @@ async def test_salvage_waits_on_a_quiet_field_once_and_tells_the_next_narrowing(
     assert values == {"power": 7}
     assert asked.count(13249) == 1
     assert silent.covers("input", 13250, 1)
+
+
+async def test_unit_4_is_asked_for_a_meter_where_unit_3_answered() -> None:
+    """#839: a second pack refuses the meter's code at 3; the bridge is at 4."""
+    from sungrow_modbus import diagnosis, meter_unit
+
+    class Unit:
+        def __init__(self, unit: int) -> None:
+            self.unit = unit
+
+        async def read_input_registers(self, address: int, count: int) -> list[int]:
+            if self.unit == 3:
+                raise IllegalDataAddressError
+            if self.unit == 4:
+                return [4212, 0][:count]
+            raise ModbusTimeoutError
+
+    raw, states = await diagnosis.async_probe_siblings(Unit, attempts=1, backoff=())
+
+    assert states["unit 3 meter device code"] == "refused"
+    assert meter_unit(states, raw) == 4

@@ -18,9 +18,7 @@ from typing import Any
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
-from sungrow_modbus.battery import PACK_UNITS
-from sungrow_modbus.energybridge import UNIT as ENERGYBRIDGE_UNIT
-from sungrow_modbus.wallbox import UNITS as WALLBOX_UNITS
+from sungrow_modbus.sweep import ENERGYBRIDGE, KIND_UNITS as UNITS, PACK, WALLBOX
 
 from .const import CONF_MODE, CONF_SILENT_UNITS, CONF_UNIT_ID, DOMAIN, MODE_DEVICES
 from .coordinator import (
@@ -35,9 +33,9 @@ _UNITS = "units"
 
 #: Every unit each kind of device is looked for at.
 KIND_UNITS: dict[str, tuple[int, ...]] = {
-    SungrowBatteryCoordinator.kind: PACK_UNITS,
-    SungrowWallboxCoordinator.kind: WALLBOX_UNITS,
-    SungrowEnergyBridgeCoordinator.kind: (ENERGYBRIDGE_UNIT,),
+    SungrowBatteryCoordinator.kind: UNITS[PACK],
+    SungrowWallboxCoordinator.kind: UNITS[WALLBOX],
+    SungrowEnergyBridgeCoordinator.kind: UNITS[ENERGYBRIDGE],
 }
 
 
