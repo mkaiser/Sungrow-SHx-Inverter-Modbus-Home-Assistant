@@ -94,8 +94,10 @@ its own version, so it is the integration's release too. A document without
 it predates the field, which came without a schema bump.
 `battery_pack.further_packs` lists a second pack's `{unit, readings}` where the
 probe `unit 3 SBR battery module block` (behind a first pack at 2) or
-`unit 201 SBR battery module block` (behind one at 200) found it; it too came
-without a bump, and a document whose probes lack those labels never asked.
+`unit 201 SBR battery module block` (behind one at 200) found it, and from
+Home Assistant each pack after the first that its setup's unit sweep found; it
+too came without a bump. A terminal document whose probes lack those labels
+never asked.
 
 ### What a person typed, and what a wire said
 

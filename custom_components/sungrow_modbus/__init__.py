@@ -99,6 +99,7 @@ from .entry_subdevices import (
     async_energybridge,
     async_find,
     async_wallbox,
+    further_packs,
 )
 from .external_descriptions import EXTERNAL_SENSORS
 from .migration import (
@@ -415,6 +416,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         output_type=inverter.output_type,
         inverter_device_id=inverter_device_id,
         battery=battery,
+        further_packs=further_packs(hass, entry, found) if battery else (),
         wallbox=wallbox,
         wallbox_elsewhere=wallbox_elsewhere,
         energybridge=energybridge,

@@ -34,6 +34,7 @@ from sungrow_modbus import (
     SungrowStringInverter,
     UpdateReport,
 )
+from sungrow_modbus.battery.device import SungrowBattery
 from sungrow_modbus.energybridge.device import (
     FAST as ENERGYBRIDGE_FAST,
     SLOW as ENERGYBRIDGE_SLOW,
@@ -1145,8 +1146,15 @@ class SungrowRuntimeData:
     this one, which then reads the wallbox through the dongle again.
     """
 
+    further_packs: tuple[SungrowBattery, ...] = ()
+    """Each pack after the first that answered the sweep, unpolled.
+
+    No device maps them yet (T-347 (Second battery pack)): the diagnosis reads
+    them into `battery_pack.further_packs`, which is what confirms their map.
+    """
+
     energybridge: SungrowEnergyBridgeCoordinator | None = None
-    """The EnergyBridge's coordinator, when one answered at unit 3.
+    """The EnergyBridge's coordinator, when one answered behind the dongle.
 
     `None` is the common case, and the whole of every outage that was under
     way when this entry set up: the bridge is dead while the house islands.

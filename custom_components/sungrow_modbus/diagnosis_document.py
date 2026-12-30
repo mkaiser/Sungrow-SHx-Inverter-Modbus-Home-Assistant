@@ -544,7 +544,23 @@ async def _async_battery_pack(runtime: Any) -> dict[str, Any] | None:
     coordinator = runtime.battery
     if coordinator is None:
         return None
-    device = coordinator.device
+    section = await _async_pack_section(coordinator.device)
+    if section is None:
+        return None
+    # The packs after the first, which no device maps yet: this reading is
+    # what confirms their map (T-347 (Second battery pack)).
+    further = [
+        more
+        for pack in runtime.further_packs
+        if (more := await _async_pack_section(pack)) is not None
+    ]
+    if further:
+        section["further_packs"] = further
+    return section
+
+
+async def _async_pack_section(device: Any) -> dict[str, Any] | None:
+    """Read one pack whole, module block included, into its section."""
     report = await device.async_update(diagnosis=True)
     failed = [
         f"{BATTERY_NAMES[attribute]} ({type(error).__name__})"
@@ -605,7 +621,7 @@ async def _async_wallbox(
 
 
 async def _async_meter(runtime: Any, step: Step) -> dict[str, Any] | None:
-    """Return the EnergyBridge's section, when this entry polls one at unit 3.
+    """Return the EnergyBridge's section, when this entry polls one.
 
     Its whole window, 4096-4300, read raw as the terminal diagnosis reads it
     (`dump.METER_BANDS`), with or without the owner's dump option: the map

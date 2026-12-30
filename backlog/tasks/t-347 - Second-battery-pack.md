@@ -5,11 +5,11 @@ status: WIP
 assignee:
   - '@session-839'
 created_date: '2026-12-30T13:57:02Z'
-updated_date: '2026-12-30T15:43:15Z'
+updated_date: '2026-12-30T15:54:07Z'
 field_updated_at:
   status: '2026-12-30T15:33:12.045Z'
   assignee: '2026-12-30T15:33:12.045Z'
-  content: '2026-12-30T15:43:15.756Z'
+  content: '2026-12-30T15:54:07.613Z'
 labels:
   - battery
   - agent
@@ -53,4 +53,6 @@ Steps: 1. the diagnosis reads the pack units after the first (3 and 201 on, unti
 2026-12-30 16:36 CET: maintainer agreed: pack 1 unchanged; pack 2 on suffixed (device {serial}-battery_2, entities {serial}_battery_2_...), numbered by the order found, device named '<model> 2'; start with the diagnosis probe. Step 1 built, uncommitted: document_probes.FURTHER_PACK_PROBES ('unit 3 SBR battery module block' behind a pack at 2, 'unit 201 ...' behind 200, short retries, no filename effect), further_pack_units; async_probe_siblings asks them only behind the first pack; probe_reading.battery reads each into battery_pack.further_packs (no schema bump; reference.md). Tests in tests/test_diagnosis_api.py. Gate running (/tmp/gate-347.log). Next: commit; at the release, a Most wanted item in devices-wanted.md for a two-pack reading; then step 2, the device per further pack.
 
 2026-12-30 16:43 CET: first gate stopped at backlog-check on my T-349 (Dongle unit sweep) note naming T-345 (Managed test via dongle) without its brief, fixed; gate re-running (/tmp/gate-347b.log, resume: make check). Uncommitted: src/sungrow_modbus/{__init__,diagnosis,document_probes}.py, device-diagnosis/reference.md, device-diagnosis/scripts/python/probe_reading.py, tests/test_diagnosis_api.py, .wiki/wiki/entities/device-sbr-battery.md, .wiki/wiki/log.md, the task files of T-347 (Second battery pack), T-348 (EnergyBridge at any unit) and T-349 (Dongle unit sweep). Next: commit after a green gate.
+
+2026-12-30 16:54 CET: committed 855d224 (terminal diagnosis probe), not pushed. Then, on the maintainer's go, Home Assistant's diagnosis too, uncommitted: SungrowRuntimeData.further_packs (unpolled SungrowBattery per pack after the first, opened once at setup by entry_subdevices.further_packs), diagnosis_document._async_battery_pack reads them into battery_pack.further_packs; test in tests/test_sweep.py; reference.md, architecture.md, wiki device-sbr-battery and log. Gate running (/tmp/gate-347c.log, resume: make check); commit after it. Known limit: a further pack missed at setup is not looked for again (subdevice_retry covers the first pack only).
 <!-- SECTION:NOTES:END -->

@@ -4121,3 +4121,7 @@ An inverter entry that reads its wallbox behind its own dongle may run the manag
 ## [2026-12-30] update | the diagnosis reads a second pack
 
 The diagnosis asks unit 3 (behind a pack at 2) or 201 (behind one at 200) for a second pack and reads its registers into `battery_pack.further_packs`, so a two-pack reading can confirm its map before a device is built on it (T-347 (Second battery pack)). Page: [SBR battery](entities/device-sbr-battery.md).
+
+## [2026-12-30] update | Home Assistant's diagnosis reads a second pack
+
+Home Assistant's diagnosis reads each pack after the first that setup's sweep found into `battery_pack.further_packs`, as the terminal diagnosis does, so a two-pack owner can supply the reading from the Diagnosis tab (T-347 (Second battery pack)). Page: [SBR battery](entities/device-sbr-battery.md).

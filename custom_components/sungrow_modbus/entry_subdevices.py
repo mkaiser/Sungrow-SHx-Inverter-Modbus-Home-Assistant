@@ -53,6 +53,18 @@ async def async_find(
     return found
 
 
+def further_packs(
+    hass: HomeAssistant, entry: SungrowConfigEntry, found: Found
+) -> tuple[SungrowBattery, ...]:
+    """Return the packs after the first, as devices nobody polls.
+
+    Opened once here, because a unit is held until the entry unloads; the
+    diagnosis reads them (T-347 (Second battery pack)).
+    """
+    unit_for = unit_factory(hass, entry)
+    return tuple(SungrowBattery(unit_for(unit), unit) for unit in found.packs[1:])
+
+
 async def async_battery(
     hass: HomeAssistant,
     entry: SungrowConfigEntry,

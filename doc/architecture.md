@@ -175,7 +175,7 @@ so none of them is asked for. One sweep names every unit by what it answers
 | Device | Unit | Found by |
 | --- | --- | --- |
 | Inverter | **1**, or **2** for a cluster slave on its own LAN port | `identify()` sweeping 1 to 5. A dongle presents whatever is behind it as unit 1 regardless, so the address is only the role on a direct path |
-| SBR pack | **200** direct (a further one at 201 on), **2** through a WiNet-S (a further one at 3) | `battery.probe_units`, discriminating against a slave inverter — which also sits at 2 and answers a device type code where a pack does not. Only the first pack is a device; the others are logged (T-347 (Second battery pack)) |
+| SBR pack | **200** direct (a further one at 201 on), **2** through a WiNet-S (a further one at 3) | `battery.probe_units`, discriminating against a slave inverter — which also sits at 2 and answers a device type code where a pack does not. Only the first pack is a device; the others are logged, and read by the diagnosis (T-347 (Second battery pack)) |
 | Wallbox | **3** through a WiNet-S, measured at 4; direct 3, 248 | `wallbox.probe`, reading the model *name* rather than the code or the serial. Left out when a wallbox entry of its own has the same serial (below) |
 | EnergyBridge | **3** through a WiNet-S, **4** where two packs come first (#839) | its device code (input 4127); never at 2, where a slave inverter serves the same block; direct at 3 only |
 

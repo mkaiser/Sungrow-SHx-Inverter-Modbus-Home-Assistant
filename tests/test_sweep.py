@@ -165,3 +165,27 @@ async def test_setup_finds_the_bridge_after_two_packs(
     assert runtime.battery.device.unit_id == 2
     assert runtime.energybridge is not None
     assert runtime.energybridge.device.unit_id == 4
+    assert [pack.unit_id for pack in runtime.further_packs] == [3]
+
+
+async def test_home_assistants_diagnosis_reads_the_second_pack(
+    hass: HomeAssistant, house: House
+) -> None:
+    """Read-only and unconditional, as the terminal diagnosis does (T-347)."""
+    from custom_components.sungrow_modbus.diagnosis_document import async_build
+
+    _at(house, 2, {**PACK_WORDS, **CELL_WORDS})
+    _at(house, 3, {**PACK_WORDS, **CELL_WORDS})
+    entry = MockConfigEntry(
+        domain=DOMAIN, data=ENTRY_DATA, unique_id=SERIAL, title="SH25T"
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    section = (await async_build(hass, entry))["battery_pack"]
+
+    assert section["unit"] == 2
+    (second,) = section["further_packs"]
+    assert second["unit"] == 3
+    assert second["readings"]["values"]["voltage"] is not None
