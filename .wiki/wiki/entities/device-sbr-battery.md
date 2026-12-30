@@ -91,6 +91,17 @@ The 0.2 kWh over is unexplained and small enough to be the pack's own accounting
 model's nameplate. This is what makes 5639 an unreliable way to name a model where two packs are
 fitted: the sum of two can land on another model's figure.
 
+So a sum names no pack, but it still gives the power limit. Each stack is rated 30 A at a voltage set by its
+module count ([the manual](../sources/sbr064-256-user-manual-ver22-summary.md)), so every SBR row of `MODELS`
+(`src/sungrow_modbus/battery/power.py`) is 506.25 W per kWh conservatively, and stacks in parallel take that times their
+sum however it splits: 38.4 kWh is 19440 W as 2 x SBR192 or 3 x SBR128, and an SBR160 beside an SBR192 (35.2 kWh) is
+17820 W, their two datasheet figures added.
+The inverter caps its own battery current (50 A on an SH-T, [its manual](../sources/sh-rt-sh-t-sh-rs-user-manuals-summary.md)),
+and the integration still takes the lower of this and 5628. Where 13280 names the family, a capacity above its largest model, up to four of it, on a whole
+number of modules, is read as parallel stacks (`stacks_for_capacity`): that grants `SUNGROW_BATTERY` and the
+datasheet limit, where it used to fall back to the BMS (#839,
+[Adam Grieger](installation-adam-grieger.md)'s two SBR192 got about 11.9 kW).
+
 ## The lifetime totals come with the pack
 
 The inverter's total battery charge and discharge are not counted from its own first day: an

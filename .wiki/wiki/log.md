@@ -4129,3 +4129,7 @@ Home Assistant's diagnosis reads each pack after the first that setup's sweep fo
 ## [2026-12-30] ingested | seven diagnoses from #786 and #839
 
 An anonymous SH10RT-V112 on 01011.95.01 through a WiNet-S: the EMS heartbeat, the site import limit and the global MPP scan watched, so 95.01 joins `CONFIRMED_ON_FIRMWARE` for the three; the discharge windows not. Wayne's SH5K-V13, the second K model: the SH5K-30's silent blocks again, so `LCD_SH5K-V13_V40` joins `ABSENT_ON_FIRMWARE`. Stefan's two SH6.0RT-V112 on the new 01011.51.08: 13200 and 13250-13280 drop the connection, in `ABSENT_ON_FIRMWARE`. PVSonnenfreund's two S1600S, the first microinverters read: model and firmware answer, no SG or hybrid block. Adam Grieger's SH25T read again for #839. Pages: [95.01](entities/firmware-sapphire-h-01011-95-01.md), [51.08](entities/firmware-sapphire-h-01011-51-08.md), [SH-K](entities/device-sh-k.md), [S1600S](entities/device-s1600s.md), [13080](entities/register-13080.md), [32998](entities/register-32998.md), [Wayne](entities/installation-wayne.md), [Stefan](entities/installation-stefan.md), [PVSonnenfreund](entities/installation-pvsonnenfreund.md), [Adam Grieger](entities/installation-adam-grieger.md).
+
+## [2026-12-30] update | parallel stacks get their datasheet limit
+
+A summed capacity above the family's largest model, with the family's word from 13280, is read as parallel stacks: the family's watts per kWh times the sum, which is the same however it splits (T-346 (Parallel stacks power limit), #839). Page: [SBR battery](entities/device-sbr-battery.md).

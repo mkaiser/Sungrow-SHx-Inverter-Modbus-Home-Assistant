@@ -1,9 +1,13 @@
 ---
 id: T-346
 title: Parallel stacks power limit
-status: Ready
+status: Verify
 assignee: []
 created_date: '2026-12-30T13:56:45Z'
+updated_date: '2026-12-30T16:38:43Z'
+field_updated_at:
+  content: '2026-12-30T16:38:43.433Z'
+  status: '2026-12-30T16:38:43.433Z'
 labels:
   - battery
   - agent
@@ -15,6 +19,11 @@ ordinal: 197000
 workflow_history:
   - at: '2026-12-30T13:56:45Z'
     status: Ready
+  - at: '2026-12-30T16:38:43Z'
+    from: Ready
+    status: Verify
+requires:
+  - "event: a release carrying it, and a house with parallel stacks (#839) sees them named and limited by the datasheet"
 ---
 
 ## Description
@@ -26,3 +35,11 @@ Give a site with several SBR or SBH stacks in parallel the datasheet power limit
 
 Lead: within a family the conservative limit is linear in capacity (SBR 506.25 W per kWh, SBH 594 W per kWh, every row of MODELS), so the split does not matter for the limit: 38.4 kWh of SBR is 19440 W whether 2x SBR192 or 3x SBR128, capped by the inverter's battery rating as now. To settle first: that parallel stacks through a combiner box add their rated current (the SBR manual; device-sbr-battery says up to four in parallel), and that the family (13280) and a capacity that is a whole multiple of a model's are enough evidence of Sungrow stacks. The stack count, where wanted for the text, from the WiNet-S's mDNS record (battery1, battery2), a hint only (identify-by-what-answers). Reply to #839 once released (draft for the maintainer).
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-30 17:33 CET: first gate stopped at mypy (getattr Any in _per_kwh), fixed; gate re-running. Uncommitted: power.py, battery/__init__.py, sungrow_modbus/__init__.py, capabilities.py, preflight.py, options_flow_page.py, tests (battery_power, capabilities), wiki device-sbr-battery + log. Next: commit after a green gate, then T-333 (Battery maximum flickers): floor power_from_bms to 100 W.
+
+2026-12-30 17:38 CET: gate green (15987 passed). Verify: the #839 owner, on a release carrying it, sees the options page name parallel SBR stacks and the limit at 19440 W.
+<!-- SECTION:NOTES:END -->

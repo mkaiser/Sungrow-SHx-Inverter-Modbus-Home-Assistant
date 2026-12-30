@@ -55,6 +55,7 @@ class PreflightSteps(RestoreSteps):
         return battery_ceiling(
             configured_w=self.options.configured_battery_w,
             sungrow_capacity_kwh=capacity,
+            sungrow_family=family_of(self._value("battery_firmware_version")),
             bms_max_charging_current_a=self._value("bms_max_charging_current"),
             bms_max_discharging_current_a=self._value("bms_max_discharging_current"),
             battery_voltage_v=self._value("battery_voltage"),

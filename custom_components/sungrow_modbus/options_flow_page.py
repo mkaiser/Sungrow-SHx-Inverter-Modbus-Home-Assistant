@@ -30,8 +30,8 @@ from sungrow_modbus import (
     FALLBACK_W,
     TIER_COMPONENTS,
     Capability,
-    model_for_capacity,
     power_from_bms,
+    rated_for_capacity,
 )
 from sungrow_modbus.addresses import DIRECT_ONLY_PROBE
 from sungrow_modbus.battery import family_of
@@ -617,7 +617,7 @@ class SungrowOptionsPage(SungrowIdSteps):
         )
 
         if Capability.SUNGROW_BATTERY in runtime.capabilities:
-            model = model_for_capacity(
+            model = rated_for_capacity(
                 capacity, family_of(device.field("battery_firmware_version"))
             )
             if model is not None:

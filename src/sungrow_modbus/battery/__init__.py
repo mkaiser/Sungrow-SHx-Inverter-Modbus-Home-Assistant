@@ -16,6 +16,7 @@ from .power import (
     family_of,
     model_for_capacity,
     power_from_bms,
+    rated_for_capacity,
 )
 
 __all__ = [
@@ -32,4 +33,5 @@ __all__ = [
     "model_for_capacity",
     "power_from_bms",
     "probe_units",
+    "rated_for_capacity",
 ]

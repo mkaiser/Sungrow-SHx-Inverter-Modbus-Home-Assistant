@@ -26,7 +26,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from enum import StrEnum
 
-from ..battery.power import family_of, model_for_capacity
+from ..battery.power import family_of, rated_for_capacity
 from ..const import MODE_DISABLED, MODE_ENABLED, model_for
 from . import ev_charger
 
@@ -1265,12 +1265,14 @@ def with_sungrow_battery(
     model. Either alone is not enough -- a capacity alone fits a third-party
     pack of the same size, and a pack alone has no size. The battery's
     firmware string (13280) says which family to look in, and an SBH needs its
-    word: two SBRs of different sizes can add up to an SBH's capacity.
+    word: two SBRs of different sizes can add up to an SBH's capacity. With
+    it, a capacity above the family's largest model is parallel stacks
+    (`rated_for_capacity`), which is how 5639 reports them.
     """
     if not pack_found:
         return capabilities
     family = family_of(battery_firmware)
-    model = model_for_capacity(capacity_kwh, family)
+    model = rated_for_capacity(capacity_kwh, family)
     if model is None or not model.name.startswith(family or "SBR"):
         return capabilities
     return capabilities | {Capability.SUNGROW_BATTERY}

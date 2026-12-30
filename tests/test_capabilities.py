@@ -426,7 +426,8 @@ SBR, SBH = "SBRBCU-S_22011.01.30", "SBHBCU-S_22011.04.09"
         (True, 20.27, SBH, True),  # Mike Grant's SBH200
         (True, 40.55, SBH, True),  # ra1k-0's SBH400
         (True, 25.34, SBH, True),  # bleughb's SBH250, beside an SBR256
-        (True, 35.2, SBR, False),  # an SBR160 and an SBR192, not an SBH350
+        (True, 35.2, SBR, True),  # an SBR160 and an SBR192 in parallel, no SBH350
+        (True, 38.4, SBR, True),  # Adam Grieger's two SBR192 (#839)
         (True, 35.2, None, False),  # an SBH needs the firmware's word
         (False, 9.6, SBR, False),  # no pack answered on a unit of its own
         (True, None, SBH, False),  # a pack, but 5639 did not read

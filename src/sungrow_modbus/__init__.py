@@ -13,6 +13,7 @@ from .battery import (
     BatteryModel,
     model_for_capacity,
     power_from_bms,
+    rated_for_capacity,
 )
 from .const import DEVICE_TYPES, MANUFACTURER, model_for
 from .device import Device, Inverter, MappedDevice
@@ -158,6 +159,7 @@ __all__ = [
     "power_from_bms",
     "present",
     "publish_document",
+    "rated_for_capacity",
     "readings_section",
     "resolve",
     "summarise",

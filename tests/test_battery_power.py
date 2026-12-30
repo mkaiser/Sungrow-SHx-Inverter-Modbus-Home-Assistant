@@ -2,7 +2,14 @@
 
 import pytest
 
-from sungrow_modbus.battery.power import MODELS, ceiling, family_of, model_for_capacity
+from sungrow_modbus.battery.power import (
+    MODELS,
+    ceiling,
+    family_of,
+    model_for_capacity,
+    rated_for_capacity,
+    stacks_for_capacity,
+)
 
 
 @pytest.mark.parametrize("model", MODELS, ids=lambda m: m.name)
@@ -18,6 +25,68 @@ def test_two_packs_summed_name_no_model():
     handing the pair one pack's datasheet power.
     """
     assert model_for_capacity(44.8) is None
+
+
+@pytest.mark.parametrize(
+    ("capacity", "family", "rated", "conservative", "nominal"),
+    [
+        (38.4, "SBR", 38.4, 19440, 23040),  # Adam Grieger's two SBR192 (#839)
+        (38.6, "SBR", 38.4, 19440, 23040),  # Maximo101's, reading over
+        (44.8, "SBR", 44.8, 22680, 26880),  # brendan's and bigz2012's SBR224
+        (102.4, "SBR", 102.4, 51840, 61440),  # four SBR256, the most
+        (80.0, "SBH", 80.0, 47520, 56320),  # two SBH400
+    ],
+)
+def test_parallel_stacks_get_their_family_rate_times_the_sum(
+    capacity: float, family: str, rated: float, conservative: int, nominal: int
+) -> None:
+    """Each stack is rated the same current, so the sum's power is linear.
+
+    The split does not matter: 38.4 kWh is 2 x SBR192, 3 x SBR128 or
+    4 x SBR096, and 2 x 9720 = 3 x 6480 = 4 x 4860.
+    """
+    found = stacks_for_capacity(capacity, family)
+    assert found is not None
+    assert (found.capacity_kwh, found.conservative_w, found.nominal_w) == (
+        rated,
+        conservative,
+        nominal,
+    )
+    assert rated_for_capacity(capacity, family) == found
+
+
+@pytest.mark.parametrize(
+    ("capacity", "family"),
+    [
+        (38.4, None),  # no family word: an SBR sum can land on an SBH's size
+        (19.2, "SBR"),  # one model's own size is that model
+        (36.0, "SBR"),  # not a whole number of 3.2 kWh modules
+        (105.6, "SBR"),  # more than four of the largest
+        (None, "SBR"),
+    ],
+)
+def test_parallel_stacks_need_the_family_and_a_whole_number_of_modules(
+    capacity: float | None, family: str | None
+) -> None:
+    assert stacks_for_capacity(capacity, family) is None
+
+
+def test_a_single_model_still_names_itself_first() -> None:
+    assert rated_for_capacity(19.2, "SBR") == model_for_capacity(19.2)
+
+
+def test_two_stacks_lift_the_ceiling_off_the_bms() -> None:
+    """#839: 2 x SBR192 on an SH25T got the BMS's ~11.9 kW, now the datasheet's."""
+    assert (
+        ceiling(
+            sungrow_capacity_kwh=38.4,
+            sungrow_family="SBR",
+            bms_max_charging_current_a=35.0,
+            battery_voltage_v=340.0,
+            bdc_rated_power_w=25000,
+        )
+        == 19440
+    )
 
 
 def test_no_capacity_names_no_model():
