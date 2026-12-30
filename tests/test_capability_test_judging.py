@@ -292,6 +292,25 @@ async def test_a_device_acting_on_a_decade_is_the_finding_only_this_leg_can_make
     assert run.code == 4
 
 
+@pytest.mark.parametrize(("measured", "scaled"), [(174.5, False), (125.0, True)])
+async def test_a_decade_is_judged_as_tightly_as_the_command(
+    sungrow_unit: MockModbusUnit, measured: float, scaled: bool
+) -> None:
+    """174.5 W of a 1250 W discharge is 0.14 of it, not a tenth.
+
+    bigz2012's SH10RS on P073, its AC side full of PV: a discharge held back
+    was judged a scale fault while the window took 35 % around a decade. A
+    true tenth, 125 W, stays the finding.
+    """
+    run = runner(sungrow_unit)
+    scripted(run, [1000.0] * 10, [measured] * 10, [1000.0] * 10)
+
+    result = await _bracket(run, 1250.0, setpoint=True)
+
+    assert (result.verdict == EFFECT_SCALED) is scaled
+    assert (run.code == 4) is scaled
+
+
 async def test_the_right_magnitude_in_the_wrong_direction_is_named(
     sungrow_unit: MockModbusUnit,
 ) -> None:

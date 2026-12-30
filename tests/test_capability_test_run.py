@@ -613,6 +613,38 @@ async def test_no_forced_discharge_under_the_packs_own_floor(
     assert "forced discharge" in bracketed
 
 
+@pytest.mark.parametrize(("pv", "tried"), [(9814.0, False), (3500.0, True)])
+async def test_a_discharge_without_room_on_the_ac_side_is_not_commanded(
+    full_unit: MockModbusUnit, pv: float, tried: bool
+) -> None:
+    """bigz2012's SH10RS: 9814 W of PV on its 10 kW rating left 1250 W no room.
+
+    It gave 174.5 W there and 1256 W at 3.5 kW of PV, the first judged a
+    decade off: the check measured the rating, not the setting.
+    """
+    full_unit.input[5000] = 100  # 5001: 10 kW
+    run = await preflighted(full_unit)
+    run.snapshot.values["battery_min_soc"] = 5.0
+    run.conditions["soc_percent"] = 60.0
+    run.conditions["pv_w"] = pv
+    bracketed: list[str] = []
+
+    async def bracket(check, *_args, **_kwargs):
+        bracketed.append(check)
+
+    async def nothing():
+        return []
+
+    run._bracket = bracket  # type: ignore[method-assign]
+    for later in ("_soc_ceiling_effect", "_export_effect", "_pv_cut_effect"):
+        setattr(run, later, nothing)
+
+    await run._effects()
+
+    assert ("forced discharge" in bracketed) is tried
+    assert any("no room" in note for note in run.unestablished) is not tried
+
+
 @pytest.mark.parametrize(
     ("mode", "soc", "tried"),
     [(0xAA, 60.0, False), (0xAA, 70.0, True), (0x55, 60.0, True)],

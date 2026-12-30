@@ -1,12 +1,13 @@
 ---
 id: T-332
 title: Discharge at full PV
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-29T07:43:18Z'
-updated_date: '2026-12-29T07:43:38Z'
+updated_date: '2026-12-30T18:48:46Z'
 field_updated_at:
-  content: '2026-12-29T07:43:38.259Z'
+  status: '2026-12-30T18:48:46.736Z'
+  content: '2026-12-30T18:42:11.167Z'
 labels:
   - capability-test
   - agent
@@ -17,6 +18,12 @@ ordinal: 183000
 workflow_history:
   - at: '2026-12-29T07:43:18Z'
     status: Ready
+  - at: '2026-12-30T18:37:54Z'
+    from: Ready
+    status: WIP
+  - at: '2026-12-30T18:48:46Z'
+    from: WIP
+    status: Done
 ---
 
 ## Description
@@ -29,3 +36,9 @@ From bigz2012's SH10RS on P073 (wiki source page sh10rs-b000v002p073-1p-bigz2012
 - Before a forced discharge, compare PV with the inverter's rating (register 5001): without room for the command, skip it with a note, as the EMS heartbeat check is skipped on a charging battery.
 - A true decade (125 W for 1250 W) with room on the AC side must stay a finding; tests/test_capability_test_judging.py holds that today. Look at the other committed off-by-a-decade effects with the new rule (doc/firmware_support.md, Behaviour: forced discharge).
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-30 19:42 CET: DECADE_TOLERANCE = EFFECT_TOLERANCE (0.25, was 0.35), so 174.5 W of 1250 W is no tenth while 125 W stays one; _no_room_for (effects.py) skips a forced discharge with a note where pv_w + the command exceeds inverter_rated_output (5001). Committed decade verdicts re-judged: only bigz2012's changes; jusmop's 10 W and GalKar's export 106.5 W stay. Tests in test_capability_test_judging.py and test_capability_test_run.py.
+<!-- SECTION:NOTES:END -->

@@ -4133,3 +4133,7 @@ An anonymous SH10RT-V112 on 01011.95.01 through a WiNet-S: the EMS heartbeat, th
 ## [2026-12-30] update | parallel stacks get their datasheet limit
 
 A summed capacity above the family's largest model, with the family's word from 13280, is read as parallel stacks: the family's watts per kWh times the sum, which is the same however it splits (T-346 (Parallel stacks power limit), #839). Page: [SBR battery](entities/device-sbr-battery.md).
+
+## [2026-12-30] update | a discharge held back by a full AC side is no scale fault
+
+The effect judge takes a decade within the command's own 25 %, not 35 %, and a forced discharge is not commanded where PV leaves the inverter's rating no room for it (T-332 (Discharge at full PV), bigz2012's SH10RS on P073). Page: [the bigz2012 P073 test](sources/sh10rs-b000v002p073-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md).

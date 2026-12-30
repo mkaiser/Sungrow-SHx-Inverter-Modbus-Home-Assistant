@@ -67,10 +67,12 @@ class BracketSteps(ReadbackSteps):
     answers is which *decade* the inverter is working in, and a check tight
     enough to argue about 15 % would spend its verdicts on taper and ramp rate."""
 
-    DECADE_TOLERANCE = 0.35
+    DECADE_TOLERANCE = EFFECT_TOLERANCE
     """How loosely a measured power may sit around ten times, or a tenth of,
-    what was commanded. A decade is a factor of ten; nothing needs precision
-    here, and a tight window would turn a clear finding into `OFF_BY`."""
+    what was commanded: as loosely as around the command itself. It was 0.35,
+    which took 174.5 W of a 1250 W discharge, 0.14 of it, for a tenth: a
+    discharge the full AC side held back, judged a scale fault (bigz2012's
+    SH10RS on P073)."""
 
     async def _window(
         self, observable: Callable[[Sample], float | None]

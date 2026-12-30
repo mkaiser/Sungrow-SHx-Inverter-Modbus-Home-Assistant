@@ -131,6 +131,8 @@ class EffectSteps(ClockEffect, ScanSteps, ScheduleSteps, GridSteps, ModeSteps):
             )
             if discharge is None:
                 pass
+            elif (no_room := self._no_room_for(discharge)) is not None:
+                self._note(no_room)
             elif soc is not None and float(soc) > max(
                 floor + SOC_MARGIN, DISCHARGE_SOC_FLOOR
             ):
@@ -160,6 +162,25 @@ class EffectSteps(ClockEffect, ScanSteps, ScheduleSteps, GridSteps, ModeSteps):
                     "there is nothing to discharge"
                 )
         return results
+
+    def _no_room_for(self, discharge: float) -> str | None:
+        """Say why the AC side leaves a forced discharge no room, or None.
+
+        bigz2012's SH10RS on P073 gave 174.5 W of a 1250 W discharge with
+        9814 W of PV on its 10 kW rating (5001), where the same machine gave
+        1256 W with 3.5 kW of PV: the inverter's output was full, and what it
+        held back was judged a decade off. Without room for the command, the
+        check measures the rating, not the setting.
+        """
+        pv = self.conditions.get("pv_w")
+        rated = self._value("inverter_rated_output")
+        if pv is None or not rated or float(pv) + discharge <= float(rated):
+            return None
+        return (
+            f"no forced discharge check: {float(pv):.0f} W of PV leaves the "
+            f"inverter's {float(rated):.0f} W rating no room for {discharge:g} W "
+            "from the battery, so the check would measure the rating"
+        )
 
     async def _soc_ceiling_effect(self) -> list[EffectResult]:
         """Lower the charge ceiling under the battery and watch the charge stop.

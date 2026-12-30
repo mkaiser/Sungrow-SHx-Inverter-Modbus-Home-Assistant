@@ -12,13 +12,12 @@ Waiting (see [Waiting](#waiting)): Decision 2, On-demand 2, Go 2, Dependency 9, 
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (5)
+### Agent (4)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
-| [T-332 (Discharge at full PV)](tasks/t-332%20-%20Discharge-at-full-PV.md) | medium | agent | Next |  | Stop the capability test calling a scale fault on a forced charge or discharge that something else held back. |
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
 | [T-336 (InfluxDB copy fills gaps)](tasks/t-336%20-%20InfluxDB-copy-fills-gaps.md) | low | agent | Next |  | Copy the points an older id holds inside a gap of the living series too, not only those before its first point (#836). scripts/helpers/influx_copy.py decides one cut-off per pair and copies the old series' points before it. |
 | [T-344 (SG iHM allowed tests)](tasks/t-344%20-%20SG-iHM-allowed-tests.md) | low | agent | Next |  | The dashboard's *Allowed tests* (Diagnosis tab, Settings) has no switches for a string inverter or an iHomeManager: `diagnosis_settings.parts()` gives an SG no TESTS and an iHM (DIAGNOSIS_ONLY_KINDS) nothing at all. |
@@ -98,7 +97,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-312 (Wallbox 21364 echo)](tasks/t-312%20-%20Wallbox-21364-echo.md) | Hands, part of T-313 |  | 1 |  | 2026-12-27 | wallbox, agent-live | Find out which input register echoes the wallbox's Plug&Play setting (holding 21298). |  | hands: a cleared installation's wallbox and its app, to change Plug&Play |
 | [T-321 (K family silent block)](tasks/t-321%20-%20K-family-silent-block.md) | Verify |  |  |  | 2026-12-30 | inverter, agent | Give an SH5K-30 its readings and its battery back: one block it never answers empties the whole fast input component. |  | event: an SH5K-30 read on the first release after 1.0.12, its battery and trackers there |
 | [T-326 (Interactive diagnosis)](tasks/t-326%20-%20Interactive-diagnosis.md) | Verify |  |  |  | 2026-12-29 | diagnosis, agent | Build an interactive diagnosis on the diagnosis dashboard (named "Guided steps" until the maintainer renamed it): the owner does one thing in the app or at the device, the integration watches the registers it should move and records before and after in the diagnosis document. |  | hands: an iHomeManager owner (#815) and an SG owner with a meter (devices-wanted item 15) each run their interactive diagnosis step once from a release that has it |
-| [T-332 (Discharge at full PV)](tasks/t-332%20-%20Discharge-at-full-PV.md) | Ready |  |  |  | 2026-12-29 | capability-test, agent | Stop the capability test calling a scale fault on a forced charge or discharge that something else held back. |  |  |
+| [T-332 (Discharge at full PV)](tasks/t-332%20-%20Discharge-at-full-PV.md) | Done |  |  |  | 2026-12-30 | capability-test, agent | Stop the capability test calling a scale fault on a forced charge or discharge that something else held back. |  |  |
 | [T-333 (Battery maximum flickers)](tasks/t-333%20-%20Battery-maximum-flickers.md) | Verify |  |  |  | 2026-12-30 | integration, agent | Keep the maximum of the battery power settings still while the battery's voltage wobbles. |  | event: a release carrying it, and an owner whose battery limit comes from its BMS sees no capabilities-too-often warning in a day |
 | [T-334 (Split history gaps)](tasks/t-334%20-%20Split-history-gaps.md) | Verify |  |  | @claude | 2026-12-29 | integration, agent, legacy-ids | Join the hours the YAML package's older id holds inside a gap of the living series, not only those before its first hour (#836). |  | event: an owner whose two ids took turns (Dunker88, #836) joins the gap on a release with it |
 | [T-335 (Daily register runs ahead)](tasks/t-335%20-%20Daily-register-runs-ahead.md) | Verify |  |  | @claude | 2026-12-29 | inverter, agent | Count the day from the total sooner where a daily grid register rises while its total stands (#832). |  | event: musialczyk (#832) sees the day's export right on a release with it |
