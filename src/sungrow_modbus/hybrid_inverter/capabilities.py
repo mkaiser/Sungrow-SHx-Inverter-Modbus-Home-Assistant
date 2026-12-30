@@ -721,6 +721,10 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # An anonymous SH10RT-V112 on 95.01 through a WiNet-S, 2026-12-29, the same
     # check: a 1255 W charge ended 39 to 41 s after 40 s was written.
     #   sh10rt-v112-3p-anonymous-anon-927333-battery-sbr096-winet-wlan.json
+    # Rittek's SH8.0RT-V112 on 95.03 over the cable, 2026-12-30, the same
+    # check: a 1249 W charge ended 43 to 45 s after 40 s was written, EMS mode
+    # set to 0.
+    #   sh80rt-v112-3p-rittek-anon-763725-battery-sbr096-meter-direct-lan.json
     Capability.EMS_HEARTBEAT_CONTROL: frozenset(
         {
             "PEARL-H_01011.01.30",
@@ -728,6 +732,7 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
             "PEARL-H_B000.V000.P073",
             "SAPPHIRE-H_01011.51.04",
             "SAPPHIRE-H_01011.95.01",
+            "SAPPHIRE-H_01011.95.03",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",
@@ -831,6 +836,9 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # The anonymous SH10RT-V112 on 95.01 through a WiNet-S, 2026-12-29: a
     # 2000 W cap took import from 2652 W to 1967 W, 2655 W after.
     #   sh10rt-v112-3p-anonymous-anon-927333-battery-sbr096-winet-wlan.json
+    # Rittek's SH8.0RT-V112 on 95.03 over the cable, 2026-12-30: a 1810 W cap
+    # took import from 2426 W to 1787 W, 2445 W after.
+    #   sh80rt-v112-3p-rittek-anon-763725-battery-sbr096-meter-direct-lan.json
     Capability.SITE_IMPORT_LIMIT_CONTROL: frozenset(
         {
             "PEARL-H_01011.01.30",
@@ -839,6 +847,7 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
             "PEARL-H_B001.V001.P038",
             "SAPPHIRE-H_01011.51.04",
             "SAPPHIRE-H_01011.95.01",
+            "SAPPHIRE-H_01011.95.03",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",
@@ -869,11 +878,22 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # JP's SH10RT-V112 on 51.04 over the cable behind a Modbus proxy,
     # 2026-12-27: 1754.5 W, 0 W, 1069.5 W.
     #   sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan.json
+    # swo14's SH10RT-20 on 95.03 over the cable behind a Modbus proxy,
+    # 2026-11-24: 1726 W, 0 W, 1758.5 W.
+    #   sh10rt-20-3p-swo14-anon-005410-battery-thirdparty-meter-direct-lan-4.json
+    # Rittek's SH8.0RT-V112 on 95.03 over the cable, 2026-12-30: 1794.5 W,
+    # 0 W, 1184 W.
+    #   sh80rt-v112-3p-rittek-anon-763725-battery-sbr096-meter-direct-lan.json
+    # The anonymous SH15T on P073 over RS485, 2026-12-30: 3599 W, 0 W,
+    # 1334.5 W.
+    #   sh15t-b000v000p073-3p-anonymous-anon-150953-battery-sbh100-meter-rs485.json
     Capability.DISCHARGE_SCHEDULE_CONTROL: frozenset(
         {
             "PEARL-H_B000.V000.P067",
+            "PEARL-H_B000.V000.P073",
             "PEARL-H_B001.V001.P038",
             "SAPPHIRE-H_01011.51.04",
+            "SAPPHIRE-H_01011.95.03",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",
@@ -893,9 +913,13 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # JP's SH10RT-V112 on 51.04 over the cable behind a Modbus proxy,
     # 2026-12-27: -694 W (discharging), 7295 W, -2137.5 W.
     #   sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan.json
+    # Rittek's SH8.0RT-V112 on 95.03 over the cable, 2026-12-30: -1140.5 W
+    # (discharging), 1999 W, -2229 W.
+    #   sh80rt-v112-3p-rittek-anon-763725-battery-sbr096-meter-direct-lan.json
     Capability.FORCED_CHARGING_CONTROL: frozenset(
         {
             "SAPPHIRE-H_01011.51.04",
+            "SAPPHIRE-H_01011.95.03",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",
@@ -937,7 +961,15 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # back by its offset (the capability test's check):
     # the maintainer's SH10RT on P020 over the cable, 2026-12-29: 59.4 s of
     # 60 s, and back within 0.2 s (wiki raw: mkaiser-inverter-clock-2026-12-29).
-    Capability.CLOCK_CONTROL: frozenset({"SAPPHIRE-H_B001.V000.P020"}),
+    # Rittek's SH8.0RT-V112 on 95.03 over the cable, 2026-12-30: 59.5 s of
+    # 60 s, running on from there.
+    #   sh80rt-v112-3p-rittek-anon-763725-battery-sbr096-meter-direct-lan.json
+    Capability.CLOCK_CONTROL: frozenset(
+        {
+            "SAPPHIRE-H_01011.95.03",
+            "SAPPHIRE-H_B001.V000.P020",
+        }
+    ),
 }
 
 #: The read a confirmed write also needs, so a firmware entry can never grant

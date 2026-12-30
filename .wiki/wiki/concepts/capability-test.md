@@ -197,7 +197,10 @@ it came back at 0.0 % in 271 s
 ([the twelfth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-10-summary.md))
 and at 1.4 % in 363 s
 ([the nineteenth](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-914778-battery-sbr160-meter-direct-lan-17-summary.md)),
-both with no PV. A restart that still ends in Standby at the deadline is outcome 5 all the same,
+both with no PV. Not every inverter does: Rittek's SH8.0RT-V112 on 95.03, at its 20 % floor with backup
+mode on and no PV, reported Standby for the whole 900 s after the start
+([its reading](../sources/sh80rt-v112-3p-rittek-anon-763725-battery-sbr096-meter-direct-lan-summary.md)), so one
+battery level does not predict it either way. A restart that still ends in Standby at the deadline is outcome 5 all the same,
 since the run stopped an inverter that ran; its result names the state last read, and says "the
 link dropped" only where none could be read.
 

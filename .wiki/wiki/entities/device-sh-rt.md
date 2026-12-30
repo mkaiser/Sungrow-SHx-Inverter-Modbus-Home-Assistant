@@ -67,7 +67,7 @@ Every SH-RT diagnosis is listed in the index (`.wiki/wiki/index.md`) under Sourc
 The ones with a capability test:
 [mkaiser](installation-mkaiser.md), [gerd](installation-gerd.md),
 [bar12](installation-bar12.md), [fwitten](installation-fwitten.md),
-[peter-sm](installation-peter-sm.md), [firetribe](installation-firetribe.md), whose SH6.0RT-V112 obeyed the
+[peter-sm](installation-peter-sm.md), [Rittek](installation-rittek.md), [firetribe](installation-firetribe.md), whose SH6.0RT-V112 obeyed the
 forced charge (1248 W for 1250 W) and discharge over eight runs ([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-3-summary.md)), and an [anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-725337-battery-unknown-meter-direct-lan-summary.md) (outcome 0: forced discharge 1246 W, watched 1250 W export cap 2502.5 → 1243.5 W, discharge windows obeyed, 13052 refused 10100 W). Read only:
 [mahagon](installation-mahagon.md), [robbensonmio](installation-robbensonmio.md),
 [ST](installation-st.md) (an SH10RT on [P019](firmware-sapphire-h-b001-v000-p019.md)),

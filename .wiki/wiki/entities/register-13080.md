@@ -8,7 +8,7 @@ created: '2026-12-08'
 # Register 13080 (External EMS heartbeat)
 
 Holding register 13080, listed only by [V1.1.17](../sources/hybrid-protocol-v1-1-17-summary.md) as
-"External EMS heartbeat, 0-1000 s, default 20 s", read-write. On P020, P022, P023, the SH-RT's version 1 51.04 and 95.01, the SH-RS's P070 and the SH-T's version 1 01.30, where a write was
+"External EMS heartbeat, 0-1000 s, default 20 s", read-write. On P020, P022, P023, the SH-RT's version 1 51.04, 95.01 and 95.03 ([Rittek](../sources/sh80rt-v112-3p-rittek-anon-763725-battery-sbr096-meter-direct-lan-summary.md): a 1249 W charge ended 43 to 45 s after 40 s), the SH-RS's P070 and the SH-T's version 1 01.30, where a write was
 watched, it is the number *External EMS heartbeat*, 1-1000 s (`Capability.EMS_HEARTBEAT_CONTROL`,
 `EmsHeartbeatNumber` in `custom_components/sungrow_modbus/number.py`), refused outside External EMS and VPP, where the
 inverter drops the word; elsewhere it is the diagnostic sensor `ems_heartbeat`

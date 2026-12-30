@@ -42,6 +42,9 @@ machine was read on [01011.01.30](firmware-pearl-h-01011-01-30.md) ([the reading
 - **[13074](register-13074.md) stores a written word as handed, and takes it with feed-in limitation off**: at
   [WS](installation-ws.md)'s SH25T the integration wrote word 1060 for 10600 W, and 1060 is what the register held, with
   13087 at 0x55 (#817, [the diagnosis](../sources/sh25t-b000v000p073-3p-ws-anon-059902-battery-sungrow-winet-lan-summary.md)). The SH15T's probe agrees: the held 13000 written back was accepted, and over RS485 the second SH15T's held 15000 too.
+- **The discharge windows work**: moved away from now over RS485, the battery went from 3599 W to 0 W and back
+  to 1334.5 W ([the third reading of anon-150953](../sources/sh15t-b000v000p073-3p-anonymous-anon-150953-battery-sbh100-meter-rs485-summary.md)); P073 is in `DISCHARGE_SCHEDULE_CONTROL`. Forced discharge
+  (1249 W for 1250 W) and the export cap under a discharge held there too.
 
 ## Diagnoses
 
@@ -51,3 +54,4 @@ machine was read on [01011.01.30](firmware-pearl-h-01011-01-30.md) ([the reading
 - [SH15T, B000.V000.P073, anonymous, an SBH200 through a WiNet-S2, with a capability test](../sources/sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan-summary.md)
 - [SH15T, B000.V000.P073, anonymous, an SBH100 over RS485, with a capability test](../sources/sh15t-b000v000p073-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md)
 - [SH15T, B000.V000.P073, Tobi, an SBH100 through a WiNet-S2 and a proxy, with a capability test](../sources/sh15t-b000v000p073-3p-tobi-anon-386851-battery-sbh100-winet-lan-summary.md)
+- [SH15T, B000.V000.P073, anonymous, an SBH100 over RS485, the discharge windows watched](../sources/sh15t-b000v000p073-3p-anonymous-anon-150953-battery-sbh100-meter-rs485-summary.md)

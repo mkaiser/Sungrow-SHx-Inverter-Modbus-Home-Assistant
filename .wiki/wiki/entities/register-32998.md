@@ -165,7 +165,7 @@ the cable and a WiNet-S alike where a house has both.
 ## For the integration
 
 A control needs a write watched by this repository, per firmware
-([firmware gating](../concepts/firmware-gating.md)): P022 has two (gerd), P023 three (bar12), the SH-RS's P066 and P070 one each (icefest, adelin), the SH-T's P038, P067 and version 1 01.30 one each (BiergitKraft, Mike Grant, an anonymous SH15T), the SH-RT's version 1 51.04 one (JP) and 95.01 one (an anonymous SH10RT-V112 through a WiNet-S, 2652 W to 1967 W under a 2000 W cap: [the diagnosis](../sources/sh10rt-v112-3p-anonymous-anon-927333-battery-sbr096-winet-wlan-summary.md)), P020 three, the last by the
+([firmware gating](../concepts/firmware-gating.md)): P022 has two (gerd), P023 three (bar12), the SH-RS's P066 and P070 one each (icefest, adelin), the SH-T's P038, P067 and version 1 01.30 one each (BiergitKraft, Mike Grant, an anonymous SH15T), the SH-RT's version 1 51.04 one (JP), 95.03 one (Rittek's SH8.0RT-V112 over its LAN port, 2426 W to 1786.5 W under a 1810 W cap: [the diagnosis](../sources/sh80rt-v112-3p-rittek-anon-763725-battery-sbr096-meter-direct-lan-summary.md)) and 95.01 one (an anonymous SH10RT-V112 through a WiNet-S, 2652 W to 1967 W under a 2000 W cap: [the diagnosis](../sources/sh10rt-v112-3p-anonymous-anon-927333-battery-sbr096-winet-wlan-summary.md)), P020 three, the last by the
 [capability test](../concepts/capability-test.md)'s `--import-limit` check, which is how other
 firmware gets one.
 

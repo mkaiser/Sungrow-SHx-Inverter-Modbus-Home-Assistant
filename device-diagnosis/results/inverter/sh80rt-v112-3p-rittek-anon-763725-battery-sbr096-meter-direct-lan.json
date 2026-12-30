@@ -1,0 +1,3303 @@
+{
+  "schema": 35,
+  "command_line": "home assistant diagnostics",
+  "read_at": "2026-12-30T15:59:04Z",
+  "user_inputs": {
+    "reporter": "Rittek",
+    "comment": "",
+    "battery": "Sungrow SBR096",
+    "transport": "direct_lan",
+    "modbus_proxy": "no",
+    "other_pollers": "iSolar App",
+    "other_inverter": "no",
+    "other_inverter_detail": ""
+  },
+  "ip_address_last_two_octets": "178.018",
+  "lan_address": "192.168.178.18",
+  "device": {
+    "device_type_code": "0x0E0E",
+    "device_type": "SH8.0RT-V112",
+    "output_type": "three phase 3P4L",
+    "serial_anonymized_hashed": "anon-763725"
+  },
+  "firmware": {
+    "arm": "ARM_SAPPHIRE-H_V11_V01_B",
+    "dsp": "MDSP_SAPPHIRE-H_V11_V01_B",
+    "inverter": null,
+    "communication_module": null,
+    "battery": null
+  },
+  "connection": {
+    "communication_module_firmware": "",
+    "verdict": "direct to the inverter's LAN port",
+    "wifi_or_ethernet": "not determinable over Modbus. Nothing in the protocol reports it, and a WiNet-S answers identically wired and over WiFi. Use user_inputs.transport, which is what the contributor said.",
+    "winet_restricted_block_6100": "answered"
+  },
+  "readings": {
+    "values": {
+      "active_power_limitation_ratio_raw": null,
+      "active_power_limitation_raw": null,
+      "apl_shutdown_at_zero_raw": 85,
+      "backup_frequency": null,
+      "backup_mode_raw": 170,
+      "backup_phase_a_current": 0.0,
+      "backup_phase_a_power": -26,
+      "backup_phase_a_voltage": 229.7,
+      "backup_phase_b_current": 0.3,
+      "backup_phase_b_power": -25,
+      "backup_phase_b_voltage": 229.1,
+      "backup_phase_c_current": 0.1,
+      "backup_phase_c_power": -32,
+      "backup_phase_c_voltage": 229.1,
+      "battery_alarm": 0,
+      "battery_capacity_high_precision": 9.6,
+      "battery_charging_start_power": 100,
+      "battery_current": 0.0,
+      "battery_discharging_start_power": 100,
+      "battery_fault": 0,
+      "battery_firmware_version": null,
+      "battery_forced_charge_discharge_cmd_raw": 204,
+      "battery_forced_charge_discharge_power": 0,
+      "battery_level": 20.0,
+      "battery_max_charge_power": 2000,
+      "battery_max_discharge_power": 10600,
+      "battery_max_soc": 80.0,
+      "battery_min_soc": 20.0,
+      "battery_power": 0,
+      "battery_power_unsigned": 0,
+      "battery_reserved_soc_for_backup": 20,
+      "battery_state_of_health": 97.0,
+      "battery_temperature": 21.0,
+      "battery_voltage": 198.0,
+      "bdc_rated_power": 8000,
+      "bdc_side_fault": 0,
+      "bdc_side_permanent_fault": 0,
+      "bms_alarm": 0,
+      "bms_alarm_2": 0,
+      "bms_fault_1": 0,
+      "bms_fault_2": 0,
+      "bms_max_charging_current": 30,
+      "bms_max_discharging_current": 30,
+      "bms_protection": 0,
+      "cluster_mode_raw": 85,
+      "cluster_role_raw": 160,
+      "communication_module_firmware_version": null,
+      "daily_battery_charge": 0.2,
+      "daily_battery_charge_from_pv": 0.0,
+      "daily_battery_discharge": 0.0,
+      "daily_direct_energy_consumption": 1.0,
+      "daily_exported_energy": 0.0,
+      "daily_exported_energy_from_pv": 0.0,
+      "daily_imported_energy": 15.8,
+      "daily_pv_generation": 1.0,
+      "daily_pv_generation_battery_discharge": 0.5,
+      "dc_side_fault": 0,
+      "direct_consumption_month_01": 110.3,
+      "direct_consumption_month_02": 172.5,
+      "direct_consumption_month_03": 302.7,
+      "direct_consumption_month_04": 230.0,
+      "direct_consumption_month_05": 231.0,
+      "direct_consumption_month_06": 260.5,
+      "direct_consumption_month_07": 264.5,
+      "direct_consumption_month_08": 232.8,
+      "direct_consumption_month_09": 168.8,
+      "direct_consumption_month_10": 179.2,
+      "direct_consumption_month_11": 178.5,
+      "direct_consumption_month_12": 81.1,
+      "direct_consumption_year_2015": 0.0,
+      "direct_consumption_year_2016": 0.0,
+      "direct_consumption_year_2017": 0.0,
+      "direct_consumption_year_2018": 0.0,
+      "direct_consumption_year_2019": 0.0,
+      "direct_consumption_year_2020": 0.0,
+      "direct_consumption_year_2021": 0.0,
+      "direct_consumption_year_2022": 0.0,
+      "direct_consumption_year_2023": 650.4,
+      "direct_consumption_year_2024": 1007.6,
+      "direct_consumption_year_2025": 1911.5,
+      "direct_consumption_year_2026": 2411.9,
+      "direct_consumption_year_2027": 0.0,
+      "direct_consumption_year_2028": 0.0,
+      "direct_consumption_year_2029": 0.0,
+      "ems_heartbeat": 0,
+      "ems_mode_selection_raw": 0,
+      "ev_charger_access_port_raw": 85,
+      "ev_charger_charging": false,
+      "ev_charger_charging_raw": 85,
+      "ev_charger_grid_purchase_raw": 170,
+      "ev_charger_mode": "pv_surplus",
+      "ev_charger_mode_raw": 161,
+      "ev_charger_user_current": 16.0,
+      "ev_charger_window": null,
+      "ev_charger_window_end_raw": 0,
+      "ev_charger_window_start_raw": 0,
+      "export_from_pv_month_01": 12.1,
+      "export_from_pv_month_02": 62.1,
+      "export_from_pv_month_03": 473.3,
+      "export_from_pv_month_04": 867.7,
+      "export_from_pv_month_05": 855.7,
+      "export_from_pv_month_06": 805.6,
+      "export_from_pv_month_07": 878.9,
+      "export_from_pv_month_08": 763.7,
+      "export_from_pv_month_09": 558.1,
+      "export_from_pv_month_10": 297.0,
+      "export_from_pv_month_11": 47.3,
+      "export_from_pv_month_12": 2.4,
+      "export_from_pv_year_2015": 0.0,
+      "export_from_pv_year_2016": 0.0,
+      "export_from_pv_year_2017": 0.0,
+      "export_from_pv_year_2018": 0.0,
+      "export_from_pv_year_2019": 0.0,
+      "export_from_pv_year_2020": 0.0,
+      "export_from_pv_year_2021": 0.0,
+      "export_from_pv_year_2022": 0.0,
+      "export_from_pv_year_2023": 7029.4,
+      "export_from_pv_year_2024": 18420.5,
+      "export_from_pv_year_2025": 5984.9,
+      "export_from_pv_year_2026": 5623.9,
+      "export_from_pv_year_2027": 0.0,
+      "export_from_pv_year_2028": 0.0,
+      "export_from_pv_year_2029": 0.0,
+      "export_power_limit": 8200,
+      "export_power_limit_max": 8200,
+      "export_power_limit_min": 0,
+      "export_power_limit_mode_raw": 85,
+      "export_power_raw": -1050,
+      "feed_in_limitation_ratio": null,
+      "forced_charging_block_start": null,
+      "forced_charging_days_raw": 1,
+      "forced_charging_end_1_hour": 0,
+      "forced_charging_end_1_minute": 0,
+      "forced_charging_end_2_hour": 0,
+      "forced_charging_end_2_minute": 0,
+      "forced_charging_raw": 85,
+      "forced_charging_start_1_hour": 0,
+      "forced_charging_start_1_minute": 0,
+      "forced_charging_start_2_hour": 0,
+      "forced_charging_start_2_minute": 0,
+      "forced_charging_target_soc_1": 0,
+      "forced_charging_target_soc_2": 0,
+      "forced_startup_under_low_soc_raw": null,
+      "global_mpp_scan_raw": 85,
+      "grid_frequency": 50.01,
+      "grid_side_fault": 0,
+      "inverter_alarm": 0,
+      "inverter_firmware_version": null,
+      "inverter_rated_output": 8000,
+      "inverter_temperature": 36.9,
+      "load_adjustment_mode_enable_raw": 85,
+      "load_adjustment_mode_selection_raw": 3,
+      "load_power": 970,
+      "meter_active_power": 1080,
+      "meter_channel_2_phase_a_active_power": null,
+      "meter_channel_2_phase_b_active_power": null,
+      "meter_channel_2_phase_c_active_power": null,
+      "meter_channel_2_total_active_power": null,
+      "meter_phase_a_active_power": 728,
+      "meter_phase_a_current": 3.24,
+      "meter_phase_a_voltage": 227.9,
+      "meter_phase_b_active_power": 126,
+      "meter_phase_b_current": 0.83,
+      "meter_phase_b_voltage": 228.0,
+      "meter_phase_c_active_power": 224,
+      "meter_phase_c_current": 1.1,
+      "meter_phase_c_voltage": 227.3,
+      "mppt1_current": 0.0,
+      "mppt1_voltage": 0.0,
+      "mppt2_current": 0.0,
+      "mppt2_voltage": 0.0,
+      "mppt3_current": null,
+      "mppt3_voltage": null,
+      "mppt4_current": null,
+      "mppt4_voltage": null,
+      "permanent_fault": 0,
+      "phase_a_current": 0.4,
+      "phase_a_voltage": 228.1,
+      "phase_b_current": 0.4,
+      "phase_b_voltage": 227.8,
+      "phase_c_current": 0.4,
+      "phase_c_voltage": 227.7,
+      "power_factor": -0.991,
+      "power_flow_status": 40,
+      "pv_generation_cut_raw": null,
+      "pv_generation_month_01": 153.5,
+      "pv_generation_month_02": 291.7,
+      "pv_generation_month_03": 916.3,
+      "pv_generation_month_04": 1213.2,
+      "pv_generation_month_05": 1201.1,
+      "pv_generation_month_06": 1181.1,
+      "pv_generation_month_07": 1257.8,
+      "pv_generation_month_08": 1131.7,
+      "pv_generation_month_09": 850.8,
+      "pv_generation_month_10": 589.5,
+      "pv_generation_month_11": 298.9,
+      "pv_generation_month_12": 96.3,
+      "pv_generation_year_2015": 0.0,
+      "pv_generation_year_2016": 0.0,
+      "pv_generation_year_2017": 0.0,
+      "pv_generation_year_2018": 0.0,
+      "pv_generation_year_2019": 0.0,
+      "pv_generation_year_2020": 0.0,
+      "pv_generation_year_2021": 0.0,
+      "pv_generation_year_2022": 0.0,
+      "pv_generation_year_2023": 8420.5,
+      "pv_generation_year_2024": 20788.4,
+      "pv_generation_year_2025": 9129.7,
+      "pv_generation_year_2026": 9181.9,
+      "pv_generation_year_2027": 0.0,
+      "pv_generation_year_2028": 0.0,
+      "pv_generation_year_2029": 0.0,
+      "pv_power_limitation_raw": null,
+      "reactive_power": 16,
+      "running_state_raw": 64,
+      "self_consumption_of_today": 100.0,
+      "site_import_power_limit": 20.0,
+      "sungrow_arm_software": "ARM_SAPPHIRE-H_V11_V01_B",
+      "sungrow_device_type_code": 3598,
+      "sungrow_dsp_software": "MDSP_SAPPHIRE-H_V11_V01_B",
+      "sungrow_protocol_version": 16781568,
+      "sungrow_version_1": "SAPPHIRE-H_01011.95.03",
+      "sungrow_version_2": "SAPPHIRE-H_03011.95.03",
+      "sungrow_version_3": "SUBCTL-S_04011.01.01",
+      "sungrow_version_4_sungrow_battery": "SBRBCU-S_22011.01.24",
+      "system_clock_day": 30,
+      "system_clock_hour": 16,
+      "system_clock_minute": 37,
+      "system_clock_month": 12,
+      "system_clock_second": 16,
+      "system_clock_year": 2026,
+      "system_fault_1": 0,
+      "system_fault_2": 0,
+      "total_active_power": -85,
+      "total_backup_power": 0,
+      "total_battery_charge": 4568.5,
+      "total_battery_charge_from_pv": 4480.4,
+      "total_battery_discharge": 4506.3,
+      "total_dc_power": 0,
+      "total_direct_energy_consumption": 5981.4,
+      "total_exported_energy": 20222.2,
+      "total_exported_energy_from_pv": 20176.4,
+      "total_imported_energy": 7606.7,
+      "total_pv_generation": 30638.2,
+      "total_pv_generation_battery_discharge": 28152.8,
+      "weekday_discharge_end_1_hour": 24,
+      "weekday_discharge_end_1_minute": 0,
+      "weekday_discharge_end_2_hour": 24,
+      "weekday_discharge_end_2_minute": 0,
+      "weekday_discharge_start_1_hour": 0,
+      "weekday_discharge_start_1_minute": 0,
+      "weekday_discharge_start_2_hour": 0,
+      "weekday_discharge_start_2_minute": 0,
+      "weekend_discharge_end_1_hour": 24,
+      "weekend_discharge_end_1_minute": 0,
+      "weekend_discharge_end_2_hour": 24,
+      "weekend_discharge_end_2_minute": 0,
+      "weekend_discharge_raw": 170,
+      "weekend_discharge_start_1_hour": 0,
+      "weekend_discharge_start_1_minute": 0,
+      "weekend_discharge_start_2_hour": 0,
+      "weekend_discharge_start_2_minute": 0
+    },
+    "components_that_did_not_answer": []
+  },
+  "capability_probes": {
+    "device type code (5000)": {
+      "state": "present",
+      "values": [
+        3598
+      ]
+    },
+    "nominal output power (5001)": {
+      "state": "present",
+      "values": [
+        80
+      ]
+    },
+    "output type (5002)": {
+      "state": "present",
+      "values": [
+        1
+      ]
+    },
+    "MPPT1 voltage": {
+      "state": "present",
+      "values": [
+        0
+      ]
+    },
+    "MPPT2 voltage": {
+      "state": "present",
+      "values": [
+        0
+      ]
+    },
+    "MPPT3 voltage": {
+      "state": "unavailable",
+      "values": [
+        65535
+      ]
+    },
+    "MPPT4 voltage": {
+      "state": "unavailable",
+      "values": [
+        65535
+      ]
+    },
+    "phase A voltage": {
+      "state": "present",
+      "values": [
+        2280
+      ]
+    },
+    "phase B voltage": {
+      "state": "present",
+      "values": [
+        2281
+      ]
+    },
+    "phase C voltage": {
+      "state": "present",
+      "values": [
+        2267
+      ]
+    },
+    "meter phase A voltage (5741)": {
+      "state": "present",
+      "values": [
+        2284
+      ]
+    },
+    "meter phase A current (5744)": {
+      "state": "present",
+      "values": [
+        363
+      ]
+    },
+    "battery voltage": {
+      "state": "present",
+      "values": [
+        1976
+      ]
+    },
+    "battery level": {
+      "state": "present",
+      "values": [
+        200
+      ]
+    },
+    "battery temperature": {
+      "state": "present",
+      "values": [
+        210
+      ]
+    },
+    "battery capacity (5639)": {
+      "state": "present",
+      "values": [
+        960
+      ]
+    },
+    "PV power of today (6100, direct-only)": {
+      "state": "present",
+      "values": [
+        0,
+        0
+      ]
+    },
+    "PV power limitation (13018, V1.1.10+)": {
+      "state": "unavailable",
+      "values": [
+        65535
+      ]
+    }
+  },
+  "contention": {
+    "polled_by": "this Home Assistant, held off for the run",
+    "components": 27,
+    "intervals_seconds": [
+      5,
+      10,
+      60,
+      600
+    ],
+    "coordinators_paused": true,
+    "block_read_test": "run, before the probes, with this entry's polling held off; see block_read_test"
+  },
+  "block_read_test": {
+    "rounds": 3,
+    "attempts": 2,
+    "client": "modbus-connection through Home Assistant's modbus integration -- the integration's own reads, so it fails exactly where the integration fails",
+    "answered": [
+      {
+        "component": "realtime_input",
+        "space": "input",
+        "register": 13000,
+        "count": 10
+      },
+      {
+        "component": "fast_input",
+        "space": "input",
+        "register": 5011,
+        "count": 25
+      },
+      {
+        "component": "fast_input",
+        "space": "input",
+        "register": 5115,
+        "count": 2
+      },
+      {
+        "component": "fast_input",
+        "space": "input",
+        "register": 5242,
+        "count": 1
+      },
+      {
+        "component": "fast_input",
+        "space": "input",
+        "register": 5601,
+        "count": 8
+      },
+      {
+        "component": "fast_input",
+        "space": "input",
+        "register": 5631,
+        "count": 1
+      },
+      {
+        "component": "fast_input",
+        "space": "input",
+        "register": 5720,
+        "count": 27
+      },
+      {
+        "component": "fast_input",
+        "space": "input",
+        "register": 13010,
+        "count": 26
+      },
+      {
+        "component": "battery_power",
+        "space": "input",
+        "register": 5214,
+        "count": 2
+      },
+      {
+        "component": "faults",
+        "space": "input",
+        "register": 13050,
+        "count": 30
+      },
+      {
+        "component": "fast_holding",
+        "space": "holding",
+        "register": 13002,
+        "count": 17
+      },
+      {
+        "component": "fast_holding",
+        "space": "holding",
+        "register": 13050,
+        "count": 51
+      },
+      {
+        "component": "fast_holding",
+        "space": "holding",
+        "register": 33047,
+        "count": 2
+      },
+      {
+        "component": "fast_holding",
+        "space": "holding",
+        "register": 33149,
+        "count": 2
+      },
+      {
+        "component": "apl_shutdown_at_zero",
+        "space": "holding",
+        "register": 31213,
+        "count": 1
+      },
+      {
+        "component": "medium_input",
+        "space": "input",
+        "register": 5008,
+        "count": 1
+      },
+      {
+        "component": "medium_input",
+        "space": "input",
+        "register": 13023,
+        "count": 3
+      },
+      {
+        "component": "energy_input",
+        "space": "input",
+        "register": 13002,
+        "count": 46
+      },
+      {
+        "component": "pv_generation_cut",
+        "space": "holding",
+        "register": 31211,
+        "count": 1
+      },
+      {
+        "component": "forced_charging",
+        "space": "holding",
+        "register": 33207,
+        "count": 13
+      },
+      {
+        "component": "site_import_limit",
+        "space": "holding",
+        "register": 32998,
+        "count": 1
+      },
+      {
+        "component": "global_mpp_scan",
+        "space": "holding",
+        "register": 30230,
+        "count": 1
+      },
+      {
+        "component": "ev_charger",
+        "space": "holding",
+        "register": 33539,
+        "count": 12
+      },
+      {
+        "component": "discharge_weekday",
+        "space": "holding",
+        "register": 33151,
+        "count": 8
+      },
+      {
+        "component": "discharge_weekend",
+        "space": "holding",
+        "register": 33179,
+        "count": 9
+      },
+      {
+        "component": "slowest_input",
+        "space": "input",
+        "register": 2582,
+        "count": 26
+      },
+      {
+        "component": "slowest_input",
+        "space": "input",
+        "register": 4952,
+        "count": 54
+      },
+      {
+        "component": "slowest_input",
+        "space": "input",
+        "register": 5622,
+        "count": 18
+      },
+      {
+        "component": "battery_firmware",
+        "space": "input",
+        "register": 2629,
+        "count": 15
+      },
+      {
+        "component": "sub_controller_firmware",
+        "space": "input",
+        "register": 2613,
+        "count": 15
+      },
+      {
+        "component": "clock",
+        "space": "holding",
+        "register": 5000,
+        "count": 6
+      },
+      {
+        "component": "cluster_mode",
+        "space": "holding",
+        "register": 33500,
+        "count": 2
+      },
+      {
+        "component": "pv_generation_history",
+        "space": "input",
+        "register": 6227,
+        "count": 53
+      },
+      {
+        "component": "direct_consumption_history",
+        "space": "input",
+        "register": 6417,
+        "count": 42
+      },
+      {
+        "component": "export_from_pv_history",
+        "space": "input",
+        "register": 6596,
+        "count": 42
+      },
+      {
+        "component": "identity",
+        "space": "input",
+        "register": 4952,
+        "count": 51
+      }
+    ],
+    "never_answered": [
+      {
+        "component": "meter_channel_2",
+        "space": "input",
+        "register": 13200,
+        "count": 8,
+        "outcomes": [
+          "timed out"
+        ]
+      },
+      {
+        "component": "firmware_block_battery",
+        "space": "input",
+        "register": 13280,
+        "count": 15,
+        "outcomes": [
+          "timed out"
+        ]
+      },
+      {
+        "component": "firmware_block_communication_module",
+        "space": "input",
+        "register": 13265,
+        "count": 15,
+        "outcomes": [
+          "timed out"
+        ]
+      },
+      {
+        "component": "firmware_block_inverter",
+        "space": "input",
+        "register": 13250,
+        "count": 15,
+        "outcomes": [
+          "timed out"
+        ]
+      }
+    ],
+    "intermittent": [],
+    "narrowed": [
+      {
+        "component": "meter_channel_2",
+        "space": "input",
+        "register": 13200,
+        "count": 1,
+        "outcome": "timed out",
+        "detail": "1/2, read_input_registers(13199, 1): Response timeout after 10.0 seconds for transaction with ID 0x01"
+      },
+      {
+        "component": "meter_channel_2",
+        "space": "input",
+        "register": 13201,
+        "count": 1,
+        "outcome": "timed out",
+        "detail": "1/2, read_input_registers(13200, 1): Response timeout after 10.0 seconds for transaction with ID 0x01"
+      },
+      {
+        "component": "meter_channel_2",
+        "space": "input",
+        "register": 13202,
+        "count": 1,
+        "outcome": "timed out",
+        "detail": "1/2, read_input_registers(13201, 1): Response timeout after 10.0 seconds for transaction with ID 0x01"
+      },
+      {
+        "component": "meter_channel_2",
+        "space": "input",
+        "register": 13203,
+        "count": 1,
+        "outcome": "timed out",
+        "detail": "1/2, read_input_registers(13202, 1): Response timeout after 10.0 seconds for transaction with ID 0x01"
+      },
+      {
+        "component": "meter_channel_2",
+        "space": "input",
+        "register": 13204,
+        "count": 4,
+        "outcome": "not narrowed",
+        "detail": "narrowing ran out of time here"
+      },
+      {
+        "component": "firmware_block_battery",
+        "space": "input",
+        "register": 13280,
+        "count": 1,
+        "outcome": "timed out",
+        "detail": "1/2, read_input_registers(13279, 1): Response timeout after 10.0 seconds for transaction with ID 0x01"
+      },
+      {
+        "component": "firmware_block_battery",
+        "space": "input",
+        "register": 13281,
+        "count": 1,
+        "outcome": "timed out",
+        "detail": "1/2, read_input_registers(13280, 1): Response timeout after 10.0 seconds for transaction with ID 0x01"
+      },
+      {
+        "component": "firmware_block_battery",
+        "space": "input",
+        "register": 13282,
+        "count": 1,
+        "outcome": "timed out",
+        "detail": "1/2, read_input_registers(13281, 1): Response timeout after 10.0 seconds for transaction with ID 0x01"
+      },
+      {
+        "component": "firmware_block_battery",
+        "space": "input",
+        "register": 13283,
+        "count": 2,
+        "outcome": "not narrowed",
+        "detail": "narrowing ran out of time here"
+      },
+      {
+        "component": "firmware_block_battery",
+        "space": "input",
+        "register": 13285,
+        "count": 2,
+        "outcome": "not narrowed",
+        "detail": "narrowing ran out of time here"
+      },
+      {
+        "component": "firmware_block_battery",
+        "space": "input",
+        "register": 13287,
+        "count": 8,
+        "outcome": "not narrowed",
+        "detail": "narrowing ran out of time here"
+      },
+      {
+        "component": "firmware_block_communication_module",
+        "space": "input",
+        "register": 13265,
+        "count": 1,
+        "outcome": "timed out",
+        "detail": "1/2, read_input_registers(13264, 1): Response timeout after 10.0 seconds for transaction with ID 0x01"
+      },
+      {
+        "component": "firmware_block_communication_module",
+        "space": "input",
+        "register": 13266,
+        "count": 1,
+        "outcome": "timed out",
+        "detail": "1/2, read_input_registers(13265, 1): Response timeout after 10.0 seconds for transaction with ID 0x01"
+      },
+      {
+        "component": "firmware_block_communication_module",
+        "space": "input",
+        "register": 13267,
+        "count": 1,
+        "outcome": "timed out",
+        "detail": "1/2, read_input_registers(13266, 1): Response timeout after 10.0 seconds for transaction with ID 0x01"
+      },
+      {
+        "component": "firmware_block_communication_module",
+        "space": "input",
+        "register": 13268,
+        "count": 2,
+        "outcome": "not narrowed",
+        "detail": "narrowing ran out of time here"
+      },
+      {
+        "component": "firmware_block_communication_module",
+        "space": "input",
+        "register": 13270,
+        "count": 2,
+        "outcome": "not narrowed",
+        "detail": "narrowing ran out of time here"
+      },
+      {
+        "component": "firmware_block_communication_module",
+        "space": "input",
+        "register": 13272,
+        "count": 8,
+        "outcome": "not narrowed",
+        "detail": "narrowing ran out of time here"
+      },
+      {
+        "component": "firmware_block_inverter",
+        "space": "input",
+        "register": 13250,
+        "count": 1,
+        "outcome": "timed out",
+        "detail": "1/2, read_input_registers(13249, 1): Response timeout after 10.0 seconds for transaction with ID 0x01"
+      },
+      {
+        "component": "firmware_block_inverter",
+        "space": "input",
+        "register": 13251,
+        "count": 1,
+        "outcome": "timed out",
+        "detail": "1/2, read_input_registers(13250, 1): Response timeout after 10.0 seconds for transaction with ID 0x01"
+      },
+      {
+        "component": "firmware_block_inverter",
+        "space": "input",
+        "register": 13252,
+        "count": 1,
+        "outcome": "timed out",
+        "detail": "1/2, read_input_registers(13251, 1): Response timeout after 10.0 seconds for transaction with ID 0x01"
+      },
+      {
+        "component": "firmware_block_inverter",
+        "space": "input",
+        "register": 13253,
+        "count": 2,
+        "outcome": "not narrowed",
+        "detail": "narrowing ran out of time here"
+      },
+      {
+        "component": "firmware_block_inverter",
+        "space": "input",
+        "register": 13255,
+        "count": 2,
+        "outcome": "not narrowed",
+        "detail": "narrowing ran out of time here"
+      },
+      {
+        "component": "firmware_block_inverter",
+        "space": "input",
+        "register": 13257,
+        "count": 8,
+        "outcome": "not narrowed",
+        "detail": "narrowing ran out of time here"
+      }
+    ],
+    "reconnects": 0
+  },
+  "battery_pack": {
+    "unit": 200,
+    "readings": {
+      "values": {
+        "cell_type_module_1": 68,
+        "cell_type_module_2": 68,
+        "cell_type_module_3": 68,
+        "cell_type_module_4": 0,
+        "cell_type_module_5": 0,
+        "cell_type_module_6": 0,
+        "cell_type_module_7": 0,
+        "cell_type_module_8": 0,
+        "cell_voltage_spread": 1.5,
+        "current": 0.1,
+        "dc_contactor_state": 2,
+        "fitted_modules": [
+          1,
+          2,
+          3
+        ],
+        "max_cell_module": 2,
+        "max_cell_number": 8,
+        "max_cell_position": 520,
+        "max_cell_voltage": 3.3055,
+        "max_cell_voltage_module_1": 3.3052,
+        "max_cell_voltage_module_2": 3.3055,
+        "max_cell_voltage_module_3": 3.305,
+        "max_cell_voltage_module_4": 0.0,
+        "max_cell_voltage_module_5": 0.0,
+        "max_cell_voltage_module_6": 0.0,
+        "max_cell_voltage_module_7": 0.0,
+        "max_cell_voltage_module_8": 0.0,
+        "max_module_temperature": 21.9,
+        "max_module_temperature_module": 2,
+        "max_module_temperature_position": 514,
+        "max_module_temperature_sensor": 2,
+        "min_cell_module": 2,
+        "min_cell_number": 12,
+        "min_cell_position": 524,
+        "min_cell_voltage": 3.304,
+        "min_cell_voltage_module_1": 3.3041,
+        "min_cell_voltage_module_2": 3.304,
+        "min_cell_voltage_module_3": 3.304,
+        "min_cell_voltage_module_4": 0.0,
+        "min_cell_voltage_module_5": 0.0,
+        "min_cell_voltage_module_6": 0.0,
+        "min_cell_voltage_module_7": 0.0,
+        "min_cell_voltage_module_8": 0.0,
+        "min_module_temperature": 21.2,
+        "min_module_temperature_module": 1,
+        "min_module_temperature_position": 257,
+        "min_module_temperature_sensor": 1,
+        "state_of_charge": 32.2,
+        "state_of_health": 97,
+        "temperature": 21.6,
+        "total_charge": 4568.5,
+        "total_discharge": 4506.3,
+        "voltage": 198.0
+      },
+      "components_that_did_not_answer": []
+    }
+  },
+  "network_names": {
+    "mdns": {
+      "state": "answered",
+      "browsed_seconds": 2.0,
+      "services_heard": 3,
+      "services": [
+        {
+          "this_device": true,
+          "kind": "dongle",
+          "instance": "WiNet-WebServer",
+          "type": "_http._tcp.local.",
+          "port": 80,
+          "server": "SUNGROWanon-710074",
+          "properties": {
+            "battery1": "2;200;8423;anon-435412;1;516;SBR096;",
+            "board": "SUNGROW;1;WiNet-S;anon-710074;1;",
+            "ethinfo": "<address>;",
+            "inverter": "1;3598;anon-763725;1;516;SH8.0RT;1;4;"
+          }
+        }
+      ]
+    },
+    "reverse_dns_label": "Wechselrichter-Modbus",
+    "mac_vendor_prefix": "AC:19:9F",
+    "on_device_segment": true,
+    "home_assistant": {
+      "set_up_by": [
+        "zeroconf"
+      ],
+      "dhcp_knows_address": true
+    }
+  },
+  "features": [
+    {
+      "feature": "forced_charge_discharge",
+      "name": "Forced charge and discharge",
+      "state": "confirmed",
+      "why": [
+        "battery_forced_charge_discharge_power: read back as written",
+        "forced charge: the inverter did as it was told",
+        "EMS mode options: the inverter did as it was told"
+      ]
+    },
+    {
+      "feature": "battery_soc_limits",
+      "name": "Battery state-of-charge limits",
+      "state": "confirmed",
+      "why": [
+        "battery_min_soc: read back as written",
+        "battery_max_soc: read back as written",
+        "battery_reserved_soc_for_backup: read back as written",
+        "upper bound of battery_max_soc: the inverter did as it was told"
+      ]
+    },
+    {
+      "feature": "battery_power_limits",
+      "name": "Battery power limits",
+      "state": "confirmed",
+      "why": [
+        "battery_max_charge_power: read back as written",
+        "battery_max_discharge_power: read back as written"
+      ]
+    },
+    {
+      "feature": "battery_start_power",
+      "name": "Battery start thresholds",
+      "state": "confirmed",
+      "why": [
+        "battery_charging_start_power: read back as written",
+        "battery_discharging_start_power: read back as written"
+      ]
+    },
+    {
+      "feature": "export_limit",
+      "name": "Feed-in limit",
+      "state": "confirmed",
+      "why": [
+        "export_power_limit: read back as written"
+      ]
+    },
+    {
+      "feature": "feed_in_ratio",
+      "name": "Feed-in ratio",
+      "state": "not read",
+      "why": []
+    },
+    {
+      "feature": "pv_cut",
+      "name": "Cut PV generation",
+      "state": "not available",
+      "why": [
+        "the integration does not grant pv_generation_cut here"
+      ]
+    },
+    {
+      "feature": "global_mpp_scan",
+      "name": "Global MPP scan",
+      "state": "readable",
+      "why": [
+        "its registers answered; nothing wrote to them"
+      ]
+    },
+    {
+      "feature": "forced_charging_schedule",
+      "name": "Forced-charging schedule",
+      "state": "confirmed",
+      "why": [
+        "forced-charging window: the inverter did as it was told",
+        "forced-charging window 2 encoding: the inverter did as it was told"
+      ]
+    },
+    {
+      "feature": "discharge_schedule",
+      "name": "Discharge schedules",
+      "state": "confirmed",
+      "why": [
+        "discharge windows away from now: the inverter did as it was told",
+        "weekend discharge enable write path: the inverter did as it was told"
+      ]
+    },
+    {
+      "feature": "site_import_limit",
+      "name": "Site import limit",
+      "state": "confirmed",
+      "why": [
+        "site import limit: the inverter did as it was told"
+      ]
+    },
+    {
+      "feature": "ems_heartbeat",
+      "name": "External EMS heartbeat",
+      "state": "confirmed",
+      "why": [
+        "EMS heartbeat: the inverter did as it was told"
+      ]
+    },
+    {
+      "feature": "clock",
+      "name": "Inverter clock",
+      "state": "confirmed",
+      "why": [
+        "inverter clock: the inverter did as it was told"
+      ]
+    },
+    {
+      "feature": "forced_startup",
+      "name": "Low-SoC standby",
+      "state": "not available",
+      "why": [
+        "the integration does not grant forced_startup here"
+      ]
+    },
+    {
+      "feature": "backup_mode",
+      "name": "Backup mode",
+      "state": "confirmed",
+      "why": [
+        "backup mode write path: the inverter did as it was told"
+      ]
+    },
+    {
+      "feature": "load_adjustment",
+      "name": "Load control",
+      "state": "confirmed",
+      "why": [
+        "load control write path: the inverter did as it was told"
+      ]
+    },
+    {
+      "feature": "start_stop",
+      "name": "Stop and start",
+      "state": "inconclusive",
+      "why": [
+        "restart: could not tell"
+      ]
+    }
+  ],
+  "capability_test": {
+    "schema": 3,
+    "outcome": 5,
+    "outcome_means": "something was not restored, or the inverter may still be stopped",
+    "conditions": {
+      "direct_connection": true,
+      "capabilities": [
+        "battery",
+        "battery_firmware",
+        "battery_start_power",
+        "clock",
+        "discharge_schedule",
+        "energy_history",
+        "ev_charger",
+        "forced_charging",
+        "global_mpp_scan",
+        "meter_direct",
+        "meter_phase_measurements",
+        "site_import_limit",
+        "sub_controller_firmware",
+        "sungrow_battery",
+        "three_phase"
+      ],
+      "model": "SH8.0RT-V112",
+      "pv_w": 0,
+      "soc_percent": 20.0,
+      "battery_ceiling_w": 4860,
+      "battery_discharge_ceiling_w": 4860,
+      "export_write_scale": {
+        "schema": 1,
+        "write_units_per_count": 1,
+        "answer": "stores a written word as handed",
+        "held_w": 8200,
+        "wrote": 8200,
+        "response": "accepted",
+        "mode_lifted": false,
+        "left_changed": false,
+        "reason": "this firmware stores a written word as handed: accepted, because writing the held 8200 back is a no-op if stored as handed, and 82000 W -- above the 8200 W maximum -- if multiplied, which is refused",
+        "written_at": 1
+      },
+      "forced_charging_days_write": {
+        "word": 1,
+        "0x06": "taken"
+      },
+      "inverter_clock": "2026-12-30T17:03:19",
+      "import_limit_sizing_w": 2435,
+      "import_limit_words": {
+        "0": "refused: ServerDeviceFailureError: write_register(32997, 0): Modbus Exception 0x04 for function code 0x06",
+        "5001": "refused: ServerDeviceFailureError: write_register(32997, 5001): Modbus Exception 0x04 for function code 0x06",
+        "5000": "taken"
+      },
+      "ems_mode_options": {
+        "0": "held before the run",
+        "2": "taken",
+        "3": "taken",
+        "4": "taken"
+      },
+      "simulated": false,
+      "dry_run": false
+    },
+    "readback": [
+      {
+        "field": "battery_min_soc",
+        "register": 13059,
+        "spec_units_per_count": 0.1,
+        "unit": "%",
+        "original": 20.0,
+        "written": 3.0,
+        "library_read": 3.0,
+        "raw_word": 30,
+        "expected_raw": 30,
+        "ratio": 1.0,
+        "slope": null,
+        "expected_slope": 10.0,
+        "verdict": "matched",
+        "visibility": "a decade error either way would be visible",
+        "implicates": null,
+        "detail": null
+      },
+      {
+        "field": "battery_max_soc",
+        "register": 13058,
+        "spec_units_per_count": 0.1,
+        "unit": "%",
+        "original": 80.0,
+        "written": 95.0,
+        "library_read": 95.0,
+        "raw_word": 950,
+        "expected_raw": 950,
+        "ratio": 1.0,
+        "slope": null,
+        "expected_slope": 10.0,
+        "verdict": "matched",
+        "visibility": "no decade error would be visible; it could only be refused",
+        "implicates": null,
+        "detail": null
+      },
+      {
+        "field": "battery_reserved_soc_for_backup",
+        "register": 13100,
+        "spec_units_per_count": 1,
+        "unit": "%",
+        "original": 20,
+        "written": 7.0,
+        "library_read": 7,
+        "raw_word": 7,
+        "expected_raw": 7,
+        "ratio": 1.0,
+        "slope": null,
+        "expected_slope": 1.0,
+        "verdict": "matched",
+        "visibility": "a decade error either way would be visible",
+        "implicates": null,
+        "detail": null
+      },
+      {
+        "field": "battery_max_charge_power",
+        "register": 33047,
+        "spec_units_per_count": 10,
+        "unit": "W",
+        "original": 2000,
+        "written": 400,
+        "library_read": 400,
+        "raw_word": 40,
+        "expected_raw": 40,
+        "ratio": 1.0,
+        "slope": 0.1,
+        "expected_slope": 0.1,
+        "verdict": "matched",
+        "visibility": "a decade error either way would be visible",
+        "implicates": null,
+        "detail": null
+      },
+      {
+        "field": "battery_max_discharge_power",
+        "register": 33048,
+        "spec_units_per_count": 10,
+        "unit": "W",
+        "original": 10600,
+        "written": 300,
+        "library_read": 300,
+        "raw_word": 30,
+        "expected_raw": 30,
+        "ratio": 1.0,
+        "slope": 0.1,
+        "expected_slope": 0.1,
+        "verdict": "matched",
+        "visibility": "a decade error either way would be visible",
+        "implicates": null,
+        "detail": null
+      },
+      {
+        "field": "export_power_limit",
+        "register": 13074,
+        "spec_units_per_count": 1,
+        "unit": "W",
+        "original": 8200,
+        "written": 600.0,
+        "library_read": 600,
+        "raw_word": 600,
+        "expected_raw": 600,
+        "ratio": 1.0,
+        "slope": 1.0,
+        "expected_slope": 1.0,
+        "verdict": "matched",
+        "visibility": "a decade error either way would be visible",
+        "implicates": null,
+        "detail": null
+      },
+      {
+        "field": "battery_forced_charge_discharge_power",
+        "register": 13052,
+        "spec_units_per_count": 1,
+        "unit": "W",
+        "original": 0,
+        "written": 200,
+        "library_read": 200,
+        "raw_word": 200,
+        "expected_raw": 200,
+        "ratio": 1.0,
+        "slope": 1.0,
+        "expected_slope": 1.0,
+        "verdict": "matched",
+        "visibility": "a decade error either way would be visible",
+        "implicates": null,
+        "detail": null
+      },
+      {
+        "field": "battery_charging_start_power",
+        "register": 33149,
+        "spec_units_per_count": 10,
+        "unit": "W",
+        "original": 100,
+        "written": 90,
+        "library_read": 90,
+        "raw_word": 9,
+        "expected_raw": 9,
+        "ratio": 1.0,
+        "slope": null,
+        "expected_slope": 0.1,
+        "verdict": "matched",
+        "visibility": "a decade error either way would be visible",
+        "implicates": null,
+        "detail": null
+      },
+      {
+        "field": "battery_discharging_start_power",
+        "register": 33150,
+        "spec_units_per_count": 10,
+        "unit": "W",
+        "original": 100,
+        "written": 80.0,
+        "library_read": 80,
+        "raw_word": 8,
+        "expected_raw": 8,
+        "ratio": 1.0,
+        "slope": null,
+        "expected_slope": 0.1,
+        "verdict": "matched",
+        "visibility": "a decade error either way would be visible",
+        "implicates": null,
+        "detail": null
+      }
+    ],
+    "effects": [
+      {
+        "check": "forced charge",
+        "observable": "battery charge power",
+        "commanded": 1250.0,
+        "commanded_unit": "W",
+        "before": -1063.5,
+        "during": 1249.0,
+        "after": -1146.5,
+        "before_mad": 76.5,
+        "during_mad": 0.0,
+        "after_mad": 13.0,
+        "drift": 83.0,
+        "delta": 2312.5,
+        "ratio": 0.9992,
+        "verdict": "the inverter did as it was told",
+        "detail": null
+      },
+      {
+        "check": "forced-charging window",
+        "observable": "battery charge power",
+        "commanded": null,
+        "commanded_unit": "W",
+        "before": -1140.5,
+        "during": 1999.0,
+        "after": -2229.0,
+        "before_mad": 4.0,
+        "during_mad": 0.0,
+        "after_mad": 108.5,
+        "drift": 1088.5,
+        "delta": 3139.5,
+        "ratio": null,
+        "verdict": "the inverter did as it was told",
+        "detail": null
+      },
+      {
+        "check": "discharge windows away from now",
+        "observable": "battery discharge power",
+        "commanded": null,
+        "commanded_unit": "W",
+        "before": 1794.5,
+        "during": 0.0,
+        "after": 1184.0,
+        "before_mad": 104.0,
+        "during_mad": 0.0,
+        "after_mad": 7.5,
+        "drift": 610.5,
+        "delta": -1794.5,
+        "ratio": null,
+        "verdict": "the inverter did as it was told",
+        "detail": null
+      },
+      {
+        "check": "site import limit",
+        "observable": "grid import power",
+        "commanded": 1810.0,
+        "commanded_unit": "W",
+        "before": 2426.0,
+        "during": 1786.5,
+        "after": 2444.5,
+        "before_mad": 1.5,
+        "during_mad": 8.0,
+        "after_mad": 2.5,
+        "drift": 18.5,
+        "delta": -639.5,
+        "ratio": 0.9870165745856354,
+        "verdict": "the inverter did as it was told",
+        "detail": null
+      },
+      {
+        "check": "EMS heartbeat",
+        "observable": "battery charge power",
+        "commanded": 40.0,
+        "commanded_unit": "s",
+        "before": -0.0,
+        "during": 1249.0,
+        "after": -0.0,
+        "before_mad": 0.0,
+        "during_mad": 0.0,
+        "after_mad": 0.0,
+        "drift": null,
+        "delta": null,
+        "ratio": null,
+        "verdict": "the inverter did as it was told",
+        "detail": "the charge ended by itself between 43 and 45 s, and the inverter had set its EMS mode to 0, with 40 s written"
+      },
+      {
+        "check": "inverter clock",
+        "observable": "how far the inverter's clock moved",
+        "commanded": 60.0,
+        "commanded_unit": "s",
+        "before": null,
+        "during": 59.5,
+        "after": null,
+        "before_mad": null,
+        "during_mad": null,
+        "after_mad": null,
+        "drift": null,
+        "delta": null,
+        "ratio": null,
+        "verdict": "the inverter did as it was told",
+        "detail": "the clock moved 59 s and ran on for 12 s from there"
+      },
+      {
+        "check": "backup mode write path",
+        "observable": "the register's answer",
+        "commanded": null,
+        "commanded_unit": "",
+        "before": null,
+        "during": null,
+        "after": null,
+        "before_mad": null,
+        "during_mad": null,
+        "after_mad": null,
+        "drift": null,
+        "delta": null,
+        "ratio": null,
+        "verdict": "the inverter did as it was told",
+        "detail": "13075 took its own word 170"
+      },
+      {
+        "check": "load control write path",
+        "observable": "the register's answer",
+        "commanded": null,
+        "commanded_unit": "",
+        "before": null,
+        "during": null,
+        "after": null,
+        "before_mad": null,
+        "during_mad": null,
+        "after_mad": null,
+        "drift": null,
+        "delta": null,
+        "ratio": null,
+        "verdict": "the inverter did as it was told",
+        "detail": "13011 took its own word 85; 13002 took its own word 3"
+      },
+      {
+        "check": "weekend discharge enable write path",
+        "observable": "the register's answer",
+        "commanded": null,
+        "commanded_unit": "",
+        "before": null,
+        "during": null,
+        "after": null,
+        "before_mad": null,
+        "during_mad": null,
+        "after_mad": null,
+        "drift": null,
+        "delta": null,
+        "ratio": null,
+        "verdict": "the inverter did as it was told",
+        "detail": "33179 took its own word 170"
+      },
+      {
+        "check": "forced-charging window 2 encoding",
+        "observable": "the register's answer",
+        "commanded": null,
+        "commanded_unit": "",
+        "before": null,
+        "during": null,
+        "after": null,
+        "before_mad": null,
+        "during_mad": null,
+        "after_mad": null,
+        "drift": null,
+        "delta": null,
+        "ratio": null,
+        "verdict": "the inverter did as it was told",
+        "detail": "6 registers read back the word written, schedule off"
+      },
+      {
+        "check": "upper bound of battery_max_soc",
+        "observable": "the register's answer",
+        "commanded": 101.0,
+        "commanded_unit": "%",
+        "before": null,
+        "during": null,
+        "after": null,
+        "before_mad": null,
+        "during_mad": null,
+        "after_mad": null,
+        "drift": null,
+        "delta": null,
+        "ratio": null,
+        "verdict": "the inverter did as it was told",
+        "detail": "refused 101 %, above the maximum 100: ServerDeviceFailureError: write_register(13057, 1010): Modbus Exception 0x04 for function code 0x06"
+      },
+      {
+        "check": "upper bound of battery_max_charge_power",
+        "observable": "the register's answer",
+        "commanded": 4960.0,
+        "commanded_unit": "W",
+        "before": null,
+        "during": null,
+        "after": null,
+        "before_mad": null,
+        "during_mad": null,
+        "after_mad": null,
+        "drift": null,
+        "delta": null,
+        "ratio": null,
+        "verdict": "nothing measurable happened",
+        "detail": "took and stored 4960 W, above the maximum 4860: the bound is not enforced"
+      },
+      {
+        "check": "upper bound of battery_max_discharge_power",
+        "observable": "the register's answer",
+        "commanded": 4960.0,
+        "commanded_unit": "W",
+        "before": null,
+        "during": null,
+        "after": null,
+        "before_mad": null,
+        "during_mad": null,
+        "after_mad": null,
+        "drift": null,
+        "delta": null,
+        "ratio": null,
+        "verdict": "nothing measurable happened",
+        "detail": "took and stored 4960 W, above the maximum 4860: the bound is not enforced"
+      },
+      {
+        "check": "upper bound of battery_forced_charge_discharge_power",
+        "observable": "the register's answer",
+        "commanded": 4960.0,
+        "commanded_unit": "W",
+        "before": null,
+        "during": null,
+        "after": null,
+        "before_mad": null,
+        "during_mad": null,
+        "after_mad": null,
+        "drift": null,
+        "delta": null,
+        "ratio": null,
+        "verdict": "nothing measurable happened",
+        "detail": "took and stored 4960 W, above the maximum 4860: the bound is not enforced"
+      },
+      {
+        "check": "upper bound of battery_charging_start_power",
+        "observable": "the register's answer",
+        "commanded": 1010.0,
+        "commanded_unit": "W",
+        "before": null,
+        "during": null,
+        "after": null,
+        "before_mad": null,
+        "during_mad": null,
+        "after_mad": null,
+        "drift": null,
+        "delta": null,
+        "ratio": null,
+        "verdict": "nothing measurable happened",
+        "detail": "took and stored 1010 W, above the maximum 1000: the bound is not enforced"
+      },
+      {
+        "check": "upper bound of battery_discharging_start_power",
+        "observable": "the register's answer",
+        "commanded": 1010.0,
+        "commanded_unit": "W",
+        "before": null,
+        "during": null,
+        "after": null,
+        "before_mad": null,
+        "during_mad": null,
+        "after_mad": null,
+        "drift": null,
+        "delta": null,
+        "ratio": null,
+        "verdict": "nothing measurable happened",
+        "detail": "took and stored 1010 W, above the maximum 1000: the bound is not enforced"
+      },
+      {
+        "check": "EMS mode options",
+        "observable": "the register's answer",
+        "commanded": null,
+        "commanded_unit": "",
+        "before": null,
+        "during": null,
+        "after": null,
+        "before_mad": null,
+        "during_mad": null,
+        "after_mad": null,
+        "drift": null,
+        "delta": null,
+        "ratio": null,
+        "verdict": "the inverter did as it was told",
+        "detail": "0: held before the run; 2: taken; 3: taken; 4: taken"
+      }
+    ],
+    "restored": [
+      {
+        "field": "forced_charging_start_1_hour",
+        "original": 0.0,
+        "readback": 0,
+        "restored": true,
+        "attempts": 1,
+        "detail": null,
+        "changed_elsewhere": false,
+        "run": 0
+      },
+      {
+        "field": "forced_charging_start_1_minute",
+        "original": 0.0,
+        "readback": 0,
+        "restored": true,
+        "attempts": 1,
+        "detail": null,
+        "changed_elsewhere": false,
+        "run": 0
+      },
+      {
+        "field": "forced_charging_end_1_hour",
+        "original": 0.0,
+        "readback": 0,
+        "restored": true,
+        "attempts": 1,
+        "detail": null,
+        "changed_elsewhere": false,
+        "run": 0
+      },
+      {
+        "field": "forced_charging_end_1_minute",
+        "original": 0.0,
+        "readback": 0,
+        "restored": true,
+        "attempts": 1,
+        "detail": null,
+        "changed_elsewhere": false,
+        "run": 0
+      },
+      {
+        "field": "forced_charging_target_soc_1",
+        "original": 0.0,
+        "readback": 0,
+        "restored": true,
+        "attempts": 1,
+        "detail": null,
+        "changed_elsewhere": false,
+        "run": 0
+      },
+      {
+        "field": "export_power_limit_mode_raw",
+        "original": 85.0,
+        "readback": 85,
+        "restored": true,
+        "attempts": 1,
+        "detail": null,
+        "changed_elsewhere": false,
+        "run": 0
+      }
+    ],
+    "restored_already_original": 40,
+    "restart": {
+      "stopped_after": 2.008203528002923,
+      "running_after": null,
+      "generating_after": null,
+      "stop_word_seen": 2,
+      "polls_refused_connection": 0,
+      "settings_survived": null,
+      "verdict": "could not tell",
+      "detail": "the inverter did not report running within 900 s of the start; it last reported Standby; run --start-only"
+    },
+    "not_established": [
+      "no forced discharge check: the battery is at or near its 20 % floor (its minimum state of charge, or the backup reserve with backup mode on), or under 15 % where a pack keeps its own, so there is nothing to discharge",
+      "no charge-ceiling check: the battery is too low for the ceiling to be put under it, since battery_max_soc cannot go below 50 %",
+      "no export limit check on PV: PV was exporting 0 W, under the 1812 W a cap needs to bind against; a sunny hour can measure it",
+      "could not make the house export: the battery is at 20.0% against a floor of 20%, so there is nothing to spend on making one",
+      "no global MPP scan check: PV was 0 W, under the 100 W at which the trackers are surely tracking",
+      "no charging threshold check: battery charge power was -1179 W with 0 W past the battery; it needs 200 to 800 W, all of it through the battery",
+      "no discharging threshold check: battery discharge power was 1179 W with 0 W past the battery; it needs 200 to 800 W, all of it through the battery",
+      "upper bound of battery_min_soc: not run, 51 % is not well below the battery's level, and a floor raised past it would charge from the grid",
+      "feed-in ratio write: not run, feed_in_limitation_ratio could not be read before the run or this model does not have it, which waiting cannot change",
+      "feed_in_limitation_ratio: its current value could not be read, so it was never written",
+      "pv_generation_cut_raw: the device does not have it (pv_generation_cut did not answer)",
+      "battery_max_soc: its bounds have no room for a value ten times larger or smaller, so a scale error here could only ever show as a refusal",
+      "not every control could be read before the run, so 1 of them were never written"
+    ],
+    "summary": {
+      "battery_min_soc": {
+        "kind": "readback",
+        "verdict": "matched",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0
+      },
+      "battery_max_soc": {
+        "kind": "readback",
+        "verdict": "matched",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0
+      },
+      "battery_reserved_soc_for_backup": {
+        "kind": "readback",
+        "verdict": "matched",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0
+      },
+      "battery_max_charge_power": {
+        "kind": "readback",
+        "verdict": "matched",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0
+      },
+      "battery_max_discharge_power": {
+        "kind": "readback",
+        "verdict": "matched",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0
+      },
+      "export_power_limit": {
+        "kind": "readback",
+        "verdict": "matched",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0
+      },
+      "battery_forced_charge_discharge_power": {
+        "kind": "readback",
+        "verdict": "matched",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0
+      },
+      "battery_charging_start_power": {
+        "kind": "readback",
+        "verdict": "matched",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0
+      },
+      "battery_discharging_start_power": {
+        "kind": "readback",
+        "verdict": "matched",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0
+      },
+      "forced charge": {
+        "kind": "effect",
+        "verdict": "the inverter did as it was told",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0,
+        "moments": [
+          "night"
+        ]
+      },
+      "forced-charging window": {
+        "kind": "effect",
+        "verdict": "the inverter did as it was told",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0,
+        "moments": [
+          "night"
+        ]
+      },
+      "discharge windows away from now": {
+        "kind": "effect",
+        "verdict": "the inverter did as it was told",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0,
+        "moments": [
+          "night"
+        ]
+      },
+      "site import limit": {
+        "kind": "effect",
+        "verdict": "the inverter did as it was told",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0,
+        "moments": [
+          "night"
+        ]
+      },
+      "EMS heartbeat": {
+        "kind": "effect",
+        "verdict": "the inverter did as it was told",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0,
+        "moments": [
+          "night"
+        ]
+      },
+      "inverter clock": {
+        "kind": "effect",
+        "verdict": "the inverter did as it was told",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0,
+        "moments": [
+          "night"
+        ]
+      },
+      "backup mode write path": {
+        "kind": "effect",
+        "verdict": "the inverter did as it was told",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0,
+        "moments": [
+          "night"
+        ]
+      },
+      "load control write path": {
+        "kind": "effect",
+        "verdict": "the inverter did as it was told",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0,
+        "moments": [
+          "night"
+        ]
+      },
+      "weekend discharge enable write path": {
+        "kind": "effect",
+        "verdict": "the inverter did as it was told",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0,
+        "moments": [
+          "night"
+        ]
+      },
+      "forced-charging window 2 encoding": {
+        "kind": "effect",
+        "verdict": "the inverter did as it was told",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0,
+        "moments": [
+          "night"
+        ]
+      },
+      "upper bound of battery_max_soc": {
+        "kind": "effect",
+        "verdict": "the inverter did as it was told",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0,
+        "moments": [
+          "night"
+        ]
+      },
+      "upper bound of battery_max_charge_power": {
+        "kind": "effect",
+        "verdict": "nothing measurable happened",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0,
+        "moments": [
+          "night"
+        ]
+      },
+      "upper bound of battery_max_discharge_power": {
+        "kind": "effect",
+        "verdict": "nothing measurable happened",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0,
+        "moments": [
+          "night"
+        ]
+      },
+      "upper bound of battery_forced_charge_discharge_power": {
+        "kind": "effect",
+        "verdict": "nothing measurable happened",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0,
+        "moments": [
+          "night"
+        ]
+      },
+      "upper bound of battery_charging_start_power": {
+        "kind": "effect",
+        "verdict": "nothing measurable happened",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0,
+        "moments": [
+          "night"
+        ]
+      },
+      "upper bound of battery_discharging_start_power": {
+        "kind": "effect",
+        "verdict": "nothing measurable happened",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0,
+        "moments": [
+          "night"
+        ]
+      },
+      "EMS mode options": {
+        "kind": "effect",
+        "verdict": "the inverter did as it was told",
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": true,
+        "attempts": 0,
+        "moments": [
+          "night"
+        ]
+      },
+      "forced discharge": {
+        "kind": "effect",
+        "verdict": null,
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": false
+      },
+      "charge ceiling": {
+        "kind": "effect",
+        "verdict": null,
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": false
+      },
+      "export power limit": {
+        "kind": "effect",
+        "verdict": null,
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": false
+      },
+      "export power limit under a discharge": {
+        "kind": "effect",
+        "verdict": null,
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": false
+      },
+      "global MPP scan": {
+        "kind": "effect",
+        "verdict": null,
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": false
+      },
+      "charging start threshold": {
+        "kind": "effect",
+        "verdict": null,
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": false
+      },
+      "discharging start threshold": {
+        "kind": "effect",
+        "verdict": null,
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": false
+      },
+      "upper bound of battery_min_soc": {
+        "kind": "effect",
+        "verdict": null,
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": false
+      },
+      "feed-in ratio write": {
+        "kind": "effect",
+        "verdict": null,
+        "run": 0,
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "established": false
+      }
+    },
+    "still_missing": [
+      {
+        "name": "forced discharge",
+        "kind": "effect",
+        "why": "no forced discharge check: the battery is at or near its 20 % floor (its minimum state of charge, or the backup reserve with backup mode on), or under 15 % where a pack keeps its own, so there is nothing to discharge",
+        "attempts": 0
+      },
+      {
+        "name": "charge ceiling",
+        "kind": "effect",
+        "why": "no charge-ceiling check: the battery is too low for the ceiling to be put under it, since battery_max_soc cannot go below 50 %",
+        "attempts": 0
+      },
+      {
+        "name": "export power limit",
+        "kind": "effect",
+        "why": "no export limit check on PV: PV was exporting 0 W, under the 1812 W a cap needs to bind against; a sunny hour can measure it",
+        "attempts": 0
+      },
+      {
+        "name": "export power limit under a discharge",
+        "kind": "effect",
+        "why": "could not make the house export: the battery is at 20.0% against a floor of 20%, so there is nothing to spend on making one",
+        "attempts": 0
+      },
+      {
+        "name": "global MPP scan",
+        "kind": "effect",
+        "why": "no global MPP scan check: PV was 0 W, under the 100 W at which the trackers are surely tracking",
+        "attempts": 0
+      },
+      {
+        "name": "charging start threshold",
+        "kind": "effect",
+        "why": "no charging threshold check: battery charge power was -1179 W with 0 W past the battery; it needs 200 to 800 W, all of it through the battery",
+        "attempts": 0
+      },
+      {
+        "name": "discharging start threshold",
+        "kind": "effect",
+        "why": "no discharging threshold check: battery discharge power was 1179 W with 0 W past the battery; it needs 200 to 800 W, all of it through the battery",
+        "attempts": 0
+      },
+      {
+        "name": "upper bound of battery_min_soc",
+        "kind": "effect",
+        "why": "upper bound of battery_min_soc: not run, 51 % is not well below the battery's level, and a floor raised past it would charge from the grid",
+        "attempts": 0
+      },
+      {
+        "name": "feed-in ratio write",
+        "kind": "effect",
+        "why": "feed-in ratio write: not run, feed_in_limitation_ratio could not be read before the run or this model does not have it, which waiting cannot change",
+        "attempts": 0
+      }
+    ],
+    "contradictions": [],
+    "runs": [
+      {
+        "read_at": "2026-12-30T16:24:30.121613+00:00",
+        "schema": 2,
+        "outcome": 5,
+        "outcome_means": "something was not restored, or the inverter may still be stopped",
+        "conditions": {
+          "direct_connection": true,
+          "capabilities": [
+            "battery",
+            "battery_firmware",
+            "battery_start_power",
+            "clock",
+            "discharge_schedule",
+            "energy_history",
+            "ev_charger",
+            "forced_charging",
+            "global_mpp_scan",
+            "meter_direct",
+            "meter_phase_measurements",
+            "site_import_limit",
+            "sub_controller_firmware",
+            "sungrow_battery",
+            "three_phase"
+          ],
+          "model": "SH8.0RT-V112",
+          "pv_w": 0,
+          "soc_percent": 20.0,
+          "battery_ceiling_w": 4860,
+          "battery_discharge_ceiling_w": 4860,
+          "export_write_scale": {
+            "schema": 1,
+            "write_units_per_count": 1,
+            "answer": "stores a written word as handed",
+            "held_w": 8200,
+            "wrote": 8200,
+            "response": "accepted",
+            "mode_lifted": false,
+            "left_changed": false,
+            "reason": "this firmware stores a written word as handed: accepted, because writing the held 8200 back is a no-op if stored as handed, and 82000 W -- above the 8200 W maximum -- if multiplied, which is refused",
+            "written_at": 1
+          },
+          "forced_charging_days_write": {
+            "word": 1,
+            "0x06": "taken"
+          },
+          "inverter_clock": "2026-12-30T17:03:19",
+          "import_limit_sizing_w": 2435,
+          "import_limit_words": {
+            "0": "refused: ServerDeviceFailureError: write_register(32997, 0): Modbus Exception 0x04 for function code 0x06",
+            "5001": "refused: ServerDeviceFailureError: write_register(32997, 5001): Modbus Exception 0x04 for function code 0x06",
+            "5000": "taken"
+          },
+          "ems_mode_options": {
+            "0": "held before the run",
+            "2": "taken",
+            "3": "taken",
+            "4": "taken"
+          },
+          "simulated": false,
+          "dry_run": false
+        },
+        "readback": [
+          {
+            "field": "battery_min_soc",
+            "register": 13059,
+            "spec_units_per_count": 0.1,
+            "unit": "%",
+            "original": 20.0,
+            "written": 3.0,
+            "library_read": 3.0,
+            "raw_word": 30,
+            "expected_raw": 30,
+            "ratio": 1.0,
+            "slope": null,
+            "expected_slope": 10.0,
+            "verdict": "matched",
+            "visibility": "a decade error either way would be visible",
+            "implicates": null,
+            "detail": null
+          },
+          {
+            "field": "battery_max_soc",
+            "register": 13058,
+            "spec_units_per_count": 0.1,
+            "unit": "%",
+            "original": 80.0,
+            "written": 95.0,
+            "library_read": 95.0,
+            "raw_word": 950,
+            "expected_raw": 950,
+            "ratio": 1.0,
+            "slope": null,
+            "expected_slope": 10.0,
+            "verdict": "matched",
+            "visibility": "no decade error would be visible; it could only be refused",
+            "implicates": null,
+            "detail": null
+          },
+          {
+            "field": "battery_reserved_soc_for_backup",
+            "register": 13100,
+            "spec_units_per_count": 1,
+            "unit": "%",
+            "original": 20,
+            "written": 7.0,
+            "library_read": 7,
+            "raw_word": 7,
+            "expected_raw": 7,
+            "ratio": 1.0,
+            "slope": null,
+            "expected_slope": 1.0,
+            "verdict": "matched",
+            "visibility": "a decade error either way would be visible",
+            "implicates": null,
+            "detail": null
+          },
+          {
+            "field": "battery_max_charge_power",
+            "register": 33047,
+            "spec_units_per_count": 10,
+            "unit": "W",
+            "original": 2000,
+            "written": 400,
+            "library_read": 400,
+            "raw_word": 40,
+            "expected_raw": 40,
+            "ratio": 1.0,
+            "slope": 0.1,
+            "expected_slope": 0.1,
+            "verdict": "matched",
+            "visibility": "a decade error either way would be visible",
+            "implicates": null,
+            "detail": null
+          },
+          {
+            "field": "battery_max_discharge_power",
+            "register": 33048,
+            "spec_units_per_count": 10,
+            "unit": "W",
+            "original": 10600,
+            "written": 300,
+            "library_read": 300,
+            "raw_word": 30,
+            "expected_raw": 30,
+            "ratio": 1.0,
+            "slope": 0.1,
+            "expected_slope": 0.1,
+            "verdict": "matched",
+            "visibility": "a decade error either way would be visible",
+            "implicates": null,
+            "detail": null
+          },
+          {
+            "field": "export_power_limit",
+            "register": 13074,
+            "spec_units_per_count": 1,
+            "unit": "W",
+            "original": 8200,
+            "written": 600.0,
+            "library_read": 600,
+            "raw_word": 600,
+            "expected_raw": 600,
+            "ratio": 1.0,
+            "slope": 1.0,
+            "expected_slope": 1.0,
+            "verdict": "matched",
+            "visibility": "a decade error either way would be visible",
+            "implicates": null,
+            "detail": null
+          },
+          {
+            "field": "battery_forced_charge_discharge_power",
+            "register": 13052,
+            "spec_units_per_count": 1,
+            "unit": "W",
+            "original": 0,
+            "written": 200,
+            "library_read": 200,
+            "raw_word": 200,
+            "expected_raw": 200,
+            "ratio": 1.0,
+            "slope": 1.0,
+            "expected_slope": 1.0,
+            "verdict": "matched",
+            "visibility": "a decade error either way would be visible",
+            "implicates": null,
+            "detail": null
+          },
+          {
+            "field": "battery_charging_start_power",
+            "register": 33149,
+            "spec_units_per_count": 10,
+            "unit": "W",
+            "original": 100,
+            "written": 90,
+            "library_read": 90,
+            "raw_word": 9,
+            "expected_raw": 9,
+            "ratio": 1.0,
+            "slope": null,
+            "expected_slope": 0.1,
+            "verdict": "matched",
+            "visibility": "a decade error either way would be visible",
+            "implicates": null,
+            "detail": null
+          },
+          {
+            "field": "battery_discharging_start_power",
+            "register": 33150,
+            "spec_units_per_count": 10,
+            "unit": "W",
+            "original": 100,
+            "written": 80.0,
+            "library_read": 80,
+            "raw_word": 8,
+            "expected_raw": 8,
+            "ratio": 1.0,
+            "slope": null,
+            "expected_slope": 0.1,
+            "verdict": "matched",
+            "visibility": "a decade error either way would be visible",
+            "implicates": null,
+            "detail": null
+          }
+        ],
+        "effects": [
+          {
+            "check": "forced charge",
+            "observable": "battery charge power",
+            "commanded": 1250.0,
+            "commanded_unit": "W",
+            "before": -1063.5,
+            "during": 1249.0,
+            "after": -1146.5,
+            "before_mad": 76.5,
+            "during_mad": 0.0,
+            "after_mad": 13.0,
+            "drift": 83.0,
+            "delta": 2312.5,
+            "ratio": 0.9992,
+            "verdict": "the inverter did as it was told",
+            "detail": null
+          },
+          {
+            "check": "forced-charging window",
+            "observable": "battery charge power",
+            "commanded": null,
+            "commanded_unit": "W",
+            "before": -1140.5,
+            "during": 1999.0,
+            "after": -2229.0,
+            "before_mad": 4.0,
+            "during_mad": 0.0,
+            "after_mad": 108.5,
+            "drift": 1088.5,
+            "delta": 3139.5,
+            "ratio": null,
+            "verdict": "the inverter did as it was told",
+            "detail": null
+          },
+          {
+            "check": "discharge windows away from now",
+            "observable": "battery discharge power",
+            "commanded": null,
+            "commanded_unit": "W",
+            "before": 1794.5,
+            "during": 0.0,
+            "after": 1184.0,
+            "before_mad": 104.0,
+            "during_mad": 0.0,
+            "after_mad": 7.5,
+            "drift": 610.5,
+            "delta": -1794.5,
+            "ratio": null,
+            "verdict": "the inverter did as it was told",
+            "detail": null
+          },
+          {
+            "check": "site import limit",
+            "observable": "grid import power",
+            "commanded": 1810.0,
+            "commanded_unit": "W",
+            "before": 2426.0,
+            "during": 1786.5,
+            "after": 2444.5,
+            "before_mad": 1.5,
+            "during_mad": 8.0,
+            "after_mad": 2.5,
+            "drift": 18.5,
+            "delta": -639.5,
+            "ratio": 0.9870165745856354,
+            "verdict": "the inverter did as it was told",
+            "detail": null
+          },
+          {
+            "check": "EMS heartbeat",
+            "observable": "battery charge power",
+            "commanded": 40.0,
+            "commanded_unit": "s",
+            "before": -0.0,
+            "during": 1249.0,
+            "after": -0.0,
+            "before_mad": 0.0,
+            "during_mad": 0.0,
+            "after_mad": 0.0,
+            "drift": null,
+            "delta": null,
+            "ratio": null,
+            "verdict": "the inverter did as it was told",
+            "detail": "the charge ended by itself between 43 and 45 s, and the inverter had set its EMS mode to 0, with 40 s written"
+          },
+          {
+            "check": "inverter clock",
+            "observable": "how far the inverter's clock moved",
+            "commanded": 60.0,
+            "commanded_unit": "s",
+            "before": null,
+            "during": 59.5,
+            "after": null,
+            "before_mad": null,
+            "during_mad": null,
+            "after_mad": null,
+            "drift": null,
+            "delta": null,
+            "ratio": null,
+            "verdict": "the inverter did as it was told",
+            "detail": "the clock moved 59 s and ran on for 12 s from there"
+          },
+          {
+            "check": "backup mode write path",
+            "observable": "the register's answer",
+            "commanded": null,
+            "commanded_unit": "",
+            "before": null,
+            "during": null,
+            "after": null,
+            "before_mad": null,
+            "during_mad": null,
+            "after_mad": null,
+            "drift": null,
+            "delta": null,
+            "ratio": null,
+            "verdict": "the inverter did as it was told",
+            "detail": "13075 took its own word 170"
+          },
+          {
+            "check": "load control write path",
+            "observable": "the register's answer",
+            "commanded": null,
+            "commanded_unit": "",
+            "before": null,
+            "during": null,
+            "after": null,
+            "before_mad": null,
+            "during_mad": null,
+            "after_mad": null,
+            "drift": null,
+            "delta": null,
+            "ratio": null,
+            "verdict": "the inverter did as it was told",
+            "detail": "13011 took its own word 85; 13002 took its own word 3"
+          },
+          {
+            "check": "weekend discharge enable write path",
+            "observable": "the register's answer",
+            "commanded": null,
+            "commanded_unit": "",
+            "before": null,
+            "during": null,
+            "after": null,
+            "before_mad": null,
+            "during_mad": null,
+            "after_mad": null,
+            "drift": null,
+            "delta": null,
+            "ratio": null,
+            "verdict": "the inverter did as it was told",
+            "detail": "33179 took its own word 170"
+          },
+          {
+            "check": "forced-charging window 2 encoding",
+            "observable": "the register's answer",
+            "commanded": null,
+            "commanded_unit": "",
+            "before": null,
+            "during": null,
+            "after": null,
+            "before_mad": null,
+            "during_mad": null,
+            "after_mad": null,
+            "drift": null,
+            "delta": null,
+            "ratio": null,
+            "verdict": "the inverter did as it was told",
+            "detail": "6 registers read back the word written, schedule off"
+          },
+          {
+            "check": "upper bound of battery_max_soc",
+            "observable": "the register's answer",
+            "commanded": 101.0,
+            "commanded_unit": "%",
+            "before": null,
+            "during": null,
+            "after": null,
+            "before_mad": null,
+            "during_mad": null,
+            "after_mad": null,
+            "drift": null,
+            "delta": null,
+            "ratio": null,
+            "verdict": "the inverter did as it was told",
+            "detail": "refused 101 %, above the maximum 100: ServerDeviceFailureError: write_register(13057, 1010): Modbus Exception 0x04 for function code 0x06"
+          },
+          {
+            "check": "upper bound of battery_max_charge_power",
+            "observable": "the register's answer",
+            "commanded": 4960.0,
+            "commanded_unit": "W",
+            "before": null,
+            "during": null,
+            "after": null,
+            "before_mad": null,
+            "during_mad": null,
+            "after_mad": null,
+            "drift": null,
+            "delta": null,
+            "ratio": null,
+            "verdict": "nothing measurable happened",
+            "detail": "took and stored 4960 W, above the maximum 4860: the bound is not enforced"
+          },
+          {
+            "check": "upper bound of battery_max_discharge_power",
+            "observable": "the register's answer",
+            "commanded": 4960.0,
+            "commanded_unit": "W",
+            "before": null,
+            "during": null,
+            "after": null,
+            "before_mad": null,
+            "during_mad": null,
+            "after_mad": null,
+            "drift": null,
+            "delta": null,
+            "ratio": null,
+            "verdict": "nothing measurable happened",
+            "detail": "took and stored 4960 W, above the maximum 4860: the bound is not enforced"
+          },
+          {
+            "check": "upper bound of battery_forced_charge_discharge_power",
+            "observable": "the register's answer",
+            "commanded": 4960.0,
+            "commanded_unit": "W",
+            "before": null,
+            "during": null,
+            "after": null,
+            "before_mad": null,
+            "during_mad": null,
+            "after_mad": null,
+            "drift": null,
+            "delta": null,
+            "ratio": null,
+            "verdict": "nothing measurable happened",
+            "detail": "took and stored 4960 W, above the maximum 4860: the bound is not enforced"
+          },
+          {
+            "check": "upper bound of battery_charging_start_power",
+            "observable": "the register's answer",
+            "commanded": 1010.0,
+            "commanded_unit": "W",
+            "before": null,
+            "during": null,
+            "after": null,
+            "before_mad": null,
+            "during_mad": null,
+            "after_mad": null,
+            "drift": null,
+            "delta": null,
+            "ratio": null,
+            "verdict": "nothing measurable happened",
+            "detail": "took and stored 1010 W, above the maximum 1000: the bound is not enforced"
+          },
+          {
+            "check": "upper bound of battery_discharging_start_power",
+            "observable": "the register's answer",
+            "commanded": 1010.0,
+            "commanded_unit": "W",
+            "before": null,
+            "during": null,
+            "after": null,
+            "before_mad": null,
+            "during_mad": null,
+            "after_mad": null,
+            "drift": null,
+            "delta": null,
+            "ratio": null,
+            "verdict": "nothing measurable happened",
+            "detail": "took and stored 1010 W, above the maximum 1000: the bound is not enforced"
+          },
+          {
+            "check": "EMS mode options",
+            "observable": "the register's answer",
+            "commanded": null,
+            "commanded_unit": "",
+            "before": null,
+            "during": null,
+            "after": null,
+            "before_mad": null,
+            "during_mad": null,
+            "after_mad": null,
+            "drift": null,
+            "delta": null,
+            "ratio": null,
+            "verdict": "the inverter did as it was told",
+            "detail": "0: held before the run; 2: taken; 3: taken; 4: taken"
+          }
+        ],
+        "restored": [
+          {
+            "field": "battery_forced_charge_discharge_cmd_raw",
+            "original": 204.0,
+            "readback": 204,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "ems_mode_selection_raw",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "forced_charging_raw",
+            "original": 85.0,
+            "readback": 85,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "battery_reserved_soc_for_backup",
+            "original": 20.0,
+            "readback": 20,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "battery_max_charge_power",
+            "original": 2000.0,
+            "readback": 2000,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "battery_max_discharge_power",
+            "original": 10600.0,
+            "readback": 10600,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "export_power_limit",
+            "original": 8200.0,
+            "readback": 8200,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "battery_forced_charge_discharge_power",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "battery_charging_start_power",
+            "original": 100.0,
+            "readback": 100,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "battery_discharging_start_power",
+            "original": 100.0,
+            "readback": 100,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "forced_charging_days_raw",
+            "original": 1.0,
+            "readback": 1,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "forced_charging_start_1_hour",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 1,
+            "detail": null,
+            "changed_elsewhere": false
+          },
+          {
+            "field": "forced_charging_start_1_minute",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 1,
+            "detail": null,
+            "changed_elsewhere": false
+          },
+          {
+            "field": "forced_charging_end_1_hour",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 1,
+            "detail": null,
+            "changed_elsewhere": false
+          },
+          {
+            "field": "forced_charging_end_1_minute",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 1,
+            "detail": null,
+            "changed_elsewhere": false
+          },
+          {
+            "field": "forced_charging_target_soc_1",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 1,
+            "detail": null,
+            "changed_elsewhere": false
+          },
+          {
+            "field": "weekday_discharge_start_1_hour",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "weekday_discharge_start_1_minute",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "weekday_discharge_end_1_hour",
+            "original": 24.0,
+            "readback": 24,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "weekday_discharge_end_1_minute",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "weekday_discharge_start_2_hour",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "weekday_discharge_start_2_minute",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "weekday_discharge_end_2_hour",
+            "original": 24.0,
+            "readback": 24,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "weekday_discharge_end_2_minute",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "weekend_discharge_start_1_hour",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "weekend_discharge_start_1_minute",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "weekend_discharge_end_1_hour",
+            "original": 24.0,
+            "readback": 24,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "weekend_discharge_end_1_minute",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "weekend_discharge_start_2_hour",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "weekend_discharge_start_2_minute",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "weekend_discharge_end_2_hour",
+            "original": 24.0,
+            "readback": 24,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "weekend_discharge_end_2_minute",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "site_import_power_limit",
+            "original": 20.0,
+            "readback": 20.0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "backup_mode_raw",
+            "original": 170.0,
+            "readback": 170,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "load_adjustment_mode_enable_raw",
+            "original": 85.0,
+            "readback": 85,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "load_adjustment_mode_selection_raw",
+            "original": 3.0,
+            "readback": 3,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "weekend_discharge_raw",
+            "original": 170.0,
+            "readback": 170,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "forced_charging_start_2_hour",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "forced_charging_start_2_minute",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "forced_charging_end_2_hour",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "forced_charging_end_2_minute",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "forced_charging_target_soc_2",
+            "original": 0.0,
+            "readback": 0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "export_power_limit_mode_raw",
+            "original": 85.0,
+            "readback": 85,
+            "restored": true,
+            "attempts": 1,
+            "detail": null,
+            "changed_elsewhere": false
+          },
+          {
+            "field": "battery_min_soc",
+            "original": 20.0,
+            "readback": 20.0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "battery_max_soc",
+            "original": 80.0,
+            "readback": 80.0,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already holding its original value",
+            "changed_elsewhere": false
+          },
+          {
+            "field": "system_clock_offset",
+            "original": 3598.1,
+            "readback": 3597.5,
+            "restored": true,
+            "attempts": 0,
+            "detail": "already at its original offset",
+            "changed_elsewhere": false
+          }
+        ],
+        "restart": {
+          "stopped_after": 2.008203528002923,
+          "running_after": null,
+          "generating_after": null,
+          "stop_word_seen": 2,
+          "polls_refused_connection": 0,
+          "settings_survived": null,
+          "verdict": "could not tell",
+          "detail": "the inverter did not report running within 900 s of the start; it last reported Standby; run --start-only"
+        },
+        "not_established": [
+          "feed_in_limitation_ratio: its current value could not be read, so it was never written",
+          "pv_generation_cut_raw: the device does not have it (pv_generation_cut did not answer)",
+          "battery_max_soc: its bounds have no room for a value ten times larger or smaller, so a scale error here could only ever show as a refusal",
+          "no forced discharge check: the battery is at or near its 20 % floor (its minimum state of charge, or the backup reserve with backup mode on), or under 15 % where a pack keeps its own, so there is nothing to discharge",
+          "no charge-ceiling check: the battery is too low for the ceiling to be put under it, since battery_max_soc cannot go below 50 %",
+          "no export limit check on PV: PV was exporting 0 W, under the 1812 W a cap needs to bind against; a sunny hour can measure it",
+          "could not make the house export: the battery is at 20.0% against a floor of 20%, so there is nothing to spend on making one",
+          "no global MPP scan check: PV was 0 W, under the 100 W at which the trackers are surely tracking",
+          "no charging threshold check: battery charge power was -1179 W with 0 W past the battery; it needs 200 to 800 W, all of it through the battery",
+          "no discharging threshold check: battery discharge power was 1179 W with 0 W past the battery; it needs 200 to 800 W, all of it through the battery",
+          "upper bound of battery_min_soc: not run, 51 % is not well below the battery's level, and a floor raised past it would charge from the grid",
+          "feed-in ratio write: not run, feed_in_limitation_ratio could not be read before the run or this model does not have it, which waiting cannot change",
+          "not every control could be read before the run, so 1 of them were never written"
+        ],
+        "revisions": {
+          "readback": 2,
+          "restart": 1,
+          "forced charge": 6,
+          "forced discharge": 7,
+          "charge ceiling": 4,
+          "export power limit": 4,
+          "export power limit under a discharge": 4,
+          "PV generation cut": 3,
+          "forced-charging window": 4,
+          "discharge windows away from now": 4,
+          "site import limit": 3,
+          "EMS heartbeat": 2,
+          "forced startup under low SoC": 4,
+          "charging start threshold": 3,
+          "discharging start threshold": 4,
+          "upper bound of battery_discharging_start_power": 4,
+          "upper bound of battery_forced_charge_discharge_power": 4,
+          "load control write path": 2,
+          "EMS mode options": 2,
+          "weekend discharge enable write path": 2,
+          "upper bound of battery_max_charge_power": 4,
+          "upper bound of battery_max_soc": 4,
+          "feed-in ratio write": 2,
+          "upper bound of battery_min_soc": 4,
+          "backup mode write path": 2,
+          "upper bound of battery_charging_start_power": 4,
+          "forced-charging window 2 encoding": 2,
+          "upper bound of battery_max_discharge_power": 4,
+          "global MPP scan": 2,
+          "inverter clock": 1
+        },
+        "readings_changed": {}
+      }
+    ]
+  },
+  "plausibility": {
+    "schema": 1,
+    "observations": 1379,
+    "first": "2026-12-29T17:33:46.823637+01:00",
+    "last": "2026-12-30T16:46:16.102783+01:00",
+    "checks": {
+      "power balance": {
+        "verdict": "matched",
+        "detail": "median ratio 0.913 over 240 observations",
+        "needs": "a house load of 500 W",
+        "established": true,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "battery voltage times current": {
+        "verdict": null,
+        "detail": "9 of 20 observations",
+        "needs": "the battery moving 300 W",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "tracker voltage times current": {
+        "verdict": "matched",
+        "detail": "median ratio 0.912 over 53 observations",
+        "needs": "PV above 300 W",
+        "established": true,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "phase voltage times current": {
+        "verdict": null,
+        "detail": "9 of 20 observations",
+        "needs": "the inverter delivering 1000 W",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "meter phases add up": {
+        "verdict": "matched",
+        "detail": "median ratio 0.999 over 240 observations",
+        "needs": "300 W through the meter",
+        "established": true,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "meter against export power": {
+        "verdict": "matched",
+        "detail": "median ratio 0.981 over 240 observations",
+        "needs": "300 W through the meter",
+        "established": true,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "daily_pv_generation against power": {
+        "verdict": null,
+        "detail": "0 of 3 trails of 1 kWh",
+        "needs": "three kilowatt-hours of flow",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "daily_imported_energy against power": {
+        "verdict": "matched",
+        "detail": "median ratio 1.012 over 20 trails",
+        "needs": "three kilowatt-hours of flow",
+        "established": true,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "daily_exported_energy against power": {
+        "verdict": null,
+        "detail": "0 of 3 trails of 1 kWh",
+        "needs": "three kilowatt-hours of flow",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "daily_battery_charge against power": {
+        "verdict": null,
+        "detail": "0 of 3 trails of 1 kWh",
+        "needs": "three kilowatt-hours of flow",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "daily_battery_discharge against power": {
+        "verdict": null,
+        "detail": "0 of 3 trails of 1 kWh",
+        "needs": "three kilowatt-hours of flow",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "total_pv_generation against daily_pv_generation": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 2 kWh",
+        "needs": "2 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "total_imported_energy against daily_imported_energy": {
+        "verdict": "matched",
+        "detail": "median ratio 1.000 over 9 trails",
+        "needs": "2 kWh on the daily counter",
+        "established": true,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "total_exported_energy against daily_exported_energy": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 2 kWh",
+        "needs": "2 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "total_battery_charge against daily_battery_charge": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 2 kWh",
+        "needs": "2 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "total_battery_discharge against daily_battery_discharge": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 2 kWh",
+        "needs": "2 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "total_exported_energy_from_pv against daily_exported_energy_from_pv": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 2 kWh",
+        "needs": "2 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "total_battery_charge_from_pv against daily_battery_charge_from_pv": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 2 kWh",
+        "needs": "2 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "total_direct_energy_consumption against daily_direct_energy_consumption": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 2 kWh",
+        "needs": "2 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "pv_generation this month against daily_pv_generation": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 5 kWh",
+        "needs": "10 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "direct_consumption this month against daily_direct_energy_consumption": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 5 kWh",
+        "needs": "10 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "export_from_pv this month against daily_exported_energy_from_pv": {
+        "verdict": null,
+        "detail": "0 of 2 trails of 5 kWh",
+        "needs": "10 kWh on the daily counter",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "history year contains its month": {
+        "verdict": "matched",
+        "detail": "1375 events, none against",
+        "needs": "the inverter's energy history",
+        "established": true,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "lifetime counters never fall": {
+        "verdict": null,
+        "detail": "1375 of 1440 events",
+        "needs": "a day of polls",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "lifetime battery counters contain each other": {
+        "verdict": "matched",
+        "detail": "1375 events, none against",
+        "needs": "100 kWh through the battery",
+        "established": true,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "daily counters reset at midnight": {
+        "verdict": "matched",
+        "detail": "1 events, none against; pv_generation 4.6->0, imported_energy 26->0, exported_energy 0.2->0, battery_charge 1.2->0, battery_discharge 0.8->0, exported_energy_from_pv 0.2->0, battery_charge_from_pv 0.9->0, direct_energy_consumption 3.5->0 reset at 00:00, the rest at zero",
+        "needs": "a midnight",
+        "established": true,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "daily counters keep up with the totals": {
+        "verdict": "matched",
+        "detail": "251 moves, none stuck",
+        "needs": "10 kWh through the counters",
+        "established": true,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "battery level follows its power": {
+        "verdict": null,
+        "detail": "0 of 2 events",
+        "needs": "1 kWh into or out of the battery",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      },
+      "running states": {
+        "verdict": null,
+        "detail": "0x0040 Running: 1370, 0x8000 Stop: 9",
+        "needs": "a day of polls",
+        "established": false,
+        "read_at": "2026-12-30T16:46:16.102783+01:00"
+      }
+    }
+  }
+}

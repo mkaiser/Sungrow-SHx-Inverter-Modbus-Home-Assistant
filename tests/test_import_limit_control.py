@@ -48,8 +48,10 @@ CONFIRMED = (
     "PEARL-H_B000.V000.P073",
     # And an anonymous SH10RT-V112's on 95.01, through a WiNet-S (2026-12-29).
     "SAPPHIRE-H_01011.95.01",
+    # And Rittek's SH8.0RT-V112 on 95.03, over the cable (2026-12-30).
+    "SAPPHIRE-H_01011.95.03",
 )
-UNCONFIRMED = "SAPPHIRE-H_01011.95.03"
+UNCONFIRMED = "SAPPHIRE-H_01011.71.21"
 KEY = "site_import_power_limit"
 
 

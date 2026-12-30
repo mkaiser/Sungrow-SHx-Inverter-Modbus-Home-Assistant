@@ -263,6 +263,8 @@ def test_only_a_watched_window_grants_the_controls() -> None:
             {
                 # JP's SH10RT-V112, known by 2582 alone (2026-12-27).
                 "SAPPHIRE-H_01011.51.04",
+                # Rittek's SH8.0RT-V112 on 95.03 (2026-12-30).
+                "SAPPHIRE-H_01011.95.03",
                 "SAPPHIRE-H_B001.V000.P020",
                 "SAPPHIRE-H_B001.V000.P022",
                 FIRMWARE,

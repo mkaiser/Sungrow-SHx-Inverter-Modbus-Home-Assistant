@@ -3,7 +3,7 @@ type: entity
 title: SAPPHIRE-H_01011.95.03
 tags: [firmware, sapphire-h-01011-95-03]
 created: '2026-10-29'
-updated: '2026-11-24'
+updated: '2026-12-30'
 ---
 
 # SAPPHIRE-H_01011.95.03
@@ -33,6 +33,13 @@ string is known from 2582 and from the export scale the integration stored with 
   SH-T readings hold a magnitude ([the query](../queries/is-battery-power-firmware-dependent.md)).
 - **Forced discharge and the discharge windows work**: 1251 W for 1250 W
   ([swo14](../sources/sh10rt-20-3p-swo14-anon-005410-battery-thirdparty-meter-direct-lan-3-summary.md)), and 1726, 0, 1758.5 W ([swo14](../sources/sh10rt-20-3p-swo14-anon-005410-battery-thirdparty-meter-direct-lan-4-summary.md)). 13059 refuses 51 %.
+- **Five controls watched on an SH8.0RT-V112 over its LAN port** ([Rittek](../sources/sh80rt-v112-3p-rittek-anon-763725-battery-sbr096-meter-direct-lan-summary.md)): the EMS heartbeat (a 1249 W
+  charge ended 43 to 45 s after 40 s), the site import limit (a 1810 W cap, import from 2426 W to 1786.5 W), the
+  forced-charging window (1999 W, the first version 1 firmware to take it), the discharge windows (1794.5, 0,
+  1184 W) and the inverter's clock (59.5 s of 60 s). Each is in `CONFIRMED_ON_FIRMWARE`, the discharge windows on
+  swo14's reading and this one. The four firmware blocks timed out there.
+- **A restart after dark waited in Standby** for 900 s at the 20 % floor with backup mode on: outcome 5, every
+  setting restored ([Rittek](../sources/sh80rt-v112-3p-rittek-anon-763725-battery-sbr096-meter-direct-lan-summary.md)).
 
 ## Diagnoses
 
@@ -47,3 +54,4 @@ string is known from 2582 and from the export scale the integration stored with 
 - [SH10RT-20 on 01011.95.03, swo14's host, the car charging](../sources/sh10rt-20-3p-swo14-anon-005410-battery-thirdparty-meter-direct-lan-4-summary.md)
 - [SH10RT-20 on 01011.95.03, swo14's slave, no car charging](../sources/sh10rt-20-3p-swo14-anon-256171-battery-none-direct-lan-summary.md)
 - [SH10RT-20 on 01011.95.03, swo14's slave, the car charging, outcome 5](../sources/sh10rt-20-3p-swo14-anon-256171-battery-none-direct-lan-2-summary.md)
+- [SH8.0RT-V112 on 01011.95.03, Rittek, its own LAN port, five controls watched](../sources/sh80rt-v112-3p-rittek-anon-763725-battery-sbr096-meter-direct-lan-summary.md)
