@@ -1,0 +1,27 @@
+---
+id: T-341
+title: Site totals statistics
+status: Decision
+assignee: []
+created_date: '2026-12-30T07:53:25Z'
+labels:
+  - integration
+  - person
+milestone: m-1
+dependencies: []
+priority: medium
+ordinal: 192000
+workflow_history:
+  - at: '2026-12-30T07:53:26Z'
+    status: Ready
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Decide what owners whose statistics used the Site's lifetime totals get now that those carry no state class (#838).
+
+T-301 (Site totals membership step) chose option (c): site_total_pv_generation and site_total_consumed_energy carry no state class (66e3833), so a membership change cannot book a member's whole lifetime as one hour's energy. Home Assistant now raises its 'no longer has a state class' repair and offers to delete the totals' long-term statistics, as #838 reports (de).
+Options: (a) keep, and say in the release notes and doc/ which entities the Energy dashboard should use instead (each inverter's own counters) and that the statistics may be deleted or kept; (b) a state class again, with option (a) of T-301 (Site totals membership step), a last_reset that moves when the member set changes.
+Reply draft to #838 owed either way.
+<!-- SECTION:DESCRIPTION:END -->

@@ -24,6 +24,7 @@ workflow_history:
     status: Verify
 requires:
   - 'hands: the maintainer opens the converted dialogs on a Home Assistant whose system language is German and profile English'
+  - "hands: a Home Assistant with system language de and profile language en opens a config flow and a repair"
 ---
 
 ## Description

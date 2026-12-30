@@ -14,6 +14,8 @@ priority: medium
 ordinal: 60000
 dependencies:
   - T-206
+requires:
+  - "hands: Start all on a real master-and-slave cluster, read-only first, then extended"
 ---
 
 ## Description

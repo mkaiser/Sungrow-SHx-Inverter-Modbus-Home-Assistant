@@ -1,28 +1,30 @@
 ---
 id: T-177
 title: Influx guide tested
-status: WIP
+status: Done
 assignee:
   - '@claude-beta-session'
 created_date: '2026-12-12T06:59:15Z'
-updated_date: '2026-12-29T22:46:13Z'
+updated_date: '2026-12-30T07:54:11Z'
 field_updated_at:
-  status: '2026-12-29T21:56:37.177Z'
+  status: '2026-12-30T07:54:11.082Z'
   assignee: '2026-12-29T21:56:37.177Z'
-  content: '2026-12-29T22:46:13.105Z'
+  content: '2026-12-30T07:54:11.082Z'
 labels:
   - migration
   - agent-live
   - legacy-ids
 milestone: m-4
-dependencies:
-  - T-307
+dependencies: []
 priority: medium
 ordinal: 61000
 workflow_history:
   - at: '2026-12-29T21:56:37Z'
     from: Dependency
     status: WIP
+  - at: '2026-12-30T07:54:11Z'
+    from: WIP
+    status: Done
 requires:
   - "hands: access to the maintainer's InfluxDB and a copy to write to"
 ---
@@ -56,4 +58,6 @@ Decided with T-058 (Renames outside HA), 2026-12-12: the guide has never run aga
 2026-12-29 23:35 CET (save): fixes made, uncommitted: influx_copy.py (--only naming no pair refused, domain prefix forgiven; Ctrl-C says the same command resumes, exit 130; new --delete-statements printing the 1.x DELETE per verified pair from the plan file, no FROM, with domain, bounded at the cut-off), tests/test_influx_copy.py (+6), doc/influx_migration_llm_guide.md step 5 and 6, skills/sungrow-influx-migration/SKILL.md step 6, wiki concepts/influxdb-old-series + index + log. make check green (15766 passed). Running: production read-only check of all pairs (python3 /tmp/t177/check_prod.py all, log /tmp/t177/check_all.log, resumes from .testdata/t177/prodcheck.json), heap logged in /tmp/t177/heap.log. Next: disk estimate (points x bytes per point measured locally), status log, report; commit only after the maintainer's OK.
 
 2026-12-29 23:46 CET: all done but the maintainer's decisions. Production read-only check of every pair finished: the earlier copy is complete (figures in chat and .testdata/t177 only). Disk estimate given in chat (old points x the bytes freed per deleted point measured locally, about 20). Fixed, uncommitted: scripts/helpers/influx_copy.py (--only naming no pair refused, domain prefix forgiven; Ctrl-C prints how to resume, exit 130; --delete-statements prints the 1.x DELETE per verified pair from the plan file: no FROM, the domain, the plan's cut-off), tests/test_influx_copy.py (+6 tests), doc/influx_migration_llm_guide.md steps 5 and 6, skills/sungrow-influx-migration/SKILL.md step 6, wiki concepts/influxdb-old-series with index and log. make check green. Untested: the 2.x paths (T-307 (InfluxDB helper recipes)), the delete's space coming back at the default 4 h (seen at a 1 min setting only), a delete on production (maintainer's decision). Local test InfluxDB still running on 127.0.0.1:18086 (/tmp/influx-local); stop with pkill -INT -f '[i]nfluxd -config /tmp/influx-local'. Next: commit after the maintainer's OK, then archive or Verify.
+
+2026-12-30 09:00 CET: committed 9492467. Done; the 2.x paths stay with T-307 (InfluxDB helper recipes). Whether to delete the old series on the maintainer's InfluxDB is the maintainer's own call, not a task.
 <!-- SECTION:NOTES:END -->

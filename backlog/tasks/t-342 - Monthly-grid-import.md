@@ -1,0 +1,25 @@
+---
+id: T-342
+title: Monthly grid import
+status: Decision
+assignee: []
+created_date: '2026-12-30T07:53:26Z'
+labels:
+  - integration
+  - person
+milestone: m-1
+dependencies: []
+priority: low
+ordinal: 193000
+workflow_history:
+  - at: '2026-12-30T07:53:26Z'
+    status: Ready
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Decide whether the integration adds monthly and yearly grid-import sensors and an import, feed-in and net cost calculation (#837).
+
+The YAML package's monthly and yearly sensors cover PV generation and export only; import has no such registers to my knowledge, so the sensors would be derived. Home Assistant has both elsewhere: the Energy dashboard prices import and export per tariff, and utility_meter splits any counter by month and year. Options: (a) decline, with a reply pointing to those two; (b) derived import sensors only; (c) both. Reply draft to #837 owed.
+<!-- SECTION:DESCRIPTION:END -->

@@ -6,38 +6,38 @@ extension. What to start next: [Start now](#start-now), `python3 backlog/tools/n
 
 Open tasks: 91. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): On-demand 2, Go 2, Dependency 8, Upstream-release 2, Event 6, Hands 23.
+Waiting (see [Waiting](#waiting)): Decision 2, On-demand 2, Go 2, Dependency 8, Upstream-release 2, Event 6, Hands 24.
 
 ## Start now
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (5)
+### Agent (4)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
-| [T-339 (Clock write P023)](tasks/t-339%20-%20Clock-write-P023.md) | high | agent-live | Next |  | Prove the clock write (5000-5005, CLOCK_CONTROL) on SAPPHIRE-H P023, the most common hybrid firmware (62 diagnoses), at bar12's SH10RT-20; follows T-330 (Clock write P020). |
 | [T-332 (Discharge at full PV)](tasks/t-332%20-%20Discharge-at-full-PV.md) | medium | agent | Next |  | Stop the capability test calling a scale fault on a forced charge or discharge that something else held back. |
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
 | [T-333 (Battery maximum flickers)](tasks/t-333%20-%20Battery-maximum-flickers.md) | low | agent | Next |  | Keep the maximum of the battery power settings still while the battery's voltage wobbles. |
 | [T-336 (InfluxDB copy fills gaps)](tasks/t-336%20-%20InfluxDB-copy-fills-gaps.md) | low | agent | Next |  | Copy the points an older id holds inside a gap of the living series too, not only those before its first point (#836). scripts/helpers/influx_copy.py decides one cut-off per pair and copies the old series' points before it. |
 
-### Maintainer (36)
+### Maintainer (39)
 
 Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands, an account or hardware (Hands), or a person does it.
 
 | Task | Priority | State | Section | Unblocks | Needs |
 |---|---|---|---|---|---|
+| [T-339 (Clock write P023)](tasks/t-339%20-%20Clock-write-P023.md) | high | Hands | Next |  | hands: the maintainer switches the clock check on and runs an extended test at bar12 (and gerd), not within an hour of the inverter's midnight |
 | [T-052 (Preview users handover)](tasks/t-052%20-%20Preview-users-handover.md) | high | Go | Release |  | go: 2027-01-05, two weeks after the handover repair reached the mirror |
 | [T-205 (Car at gerd's)](tasks/t-205%20-%20Car-at-gerds.md) | medium | Hands | Future | 5 | hands: a car at gerd's and somebody beside it |
 | [T-204 (Standalone wallbox)](tasks/t-204%20-%20Standalone-wallbox.md) | medium | Hands | Future | 3 | hands: an owner of a wallbox no inverter manages, with a car (devices-wanted row 6) |
-| [T-307 (InfluxDB helper recipes)](tasks/t-307%20-%20InfluxDB-helper-recipes.md) | medium | Hands | Next | 2 | hands: an InfluxDB 2.x server to run the recipes on |
 | [T-206 (Cluster in daylight)](tasks/t-206%20-%20Cluster-in-daylight.md) | medium | Hands | Future | 2 | hands: a master-and-slave cluster in daylight on 0.1.72 or later |
+| [T-307 (InfluxDB helper recipes)](tasks/t-307%20-%20InfluxDB-helper-recipes.md) | medium | Hands | Next | 1 | hands: an InfluxDB 2.x server to run the recipes on |
 | [T-041 (First Logger diagnosis)](tasks/t-041%20-%20First-Logger-diagnosis.md) | medium | Hands | Future | 1 | hands: a contributor with a Logger1000/3000/4000 |
 | [T-246 (WiNet-S blueprint runs)](tasks/t-246%20-%20WiNet-S-blueprint-runs.md) | medium | Hands | Next |  | hands: an inverter behind a WiNet-S whose owner lets the blueprints write |
-| [T-251 (Dialogs in one language)](tasks/t-251%20-%20Dialogs-in-one-language.md) | medium | Verify | Next |  | hands: the maintainer opens the converted dialogs on a Home Assistant whose system language is German and profile English |
+| [T-251 (Dialogs in one language)](tasks/t-251%20-%20Dialogs-in-one-language.md) | medium | Verify | Next |  | hands: the maintainer opens the converted dialogs on a Home Assistant whose system language is German and profile English; hands: a Home Assistant with system language de and profile language en opens a config flow and a repair |
 | [T-326 (Interactive diagnosis)](tasks/t-326%20-%20Interactive-diagnosis.md) | medium | Verify | Next |  | hands: an iHomeManager owner (#815) and an SG owner with a meter (devices-wanted item 15) each run their interactive diagnosis step once from a release that has it |
 | [T-090 (Import limit support)](tasks/t-090%20-%20Import-limit-support.md) | medium | Hands | Future |  | hands: a cluster with backup mode off measured (devices-wanted row 13; benji-beit offered a cluster on #786), or a lone inverter on untried firmware |
 | [T-026 (13074 scale on P071)](tasks/t-026%20-%2013074-scale-on-P071.md) | medium | Hands | Future |  | hands: an SH-T on P071 running one capability test (--enable-export-limit) while the house exports (s-hamann offered on #786; oligraf is asked there, not expected before March) |
@@ -48,7 +48,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-034 (PV cut coverage)](tasks/t-034%20-%20PV-cut-coverage.md) | medium | Hands | Future |  | hands: a capability test on one of the listed firmwares; hands: one evening's watch on a confirmed device |
 | [T-120 (iHomeManager capability test)](tasks/t-120%20-%20iHomeManager-capability-test.md) | medium | Hands | Future |  | hands: an iHomeManager owner's run on 1.0.4 or later: both feed-in orders and the cap with the battery held (#815, devices-wanted, row 2); hands: for start/stop: a unit that reads 0xCF |
 | [T-045 (33213 link drop)](tasks/t-045%20-%2033213-link-drop.md) | medium | Hands | Future |  | hands: one run at peter_sm's with --charge-window only, then a single write of 33213's held value |
-| [T-177 (Influx guide tested)](tasks/t-177%20-%20Influx-guide-tested.md) | medium | WIP | Future |  | hands: access to the maintainer's InfluxDB and a copy to write to |
+| [T-176 (Site diagnosis button)](tasks/t-176%20-%20Site-diagnosis-button.md) | medium | Verify | Future |  | hands: Start all on a real master-and-slave cluster, read-only first, then extended |
 | [T-186 (Load under external EMS)](tasks/t-186%20-%20Load-under-external-EMS.md) | medium | Verify | Future |  | hands: an iHomeManager house on a released version: the inverter's grid and load unavailable, the flow's grid and house the iHomeManager's, and the Energy view suggesting its counters |
 | [T-187 (EnergyBridge meter device)](tasks/t-187%20-%20EnergyBridge-meter-device.md) | medium | Verify | Future |  | hands: KuzonCode on 0.1.75 or later: the EnergyBridge device on a live EB80S, the currents and reactive power beside the inverter's readings included |
 | [T-189 (Inverter over TLS 516)](tasks/t-189%20-%20Inverter-over-TLS-516.md) | medium | Verify | Future |  | hands: a house whose WiNet-S has 502 off sets the integration up over 516 |
@@ -56,6 +56,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-197 (SG export limit read)](tasks/t-197%20-%20SG-export-limit-read.md) | medium | Hands | Future |  | hands: an SG owner's export limit setting beside a reading (devices-wanted row 15) |
 | [T-213 (Site beyond clusters)](tasks/t-213%20-%20Site-beyond-clusters.md) | medium | Verify | Future |  | hands: a retrofit house in daylight on a release with this (Firetribe, #809): the Site's Load power against both inverters' power, the meter and channel 2 |
 | [T-260 (Charger mode through iHomeManager)](tasks/t-260%20-%20Charger-mode-through-iHomeManager.md) | medium | Verify | Future |  | hands: an iHomeManager owner with a Sungrow charger runs the extended test with the charger's leave and no car plugged in (#816 offered) |
+| [T-341 (Site totals statistics)](tasks/t-341%20-%20Site-totals-statistics.md) | medium | Decision | Decision |  | the maintainer's answer |
 | [T-312 (Wallbox 21364 echo)](tasks/t-312%20-%20Wallbox-21364-echo.md) | low | Hands | Next | 1 | hands: a cleared installation's wallbox and its app, to change Plug&Play |
 | [T-056 (Energy dashboard help)](tasks/t-056%20-%20Energy-dashboard-help.md) | low | Hands | Future |  | hands: one house without a meter |
 | [T-029 (Meter phase reads)](tasks/t-029%20-%20Meter-phase-reads.md) | low | Hands | Future |  | hands: a diagnosis from an affected owner |
@@ -66,6 +67,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-255 (Global MPP scan rollout)](tasks/t-255%20-%20Global-MPP-scan-rollout.md) | low | Hands | Future |  | hands: an extended capability test in daylight on each firmware |
 | [T-316 (Stop during a run)](tasks/t-316%20-%20Stop-during-a-run.md) | low | Go | Future |  | go: a time slot at the maintainer's SH10RT with the dev instance |
 | [T-319 (Ctrl+C on Windows)](tasks/t-319%20-%20CtrlC-on-Windows.md) | low | Hands | Future |  | hands: a Windows host with the diagnosis and a terminal |
+| [T-342 (Monthly grid import)](tasks/t-342%20-%20Monthly-grid-import.md) | low | Decision | Decision |  | the maintainer's answer |
 
 ## Next
 
@@ -85,12 +87,12 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-246 (WiNet-S blueprint runs)](tasks/t-246%20-%20WiNet-S-blueprint-runs.md) | Hands |  |  |  | 2026-12-24 | integration, person | Run the shipped blueprints (battery modes, feed-in limit, grid import limit, negative export price) at an inverter behind a WiNet-S, where settings read back stale and 13000 is re-encoded. |  | hands: an inverter behind a WiNet-S whose owner lets the blueprints write |
 | [T-249 (Stand-in drift)](tasks/t-249%20-%20Stand-in-drift.md) | On-demand |  |  |  | 2026-12-24 | diagnosis, agent, privacy | Find why one SH6.0RS (adelin's, P070, through a WiNet-S) got different stand-ins for its own, its dongle's and its three packs' serials in two Home Assistant diagnostics downloads a day apart, and make one device keep one stand-in. |  | on-demand: another device whose stand-in changes between two readings |
 | [T-250 (Local capability unlock)](tasks/t-250%20-%20Local-capability-unlock.md) | Verify |  |  |  | 2026-12-24 | capability-test, agent | Ask for the extended test everywhere; unlock a control on the inverter whose own capability test watched it work (capability_test.unlock); the notice after a run says what makes the document worth sending (seen_firmware.py). |  | event: a contributor's extended test confirms a control on a firmware no release lists |
-| [T-251 (Dialogs in one language)](tasks/t-251%20-%20Dialogs-in-one-language.md) | Verify |  |  | @claude | 2026-12-23 | integration, agent | Make every flow and repair dialog speak one language: no sentence chosen in code (texts.py, system language) inside a description the frontend translates (profile language). |  | hands: the maintainer opens the converted dialogs on a Home Assistant whose system language is German and profile English |
+| [T-251 (Dialogs in one language)](tasks/t-251%20-%20Dialogs-in-one-language.md) | Verify |  |  | @claude | 2026-12-23 | integration, agent | Make every flow and repair dialog speak one language: no sentence chosen in code (texts.py, system language) inside a description the frontend translates (profile language). |  | hands: the maintainer opens the converted dialogs on a Home Assistant whose system language is German and profile English; hands: a Home Assistant with system language de and profile language en opens a config flow and a repair |
 | [T-256 (Worth sending on tab)](tasks/t-256%20-%20Worth-sending-on-tab.md) | Verify |  |  | @claude | 2026-12-24 | diagnosis, agent | Show on the Diagnosis tab, beside the send link, whether the last diagnosis is worth sending and why (the same judgement as the finished notice). |  | event: a diagnosis run on a real Home Assistant with this release |
 | [T-267 (Reset logged as error)](tasks/t-267%20-%20Reset-logged-as-error.md) | Upstream-release |  |  |  | 2026-12-26 | integration, agent, upstream | Ask tmodbus (wlcrs/tmodbus) to log a connection the peer reset below ERROR, or have the integration say once that it reconnects, since since 1.0.8 the next read reconnects and nothing is lost (#826). |  | upstream-release: tmodbus logs a connection the peer reset below ERROR (wlcrs/tmodbus issue drafted in tmp/replies.md, for the maintainer to post) |
 | [T-271 (MPPT3 kept at night)](tasks/t-271%20-%20MPPT3-kept-at-night.md) | Verify |  |  | @mppt3-session | 2026-12-29 | inverter, agent | Keep an MPPT3/MPPT4 capability once the inverter has shown it carrying a string, so a restart after dark no longer drops its entities until sunrise (#831). |  | event: a release with it, then an SH-T owner from #831 reloads after dark and MPPT3 stays |
 | [T-313 (Fable review follow-up)](tasks/t-313%20-%20Fable-review-follow-up.md) | Dependency, parts 35/37 | 2 |  |  | 2026-12-29 | integration, agent | Work off what the complete code and doc review of 2026-12-27 left open: its 37 tasks, the audit rows and the steps after them. | T-307 (InfluxDB helper recipes), T-312 (Wallbox 21364 echo) |  |
-| [T-307 (InfluxDB helper recipes)](tasks/t-307%20-%20InfluxDB-helper-recipes.md) | Hands, part of T-313 |  | 2 |  | 2026-12-28 | migration, agent | Decide what scripts/helpers/influx_migration.py still prints, and whether influx_copy.py's 2.x path is offered before it ran on a 2.x server. |  | hands: an InfluxDB 2.x server to run the recipes on |
+| [T-307 (InfluxDB helper recipes)](tasks/t-307%20-%20InfluxDB-helper-recipes.md) | Hands, part of T-313 |  | 1 |  | 2026-12-28 | migration, agent | Decide what scripts/helpers/influx_migration.py still prints, and whether influx_copy.py's 2.x path is offered before it ran on a 2.x server. |  | hands: an InfluxDB 2.x server to run the recipes on |
 | [T-312 (Wallbox 21364 echo)](tasks/t-312%20-%20Wallbox-21364-echo.md) | Hands, part of T-313 |  | 1 |  | 2026-12-27 | wallbox, agent-live | Find out which input register echoes the wallbox's Plug&Play setting (holding 21298). |  | hands: a cleared installation's wallbox and its app, to change Plug&Play |
 | [T-321 (K family silent block)](tasks/t-321%20-%20K-family-silent-block.md) | Verify |  |  |  | 2026-12-29 | inverter, agent | Give an SH5K-30 its readings and its battery back: one block it never answers empties the whole fast input component. |  | event: an SH5K-30 read on the first release after 1.0.12, its battery and trackers there |
 | [T-326 (Interactive diagnosis)](tasks/t-326%20-%20Interactive-diagnosis.md) | Verify |  |  |  | 2026-12-29 | diagnosis, agent | Build an interactive diagnosis on the diagnosis dashboard (named "Guided steps" until the maintainer renamed it): the owner does one thing in the app or at the device, the integration watches the registers it should move and records before and after in the diagnosis document. |  | hands: an iHomeManager owner (#815) and an SG owner with a meter (devices-wanted item 15) each run their interactive diagnosis step once from a release that has it |
@@ -100,7 +102,16 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-335 (Daily register runs ahead)](tasks/t-335%20-%20Daily-register-runs-ahead.md) | Verify |  |  | @claude | 2026-12-29 | inverter, agent | Count the day from the total sooner where a daily grid register rises while its total stands (#832). |  | event: musialczyk (#832) sees the day's export right on a release with it |
 | [T-336 (InfluxDB copy fills gaps)](tasks/t-336%20-%20InfluxDB-copy-fills-gaps.md) | Ready |  |  |  | 2026-12-29 | tooling, agent | Copy the points an older id holds inside a gap of the living series too, not only those before its first point (#836). scripts/helpers/influx_copy.py decides one cut-off per pair and copies the old series' points before it. |  |  |
 | [T-337 (Diagnosis summary translated)](tasks/t-337%20-%20Diagnosis-summary-translated.md) | Verify |  |  | @claude | 2026-12-29 | diagnosis, agent | Render the diagnosis notification's bullet list in the system language, like the rest of that notification (texts(), system language; T-251 (Dialogs in one language) left notifications code-built by decision). |  | event: a diagnosis finished on a German Home Assistant running the release with this change |
-| [T-339 (Clock write P023)](tasks/t-339%20-%20Clock-write-P023.md) | Ready |  |  |  | 2026-12-29 | integration, agent-live, firmware | Prove the clock write (5000-5005, CLOCK_CONTROL) on SAPPHIRE-H P023, the most common hybrid firmware (62 diagnoses), at bar12's SH10RT-20; follows T-330 (Clock write P020). |  |  |
+| [T-339 (Clock write P023)](tasks/t-339%20-%20Clock-write-P023.md) | Hands |  |  |  | 2026-12-30 | integration, person, firmware | Prove the clock write (5000-5005, CLOCK_CONTROL) on SAPPHIRE-H P023, the most common hybrid firmware (62 diagnoses), at bar12's SH10RT-20; follows T-330 (Clock write P020). |  | hands: the maintainer switches the clock check on and runs an extended test at bar12 (and gerd), not within an hour of the inverter's midnight |
+
+## Decision
+
+### integration
+
+| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
+|---|---|---|---|---|---|---|---|---|---|
+| [T-341 (Site totals statistics)](tasks/t-341%20-%20Site-totals-statistics.md) | Decision |  |  |  | 2026-12-30 | integration, person | Decide what owners whose statistics used the Site's lifetime totals get now that those carry no state class (#838). |  |  |
+| [T-342 (Monthly grid import)](tasks/t-342%20-%20Monthly-grid-import.md) | Decision |  |  |  | 2026-12-30 | integration, person | Decide whether the integration adds monthly and yearly grid-import sensors and an import, feed-in and net cost calculation (#837). |  |  |
 
 ## Release
 
@@ -115,7 +126,6 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-052 (Preview users handover)](tasks/t-052%20-%20Preview-users-handover.md) | Go |  |  |  | 2026-12-26 | release, agent | Hand the preview channel's users over to the release, then archive the preview. |  | go: 2027-01-05, two weeks after the handover repair reached the mirror |
-| [T-340 (Beta releases)](tasks/t-340%20-%20Beta-releases.md) | Done |  |  |  | 2026-12-29 | release, agent | Pre-releases (tag vX.Y.ZbN) already work in release.yml and reach only Marketplace users who switched on the repository's Pre-release switch. |  |  |
 
 ### docs
 
@@ -184,7 +194,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-060 (evcc drives Sungrow)](tasks/t-060%20-%20evcc-drives-Sungrow.md) | Dependency | 1 |  |  | 2026-11-30 | integration, agent-live | Watch evcc drive a Sungrow through Home Assistant, following [the guide](../doc/evcc.md). | T-205 (Car at gerd's) | hands: verifybatterymodes on the maintainer's SH10RT |
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | Ready |  |  |  | 2026-12-28 | integration, agent-live | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |  |  |
 | [T-175 (Refused blocks polled)](tasks/t-175%20-%20Refused-blocks-polled.md) | Verify |  |  | @claude | 2026-12-13 | integration, agent | Stop polling, and warning about, the blocks a device answers with exception 0x02 from the start, such as a WiNet-S refusing 2612, the history from 6196 and the SBR's cells and modules. |  | event: a release that carries it runs behind a WiNet-S without the start-up warnings |
-| [T-176 (Site diagnosis button)](tasks/t-176%20-%20Site-diagnosis-button.md) | Verify | 1 |  | @claude | 2026-12-13 | integration, agent | One Diagnosis: start on the Site entry that runs the diagnosis, in the chosen mode, on each member inverter in turn, with a Diagnosis view of the Site's tab in the default dashboard. | T-206 (Cluster in daylight) |  |
+| [T-176 (Site diagnosis button)](tasks/t-176%20-%20Site-diagnosis-button.md) | Verify | 1 |  | @claude | 2026-12-13 | integration, agent | One Diagnosis: start on the Site entry that runs the diagnosis, in the chosen mode, on each member inverter in turn, with a Diagnosis view of the Site's tab in the default dashboard. | T-206 (Cluster in daylight) | hands: Start all on a real master-and-slave cluster, read-only first, then extended |
 | [T-186 (Load under external EMS)](tasks/t-186%20-%20Load-under-external-EMS.md) | Verify |  |  | @claude | 2026-12-21 | integration, agent | See, at an iHomeManager house, that an inverter under an external EMS shows no false 0 W load or grid flow, and that the manager's readings take their place. |  | hands: an iHomeManager house on a released version: the inverter's grid and load unavailable, the flow's grid and house the iHomeManager's, and the Energy view suggesting its counters |
 | [T-187 (EnergyBridge meter device)](tasks/t-187%20-%20EnergyBridge-meter-device.md) | Verify |  |  | @claude | 2026-12-18 | integration, agent | See the EnergyBridge's own meter device on a live EB80S (#806). #806 (KuzonCode): an EB80S EnergyBridge (whole-home backup, SH10RS + SBH300, WiNet-S2) answers at forwarding unit 3 as the standard Sungrow meter block from 4096 (device code 4212, firmware B2F100E_74013.S2.11), dead while the house islands. |  | hands: KuzonCode on 0.1.75 or later: the EnergyBridge device on a live EB80S, the currents and reactive power beside the inverter's readings included |
 | [T-192 (Channel 2 house load)](tasks/t-192%20-%20Channel-2-house-load.md) | Verify |  |  | @claude | 2026-12-19 | integration, agent | Check Load power (corrected) against the real load at a house with another inverter on the meter's channel 2. |  | hands: KuzonCode on a released version: channel 2 set to another inverter, Load power (corrected) against the house's real load |
@@ -208,12 +218,6 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-045 (33213 link drop)](tasks/t-045%20-%2033213-link-drop.md) | Hands |  |  |  | 2026-11-30 | capability-test, agent | Find out whether writing 33213 drops the link at peter_sm's because of the register or the house ([the query](../.wiki/wiki/queries/does-writing-33213-drop-the-link-at-peter-sm.md)); no code changes before the run. |  | hands: one run at peter_sm's with --charge-window only, then a single write of 33213's held value |
 | [T-255 (Global MPP scan rollout)](tasks/t-255%20-%20Global-MPP-scan-rollout.md) | Hands |  |  |  | 2026-12-24 | capability-test, person | Add each firmware on which a capability test confirmed the global MPP scan to CONFIRMED_ON_FIRMWARE, so the button reaches every user there (#819). |  | hands: an extended capability test in daylight on each firmware |
 | [T-316 (Stop during a run)](tasks/t-316%20-%20Stop-during-a-run.md) | Go |  |  |  | 2026-12-27 | capability-test, agent-live | Watch a stop of Home Assistant during a capability test's part B on real hardware: what the restore gets done in the 20 s core gives shutdown jobs, and that the repair names the rest at the next start. |  | go: a time slot at the maintainer's SH10RT with the dev instance |
-
-### migration
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-177 (Influx guide tested)](tasks/t-177%20-%20Influx-guide-tested.md) | WIP | 1 |  | @claude-beta-session | 2026-12-29 | migration, agent-live, legacy-ids | Run doc/influx_migration_llm_guide.md and scripts/helpers/influx_copy.py against the maintainer's InfluxDB, which holds the YAML package's history, and fix what they get wrong. influx_copy.py ran on gerd's InfluxDB 1.x (2026-12-26, wiki source gerd-influx-copy-2026-12-26). | T-307 (InfluxDB helper recipes) | hands: access to the maintainer's InfluxDB and a copy to write to |
 
 ### docs
 
@@ -293,7 +297,7 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-243 (SG firmware version)](tasks/t-243%20-%20SG-firmware-version.md), Future: event: an SG diagnosis with a release after 0.1.86
 - [T-245 (Wallbox moves on proof)](tasks/t-245%20-%20Wallbox-moves-on-proof.md), Next: event: Omar reports how the wallbox behaves with its address typed in Reconfigure
 
-### Hands (23)
+### Hands (24)
 
 - [T-056 (Energy dashboard help)](tasks/t-056%20-%20Energy-dashboard-help.md), Future: hands: one house without a meter
 - [T-090 (Import limit support)](tasks/t-090%20-%20Import-limit-support.md), Future: hands: a cluster with backup mode off measured (devices-wanted row 13; benji-beit offered a cluster on #786), or a lone inverter on untried firmware
@@ -318,3 +322,4 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-307 (InfluxDB helper recipes)](tasks/t-307%20-%20InfluxDB-helper-recipes.md), Next: hands: an InfluxDB 2.x server to run the recipes on
 - [T-312 (Wallbox 21364 echo)](tasks/t-312%20-%20Wallbox-21364-echo.md), Next: hands: a cleared installation's wallbox and its app, to change Plug&Play
 - [T-319 (Ctrl+C on Windows)](tasks/t-319%20-%20CtrlC-on-Windows.md), Future: hands: a Windows host with the diagnosis and a terminal
+- [T-339 (Clock write P023)](tasks/t-339%20-%20Clock-write-P023.md), Next: hands: the maintainer switches the clock check on and runs an extended test at bar12 (and gerd), not within an hour of the inverter's midnight
