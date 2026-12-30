@@ -1,15 +1,15 @@
 ---
 id: T-337
 title: Diagnosis summary translated
-status: Verify
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T14:46:33Z'
-updated_date: '2026-12-29T15:39:52Z'
+updated_date: '2026-12-30T10:32:35Z'
 field_updated_at:
-  status: '2026-12-29T15:14:38.134Z'
+  status: '2026-12-30T10:32:35.097Z'
   assignee: '2026-12-29T14:48:21.032Z'
-  content: '2026-12-29T15:39:52.628Z'
+  content: '2026-12-30T10:32:35.097Z'
 labels:
   - diagnosis
   - agent
@@ -26,6 +26,9 @@ workflow_history:
   - at: '2026-12-29T15:14:38Z'
     from: WIP
     status: Verify
+  - at: '2026-12-30T10:32:35Z'
+    from: Verify
+    status: Done
 requires:
   - "event: a diagnosis finished on a German Home Assistant running the release with this change"
 ---
@@ -52,4 +55,6 @@ Seen on the maintainer's SH10RT (system language de): title and the three closin
 2026-12-29 15:20 UTC: make check green (15743 passed). Committed, not pushed. To verify after the next release: a diagnosis finished on a Home Assistant with system language de shows the bullets in German, feature names included.
 
 2026-12-29 16:40 CET: hassfest refused the seven summary_features_* sentences (leading spaces); fixed in 95264c5, render_summary indents the features_ lines. hassfest clean.
+
+2026-12-30 11:10 CET: verified. The maintainer's screenshot of bar12's finished-diagnosis notification on 1.0.13b1 (system language de): title, the bullet list (registers read, transport, stand-in, firmware, feature groups) and the closing paragraphs all German.
 <!-- SECTION:NOTES:END -->
