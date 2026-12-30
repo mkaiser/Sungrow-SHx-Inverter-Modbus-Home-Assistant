@@ -63,7 +63,9 @@ the dongle and 200 over the cable**, `battery2` at **3 and 201**
 ([the reading](../sources/sh10rs-b000v002p067-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md)).
 
 The integration's sweep finds a second pack at 3 or 201 (`src/sungrow_modbus/sweep.py`) and logs it, but reads
-only the first as a device, so a second pack's own registers are unread (T-347 (Second battery pack)). Nothing
+only the first as a device (T-347 (Second battery pack)). The diagnosis asks 3 or 201 for a second pack behind a
+first at 2 or 200 and reads its registers into `battery_pack.further_packs` (`document_probes.FURTHER_PACK_PROBES`):
+no such reading exists yet, so whether a second pack's map is the first's is still open. Nothing
 is lost from the inverter's own view -- 5639 already sums the two, below -- but the per-module
 cell extremes, the state of health and the totals of the second pack are not available.
 

@@ -1,18 +1,19 @@
 ---
 id: T-347
 title: Second battery pack
-status: Decision
-assignee: []
+status: WIP
+assignee:
+  - '@session-839'
 created_date: '2026-12-30T13:57:02Z'
-updated_date: '2026-12-30T14:42:33Z'
+updated_date: '2026-12-30T15:43:15Z'
 field_updated_at:
-  status: '2026-12-30T14:42:33.901Z'
-  assignee: '2026-12-30T14:42:33.901Z'
-  content: '2026-12-30T14:42:33.901Z'
+  status: '2026-12-30T15:33:12.045Z'
+  assignee: '2026-12-30T15:33:12.045Z'
+  content: '2026-12-30T15:43:15.756Z'
 labels:
   - battery
   - agent
-milestone: m-1
+milestone: m-0
 dependencies:
   - T-349
 priority: low
@@ -27,6 +28,9 @@ workflow_history:
   - at: '2026-12-30T14:42:33Z'
     from: WIP
     status: Ready
+  - at: '2026-12-30T15:33:12Z'
+    from: Decision
+    status: WIP
 ---
 
 ## Description
@@ -43,4 +47,10 @@ Steps: 1. the diagnosis reads the pack units after the first (3 and 201 on, unti
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-30 15:32 CET: step 1 partly done with T-349 (Dongle unit sweep), uncommitted: the sweep finds every pack (Found.packs: 2, 3, ... through a dongle; 200, 201, ... on the cable) and setup logs the others, reading only the first. Not done: the diagnosis does not probe a second pack yet (PACK_PROBES decides the filename's battery word, so a third probe needs care), and step 2, a device per further pack, which needs the maintainer's decision on its unique ids, names and entity ids (pack 2 has no legacy ids).
+
+2026-12-30 15:54 CET: the sweep's part committed in bb207b9, not pushed. Waits on the maintainer: unique ids, names and entity ids for pack 2 on.
+
+2026-12-30 16:36 CET: maintainer agreed: pack 1 unchanged; pack 2 on suffixed (device {serial}-battery_2, entities {serial}_battery_2_...), numbered by the order found, device named '<model> 2'; start with the diagnosis probe. Step 1 built, uncommitted: document_probes.FURTHER_PACK_PROBES ('unit 3 SBR battery module block' behind a pack at 2, 'unit 201 ...' behind 200, short retries, no filename effect), further_pack_units; async_probe_siblings asks them only behind the first pack; probe_reading.battery reads each into battery_pack.further_packs (no schema bump; reference.md). Tests in tests/test_diagnosis_api.py. Gate running (/tmp/gate-347.log). Next: commit; at the release, a Most wanted item in devices-wanted.md for a two-pack reading; then step 2, the device per further pack.
+
+2026-12-30 16:43 CET: first gate stopped at backlog-check on my T-349 (Dongle unit sweep) note naming T-345 (Managed test via dongle) without its brief, fixed; gate re-running (/tmp/gate-347b.log, resume: make check). Uncommitted: src/sungrow_modbus/{__init__,diagnosis,document_probes}.py, device-diagnosis/reference.md, device-diagnosis/scripts/python/probe_reading.py, tests/test_diagnosis_api.py, .wiki/wiki/entities/device-sbr-battery.md, .wiki/wiki/log.md, the task files of T-347 (Second battery pack), T-348 (EnergyBridge at any unit) and T-349 (Dongle unit sweep). Next: commit after a green gate.
 <!-- SECTION:NOTES:END -->

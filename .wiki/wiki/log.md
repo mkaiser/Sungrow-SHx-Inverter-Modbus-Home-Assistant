@@ -4117,3 +4117,7 @@ An inverter entry that reads its wallbox behind its own dongle may run the manag
 ## [2026-12-30] update | one sweep of the units behind a dongle
 
 #839: an SH25T's WiNet-S2 forwards two SBR192 at 2 and 3 and an EB80T at 4, so the bridge, asked at 3 alone, was never found. Setup now sweeps the units once and names each by what it answers (`src/sungrow_modbus/sweep.py`): 2 to 4 always, past 4 while the unit before answered; the diagnosis asks unit 4 for a meter where unit 3 answered. A second pack is found and logged, not yet read. Pages: [Sungrow EnergyBridge (EB80S)](entities/device-energybridge.md), [Identify by what answers](concepts/identify-by-what-answers.md), [SBR battery](entities/device-sbr-battery.md).
+
+## [2026-12-30] update | the diagnosis reads a second pack
+
+The diagnosis asks unit 3 (behind a pack at 2) or 201 (behind one at 200) for a second pack and reads its registers into `battery_pack.further_packs`, so a two-pack reading can confirm its map before a device is built on it (T-347 (Second battery pack)). Page: [SBR battery](entities/device-sbr-battery.md).

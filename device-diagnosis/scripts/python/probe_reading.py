@@ -20,6 +20,7 @@ from sungrow_modbus import (
     battery_readings,
     connection_block,
     dump as register_dump,
+    further_pack_units,
     meter_unit,
     wallbox_unit,
     word_reader,
@@ -474,7 +475,20 @@ class _TerminalSource:
             f"  {'battery readings':<38}{got} values"
             + (f", missed {', '.join(missed)}" if missed else "")
         )
-        return {"unit": pack_unit, "readings": readings}
+        section: dict = {"unit": pack_unit, "readings": readings}
+        # A second pack's own registers, which no device maps yet: this
+        # reading is what confirms its map (T-347 (Second battery pack)).
+        further = []
+        for unit_id in further_pack_units(states, diagnosis.probe_values):
+            print(f"  {'further pack readings':<38}unit {unit_id}, 42 registers...")
+            more = await _async_battery_readings(self.conn, unit_id)
+            print(
+                f"  {'further pack readings':<38}{len(more.get('values') or {})} values"
+            )
+            further.append({"unit": unit_id, "readings": more})
+        if further:
+            section["further_packs"] = further
+        return section
 
     async def wallbox(self, diagnosis: CapabilityDiagnosis) -> dict | None:
         # The wallbox's own register space, whenever one answered. Read

@@ -4,11 +4,11 @@ title: EnergyBridge at any unit
 status: Dependency
 assignee: []
 created_date: '2026-12-30T13:57:05Z'
-updated_date: '2026-12-30T14:42:43Z'
+updated_date: '2026-12-30T14:54:06Z'
 field_updated_at:
   status: '2026-12-30T14:42:43.433Z'
   assignee: '2026-12-30T14:42:43.433Z'
-  content: '2026-12-30T14:25:22.237Z'
+  content: '2026-12-30T14:54:06.387Z'
 labels:
   - integration
   - agent
@@ -45,4 +45,6 @@ Steps: 1. the diagnosis asks 4127 at each unit from 3 on that no pack or wallbox
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-30 15:32 CET: steps 1-2 built with T-349 (Dongle unit sweep), uncommitted: the integration finds the bridge at any dongle unit from 3; the diagnosis asks 'unit 4 meter device code' where unit 3 answered (document_probes.METER_PROBES, AFTER_ANSWER; diagnosis.async_probe_siblings), meter_unit returns 3 or 4; no schema bump (an absent label = not asked). Tests in tests/test_diagnosis_api.py and tests/test_sweep.py (setup through a WiNet-S: pack at 2, bridge at 4). Wiki device-energybridge. Open: step 3, the EB80T's code and phases B and C from a reading; add the EB80T to devices-wanted.md's Most wanted once a release carries the unit-4 probe.
+
+2026-12-30 15:54 CET: steps 1-2 committed in bb207b9, not pushed. Waits on T-349 (Dongle unit sweep) and an EB80T diagnosis for step 3.
 <!-- SECTION:NOTES:END -->

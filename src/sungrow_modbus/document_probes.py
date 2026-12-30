@@ -162,6 +162,16 @@ METER_PROBES: dict[int, str] = {
 #: nobody answers on costs its retries' timeouts, 20 s apiece behind a proxy.
 AFTER_ANSWER: dict[int, int] = {4: 3}
 
+#: A further pack's probe, by label: its unit, and the first pack's unit it is
+#: asked only after. The WiNet-S2's own record at bigz2012 and at #839 puts a
+#: second pack at 3 through the dongle and 201 over the cable. Asked with short
+#: retries, not the contention back-off: it decides no filename, only whether
+#: a second pack's registers are read too (T-347 (Second battery pack)).
+FURTHER_PACK_PROBES: dict[str, tuple[int, int]] = {
+    "unit 3 SBR battery module block": (3, 2),
+    "unit 201 SBR battery module block": (201, 200),
+}
+
 #: Devices that live on unit ids of their own behind the inverter's endpoint,
 #: as (published label, unit, input address). Any answer is `present`; a
 #: failure is `refused` or `no answer` as `diagnosis.failure_state` tells
@@ -181,6 +191,10 @@ SIBLING_PROBES: tuple[tuple[str, int, int], ...] = (
     ("unit 3 wallbox serial", 3, WALLBOX_SERIAL.address),
     ("unit 248 wallbox serial (direct)", 248, WALLBOX_SERIAL.address),
     *((label, unit, METER_DEVICE_CODE.address) for unit, label in METER_PROBES.items()),
+    *(
+        (label, unit, PACK_VOLTAGE.address)
+        for label, (unit, _) in FURTHER_PACK_PROBES.items()
+    ),
 )
 
 #: The wallbox labels by unit, through a dongle and at its own address.
@@ -209,6 +223,29 @@ def battery_pack_unit(states: Mapping[str, object]) -> int | None:
             continue
         return unit
     return None
+
+
+def further_pack_units(
+    states: Mapping[str, object], values: Mapping[str, Sequence[int]]
+) -> tuple[int, ...]:
+    """Return the units a second pack answered on, after the first pack's.
+
+    Only behind a first pack at the unit before it, and only with a voltage:
+    a dongle's 0 and the sentinel are no pack (zero means absent).
+    """
+    first = battery_pack_unit(states)
+    units = []
+    for label, (unit, after) in FURTHER_PACK_PROBES.items():
+        words = values.get(label) or []
+        if (
+            first == after
+            and states.get(label) == State.PRESENT
+            and words
+            and int(words[0]) != 0
+            and int(words[0]) not in UNAVAILABLE
+        ):
+            units.append(unit)
+    return tuple(units)
 
 
 def wallbox_unit(states: Mapping[str, object]) -> int | None:

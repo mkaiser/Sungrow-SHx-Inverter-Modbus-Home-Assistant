@@ -54,7 +54,12 @@ from .discovery import (
     network_of,
 )
 from .document_label import label_for, wallbox_label_for
-from .document_probes import battery_pack_unit, meter_unit, wallbox_unit
+from .document_probes import (
+    battery_pack_unit,
+    further_pack_units,
+    meter_unit,
+    wallbox_unit,
+)
 from .document_sections import (
     battery_pack_section,
     battery_readings,
@@ -137,6 +142,7 @@ __all__ = [
     "failure_state",
     "family_for",
     "firmware_section",
+    "further_pack_units",
     "hosts_in",
     "inverter_kind",
     "inverter_model",

@@ -25,6 +25,7 @@ from sungrow_modbus import (
     readings_section,
     wallbox_section,
 )
+from sungrow_modbus.battery import PACK_VOLTAGE
 from sungrow_modbus.device import LINK_BACK_ASKS
 from sungrow_modbus.diagnosis import (
     NextStep,
@@ -963,3 +964,76 @@ async def test_unit_4_is_asked_for_a_meter_where_unit_3_answered() -> None:
 
     assert states["unit 3 meter device code"] == "refused"
     assert meter_unit(states, raw) == 4
+
+
+PACK_2 = "unit 2 SBR battery module block"
+PACK_3 = "unit 3 SBR battery module block"
+
+
+@pytest.mark.parametrize(
+    ("states", "values", "units"),
+    [
+        # #839 and bigz2012: the second pack at 3 behind the dongle.
+        (
+            {PACK_2: "present", "unit 2 inverter device type code": "refused"}
+            | {PACK_3: "present"},
+            {PACK_3: [4558, 11]},
+            (3,),
+        ),
+        # Over the cable: at 201 behind the first at 200.
+        (
+            {"unit 200 SBR battery module block": "present"}
+            | {"unit 201 SBR battery module block": "present"},
+            {"unit 201 SBR battery module block": [4558, 11]},
+            (201,),
+        ),
+        # A dongle's 0 is no pack.
+        ({PACK_2: "present", PACK_3: "present"}, {PACK_3: [0, 0]}, ()),
+        # No first pack at 2 -- a slave inverter there -- no second at 3.
+        (
+            {PACK_2: "present", "unit 2 inverter device type code": "present"}
+            | {PACK_3: "present"},
+            {PACK_3: [4558, 11]},
+            (),
+        ),
+    ],
+)
+def test_a_second_pack_is_found_behind_the_first(states, values, units) -> None:
+    from sungrow_modbus import further_pack_units
+
+    assert further_pack_units(states, values) == units
+
+
+async def test_unit_3_is_asked_for_a_pack_only_behind_a_pack_at_2() -> None:
+    """Asked with short retries; a house with one pack pays one refusal."""
+    from sungrow_modbus import diagnosis, further_pack_units
+
+    asked: list[tuple[int, int]] = []
+
+    class Unit:
+        def __init__(self, unit: int) -> None:
+            self.unit = unit
+
+        async def read_input_registers(self, address: int, count: int) -> list[int]:
+            asked.append((self.unit, address))
+            if self.unit in (2, 3) and address == PACK_VOLTAGE.address:
+                return [4558, 11][:count]
+            if self.unit in (2, 3):
+                raise IllegalDataAddressError
+            raise ModbusTimeoutError
+
+    raw, states = await diagnosis.async_probe_siblings(Unit, attempts=1, backoff=())
+
+    assert further_pack_units(states, raw) == (3,)
+    assert "unit 201 SBR battery module block" not in states
+
+
+def test_a_second_pack_s_readings_ride_in_the_pack_section() -> None:
+    pack = {
+        "unit": 2,
+        "readings": {"values": {"soc": 50}},
+        "further_packs": [{"unit": 3, "readings": {"values": {"soc": 51}}}],
+    }
+    document = _assembled(battery_pack=pack)
+
+    assert document["battery_pack"]["further_packs"][0]["unit"] == 3

@@ -6,7 +6,7 @@ extension. What to start next: [Start now](#start-now), `python3 backlog/tools/n
 
 Open tasks: 97. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 3, On-demand 2, Go 2, Dependency 9, Upstream-release 2, Event 6, Hands 24.
+Waiting (see [Waiting](#waiting)): Decision 2, On-demand 2, Go 2, Dependency 9, Upstream-release 2, Event 6, Hands 24.
 
 ## Start now
 
@@ -25,7 +25,7 @@ Ready, and an agent can do it (actor label).
 | [T-336 (InfluxDB copy fills gaps)](tasks/t-336%20-%20InfluxDB-copy-fills-gaps.md) | low | agent | Next |  | Copy the points an older id holds inside a gap of the living series too, not only those before its first point (#836). scripts/helpers/influx_copy.py decides one cut-off per pair and copies the old series' points before it. |
 | [T-344 (SG iHM allowed tests)](tasks/t-344%20-%20SG-iHM-allowed-tests.md) | low | agent | Next |  | The dashboard's *Allowed tests* (Diagnosis tab, Settings) has no switches for a string inverter or an iHomeManager: `diagnosis_settings.parts()` gives an SG no TESTS and an iHM (DIAGNOSIS_ONLY_KINDS) nothing at all. |
 
-### Maintainer (41)
+### Maintainer (40)
 
 Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands, an account or hardware (Hands), or a person does it.
 
@@ -71,7 +71,6 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-316 (Stop during a run)](tasks/t-316%20-%20Stop-during-a-run.md) | low | Go | Future |  | go: a time slot at the maintainer's SH10RT with the dev instance |
 | [T-319 (Ctrl+C on Windows)](tasks/t-319%20-%20CtrlC-on-Windows.md) | low | Hands | Future |  | hands: a Windows host with the diagnosis and a terminal |
 | [T-342 (Monthly grid import)](tasks/t-342%20-%20Monthly-grid-import.md) | low | Decision | Decision |  | the maintainer's answer |
-| [T-347 (Second battery pack)](tasks/t-347%20-%20Second-battery-pack.md) | low | Decision | Decision |  | the maintainer's answer |
 
 ## Next
 
@@ -110,16 +109,11 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-344 (SG iHM allowed tests)](tasks/t-344%20-%20SG-iHM-allowed-tests.md) | Ready |  |  |  | 2026-12-30 | diagnosis, agent | The dashboard's *Allowed tests* (Diagnosis tab, Settings) has no switches for a string inverter or an iHomeManager: `diagnosis_settings.parts()` gives an SG no TESTS and an iHM (DIAGNOSIS_ONLY_KINDS) nothing at all. |  |  |
 | [T-345 (Managed test via dongle)](tasks/t-345%20-%20Managed-test-via-dongle.md) | Verify |  |  |  | 2026-12-30 | wallbox, agent, firmware | Let an inverter entry that reads its wallbox behind its own WiNet-S run the managed wallbox test (sungrow_modbus.wallbox.managed_test) itself, opted in by the experimental switch Wallbox test under its Allowed tests. |  | event: a managed wallbox test run from an inverter entry with a car charging, on a release that has it |
 | [T-346 (Parallel stacks power limit)](tasks/t-346%20-%20Parallel-stacks-power-limit.md) | Ready |  |  |  | 2026-12-30 | battery, agent | Give a site with several SBR or SBH stacks in parallel the datasheet power limit, not its BMS's, where 5639 reports their summed capacity (#839). #839 (apgrieger): SH25T on P071, two SBR192 through a WiNet-S2, 5639 reads 38.4 kWh. |  |  |
+| [T-347 (Second battery pack)](tasks/t-347%20-%20Second-battery-pack.md) | WIP | 1 |  | @session-839 | 2026-12-30 | battery, agent | Read a second (third, fourth) SBR or SBH stack's own registers as a device of its own, at the units after the first pack's (#839). | T-349 (Dongle unit sweep) |  |
 | [T-348 (EnergyBridge at any unit)](tasks/t-348%20-%20EnergyBridge-at-any-unit.md) | Dependency | 1 |  |  | 2026-12-30 | integration, agent | Find an EnergyBridge at whichever forwarding unit the dongle gives it, not only unit 3, and map the three-phase EB80T (#839). #839 (apgrieger): SH25T, two SBR192 and an EB80T through a WiNet-S2, whose device list forwards the batteries to 2 and 3 and the bridge (COM1 address 246) to 4. | T-349 (Dongle unit sweep) | hands: an EB80T diagnosis |
 | [T-349 (Dongle unit sweep)](tasks/t-349%20-%20Dongle-unit-sweep.md) | Verify |  | 2 |  | 2026-12-30 | integration, agent | One sweep of the forwarding units behind a dongle that names each answering unit by what it answers (pack, wallbox, EnergyBridge), shared by every sub-device, instead of a unit list per device type (#839). |  | event: a release carrying the sweep, and a WiNet-S house with a device past unit 3 (#839) reads it |
 
 ## Decision
-
-### battery
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-347 (Second battery pack)](tasks/t-347%20-%20Second-battery-pack.md) | Decision | 1 |  |  | 2026-12-30 | battery, agent | Read a second (third, fourth) SBR or SBH stack's own registers as a device of its own, at the units after the first pack's (#839). | T-349 (Dongle unit sweep) |  |
 
 ### integration
 

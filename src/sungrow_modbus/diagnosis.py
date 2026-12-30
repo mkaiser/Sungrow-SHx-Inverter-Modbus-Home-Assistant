@@ -238,7 +238,8 @@ async def async_probe_siblings(
     filename: a miss there is a published claim about somebody's hardware,
     and a retry inside a contended link's 90 seconds is no retry. The other
     units get `attempts` short retries. A unit in `AFTER_ANSWER` is asked only
-    where the unit before it answered, words or a refusal.
+    where the unit before it answered, words or a refusal, and a further pack
+    (`FURTHER_PACK_PROBES`) only behind a first pack at the unit before it.
 
     `on_probe(label, words)` follows each read, with None for a failure.
     """
@@ -250,6 +251,10 @@ async def async_probe_siblings(
         before = document_probes.AFTER_ANSWER.get(unit_id)
         if before is not None and before not in answered:
             # Not asked, so the label is absent: nothing was claimed either way.
+            continue
+        further = document_probes.FURTHER_PACK_PROBES.get(label)
+        if further and document_probes.battery_pack_unit(states) != further[1]:
+            # A second pack only behind a first one at the unit before.
             continue
         try:
             values = await async_read_retrying(
