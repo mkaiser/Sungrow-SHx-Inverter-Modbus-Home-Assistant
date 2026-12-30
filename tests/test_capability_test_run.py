@@ -657,15 +657,18 @@ async def test_the_backup_reserve_is_a_floor_while_backup_mode_is_on(
 async def test_the_discharge_bound_is_the_bms_discharge_current(
     full_unit: MockModbusUnit,
 ) -> None:
-    """7 A of charge, 39 A of discharge: 33048 is probed under its own bound."""
+    """7 A of charge, 39 A of discharge: 33048 is probed under its own bound.
+
+    Floored to the 100 W step, as the number entities have it.
+    """
     full_unit.input.update({5627: 150, 5634: 7, 5635: 39, 13019: 2890})
     run = await preflighted(full_unit)
 
-    assert run.snapshot.battery_ceiling == 2023
-    assert run.snapshot.battery_discharge_ceiling == 11271
-    assert run.snapshot.bounds["battery_max_charge_power"][1] == 2023
-    assert run.snapshot.bounds["battery_max_discharge_power"][1] == 11271
-    assert run.snapshot.bounds["battery_forced_charge_discharge_power"][1] == 2023
+    assert run.snapshot.battery_ceiling == 2000
+    assert run.snapshot.battery_discharge_ceiling == 11200
+    assert run.snapshot.bounds["battery_max_charge_power"][1] == 2000
+    assert run.snapshot.bounds["battery_max_discharge_power"][1] == 11200
+    assert run.snapshot.bounds["battery_forced_charge_discharge_power"][1] == 2000
 
 
 async def test_an_sbh_is_probed_under_its_live_limit(
@@ -683,8 +686,8 @@ async def test_an_sbh_is_probed_under_its_live_limit(
     await run._preflight()
 
     assert Capability.SUNGROW_BATTERY in run.capabilities
-    assert run.snapshot.battery_ceiling == 2023
-    assert run.snapshot.battery_discharge_ceiling == 11271
+    assert run.snapshot.battery_ceiling == 2000
+    assert run.snapshot.battery_discharge_ceiling == 11200
 
 
 async def test_a_zero_cap_is_not_a_cap(full_unit: MockModbusUnit) -> None:

@@ -217,6 +217,10 @@ def rated_for_capacity(
     )
 
 
+#: What a BMS's figure is rounded down to: the battery power numbers' step.
+BMS_STEP_W = 100
+
+
 def power_from_bms(max_current_a: float | None, voltage_v: float | None) -> int | None:
     """Return what the BMS says it will take or give, in watts.
 
@@ -224,10 +228,17 @@ def power_from_bms(max_current_a: float | None, voltage_v: float | None) -> int 
     voltage is wherever the pack happens to be sitting. At a high state of
     charge that reads higher than the datasheet figure, which is why this is a
     suggestion to confirm rather than a value to apply.
+
+    Rounded down to `BMS_STEP_W`: the voltage moves by tenths with most
+    readings, and a maximum that moves with it is a change of the number
+    entities' capabilities each time, which Home Assistant reports as a bug
+    past 100 an hour. Down, so never above what the BMS allows; a figure
+    under one step stays exact rather than becoming no limit at all.
     """
     if not max_current_a or not voltage_v:
         return None
-    return int(max_current_a * voltage_v)
+    watts = int(max_current_a * voltage_v)
+    return watts - watts % BMS_STEP_W or watts
 
 
 def ceiling(

@@ -7,6 +7,7 @@ from sungrow_modbus.battery.power import (
     ceiling,
     family_of,
     model_for_capacity,
+    power_from_bms,
     rated_for_capacity,
     stacks_for_capacity,
 )
@@ -176,3 +177,18 @@ def test_the_datasheet_power_needs_a_known_pack() -> None:
 
     assert most(9.6) == 4860
     assert most(None) == 6000
+
+
+def test_a_wobbling_voltage_leaves_the_bms_figure_still() -> None:
+    """T-333 (Battery maximum flickers): tenths of a volt move no maximum."""
+    figures = {power_from_bms(35.0, volts) for volts in (340.0, 340.1, 340.2, 340.4)}
+    assert figures == {11900}
+
+
+def test_a_real_drop_of_the_current_lowers_it_at_once() -> None:
+    assert power_from_bms(35.0, 340.0) == 11900
+    assert power_from_bms(20.0, 340.0) == 6800
+
+
+def test_a_figure_under_one_step_stays_exact() -> None:
+    assert power_from_bms(0.2, 340.0) == 68

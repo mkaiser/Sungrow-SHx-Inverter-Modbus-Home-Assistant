@@ -190,7 +190,7 @@ async def test_a_second_change_inside_the_debounce_window_is_still_shown(
 
 @pytest.mark.parametrize(
     ("command", "forced_max"),
-    [(0xAA, 2023), (0xBB, 11271)],
+    [(0xAA, 2000), (0xBB, 11200)],
 )
 async def test_a_cold_packs_charge_limit_does_not_bound_its_discharge(
     hass: HomeAssistant,
@@ -202,7 +202,8 @@ async def test_a_cold_packs_charge_limit_does_not_bound_its_discharge(
 
     Both numbers were bounded by the charge, 2023 W, while the battery gave
     10687 W. The forced power is one register for both, so it follows the
-    command.
+    command. Each figure is floored to the 100 W step (T-333 (Battery maximum
+    flickers)): 2000 W and 11200 W.
     """
     sungrow_unit.input[5627] = 150  # a 15 kW converter, above both
     sungrow_unit.input[5634] = 7
@@ -226,6 +227,6 @@ async def test_a_cold_packs_charge_limit_does_not_bound_its_discharge(
     def most(key: str) -> float:
         return hass.states.get(f"number.sh10rt_{key}").attributes["max"]
 
-    assert most("battery_max_charging_power") == 2023
-    assert most("battery_max_discharging_power") == 11271
+    assert most("battery_max_charging_power") == 2000
+    assert most("battery_max_discharging_power") == 11200
     assert most("battery_forced_charge_discharge_power") == forced_max
