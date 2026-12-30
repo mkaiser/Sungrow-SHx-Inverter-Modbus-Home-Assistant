@@ -4101,3 +4101,7 @@ Where the package's two ids took turns, the repair joined only the hours before 
 ## [2026-12-29] ingest | the first beta at bar12 and gerd
 
 1.0.13b1 installed at both through the Marketplace; with the *Pre-release* switch on, the update entity still offered v1.0.12 until the version was picked by hand. No id lost. Page: [sites-beta-install-2026-12-29.md](sources/sites-beta-install-2026-12-29-summary.md).
+
+## [2026-12-29] finding | deleting the old InfluxDB series after a copy
+
+Step 6 of the InfluxDB guide tested on a local InfluxDB 1.13.2: its bound matches nothing after a copy, the plan's cut-off does; space comes back at the next full compaction. Page: [The old InfluxDB series after a copy](concepts/influxdb-old-series.md).

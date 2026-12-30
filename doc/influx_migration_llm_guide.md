@@ -232,7 +232,9 @@ looked at together with the user, and only then the rest.
   the user, and copy the downsampled buckets the same way if they hold
   history.
 - **Grafana**: panels and alerts that name an old id. After a copy, the new
-  id alone shows the full history.
+  id alone shows the full history, and a regex over both ids (ground rule 2)
+  has to go: it counts each copied point twice in a sum, a count or an
+  integral.
 - **Retention**: copied points keep their timestamps, so a retention policy
   deletes them on the same schedule as the originals.
 
@@ -240,18 +242,41 @@ looked at together with the user, and only then the rest.
 
 Leave the old series in place. It costs disk space and nothing else. If the
 user later asks to delete it, do it only after they confirm that Grafana
-shows the copied history, and only for the ids and time range copied:
+shows the copied history, and only for the ids and time range copied.
+
+**The bound is the copy's cut-off**, not the new series' first point read
+now: after the copy the new series starts with the oldest copied point, and
+`time <` that matches nothing. The cut-offs are in `influx_copy_plan.json`.
+Where that file is gone, stop: the data no longer says where each copy ended.
+The old id's points after the cut-off (the stretch a pre-release wrote beside
+the YAML package) were never copied and must stay.
+
+On 1.x the copy script prints the statements from its plan file, one per
+pair whose copy checks out, and runs none of them:
 
 ```bash
-# 2.x
-influx delete --bucket "Home Assistant" --start 1970-01-01T00:00:00Z \
-  --stop '<first new point>' --predicate '_measurement="W" AND entity_id="total_dc_power"'
+python influx_copy.py --pairs <download>.json --url http://<host>:8086 --database <database> \
+  --delete-statements
 ```
 
 ```sql
--- 1.x
-DELETE FROM "W" WHERE "entity_id" = 'total_dc_power' AND time < '<first new point>'
+-- 1.x, one per pair: no FROM, so an id whose unit changed goes from every
+-- measurement it lives in; the domain keeps another domain's id of that name
+DELETE WHERE "entity_id" = 'total_dc_power' AND "domain" = 'sensor' AND time < '<cut-off>'
 ```
+
+```bash
+# 2.x (not tried on a 2.x server): no _measurement, for the same reason
+influx delete --bucket "Home Assistant" --start 1970-01-01T00:00:00Z \
+  --stop '<cut-off>' --predicate 'entity_id="total_dc_power" AND domain="sensor"'
+```
+
+One pair first, then the counts and a Grafana panel, then the rest. On 1.x a
+delete frees no disk at once: it writes tombstones beside the shard's files,
+and the space comes back when the shard is fully compacted again, once it has
+had no writes for `compact-full-write-cold-duration` (4 hours by default). A
+series left with no points also leaves the index, which on the in-memory
+index frees RAM.
 
 ## Other stores
 

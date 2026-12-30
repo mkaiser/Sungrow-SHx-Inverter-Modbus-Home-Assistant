@@ -6,7 +6,7 @@ extension. What to start next: [Start now](#start-now), `python3 backlog/tools/n
 
 Open tasks: 91. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): On-demand 2, Go 2, Dependency 9, Upstream-release 2, Event 6, Hands 23.
+Waiting (see [Waiting](#waiting)): On-demand 2, Go 2, Dependency 8, Upstream-release 2, Event 6, Hands 23.
 
 ## Start now
 
@@ -24,7 +24,7 @@ Ready, and an agent can do it (actor label).
 | [T-333 (Battery maximum flickers)](tasks/t-333%20-%20Battery-maximum-flickers.md) | low | agent | Next |  | Keep the maximum of the battery power settings still while the battery's voltage wobbles. |
 | [T-336 (InfluxDB copy fills gaps)](tasks/t-336%20-%20InfluxDB-copy-fills-gaps.md) | low | agent | Next |  | Copy the points an older id holds inside a gap of the living series too, not only those before its first point (#836). scripts/helpers/influx_copy.py decides one cut-off per pair and copies the old series' points before it. |
 
-### Maintainer (35)
+### Maintainer (36)
 
 Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands, an account or hardware (Hands), or a person does it.
 
@@ -48,6 +48,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-034 (PV cut coverage)](tasks/t-034%20-%20PV-cut-coverage.md) | medium | Hands | Future |  | hands: a capability test on one of the listed firmwares; hands: one evening's watch on a confirmed device |
 | [T-120 (iHomeManager capability test)](tasks/t-120%20-%20iHomeManager-capability-test.md) | medium | Hands | Future |  | hands: an iHomeManager owner's run on 1.0.4 or later: both feed-in orders and the cap with the battery held (#815, devices-wanted, row 2); hands: for start/stop: a unit that reads 0xCF |
 | [T-045 (33213 link drop)](tasks/t-045%20-%2033213-link-drop.md) | medium | Hands | Future |  | hands: one run at peter_sm's with --charge-window only, then a single write of 33213's held value |
+| [T-177 (Influx guide tested)](tasks/t-177%20-%20Influx-guide-tested.md) | medium | WIP | Future |  | hands: access to the maintainer's InfluxDB and a copy to write to |
 | [T-186 (Load under external EMS)](tasks/t-186%20-%20Load-under-external-EMS.md) | medium | Verify | Future |  | hands: an iHomeManager house on a released version: the inverter's grid and load unavailable, the flow's grid and house the iHomeManager's, and the Energy view suggesting its counters |
 | [T-187 (EnergyBridge meter device)](tasks/t-187%20-%20EnergyBridge-meter-device.md) | medium | Verify | Future |  | hands: KuzonCode on 0.1.75 or later: the EnergyBridge device on a live EB80S, the currents and reactive power beside the inverter's readings included |
 | [T-189 (Inverter over TLS 516)](tasks/t-189%20-%20Inverter-over-TLS-516.md) | medium | Verify | Future |  | hands: a house whose WiNet-S has 502 off sets the integration up over 516 |
@@ -212,7 +213,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-177 (Influx guide tested)](tasks/t-177%20-%20Influx-guide-tested.md) | Dependency | 1 |  |  | 2026-12-27 | migration, agent-live, legacy-ids | Run doc/influx_migration_llm_guide.md and scripts/helpers/influx_copy.py against the maintainer's InfluxDB, which holds the YAML package's history, and fix what they get wrong. influx_copy.py ran on gerd's InfluxDB 1.x (2026-12-26, wiki source gerd-influx-copy-2026-12-26). | T-307 (InfluxDB helper recipes) | hands: access to the maintainer's InfluxDB and a copy to write to |
+| [T-177 (Influx guide tested)](tasks/t-177%20-%20Influx-guide-tested.md) | WIP | 1 |  | @claude-beta-session | 2026-12-29 | migration, agent-live, legacy-ids | Run doc/influx_migration_llm_guide.md and scripts/helpers/influx_copy.py against the maintainer's InfluxDB, which holds the YAML package's history, and fix what they get wrong. influx_copy.py ran on gerd's InfluxDB 1.x (2026-12-26, wiki source gerd-influx-copy-2026-12-26). | T-307 (InfluxDB helper recipes) | hands: access to the maintainer's InfluxDB and a copy to write to |
 
 ### docs
 
@@ -267,7 +268,7 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-052 (Preview users handover)](tasks/t-052%20-%20Preview-users-handover.md), Release: go: 2027-01-05, two weeks after the handover repair reached the mirror
 - [T-316 (Stop during a run)](tasks/t-316%20-%20Stop-during-a-run.md), Future: go: a time slot at the maintainer's SH10RT with the dev instance
 
-### Dependency (9)
+### Dependency (8)
 
 - [T-060 (evcc drives Sungrow)](tasks/t-060%20-%20evcc-drives-Sungrow.md), Future: T-205 (Car at gerd's); hands: verifybatterymodes on the maintainer's SH10RT
 - [T-116 (Short surplus charging)](tasks/t-116%20-%20Short-surplus-charging.md), Future: T-205 (Car at gerd's); event: a brighter day at gerd's, over 3 kW of surplus with the battery nearly full
@@ -275,7 +276,6 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-020 (Standalone wallbox inference)](tasks/t-020%20-%20Standalone-wallbox-inference.md), Future: T-204 (Standalone wallbox)
 - [T-004 (Writable wallbox settings)](tasks/t-004%20-%20Writable-wallbox-settings.md), Future: T-003 (Finish wallbox control)
 - [T-121 (Logger capability test)](tasks/t-121%20-%20Logger-capability-test.md), Future: T-041 (First Logger diagnosis); hands: a Logger recording (devices-wanted, row 4)
-- [T-177 (Influx guide tested)](tasks/t-177%20-%20Influx-guide-tested.md), Future: T-307 (InfluxDB helper recipes); hands: access to the maintainer's InfluxDB and a copy to write to
 - [T-240 (Standalone tests at gerd's)](tasks/t-240%20-%20Standalone-tests-at-gerds.md), Future: T-205 (Car at gerd's)
 - [T-313 (Fable review follow-up)](tasks/t-313%20-%20Fable-review-follow-up.md), Next: T-307 (InfluxDB helper recipes); T-312 (Wallbox 21364 echo)
 

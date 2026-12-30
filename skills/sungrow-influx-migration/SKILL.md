@@ -192,12 +192,19 @@ copy again blindly.
 ## 6. Afterwards
 
 - **Grafana**: panels, alerts and variables that name an old id now use the
-  new one alone; the regex from step 1 can go.
+  new one alone, and the regex from step 1 has to go: both ids now hold the
+  copied points, so a panel over both counts each one twice (a sum, a count,
+  an integral; a mean hides it).
 - **Downsampling**: 1.x continuous queries and 2.x tasks that filter on
   `entity_id` need the new ids (the guide, step 5).
 - **The old series** cost disk space and nothing else. Dropping them is a
   separate decision, later, after the person has looked at their dashboards,
-  and only for the ids and time range copied (the guide, step 6).
+  and only for the ids and time range copied (the guide, step 6). On 1.x,
+  `influx_copy.py ... --delete-statements` prints the statements from the
+  plan file, bounded at each cut-off, for the pairs whose copy checks out;
+  show them, and run one pair first. The space comes back hours later, at the
+  shard's next full compaction. Without the plan file there is no safe bound:
+  stop.
 
 ## When something does not fit
 

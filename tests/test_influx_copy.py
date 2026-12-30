@@ -29,6 +29,7 @@ from influx_copy import (
     V2,
     Pair,
     Plan,
+    delete_statements,
     iso,
     line,
     load_plans,
@@ -605,3 +606,132 @@ def test_the_pacing_flags_are_refused_on_2x(
         influx_copy.main()
     assert stopped.value.code == 2
     assert "1.x copy only" in capsys.readouterr().err
+
+
+def _download(tmp_path: Path) -> Path:
+    """Return a diagnostics download holding PAIR's change."""
+    path = tmp_path / "diagnostics.json"
+    path.write_text(
+        json.dumps(
+            {
+                "data": {
+                    "id_changes": [
+                        {
+                            "old": f"sensor.{PAIR.old}",
+                            "new": f"sensor.{PAIR.new}",
+                            "why": PAIR.why,
+                            "at": PAIR.at,
+                        }
+                    ]
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    return path
+
+
+def _main(monkeypatch: pytest.MonkeyPatch, *args: str) -> int:
+    import influx_copy
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["influx_copy.py", "--url", "http://influx", "--database", "ha", *args],
+    )
+    return influx_copy.main()
+
+
+def test_an_only_that_names_no_pair_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A typo would otherwise report 0 points to copy, as if nothing were split."""
+    download = _download(tmp_path)
+    with pytest.raises(SystemExit) as stopped:
+        _main(monkeypatch, "--pairs", str(download), "--only", "totl_dc_power")
+    assert stopped.value.code == 2
+    assert "totl_dc_power: no pair" in capsys.readouterr().err
+
+
+def test_an_only_with_the_domain_in_front_finds_its_pair(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import influx_copy
+
+    planned: list[Pair] = []
+    monkeypatch.setattr(
+        influx_copy.V1, "plan", lambda _self, pair: planned.append(pair) or []
+    )
+    monkeypatch.chdir(tmp_path)
+    download = _download(tmp_path)
+    assert (
+        _main(monkeypatch, "--pairs", str(download), "--only", f"sensor.{PAIR.old}")
+        == 0
+    )
+    assert planned == [PAIR]
+
+
+def test_a_stopped_copy_says_the_same_command_resumes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Ctrl-C during the copy: no traceback, and the plan file is named."""
+    import influx_copy
+
+    plan = Plan(PAIR, "W", 7 * DAY, 8, 7 * DAY, 9 * DAY)
+    monkeypatch.setattr(influx_copy.V1, "plan", lambda _self, _pair: [plan])
+
+    def interrupted(*_args: Any, **_kwargs: Any) -> list[int]:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(influx_copy.V1, "copy_all", interrupted)
+    monkeypatch.chdir(tmp_path)
+    download = _download(tmp_path)
+    assert _main(monkeypatch, "--pairs", str(download), "--write") == 130
+    err = capsys.readouterr().err
+    assert "same command" in err
+    assert "influx_copy_plan.json" in err
+    assert load_plans(tmp_path / "influx_copy_plan.json") == [plan]
+
+
+def test_the_delete_is_bounded_by_the_plans_cut_off_not_the_new_first_point(
+    influx: FakeInflux,
+) -> None:
+    """After the copy the new series starts at the oldest copied point.
+
+    A DELETE bounded by that point matches nothing; the plan's cut-off is the
+    bound. The statement keeps the domain and has no FROM, so every
+    measurement of the old id goes and the number entity of the same name
+    stays.
+    """
+    client = V1("http://influx", "ha", influx)
+    (plan,) = client.plan(PAIR)
+    client.copy(plan, timedelta(days=3), lambda _text: None)
+    assert client.edge("W", PAIR, PAIR.new, first=True) == 0  # the copied start
+
+    (statement,) = delete_statements(client, [plan])
+    assert statement == (
+        "DELETE WHERE \"entity_id\" = 'total_dc_power' AND \"domain\" = 'sensor' "
+        f"AND time < '{iso(plan.cutoff_ns)}'"
+    )
+    assert " FROM " not in statement
+
+
+def test_no_delete_is_offered_for_a_copy_that_is_not_complete(
+    influx: FakeInflux,
+) -> None:
+    client = V1("http://influx", "ha", influx)
+    (plan,) = client.plan(PAIR)
+    (statement,) = delete_statements(client, [plan])
+    assert statement.startswith("# sensor.total_dc_power: the copy is not complete")
+
+
+def test_delete_statements_need_the_plan_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Planned afresh after a copy, every cut-off would be the old series' start."""
+    monkeypatch.chdir(tmp_path)
+    download = _download(tmp_path)
+    with pytest.raises(SystemExit) as stopped:
+        _main(monkeypatch, "--pairs", str(download), "--delete-statements")
+    assert stopped.value.code == 2
+    assert "cannot be read back" in capsys.readouterr().err

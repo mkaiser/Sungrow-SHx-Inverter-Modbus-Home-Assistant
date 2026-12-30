@@ -23,6 +23,9 @@ to read (Grafana regexes, the table of ids); this script does the copy, guided:
   resumed by running the same command again: a copied point moves the new
   series' first point, so planning afresh would find nothing left to copy.
   Each time window is compared old against new and skipped when it is there.
+* **deleting the old series is never done here**: `--delete-statements`
+  prints the 1.x DELETE per pair whose copy checks out, bounded at the plan's
+  cut-off, for the person to run when they decide to.
 
 On InfluxDB 1.x, writing into old shards brings each one's index and write
 cache into memory until it goes cold (10 minutes by default), so a fast copy
@@ -765,6 +768,36 @@ def load_plans(path: Path) -> list[Plan]:
     ]
 
 
+def delete_statements(client: V1, plans: list[Plan]) -> list[str]:
+    """Return the 1.x DELETE of each old series up to its cut-off, once copied.
+
+    The bound is the plan's cut-off: after a copy, the new series' first
+    point is the oldest copied one, and `time <` it matches nothing. No
+    `FROM`, so an id whose unit changed is deleted in every measurement it
+    lives in; the `domain` tag keeps another domain's id of the same name. A
+    pair whose copy does not check out is left out, with a comment saying so.
+    """
+    lines = []
+    for pair in sorted({plan.pair for plan in plans}):
+        own = [plan for plan in plans if plan.pair == pair]
+        complete = all(
+            client.count(into, pair, pair.new, own[0].cutoff_ns)
+            >= sum(p.to_copy for p in own if p.into == into)
+            for into in {p.into for p in own}
+        )
+        if not complete:
+            lines.append(
+                f"# {pair.domain}.{pair.old}: the copy is not complete; "
+                "run --write first"
+            )
+            continue
+        lines.append(
+            f"DELETE WHERE {client.where(pair, pair.old)} "
+            f"AND time < '{iso(own[0].cutoff_ns)}'"
+        )
+    return lines
+
+
 def table(plans: list[Plan]) -> str:
     """Return the dry-run table."""
     lines = [
@@ -859,9 +892,22 @@ def main() -> int:
         help="1.x: before each window, wait while the server's heap and write "
         "caches (/debug/vars) are above this many MB",
     )
+    parser.add_argument(
+        "--delete-statements",
+        action="store_true",
+        help="1.x, after the copy: print (never run) the DELETE that removes each "
+        "copied old series up to its cut-off from the plan file",
+    )
     args = parser.parse_args()
     if args.chunk_days <= 0:
         parser.error("--chunk-days is a number of days above 0")
+    if args.delete_statements and (args.write or not args.database):
+        parser.error("--delete-statements goes with --database (1.x), without --write")
+    if args.delete_statements and not args.plan.exists():
+        parser.error(
+            f"--delete-statements needs {args.plan} from the copy: the cut-offs "
+            "cannot be read back from the data once the copy is made"
+        )
 
     if args.database and not (args.org or args.bucket):
         client: V1 | V2 = V1(args.url, args.database)
@@ -877,10 +923,27 @@ def main() -> int:
 
     rows = pairs_from_download(*args.pairs)
     if args.only:
-        rows = [p for p in rows if p.old in args.only or p.new in args.only]
+        # The object id, as the tag holds it; `sensor.` in front is forgiven.
+        only = {name.rpartition(".")[2] for name in args.only}
+        if unknown := sorted(
+            name for name in only if not any(name in (p.old, p.new) for p in rows)
+        ):
+            parser.error(f"--only {', '.join(unknown)}: no pair has this id")
+        rows = [p for p in rows if p.old in only or p.new in only]
     # A pair planned once keeps its cut-off: copying moves the new series'
     # first point, so planning it again would find nothing left to copy.
     saved = load_plans(args.plan) if args.plan.exists() else []
+    if args.delete_statements:
+        wanted = set(rows)
+        assert isinstance(client, V1)
+        print(
+            "\n".join(
+                delete_statements(
+                    client, [p for p in saved if p.pair in wanted and p.to_copy]
+                )
+            )
+        )
+        return 0
     known = {plan.pair for plan in saved}
     fresh = [plan for pair in rows if pair not in known for plan in client.plan(pair)]
     if fresh or not args.plan.exists():
@@ -898,17 +961,30 @@ def main() -> int:
         print("Dry run: nothing written (--write copies).", file=sys.stderr)
         return 0
 
-    if isinstance(client, V1):
-        chunk = timedelta(days=args.chunk_days)
-        since = to_ns(args.since) if args.since else None
-        founds = client.copy_all(
-            plans, chunk, print, args.pause, since=since, max_heap_mb=args.max_heap_mb
+    try:
+        if isinstance(client, V1):
+            chunk = timedelta(days=args.chunk_days)
+            since = to_ns(args.since) if args.since else None
+            founds = client.copy_all(
+                plans,
+                chunk,
+                print,
+                args.pause,
+                since=since,
+                max_heap_mb=args.max_heap_mb,
+            )
+        else:
+            founds = []
+            for plan in plans:
+                print(f"{plan.pair.domain}.{plan.pair.old} -> {plan.pair.new}")
+                founds.append(client.copy(plan, print))
+    except KeyboardInterrupt:
+        print(
+            f"\nStopped. The same command, from this folder, resumes: the "
+            f"cut-offs are in {args.plan}; keep that file.",
+            file=sys.stderr,
         )
-    else:
-        founds = []
-        for plan in plans:
-            print(f"{plan.pair.domain}.{plan.pair.old} -> {plan.pair.new}")
-            founds.append(client.copy(plan, print))
+        return 130
     failed = 0
     for plan, found in zip(plans, founds, strict=True):
         # Every old measurement whose copies land where this one's do.
