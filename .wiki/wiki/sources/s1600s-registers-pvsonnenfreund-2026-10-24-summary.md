@@ -20,4 +20,4 @@ tags: [s1600s, microinverter, registers, unmeasured]
 | Registers | 38 values, input only: yield, power, grid, four PV inputs, power limitation, texts |
 | Same meaning as on the SH | 5242 (grid frequency), 2582 and 2597 (firmware texts) |
 | Not in it | a type code, a daily yield, the codes of 5221 and 5506, holding registers |
-| Licence | none stated; the integration uses none of it |
+| Licence | none stated in the list; the author gave leave to use it in #773 ([the overview](s1600s-register-overview-pvsonnenfreund-2026-12-30-summary.md)) |

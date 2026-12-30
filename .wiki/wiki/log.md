@@ -4153,3 +4153,7 @@ Rittek's SH8.0RT-V112 on 01011.95.03 over its LAN port watched the EMS heartbeat
 ## [2026-12-30] fix | anon-400533's summary: P073's heartbeat
 
 The summary said P073 stays out of `EMS_HEARTBEAT_CONTROL`; two other P073 machines put it in since. It now says so, and that a second Modbus client in that house (a Nibe heat pump, by the owner in #786) is the likelier cause of its one charge that went on. Pages: [the reading](sources/sh15t-b000v000p073-3p-anonymous-anon-400533-battery-sbh200-winet-lan-summary.md).
+
+## [2026-12-30] ingested | the S1600S register overview, by its owner
+
+PVSonnenfreund's overview from #773, frozen in `raw/` with their leave to use it: the power limitation is holding 31204 (switch, followed when switched in the app) and 31206 (the limit in 0.1 W, one value), input 5506 and 5509 its readback, and the codes of 5221. The diagnoses' dumps are keyed by protocol address, so the "5 and 0" the S1600S page gave for 5506 and 5509 were 5507 and 5510: the two hold 0 and 800. Their scans got exception responses where the diagnoses recorded `no_answer`, and a read across input 30339 shifted by one. Pages: [the overview](sources/s1600s-register-overview-pvsonnenfreund-2026-12-30-summary.md), [S1600S](entities/device-s1600s.md), [the October list](sources/s1600s-registers-pvsonnenfreund-2026-10-24-summary.md).

@@ -1,8 +1,8 @@
 """The microinverter's interactive diagnosis steps (`..interactive_diagnosis`).
 
 **Its power limit.** Sungrow publishes no map for the S-series; an owner's
-scan names input 5506 the power limitation's status and 5509 its value in W,
-and the two units read so far held 5 and 0 there
+overview names input 5506 the power limitation's state (0 off, 2 on) and 5509
+its value in W, and the two units read so far held 0 and 800 there
 (`.wiki/wiki/entities/device-s1600s.md`). The owner sets a limit in the app
 and types it in W; 5509 against that value says whether it holds the limit
 and in what unit, and 5506's change what its codes mean. Nothing may write

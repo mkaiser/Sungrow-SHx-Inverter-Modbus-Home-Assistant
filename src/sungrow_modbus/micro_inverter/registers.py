@@ -58,20 +58,21 @@ class MicroInverterIdentity(Component):
 
 
 class MicroInverterPowerLimit(Component):
-    """The power limitation as the owner's list names it, input 5506 to 5509.
+    """The power limitation's readback, input 5506 to 5509, by the owner's overview.
 
     Not in `COMPONENTS`: nothing polls it and no entity shows it until the
     power-limit step (`interactive_diagnosis.py`) has read it against a limit
-    the owner set in the app. Both diagnoses so far read 5 and 0.
+    the owner set in the app. Both diagnoses so far read 0 and 800. The
+    settings themselves are holding 31204 and 31206, by the same overview.
     """
 
     register_space = "input"
 
     power_limit_status_raw = integer(reg(5506), signed=False, nan=65535)
-    """"Power limitation, status" by the owner's list; no codes given."""
+    """The power limitation's state: 0 off and 2 on, by the owner's overview."""
 
     power_limit_raw = integer(reg(5509), signed=False, nan=65535)
-    """"Power limitation, value" in W by the owner's list; unconfirmed."""
+    """The power limit in W: 800 against the app's 800 W, by the owner's overview."""
 
 
 #: The components, by the name a document groups them under.

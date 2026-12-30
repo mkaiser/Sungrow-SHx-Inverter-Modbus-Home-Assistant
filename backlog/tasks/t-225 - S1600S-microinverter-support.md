@@ -4,9 +4,9 @@ title: S1600S microinverter support
 status: Event
 assignee: []
 created_date: '2026-12-20T19:21:34Z'
-updated_date: '2026-12-30T19:59:30Z'
+updated_date: '2026-12-30T21:37:06Z'
 field_updated_at:
-  content: '2026-12-30T19:59:30.617Z'
+  content: '2026-12-30T21:37:06.937Z'
 labels:
   - integration
   - agent
@@ -107,4 +107,6 @@ The owner's SG8.0RT: supported already, a diagnosis of it is wanted.
 2026-12-30 20:35 CET: first two S1600S readings ingested (9367027): PVSonnenfreund's anon-067133 and anon-335471, PEARL-S_03001.02.04, terminal diagnosis 1.0.13b1, unit 1 on 502 (device-diagnosis/results/micro_inverter/). Model text at 2516 and firmware at 2582 answer; serial at 5378, and 2505 holds the same text; input 4949-5214 and holding 4999-5158 silent (no SG or hybrid block, as the search assumes). 2597 and 5800 hold the same text on both units, so not a unit's serial. 5333-5338 read in pairs (37/435, 8/326 ...), 5506 read 5 and 5509 0 on both, holding 32214 0, 32230 and 32223 0xFFFF: meanings unknown. Done-when 2 holds for the terminal diagnosis. Next for 4: what 5506/5509 hold. A guided step would answer it without a write: the owner sets a power limit in the app, types it, presses Done, and the step watches 5506-5509 (kind micro_inverter in sungrow_modbus.interactive_diagnosis; a micro entry sets up neither guided steps nor a recording today, entry_kinds.async_setup_micro_inverter). Until then two terminal diagnoses, the limit changed in the app between them, give the same evidence. Leave for the register list (#773) still open.
 
 2026-12-30 20:59 CET: the guided step built: micro_inverter_power_limit (src/sungrow_modbus/micro_inverter/interactive_diagnosis.py) watches input 5506/5509, asks the limit in W, judges 5509's unit; the micro entry sets it up over its unit with the firmware read at setup. devices-wanted item 19 asks for it. It uses 5506/5509 from the owner's list, so the leave asked in #773 now covers them too; the reply draft asks again. Next: a run on a unit, then a control only after a watched write.
+
+2026-12-30 22:37 CET: the owner's register overview from #773 ingested (raw/s1600s-register-overview-pvsonnenfreund-2026-12-30.md, its source page, device-s1600s), with their leave to use the list and the overview, credited as PVSonnenfreund (doc/architecture.md, Register sources). It answers open questions 1 (4990 and 5000 answer neither as input nor as holding; 2505 is the serial), 3 (the codes of 5221; 5506 0 off, 2 on) and part of 4 (holding 31204 the switch, 0xAA/0x55, followed when switched in the app; 31206 the limit in 0.1 W, one value). The diagnosis dumps are keyed by protocol address: 5506 and 5509 hold 0 and 800, not 5 and 0 (wiki and the two docstrings in src/sungrow_modbus/micro_inverter/ corrected). Follow-ups: (a) micro_inverter_power_limit watches only the input readback 5506/5509; add holding 31204 and 31206, the registers a write would go to, before 1.1.0b1 is pushed, or in the next beta; (b) the standalone diagnosis reads neither: add holding 31200-31226 to dump.MICRO_INVERTER_BANDS, so an owner who will not run Home Assistant (this one) can settle the limit with two read-only runs, one with a limit set in the app (the #773 reply in tmp/replies.md promises this); (c) the owner's scans got exception responses in input 4950-5215 and holding 5000-5159 where the dumps say no_answer: check whether the dump records a refusal as no_answer there (failed-read-is-not-refusal); (d) a block read across input 30339 came back shifted by one address on both units: keep a band from spanning it, as with padded frames. Uncommitted: the files of this ingest, committed next.
 <!-- SECTION:NOTES:END -->

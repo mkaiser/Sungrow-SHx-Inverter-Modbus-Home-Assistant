@@ -10,9 +10,10 @@ created: '2026-12-20'
 Sungrow's microinverter with four PV inputs, 1600 W, single phase; the S450S (one input), S800S and S1000S (two) are its
 siblings. **Read twice**, two units at [PVSonnenfreund](installation-pvsonnenfreund.md) on `PEARL-S_03001.02.04`
 ([one](../sources/s1600s-pvsonnenfreund-anon-067133-summary.md), [the other](../sources/s1600s-pvsonnenfreund-anon-335471-summary.md)):
-the model text at 2516 and the firmware at 2582 answer, and the SG and hybrid blocks (input 4949-5214, holding 4999-5158)
+the model text at 2516 and the firmware at 2582 answer, and the SG and hybrid blocks (input 4950-5215, holding 5000-5159)
 do not. The integration finds one and offers its diagnosis; it has no sensors. What is known comes from
-[an owner's register list](../sources/s1600s-registers-pvsonnenfreund-2026-10-24-summary.md), from two units,
+[the owner's register overview](../sources/s1600s-register-overview-pvsonnenfreund-2026-12-30-summary.md), which
+replaces [their earlier list](../sources/s1600s-registers-pvsonnenfreund-2026-10-24-summary.md) where the two differ, from two units,
 [a forum thread and openWB](../sources/microinverter-registers-forum-and-openwb-2026-12-20-summary.md), and
 [Sungrow's datasheet and manual](../sources/s1600s-datasheet-v10-and-user-manual-ver15-summary.md).
 
@@ -20,11 +21,20 @@ do not. The integration finds one and offers its diagnosis; it has no sensors. W
   third-party systems and says it is **disabled by default**, not how to enable it;
   owners name a switch in the app's local access.
 - **It is offline at night**, which the manual calls normal: silence after dark is no fault and no missing device.
-- **Its map is its own**: total yield at 5228, AC power at 5232, the PV inputs at 5333-5340, the power limitation at 5506 and
-  5509, the serial at 5378. The [SG](device-sg-rt.md)'s block (5003-5148) is not in the list.
-  S800S owners read the same 5333-5336, 5644 and 5646.
-- **Holding registers answer too**: 32214 (AC power, the apparent power by one owner's comparison), 32230 (temperature) and
-  32223 (insulation, disputed), on the S800S.
+- **Its map is its own**: total yield at 5228, AC power at 5232, the PV inputs at 5333-5340, the serial at 5378 and again
+  at 2505, the operating status at 5221 (0x0000 running, 0x8200 running limited, 0x1300 stopped, 0x1400 standby,
+  0x1600 starting). The [SG](device-sg-rt.md)'s block (5003-5148) is not in it; 4990 and 5000 answer neither as input
+  nor as holding. S800S owners read the same 5333-5336, 5644 and 5646
+  ([overview](../sources/s1600s-register-overview-pvsonnenfreund-2026-12-30-summary.md)).
+- **The power limitation is holding 31204 and 31206**: 31204 the switch (0xAA on, 0x55 off), followed in both
+  directions when switched in the app; 31206 the limit in 0.1 W, by one value (8000 at 800 W). Input 5506 (state: 0 off,
+  2 on) and 5509 (the limit in W) read it back. Only read so far: nobody has written either over Modbus
+  ([overview](../sources/s1600s-register-overview-pvsonnenfreund-2026-12-30-summary.md)).
+- **Holding registers answer too**: 9 (operating state), the clock at 30020-30025, the installed PV power at 31225,
+  32214 (AC power, apparent or the magnitude of active: not 5232, which reads 0 while the unit draws from the grid),
+  32230 (temperature) and 32223 (always 2, meaning unknown). The owner's scans got exception responses in input
+  4950-5215 and holding 5000-5159, where the diagnoses recorded `no_answer`, and a block read across input 30339 came
+  back shifted by one address ([overview](../sources/s1600s-register-overview-pvsonnenfreund-2026-12-30-summary.md)).
 - **In the mesh only one unit may answer.** Units that leave the WLAN for the mesh are still in the cloud but no longer answer
   Modbus; a better signal brought one back.
 - **No Sungrow document names its registers**: not its manual, nor the hybrid, SG, iHomeManager or Logger protocols
@@ -48,7 +58,9 @@ What finding one takes beyond that:
 Which register holds its power limit is what the interactive diagnosis step `micro_inverter_power_limit` asks
 ([interactive diagnosis](../concepts/interactive-diagnosis.md)): it watches input 5506 and 5509 while the owner sets a
 limit in the app and types it in W, and judges 5509's unit against the typed value
-(`src/sungrow_modbus/micro_inverter/interactive_diagnosis.py`). Both registers read 5 and 0 on the two units so far, with
-no limit known to be set. The firmware is read once at setup and files the runs (`custom_components/sungrow_modbus/entry_kinds.py`).
+(`src/sungrow_modbus/micro_inverter/interactive_diagnosis.py`). They hold 0 and 800 on the two units: the diagnoses'
+dumps are keyed by protocol address, 5505 and 5508. The step does not watch holding 31204 and 31206, the registers a
+write would go to, and the diagnosis does not read them. The firmware is read once at setup and files the runs (`custom_components/sungrow_modbus/entry_kinds.py`).
 
-Open, and what a diagnosis has to answer: whether it gives a type code, how many connections it takes, and through which registers, if any, its power can be limited. The work is T-225 (S1600S microinverter support).
+Open: whether 0x0904 at input 2515 is a type code (one model read), how many connections it takes, and whether the
+limitation can be written at 31204 and 31206, with what scale and after a restart. The work is T-225 (S1600S microinverter support).
