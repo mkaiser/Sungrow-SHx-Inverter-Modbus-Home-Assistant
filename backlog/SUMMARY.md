@@ -12,18 +12,17 @@ Waiting (see [Waiting](#waiting)): Decision 2, On-demand 2, Go 2, Dependency 9, 
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (4)
+### Agent (3)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
-| [T-336 (InfluxDB copy fills gaps)](tasks/t-336%20-%20InfluxDB-copy-fills-gaps.md) | low | agent | Next |  | Copy the points an older id holds inside a gap of the living series too, not only those before its first point (#836). scripts/helpers/influx_copy.py decides one cut-off per pair and copies the old series' points before it. |
 | [T-344 (SG iHM allowed tests)](tasks/t-344%20-%20SG-iHM-allowed-tests.md) | low | agent | Next |  | The dashboard's *Allowed tests* (Diagnosis tab, Settings) has no switches for a string inverter or an iHomeManager: `diagnosis_settings.parts()` gives an SG no TESTS and an iHM (DIAGNOSIS_ONLY_KINDS) nothing at all. |
 | [T-351 (Betas from a branch)](tasks/t-351%20-%20Betas-from-a-branch.md) | low | agent | Next |  | release.yml refuses a tag whose commit is not on main (the step *The tagged commit must be on main*, against a mistake: a tag runs the tagged commit's own copy of the file). |
 
-### Maintainer (40)
+### Maintainer (41)
 
 Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands, an account or hardware (Hands), or a person does it.
 
@@ -59,6 +58,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-260 (Charger mode through iHomeManager)](tasks/t-260%20-%20Charger-mode-through-iHomeManager.md) | medium | Verify | Future |  | hands: an iHomeManager owner with a Sungrow charger runs the extended test with the charger's leave and no car plugged in (#816 offered) |
 | [T-341 (Site totals statistics)](tasks/t-341%20-%20Site-totals-statistics.md) | medium | Decision | Decision |  | the maintainer's answer |
 | [T-312 (Wallbox 21364 echo)](tasks/t-312%20-%20Wallbox-21364-echo.md) | low | Hands | Next | 1 | hands: a cleared installation's wallbox and its app, to change Plug&Play |
+| [T-336 (InfluxDB copy fills gaps)](tasks/t-336%20-%20InfluxDB-copy-fills-gaps.md) | low | Verify | Next |  | hands: the #836 owner runs the dry run and the copy on their InfluxDB 1.x and the gaps fill |
 | [T-056 (Energy dashboard help)](tasks/t-056%20-%20Energy-dashboard-help.md) | low | Hands | Future |  | hands: one house without a meter |
 | [T-029 (Meter phase reads)](tasks/t-029%20-%20Meter-phase-reads.md) | low | Hands | Future |  | hands: a diagnosis from an affected owner |
 | [T-033 (SG MPPT counts)](tasks/t-033%20-%20SG-MPPT-counts.md) | low | Hands | Future |  | hands: a daylight diagnosis or a recording of any other SG (devices-wanted, row 9) |
@@ -101,7 +101,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-333 (Battery maximum flickers)](tasks/t-333%20-%20Battery-maximum-flickers.md) | Verify |  |  |  | 2026-12-30 | integration, agent | Keep the maximum of the battery power settings still while the battery's voltage wobbles. |  | event: a release carrying it, and an owner whose battery limit comes from its BMS sees no capabilities-too-often warning in a day |
 | [T-334 (Split history gaps)](tasks/t-334%20-%20Split-history-gaps.md) | Verify |  |  | @claude | 2026-12-29 | integration, agent, legacy-ids | Join the hours the YAML package's older id holds inside a gap of the living series, not only those before its first hour (#836). |  | event: an owner whose two ids took turns (Dunker88, #836) joins the gap on a release with it |
 | [T-335 (Daily register runs ahead)](tasks/t-335%20-%20Daily-register-runs-ahead.md) | Verify |  |  | @claude | 2026-12-29 | inverter, agent | Count the day from the total sooner where a daily grid register rises while its total stands (#832). |  | event: musialczyk (#832) sees the day's export right on a release with it |
-| [T-336 (InfluxDB copy fills gaps)](tasks/t-336%20-%20InfluxDB-copy-fills-gaps.md) | Ready |  |  |  | 2026-12-29 | tooling, agent | Copy the points an older id holds inside a gap of the living series too, not only those before its first point (#836). scripts/helpers/influx_copy.py decides one cut-off per pair and copies the old series' points before it. |  |  |
+| [T-336 (InfluxDB copy fills gaps)](tasks/t-336%20-%20InfluxDB-copy-fills-gaps.md) | Verify |  |  |  | 2026-12-30 | tooling, agent | Copy the points an older id holds inside a gap of the living series too, not only those before its first point (#836). scripts/helpers/influx_copy.py decides one cut-off per pair and copies the old series' points before it. |  | hands: the #836 owner runs the dry run and the copy on their InfluxDB 1.x and the gaps fill |
 | [T-339 (Clock write P023)](tasks/t-339%20-%20Clock-write-P023.md) | Hands |  |  |  | 2026-12-30 | integration, person, firmware | Prove the clock write (5000-5005, CLOCK_CONTROL) on SAPPHIRE-H P023, the most common hybrid firmware (62 diagnoses), at bar12's SH10RT-20; follows T-330 (Clock write P020). |  | hands: the maintainer switches the clock check on and runs an extended test at bar12 (and gerd), not within an hour of the inverter's midnight |
 | [T-343 (Switched-off tests shown)](tasks/t-343%20-%20Switched-off-tests-shown.md) | Verify |  |  | @claude-beta-session | 2026-12-30 | diagnosis, agent | Make the capability test's switched-off and experimental steps visible on the dashboard's Diagnosis tab, and show when a run started. |  | hands: on a beta with this change, the Diagnosis tab shows the switched-off box at the top, its link scrolls to Allowed tests, and an extended run with the clock off names it in the finished notice |
 | [T-344 (SG iHM allowed tests)](tasks/t-344%20-%20SG-iHM-allowed-tests.md) | Ready |  |  |  | 2026-12-30 | diagnosis, agent | The dashboard's *Allowed tests* (Diagnosis tab, Settings) has no switches for a string inverter or an iHomeManager: `diagnosis_settings.parts()` gives an SG no TESTS and an iHM (DIAGNOSIS_ONLY_KINDS) nothing at all. |  |  |

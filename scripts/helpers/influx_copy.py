@@ -11,11 +11,14 @@ to read (Grafana regexes, the table of ids); this script does the copy, guided:
   copy, and whether the two series overlap;
 * **copy, never move**: the old series stays where it is, and nothing is ever
   deleted;
-* **only points older than the new series' first point** are copied (the
-  cut-off), so no point the new series already holds is overwritten. Where the
-  two series overlap, two sources wrote at once (a pre-release of the
-  integration running beside the YAML package, say): the table says so, and
-  the overlap keeps the new series' own points;
+* **only points where the new series holds none** are copied: those older
+  than its first point (the cut-off), and on 1.x those inside each gap of a
+  day or more in it, where the YAML package's two ids took turns (#836). So no
+  point the new series already holds is overwritten. Where the two series
+  overlap, two sources wrote at once (a pre-release of the integration running
+  beside the YAML package, say): the table says so, and the overlap keeps the
+  new series' own points. The gaps are found day by day, a week per query,
+  never by reading a series whole; 2.x copies before the cut-off only;
 * one pair first (`--only`), checked, then the rest;
 * **the cut-offs are decided once**: the dry run writes them to a plan file
   (`--plan`, `influx_copy_plan.json`), and `--write` copies by that file. A
@@ -75,6 +78,12 @@ import urllib.request
 
 #: Points per write request.
 BATCH = 5000
+
+#: One UTC day, the grain a gap in the new series is found at.
+DAY_NS = 86_400 * 1_000_000_000
+
+#: How much of the overlap one gap query counts: a week, one shard group.
+GAP_SCAN = 7 * DAY_NS
 
 
 class Pair(NamedTuple):
@@ -183,6 +192,19 @@ class Plan:
     #: entity's unit changed (a YAML sensor with a wrong unit, say), else the
     #: old one. Empty means the same as `measurement`.
     target: str = ""
+    #: Windows [start, stop) after the cut-off where the new series holds no
+    #: point and the old one does: a gap of a day or more, edge to edge.
+    #: `to_copy` counts their points too.
+    gaps: tuple[tuple[int, int], ...] = ()
+
+    def windows(self) -> list[tuple[int | None, int]]:
+        """Return every window the copy fills: before the cut-off, then the gaps."""
+        return [(None, self.cutoff_ns), *self.gaps]
+
+    @property
+    def end_ns(self) -> int:
+        """Return where the last window ends."""
+        return max([self.cutoff_ns, *(stop for _, stop in self.gaps)])
 
     @property
     def into(self) -> str:
@@ -379,6 +401,96 @@ class V1:
             return 0
         return max(int(v or 0) for v in rows[0]["values"][0][1:])
 
+    def day_counts(
+        self, measurement: str, pair: Pair, object_id: str, start_ns: int, stop_ns: int
+    ) -> dict[int, int]:
+        """Return an entity's points per UTC day in [start, stop), by day start."""
+        rows = self.query(
+            f"SELECT COUNT(*) FROM {quote_ident(measurement)} "
+            f"WHERE {self.where(pair, object_id)} AND time >= {start_ns} "
+            f"AND time < {stop_ns} GROUP BY time(1d)"
+        )
+        return {
+            int(values[0]): max((int(v or 0) for v in values[1:]), default=0)
+            for series in rows
+            for values in series.get("values", [])
+        }
+
+    def near(
+        self, measurements: list[str], pair: Pair, at_ns: int, before: bool
+    ) -> int | None:
+        """Return the new series' point nearest `at`, within a day on one side."""
+        if before:
+            bounds, order = f"time >= {at_ns - DAY_NS} AND time < {at_ns}", "DESC"
+        else:
+            bounds, order = f"time >= {at_ns} AND time < {at_ns + DAY_NS}", "ASC"
+        found = []
+        for measurement in measurements:
+            rows = self.query(
+                f"SELECT * FROM {quote_ident(measurement)} "
+                f"WHERE {self.where(pair, pair.new)} AND {bounds} "
+                f"ORDER BY time {order} LIMIT 1"
+            )
+            if rows and rows[0].get("values"):
+                found.append(int(rows[0]["values"][0][0]))
+        if not found:
+            return None
+        return max(found) if before else min(found)
+
+    def gaps(
+        self,
+        measurement: str,
+        pair: Pair,
+        new_measurements: list[str],
+        start_ns: int,
+        stop_ns: int,
+    ) -> list[tuple[int, int]]:
+        """Return the windows in [start, stop) where only the old series wrote.
+
+        Whole UTC days without a point of the new series, in any of its
+        measurements, and with one of the old series in `measurement`, merged
+        into runs; each run then reaches out to the new series' last point
+        before it and its first after, within a day. Counted a week per query
+        (`GAP_SCAN`), so no query reads a series whole.
+        """
+        first_day = start_ns // DAY_NS * DAY_NS
+        # Whole days: a day cut at the old series' last point would miss the
+        # new series' points later that day, and read as empty.
+        stop_ns = -(-stop_ns // DAY_NS) * DAY_NS
+        new: dict[int, int] = {}
+        old: dict[int, int] = {}
+        at = first_day
+        while at < stop_ns:
+            until = min(at + GAP_SCAN, stop_ns)
+            for into in new_measurements:
+                for day, count in self.day_counts(
+                    into, pair, pair.new, at, until
+                ).items():
+                    new[day] = new.get(day, 0) + count
+            old.update(self.day_counts(measurement, pair, pair.old, at, until))
+            at = until
+        runs: list[list[int]] = []
+        for day in range(first_day, stop_ns, DAY_NS):
+            if new.get(day, 0):
+                continue
+            if runs and runs[-1][1] == day:
+                runs[-1][1] = day + DAY_NS
+            else:
+                runs.append([day, day + DAY_NS])
+        windows = []
+        for run_start, run_stop in runs:
+            if not any(old.get(day, 0) for day in range(run_start, run_stop, DAY_NS)):
+                continue
+            before = self.near(new_measurements, pair, run_start, before=True)
+            after = self.near(new_measurements, pair, run_stop, before=False)
+            windows.append(
+                (
+                    run_start if before is None else before + 1,
+                    run_stop if after is None else after,
+                )
+            )
+        return windows
+
     def points(
         self,
         measurement: str,
@@ -411,6 +523,12 @@ class V1:
             if (ns := self.edge(measurement, pair, pair.new, first=True)) is not None
         ]
         new_first = min(firsts) if firsts else None
+        lasts = [
+            ns
+            for measurement in new_measurements
+            if (ns := self.edge(measurement, pair, pair.new, first=False)) is not None
+        ]
+        new_last = max(lasts) if lasts else None
         plans = []
         for measurement in self.measurements(pair, pair.old):
             old_last = self.edge(measurement, pair, pair.old, first=False)
@@ -427,18 +545,53 @@ class V1:
                 if len(new_measurements) == 1 and new_measurements[0] != measurement
                 else ""
             )
+            gaps: tuple[tuple[int, int], ...] = ()
+            if (
+                new_first is not None
+                and new_last is not None
+                and old_last is not None
+                and old_last >= new_first
+            ):
+                # Between the new series' first and last points: after its
+                # last, it has not taken a turn, it has stopped.
+                gaps = tuple(
+                    self.gaps(
+                        measurement,
+                        pair,
+                        new_measurements,
+                        new_first,
+                        min(old_last, new_last) + 1,
+                    )
+                )
             plans.append(
                 Plan(
                     pair,
                     measurement,
                     cutoff,
-                    self.count(measurement, pair, pair.old, cutoff),
+                    self.count(measurement, pair, pair.old, cutoff)
+                    + sum(
+                        self.count(measurement, pair, pair.old, stop, start)
+                        for start, stop in gaps
+                    ),
                     new_first,
                     old_last,
                     target,
+                    gaps,
                 )
             )
         return plans
+
+    def copied(self, plans: list[Plan], into: str) -> int:
+        """Return the points under the new id, in `into`, inside the plans' windows.
+
+        Before the cut-off, and in each gap, where the new series held none
+        before the copy: every point there is a copied one.
+        """
+        pair = plans[0].pair
+        found = self.count(into, pair, pair.new, plans[0].cutoff_ns)
+        for start, stop in sorted({gap for plan in plans for gap in plan.gaps}):
+            found += self.count(into, pair, pair.new, stop, start)
+        return found
 
     def prepare(
         self, plan: Plan, sources: tuple[str, ...]
@@ -515,10 +668,10 @@ class V1:
         pause: float = 0,
         sources: tuple[str, ...] = (),
     ) -> int:
-        """Copy one plan's points before the cut-off under the new id.
+        """Copy one plan's points in its windows under the new id.
 
         Window by window (`copy_window`). Return the points the new series
-        holds before the cut-off afterwards, counted per window, so no query
+        holds in its windows afterwards, counted per window, so no query
         spans the whole history.
         """
         return self.copy_all([plan], chunk, report, pause, [sources])[0]
@@ -548,8 +701,9 @@ class V1:
         before the first window. `max_heap_mb` waits before a window while
         the server's heap and write caches (`heap_mb`) are above it.
         `sources`, per plan, the old measurements landing where its
-        copies do (by default those of the plans given). Return the points
-        found under the new id before the cut-off, per plan in the order given.
+        copies do (by default those of the plans given). Each plan fills its
+        windows (`Plan.windows`): before its cut-off, then its gaps. Return
+        the points found under the new id in them, per plan in the order given.
         """
         given = sources or [()] * len(plans)
         prepared = []
@@ -574,7 +728,7 @@ class V1:
             return found
         step = int(chunk.total_seconds()) * 1_000_000_000
         start = min(firsts) // step * step
-        end = max(plan.cutoff_ns for plan in plans)
+        end = max(plan.end_ns for plan in plans)
         while start < end:
             stop = start + step
             while max_heap_mb and (heap := self.heap_mb()) > max_heap_mb:
@@ -582,14 +736,17 @@ class V1:
                 time.sleep(max(pause, 30))
             written = copied = 0
             for index, (plan, alike, kinds, first) in enumerate(prepared):
-                if first is None or first >= stop or start >= plan.cutoff_ns:
+                if first is None or first >= stop:
                     continue
-                did, wrote, have = self.copy_window(
-                    plan, start, min(stop, plan.cutoff_ns), kinds, alike
-                )
-                found[index] += have
-                written += wrote
-                copied += did
+                for window_start, window_stop in plan.windows():
+                    low = start if window_start is None else max(start, window_start)
+                    high = min(stop, window_stop)
+                    if low >= high:
+                        continue
+                    did, wrote, have = self.copy_window(plan, low, high, kinds, alike)
+                    found[index] += have
+                    written += wrote
+                    copied += did
             if copied:
                 report(f"  {iso(start)[:10]} .. {iso(stop)[:10]}: {written} points")
                 if pause:
@@ -746,6 +903,7 @@ def save_plans(path: Path, plans: list[Plan]) -> None:
             "new_first_ns": plan.new_first_ns,
             "old_last_ns": plan.old_last_ns,
             "target": plan.target,
+            "gaps": [list(gap) for gap in plan.gaps],
         }
         for plan in plans
     ]
@@ -763,6 +921,8 @@ def load_plans(path: Path) -> list[Plan]:
             row["new_first_ns"],
             row["old_last_ns"],
             row["target"],
+            # A plan file from before the gaps were kept copies as it was planned.
+            tuple((start, stop) for start, stop in row.get("gaps", [])),
         )
         for row in json.loads(path.read_text(encoding="utf-8"))
     ]
@@ -772,7 +932,8 @@ def delete_statements(client: V1, plans: list[Plan]) -> list[str]:
     """Return the 1.x DELETE of each old series up to its cut-off, once copied.
 
     The bound is the plan's cut-off: after a copy, the new series' first
-    point is the oldest copied one, and `time <` it matches nothing. No
+    point is the oldest copied one, and `time <` it matches nothing. The old
+    points copied into gaps stay in the old series. No
     `FROM`, so an id whose unit changed is deleted in every measurement it
     lives in; the `domain` tag keeps another domain's id of the same name. A
     pair whose copy does not check out is left out, with a comment saying so.
@@ -781,7 +942,7 @@ def delete_statements(client: V1, plans: list[Plan]) -> list[str]:
     for pair in sorted({plan.pair for plan in plans}):
         own = [plan for plan in plans if plan.pair == pair]
         complete = all(
-            client.count(into, pair, pair.new, own[0].cutoff_ns)
+            client.copied([p for p in own if p.into == into], into)
             >= sum(p.to_copy for p in own if p.into == into)
             for into in {p.into for p in own}
         )
@@ -816,6 +977,8 @@ def table(plans: list[Plan]) -> str:
                 else ""
             )
         )
+        if plan.gaps:
+            note += f"{'; ' if note else ''}{len(plan.gaps)} gap(s) in the new series"
         lines.append(
             f"{pair.domain + '.' + pair.old + ' -> ' + pair.new:<70} "
             f"{plan.measurement + ('>' + plan.target if plan.target else ''):<12} "
@@ -997,7 +1160,7 @@ def main() -> int:
         print(
             f"{plan.pair.domain}.{plan.pair.old} -> {plan.pair.new} [{plan.into}] "
             f"{'ok' if ok else 'MISMATCH'}: planned {planned}, under the new id "
-            f"before the cut-off now {found}"
+            f"in its windows now {found}"
         )
     return 1 if failed else 0
 

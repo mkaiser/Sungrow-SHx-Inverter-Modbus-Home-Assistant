@@ -56,6 +56,7 @@ class FakeInflux:
             "A": {"value": "float"},
         }
         self.writes = 0
+        self.day_queries: list[tuple[str, str]] = []
 
     def add(
         self,
@@ -146,12 +147,25 @@ class FakeInflux:
             }
         m = re.match(
             r'SELECT (\*|COUNT\(\*\)) FROM "([^"]+)" WHERE (.+?)'
-            r"( ORDER BY time (ASC|DESC) LIMIT 1| GROUP BY \*)?$",
+            r"( ORDER BY time (ASC|DESC) LIMIT 1| GROUP BY \*| GROUP BY time\(1d\))?$",
             q,
         )
         assert m, q
         what, measurement, where, tail, order = m.groups()
         rows = self.select(where, measurement)
+        if what == "COUNT(*)" and tail == " GROUP BY time(1d)":
+            self.day_queries.append((measurement, where))
+            start = int(re.search(r"time >= (\d+)", where).group(1)) // DAY * DAY
+            stop = int(re.search(r"time < (\d+)", where).group(1))
+            names = sorted(self.kinds[measurement])
+            values = []
+            for day in range(start, stop, DAY):
+                inside = [p for p in rows if day <= p[3] < day + DAY]
+                values.append(
+                    [day, *(sum(1 for p in inside if n in p[2]) or None for n in names)]
+                )
+            columns = ["time", *(f"count_{n}" for n in names)]
+            return {"series": [{"columns": columns, "values": values}]}
         if what == "COUNT(*)":
             names = sorted(self.kinds[measurement])
             counts = [sum(1 for p in rows if name in p[2]) for name in names]
@@ -279,7 +293,7 @@ def test_an_interrupted_copy_resumes_by_the_saved_cut_off(
         V1("http://influx", "ha", dies_on_the_second_write).copy(
             plans[0], timedelta(days=3), lambda _text: None
         )
-    assert client.plan(PAIR)[0].to_copy == 0  # afresh: the cut-off moved
+    assert client.plan(PAIR)[0].cutoff_ns == 0  # afresh: the cut-off moved
 
     (plan,) = load_plans(tmp_path / "plan.json")
     assert plan == plans[0]
@@ -735,3 +749,76 @@ def test_delete_statements_need_the_plan_file(
         _main(monkeypatch, "--pairs", str(download), "--delete-statements")
     assert stopped.value.code == 2
     assert "cannot be read back" in capsys.readouterr().err
+
+
+def took_turns() -> FakeInflux:
+    """Return the YAML package's id on days 0..20, the new one on 7..9 and 14..20.
+
+    #836: the two ids took turns, so the new series has a gap on days 10..13.
+    """
+    fake = FakeInflux()
+    for day in range(21):
+        fake.add("W", "total_dc_power", day * DAY, value=float(day))
+    for day in [*range(7, 10), *range(14, 21)]:
+        fake.add(
+            "W", "garage_sh10rt_total_pv_input_power", day * DAY + S, value=100.0 + day
+        )
+    return fake
+
+
+def test_a_gap_in_the_new_series_is_filled_from_the_old_one() -> None:
+    """Days 10..13 copied, edge to edge with the new series; nothing it holds."""
+    influx = took_turns()
+    client = V1("http://influx", "ha", influx)
+    (plan,) = client.plan(PAIR)
+    assert plan.gaps == ((9 * DAY + S + 1, 14 * DAY + S),)
+    assert plan.to_copy == 8 + 5  # days 0..7, then 10..14 inside the gap
+
+    (found,) = client.copy_all([plan], timedelta(days=7), lambda _: None)
+
+    new = sorted(
+        (p[3], p[2]["value"]) for p in influx.points if p[1]["entity_id"] == PAIR.new
+    )
+    copied = [ns // DAY for ns, value in new if value < 100.0]
+    assert copied == [0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14]
+    # The new series' own points, untouched and not doubled.
+    own = [ns for ns, value in new if value >= 100.0]
+    assert own == [day * DAY + S for day in [*range(7, 10), *range(14, 21)]]
+    assert found == plan.to_copy
+    assert client.copy_all([plan], timedelta(days=7), lambda _: None) == [13]
+    assert sum(1 for p in influx.points if p[1]["entity_id"] == PAIR.new) == 23
+
+
+def test_a_series_without_a_gap_copies_as_before(influx: FakeInflux) -> None:
+    (plan,) = V1("http://influx", "ha", influx).plan(PAIR)
+    assert plan.gaps == ()
+    assert plan.to_copy == 8
+
+
+def test_the_gaps_are_counted_a_week_per_query() -> None:
+    """Never a series whole: the copy once took a Raspberry Pi down."""
+    influx = took_turns()
+    V1("http://influx", "ha", influx).plan(PAIR)
+    assert influx.day_queries
+    for _measurement, where in influx.day_queries:
+        start = int(re.search(r"time >= (\d+)", where).group(1))
+        stop = int(re.search(r"time < (\d+)", where).group(1))
+        assert stop - start <= 7 * DAY
+
+
+def test_the_plan_file_keeps_the_gaps(tmp_path: Path) -> None:
+    (plan,) = V1("http://influx", "ha", took_turns()).plan(PAIR)
+    path = tmp_path / "plan.json"
+    save_plans(path, [plan])
+    assert load_plans(path) == [plan]
+
+
+def test_a_copy_with_gaps_is_complete_for_the_delete() -> None:
+    """The delete stays bounded by the cut-off; the gaps' old points stay."""
+    influx = took_turns()
+    client = V1("http://influx", "ha", influx)
+    (plan,) = client.plan(PAIR)
+    client.copy_all([plan], timedelta(days=7), lambda _: None)
+    (statement,) = delete_statements(client, [plan])
+    assert statement.startswith("DELETE WHERE")
+    assert iso(plan.cutoff_ns) in statement

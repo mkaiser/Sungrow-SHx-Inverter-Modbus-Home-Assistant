@@ -4137,3 +4137,7 @@ A summed capacity above the family's largest model, with the family's word from 
 ## [2026-12-30] update | a discharge held back by a full AC side is no scale fault
 
 The effect judge takes a decade within the command's own 25 %, not 35 %, and a forced discharge is not commanded where PV leaves the inverter's rating no room for it (T-332 (Discharge at full PV), bigz2012's SH10RS on P073). Page: [the bigz2012 P073 test](sources/sh10rs-b000v002p073-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md).
+
+## [2026-12-30] update | the InfluxDB copy fills the gaps where two ids took turns
+
+On 1.x `influx_copy.py` also copies the old id's points inside each gap of a day or more in the new series, found day by day a week per query, kept in the plan file as `gaps`; the delete stays bounded at the cut-off (T-336 (InfluxDB copy fills gaps), #836). Page: [deleting the old series](concepts/influxdb-old-series.md).

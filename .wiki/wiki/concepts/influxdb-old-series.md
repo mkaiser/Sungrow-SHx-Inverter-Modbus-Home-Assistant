@@ -17,7 +17,8 @@ ids. Measured on a local InfluxDB 1.13.2 holding a sample, T-177 (Influx guide t
 - **`DELETE` takes the `domain` tag, and works without `FROM`**: `DELETE WHERE "entity_id" = '<old>' AND "domain" =
   '<domain>' AND time < '<cut-off>'` removes the old id in every measurement it lives in (a unit change leaves it in
   two) and leaves other domains' ids of the same name.
-- **The old id's points after the cut-off stay** (the pre-release overlap); the new series and unrelated series are
+- **The old id's points after the cut-off stay** (the pre-release overlap, and those copied into a gap of the new series
+  where the two ids took turns, `gaps` in the plan file); the new series and unrelated series are
   untouched.
 - **A series left with no points leaves the index**, which spares the in-memory index's RAM.
 - **Disk is freed only when the shard is compacted again**: the delete writes `.tombstone` files beside unchanged

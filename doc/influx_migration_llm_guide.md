@@ -128,11 +128,14 @@ into the new measurement.
 ## Step 3: what to copy
 
 For each pair, copy every point of the old series that is **older than the
-new series' first point**, into the new id, the measurement it now uses, the
-same fields and the same other tags. Copying only up to that cut-off
-matters: InfluxDB merges points that share a measurement, tag set and
-timestamp, so an overlapping copy would overwrite real points in the new
-series.
+new series' first point**, and every one **inside a gap of a day or more in
+the new series** (where the YAML package's two ids took turns), into the new
+id, the measurement it now uses, the same fields and the same other tags.
+Copying only where the new series holds nothing matters: InfluxDB merges
+points that share a measurement, tag set and timestamp, so an overlapping
+copy would overwrite real points in the new series. Find the gaps by counting
+the new series per day, a week per query, never by reading it whole.
+`influx_copy.py` does this on 1.x; on 2.x it copies before the cut-off only.
 
 Count the points to copy, per pair, and show the user the table before
 writing anything:

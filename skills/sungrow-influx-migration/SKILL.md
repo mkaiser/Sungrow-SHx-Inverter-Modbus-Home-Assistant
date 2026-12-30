@@ -99,8 +99,10 @@ A table per pair and measurement: the cut-off, the points to copy, and
 *overlap*. Explain it:
 
 - **The cut-off** is the new series' first point (or the id change, where the
-  new series has no points). Only older points are copied, so nothing the new
-  series holds is overwritten.
+  new series has no points). Older points are copied, and on 1.x also those
+  inside each gap of a day or more in the new series, where the two ids took
+  turns (the note says *gap(s) in the new series*). Nothing the new series
+  holds is overwritten.
 - **Overlap**: both series hold points in the same stretch, because two
   sources wrote at once (a pre-release beside the YAML package). The new
   series keeps its own points there. Say so, and ask before going on.
@@ -201,7 +203,8 @@ copy again blindly.
   separate decision, later, after the person has looked at their dashboards,
   and only for the ids and time range copied (the guide, step 6). On 1.x,
   `influx_copy.py ... --delete-statements` prints the statements from the
-  plan file, bounded at each cut-off, for the pairs whose copy checks out;
+  plan file, bounded at each cut-off (the points copied into gaps stay in the
+  old series), for the pairs whose copy checks out;
   show them, and run one pair first. The space comes back hours later, at the
   shard's next full compaction. Without the plan file there is no safe bound:
   stop.
