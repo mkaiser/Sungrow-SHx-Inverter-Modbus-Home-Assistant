@@ -165,11 +165,11 @@ the cable and a WiNet-S alike where a house has both.
 ## For the integration
 
 A control needs a write watched by this repository, per firmware
-([firmware gating](../concepts/firmware-gating.md)): P022 has two (gerd), P023 three (bar12), the SH-RS's P066 and P070 one each (icefest, adelin), the SH-T's P038, P067 and version 1 01.30 one each (BiergitKraft, Mike Grant, an anonymous SH15T), the SH-RT's version 1 51.04 one (JP), P020 three, the last by the
+([firmware gating](../concepts/firmware-gating.md)): P022 has two (gerd), P023 three (bar12), the SH-RS's P066 and P070 one each (icefest, adelin), the SH-T's P038, P067 and version 1 01.30 one each (BiergitKraft, Mike Grant, an anonymous SH15T), the SH-RT's version 1 51.04 one (JP) and 95.01 one (an anonymous SH10RT-V112 through a WiNet-S, 2652 W to 1967 W under a 2000 W cap: [the diagnosis](../sources/sh10rt-v112-3p-anonymous-anon-927333-battery-sbr096-winet-wlan-summary.md)), P020 three, the last by the
 [capability test](../concepts/capability-test.md)'s `--import-limit` check, which is how other
 firmware gets one.
 
-So on P020, P022, P023, the SH-RT's 51.04, the SH-RS's P066 and P070 and the SH-T's P038, P067 and 01.30 it is the number *Grid import limit* (`Capability.SITE_IMPORT_LIMIT_CONTROL`
+So on P020, P022, P023, the SH-RT's 51.04 and 95.01, the SH-RS's P066 and P070 and the SH-T's P038, P067 and 01.30 it is the number *Grid import limit* (`Capability.SITE_IMPORT_LIMIT_CONTROL`
 in `CONFIRMED_ON_FIRMWARE`), 10-50000 W in steps of 10 W, one count each: the words 1-5000 the
 SH10RT and the SH10RS accept. There the read-only sensor is not created. Its top, 50000 W, is the largest word the register takes, not a rating: the
 cap is on the site's import, so the inverter's own power is no bound for it. [peter-sm](installation-peter-sm.md)'s owner

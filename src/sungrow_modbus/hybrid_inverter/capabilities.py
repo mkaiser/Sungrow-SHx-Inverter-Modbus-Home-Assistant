@@ -579,6 +579,25 @@ ABSENT_ON_FIRMWARE: dict[str, frozenset[Capability]] = {
             Capability.METER_PHASE_MEASUREMENTS,
         }
     ),
+    # And on an SH5K-V13, the second K model read, over its own LAN port behind
+    # a Modbus proxy (2026-12-30): the same blocks timed out 3 of 3 rounds, and
+    # 5741 and 5744 got no answer, every neighbour answering.
+    #   sh5k-v13-1p-wayne-anon-159613-battery-none-direct-lan.json
+    "LCD_SH5K-V13_V40": frozenset(
+        {
+            Capability.FIRMWARE_VERSIONS,
+            Capability.METER_CHANNEL_2,
+            Capability.METER_PHASE_MEASUREMENTS,
+        }
+    ),
+    # And on 51.08: Stefan's two SH6.0RT-V112, host and client, each over its
+    # own LAN port behind a Modbus proxy (2026-12-30): 13200 and 13250-13280
+    # dropped the connection 3 of 3 rounds on both, every other block answering.
+    #   sh60rt-v112-3p-stefan-anon-722345-battery-sbr128-meter-direct-lan.json
+    #   sh60rt-v112-3p-wr2-anon-616712-battery-none-direct-lan.json
+    "SAPPHIRE-H_01011.51.08": frozenset(
+        {Capability.FIRMWARE_VERSIONS, Capability.METER_CHANNEL_2}
+    ),
 }
 
 #: 3P4L and 3P3L are both three-phase, so both resolve THREE_PHASE and get the
@@ -699,12 +718,16 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # An earlier run on P073 through a WiNet-S2 saw the charge go on (anon-400533);
     # a dongle cannot show the EMS mode, and this one read it.
     #   sh15t-b000v000p073-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan.json
+    # An anonymous SH10RT-V112 on 95.01 through a WiNet-S, 2026-12-29, the same
+    # check: a 1255 W charge ended 39 to 41 s after 40 s was written.
+    #   sh10rt-v112-3p-anonymous-anon-927333-battery-sbr096-winet-wlan.json
     Capability.EMS_HEARTBEAT_CONTROL: frozenset(
         {
             "PEARL-H_01011.01.30",
             "PEARL-H_01011.01.31",
             "PEARL-H_B000.V000.P073",
             "SAPPHIRE-H_01011.51.04",
+            "SAPPHIRE-H_01011.95.01",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",
@@ -805,6 +828,9 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # The anonymous SH15T again, updated to P073, over RS485, 2026-12-28: a
     # 3720 W cap took import from 4311 W to 3368 W, 4344 W after.
     #   sh15t-b000v000p073-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan.json
+    # The anonymous SH10RT-V112 on 95.01 through a WiNet-S, 2026-12-29: a
+    # 2000 W cap took import from 2652 W to 1967 W, 2655 W after.
+    #   sh10rt-v112-3p-anonymous-anon-927333-battery-sbr096-winet-wlan.json
     Capability.SITE_IMPORT_LIMIT_CONTROL: frozenset(
         {
             "PEARL-H_01011.01.30",
@@ -812,6 +838,7 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
             "PEARL-H_B000.V000.P073",
             "PEARL-H_B001.V001.P038",
             "SAPPHIRE-H_01011.51.04",
+            "SAPPHIRE-H_01011.95.01",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",
@@ -891,12 +918,16 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # And brucesm's SH15T on PEARL-H 01.31 through a WiNet-S, 2026-12-26:
     # tracker 1 from 327 V to 780 V.
     #   sh15t-3p-brucesm-anon-307672-battery-sbh400-winet-wlan.json
+    # And the anonymous SH10RT-V112 on 95.01 through a WiNet-S, 2026-12-29:
+    # tracker 1 from 451 V to 274 V.
+    #   sh10rt-v112-3p-anonymous-anon-927333-battery-sbr096-winet-wlan.json
     Capability.GLOBAL_MPP_SCAN_CONTROL: frozenset(
         {
             "PEARL-H_01011.01.30",
             "PEARL-H_01011.01.31",
             "PEARL-H_B000.V000.P071",
             "PEARL-H_B000.V000.P073",
+            "SAPPHIRE-H_01011.95.01",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",

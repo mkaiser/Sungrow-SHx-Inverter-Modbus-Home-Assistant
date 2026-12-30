@@ -46,6 +46,8 @@ CONFIRMED = (
     "SAPPHIRE-H_01011.51.04",
     # And the anonymous SH15T's again, updated to P073 (2026-12-28).
     "PEARL-H_B000.V000.P073",
+    # And an anonymous SH10RT-V112's on 95.01, through a WiNet-S (2026-12-29).
+    "SAPPHIRE-H_01011.95.01",
 )
 UNCONFIRMED = "SAPPHIRE-H_01011.95.03"
 KEY = "site_import_power_limit"

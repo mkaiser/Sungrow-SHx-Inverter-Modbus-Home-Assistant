@@ -53,6 +53,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh10rt-b001v000p020-3p-robbensonmio-anon-210041-battery-sbr256-direct-lan` | robbensonmio | SH10RT (`0x0E03`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | no | yes | no |
 | `sh10rt-b001v000p023-3p-anonymous-anon-725337-battery-unknown-meter-direct-lan` | anonymous | SH10RT (`0x0E03`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | yes | no |
 | `sh10rt-v112-3p-anonymous-anon-013954-battery-sbr128-meter-direct-lan` | anonymous | SH10RT-V112 (`0x0E0F`) | direct LAN port (reported) | Sungrow SBR128 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | — | no |
+| `sh10rt-v112-3p-anonymous-anon-927333-battery-sbr096-winet-wlan` | anonymous | SH10RT-V112 (`0x0E0F`) | WiNet-S, WiFi (reported) | Sungrow SBR096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | — | no |
 | `sh10rt-v112-3p-fwitten-anon-334424-battery-none-direct-lan` | fwitten | SH10RT-V112 (`0x0E0F`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | no | — | no | — | no |
 | `sh10rt-v112-3p-fwitten-anon-334424-battery-none-winet` | fwitten | SH10RT-V112 (`0x0E0F`) | WiNet-S (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | no | — | — | yes | no |
 | `sh10rt-v112-3p-fwitten-anon-864931-battery-sbr096-meter-direct-lan` | fwitten | SH10RT-V112 (`0x0E0F`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | — | no |
@@ -137,6 +138,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh20t-b000v000p073-3p-maximo101-anon-502300-battery-sungrow-winet-lan-2` | Maximo101 | SH20T (`0x0E26`) | WiNet-S, wired (reported) | SBR224 x 2 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh20t-b000v000p073-3p-maximo101-anon-502300-battery-sungrow-winet-lan` | Maximo101 | SH20T (`0x0E26`) | WiNet-S, wired (reported) | SBR224 x 2 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh25t-b000v000p067-3p-code-imstillalive-anon-928537-battery-unknown-meter-logger` | code-imstillalive | SH25T (`0x0E28`) | Logger (reported) | — | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | yes?[^dongle] | yes | yes |
+| `sh25t-b000v000p071-3p-adam-grieger-anon-542140-battery-sungrow-winet-lan-2` | Adam Grieger | SH25T (`0x0E28`) | WiNet-S, wired (reported) | 2x Sungrow SBR192 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh25t-b000v000p071-3p-adam-grieger-anon-542140-battery-sungrow-winet-lan` | Adam Grieger | SH25T (`0x0E28`) | WiNet-S, wired (reported) | 2x Sungrow SBR192 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh25t-b000v000p071-3p-oliver-graf-anon-112917-battery-sbh400-meter-direct-lan-2` | Oliver Graf | SH25T (`0x0E28`) | direct LAN port, **via a Modbus proxy** | Sungrow SBH400 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes | no | yes | yes | yes | yes | yes |
 | `sh25t-b000v000p071-3p-oliver-graf-anon-112917-battery-sbh400-meter-direct-lan` | Oliver Graf | SH25T (`0x0E28`) | direct LAN port, **via a Modbus proxy** | Sungrow SBH400 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes | no | yes | yes | yes | yes | yes |
@@ -147,6 +149,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh50rt-v112-b001v000p023-3p-mahagon-anon-111870-battery-sbr096-winet-wlan` | Mahagon | SH5.0RT-V112 (`0x0E0C`) | WiNet-S, WiFi (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2` | ScotchlineHome | SH5K-30 (`0x0D0C`) | direct LAN port (reported) | Troppo batteries, approximately 20kwh, 5 modules | `—` | single phase | yes | no | yes | — | — | — | yes |
 | `sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan` | ScotchlineHome | SH5K-30 (`0x0D0C`) | direct LAN port (reported) | Troppo batteries, approximately 20kwh, 5 modules | `—` | single phase | yes | no | yes | — | — | — | yes |
+| `sh5k-v13-1p-wayne-anon-159613-battery-none-direct-lan` | Wayne | SH5K-V13 (`0x0D03`) | direct LAN port (reported), **via a Modbus proxy** | No battery connected to sungrow | `—` | single phase | yes | yes | no | — | — | — | yes |
 | `sh60rs-b000v001p066-1p-icefest-anon-857531-battery-sbr192-meter-direct-lan-2` | icefest | SH6.0RS (`0x0D10`) | direct LAN port (reported) | SBR192 | `ARM_SUNSTONE-H_V11_V01_A` | single phase | no | no | yes | yes | yes | yes | no |
 | `sh60rs-b000v001p066-1p-icefest-anon-857531-battery-sbr192-meter-direct-lan` | icefest | SH6.0RS (`0x0D10`) | direct LAN port | SBR192 | `ARM_SUNSTONE-H_V11_V01_A` | single phase | no | no | yes | yes | yes | yes | no |
 | `sh60rs-b000v001p066-1p-icefest-anon-857531-battery-sbr192-winet-lan` | icefest | SH6.0RS (`0x0D10`) | WiNet-S, wired (reported) | SBR192 | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | — |
@@ -156,6 +159,8 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh60rt-20-b001v000p022-3p-anonymous-anon-451320-battery-sbr128-meter-direct-lan` | anonymous | SH6.0RT-20 (`0x0E11`) | direct LAN port | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh60rt-20-b001v000p023-3p-anonymous-anon-430531-battery-sbr064-meter-direct-lan-2` | anonymous | SH6.0RT-20 (`0x0E11`) | direct LAN port (reported), **via a Modbus proxy** | SBR064 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh60rt-20-b001v000p023-3p-anonymous-anon-430531-battery-sbr064-meter-direct-lan` | anonymous | SH6.0RT-20 (`0x0E11`) | direct LAN port (reported), **via a Modbus proxy** | SBR064 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
+| `sh60rt-v112-3p-stefan-anon-722345-battery-sbr128-meter-direct-lan` | Stefan | SH6.0RT-V112 (`0x0E0D`) | direct LAN port (reported), **via a Modbus proxy** | Sungrow SBR128 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | — | no |
+| `sh60rt-v112-3p-wr2-anon-616712-battery-none-direct-lan` | WR2 | SH6.0RT-V112 (`0x0E0D`) | direct LAN port (reported), **via a Modbus proxy** | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | no | — | no | — | no |
 | `sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-2` | Firetribe | SH6.0RT-V112 (`0x0E0D`) | direct LAN port (reported), **via a Modbus proxy** | Sungrow SB096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-3` | Firetribe | SH6.0RT-V112 (`0x0E0D`) | direct LAN port (reported), **via a Modbus proxy** | Sungrow SBR096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan` | Firetribe | SH6.0RT-V112 (`0x0E0D`) | direct LAN port (reported) | SB096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
@@ -404,6 +409,7 @@ that has only one would make the next pair.
 | SH10RT-V112 | winet | B001.V000.P023 (2 readings) |
 | SH10RT-V112 | winet | unknown (2 readings) |
 | SH10RT-V112 | winet_lan | unknown (1 reading) |
+| SH10RT-V112 | winet_wlan | unknown (1 reading) |
 | SH10T | module (measured) | B001.V001.P041 (1 reading) |
 | SH10T | winet_lan | B001.V001.P038 (2 readings) |
 | SH10T | winet_lan | B001.V001.P041 (2 readings) |
@@ -423,11 +429,12 @@ that has only one would make the next pair.
 | SH25T | direct (measured) | B000.V000.P071 (2 readings) |
 | SH25T | logger | B000.V000.P067 (1 reading) |
 | SH25T | rs485 | B000.V000.P071 (1 reading) |
-| SH25T | winet_lan | B000.V000.P071 (1 reading) |
+| SH25T | winet_lan | B000.V000.P071 (2 readings) |
 | SH25T | winet_lan | B000.V000.P073 (1 reading) |
 | SH5.0RT-V112 | direct_lan | B001.V000.P023 (2 readings) |
 | SH5.0RT-V112 | winet_wlan | B001.V000.P023 (1 reading) |
 | SH5K-30 | direct_lan | unknown (2 readings) |
+| SH5K-V13 | direct_lan | unknown (1 reading) |
 | SH6.0RS | direct (measured) | B000.V001.P066 (1 reading) |
 | SH6.0RS | direct_lan | B000.V001.P066 (1 reading) |
 | SH6.0RS | winet | B000.V001.P068 (1 reading) |
@@ -436,6 +443,7 @@ that has only one would make the next pair.
 | SH6.0RT-20 | direct (measured) | B001.V000.P022 (1 reading) |
 | SH6.0RT-20 | direct_lan | B001.V000.P023 (2 readings) |
 | SH6.0RT-V112 | direct_lan | B001.V000.P023 (3 readings) |
+| SH6.0RT-V112 | direct_lan | unknown (2 readings) |
 | SH6.0RT-V112 | winet_lan | B001.V000.P023 (1 reading) |
 | SH8.0RT | direct_lan | unknown (1 reading) |
 | SH8.0RT-V112 | direct_lan | B001.V000.P022 (4 readings) |
@@ -454,7 +462,7 @@ finding, not a reason to hide it.
 
 | Code | Model | Family | Tested | Known absent |
 | --- | --- | --- | --- | --- |
-| `0x0D03` | SH5K-V13 | K | untested | mppt3, mppt4, pv_power_limitation, three_phase |
+| `0x0D03` | SH5K-V13 | K | **yes** | mppt3, mppt4, pv_power_limitation, three_phase |
 | `0x0D06` | SH3K6 | K | untested | mppt3, mppt4, pv_power_limitation, three_phase |
 | `0x0D07` | SH4K6 | K | untested | mppt3, mppt4, pv_power_limitation, three_phase |
 | `0x0D09` | SH5K-20 | K | untested | mppt3, mppt4, pv_power_limitation, three_phase |

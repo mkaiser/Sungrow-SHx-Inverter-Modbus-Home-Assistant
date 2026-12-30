@@ -4,10 +4,10 @@ title: K family silent block
 status: Verify
 assignee: []
 created_date: '2026-12-28T07:12:13Z'
-updated_date: '2026-12-29T08:49:49Z'
+updated_date: '2026-12-30T16:20:31Z'
 field_updated_at:
   status: '2026-12-29T07:43:19.201Z'
-  content: '2026-12-29T08:49:49.932Z'
+  content: '2026-12-30T16:20:31.717Z'
 labels:
   - inverter
   - agent
@@ -54,4 +54,6 @@ Options to weigh: the 5720 block in a component of its own (as 13200 is), gated 
 2026-12-29 09:02 CET: gate exit 0 (15,662 passed, 1 skipped); the ingest is 596e625 and this task's change is the commit with this note, neither pushed. Next: the maintainer's yes for the push, then the next release, then an SH5K-30 owner's extended test on it.
 
 2026-12-29 09:50 CET: pushed (5327321), GitHub's checks green; not released, 1.0.12 is without it.
+
+2026-12-30 17:25 CET: a second K model, Wayne's SH5K-V13 on LCD_SH5K-V13_V40 (sh5k-v13-1p-wayne-anon-159613-battery-none-direct-lan.json), read on 1.0.12 behind a Modbus proxy: 5720, 13200 and 13250-13280 time out as on the SH5K-30, so its version 1 joins ABSENT_ON_FIRMWARE; 109 of 262 values None, the owner's zeros, which the fix in 1.0.13b1 covers. Open: holding 33047, 33149, 33151, 33179 and 33207 timed out too, but behind a proxy one silence can take the next reads with it, so not yet evidence of absence; a reading on 1.0.13 settles it.
 <!-- SECTION:NOTES:END -->

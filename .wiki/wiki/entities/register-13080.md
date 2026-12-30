@@ -8,7 +8,7 @@ created: '2026-12-08'
 # Register 13080 (External EMS heartbeat)
 
 Holding register 13080, listed only by [V1.1.17](../sources/hybrid-protocol-v1-1-17-summary.md) as
-"External EMS heartbeat, 0-1000 s, default 20 s", read-write. On P020, P022, P023, the SH-RT's version 1 51.04, the SH-RS's P070 and the SH-T's version 1 01.30, where a write was
+"External EMS heartbeat, 0-1000 s, default 20 s", read-write. On P020, P022, P023, the SH-RT's version 1 51.04 and 95.01, the SH-RS's P070 and the SH-T's version 1 01.30, where a write was
 watched, it is the number *External EMS heartbeat*, 1-1000 s (`Capability.EMS_HEARTBEAT_CONTROL`,
 `EmsHeartbeatNumber` in `custom_components/sungrow_modbus/number.py`), refused outside External EMS and VPP, where the
 inverter drops the word; elsewhere it is the diagnostic sensor `ems_heartbeat`
@@ -80,4 +80,4 @@ alone would have ended it sooner. The firmware falls back at 0 (above), so there
 something else in the house (an iHomeManager wrote it on a third P073 machine, above), or the write of 13080
 never reached the inverter through that dongle (at Tobi's one did).
 
-Measured on P020, P022, P023, the SH-RT's version 1 51.04, the SH-RS's P070 and the SH-T's P073 and version 1 01.30 and 01.31 only (VPP and the cloud's charge on P020 alone); the SH-T's other firmware, and the 330 and 599 in mode 0, are not.
+Measured on P020, P022, P023, the SH-RT's version 1 51.04 and 95.01 (an anonymous SH10RT-V112 through a WiNet-S, a 1255 W charge ended 39 to 41 s after 40 s: [the diagnosis](../sources/sh10rt-v112-3p-anonymous-anon-927333-battery-sbr096-winet-wlan-summary.md)), the SH-RS's P070 and the SH-T's P073 and version 1 01.30 and 01.31 only (VPP and the cloud's charge on P020 alone); the SH-T's other firmware, and the 330 and 599 in mode 0, are not.

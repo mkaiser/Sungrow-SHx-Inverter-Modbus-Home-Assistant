@@ -369,13 +369,13 @@ def test_firmware_absence_is_an_exact_measured_version() -> None:
         SH10RT, "SAPPHIRE-H_01011.95.13"
     )
     assert known_absent(None, None) == frozenset()
-    # Not on the reports that blame a firmware (#756): only the one machine
-    # measured never to answer the block, twice.
+    # Not on the reports that blame a firmware (#756): only the K machines
+    # measured never to answer the block, each in rounds of its own.
     assert {
         version
         for version, absent in ABSENT_ON_FIRMWARE.items()
         if Capability.METER_PHASE_MEASUREMENTS in absent
-    } == {"LCD_SH5K-30_V01_V01_U"}
+    } == {"LCD_SH5K-30_V01_V01_U", "LCD_SH5K-V13_V40"}
 
 
 def test_every_firmware_entry_names_a_committed_document() -> None:

@@ -8,10 +8,12 @@ created: '2026-12-28'
 # SH-K hybrid inverters
 
 The K family (`Family.K`, `src/sungrow_modbus/hybrid_inverter/capabilities.py`): the SH5K-V13, SH3K6, SH4K6, SH5K-20,
-SH3K6-30, SH4K6-30 and SH5K-30 (`DEVICE_TYPES`, `src/sungrow_modbus/const.py`). One has been read, an SH5K-30
+SH3K6-30, SH4K6-30 and SH5K-30 (`DEVICE_TYPES`, `src/sungrow_modbus/const.py`). Two have been read: an SH5K-30
 (type code `0x0D0C`) over its own LAN port ([ScotchlineHome](installation-scotchlinehome.md),
 [the first diagnosis](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-summary.md),
-[the second, with an extended test](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2-summary.md)).
+[the second, with an extended test](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2-summary.md)). And an SH5K-V13 (`0x0D03`, version 1 `LCD_SH5K-V13_V40`) over its own LAN port behind a Modbus proxy, without a
+battery ([Wayne](installation-wayne.md), [the diagnosis](../sources/sh5k-v13-1p-wayne-anon-159613-battery-none-direct-lan-summary.md)): 5720, 13200 and 13250-13280
+timed out there too, 3 of 3 rounds, so its version 1 is in `ABSENT_ON_FIRMWARE` with the same capabilities.
 
 ## What is established
 
@@ -36,3 +38,4 @@ On that one machine:
 
 - [SH5K-30, ScotchlineHome, the second reading, with an extended test](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2-summary.md)
 - [SH5K-30, ScotchlineHome, over the inverter's LAN port](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-summary.md)
+- [SH5K-V13, Wayne, over the inverter's LAN port behind a Modbus proxy](../sources/sh5k-v13-1p-wayne-anon-159613-battery-none-direct-lan-summary.md)
