@@ -120,7 +120,7 @@ setting, reads it back against Sungrow's specification, and puts your value
 back. Pressing Start is your consent; the eight switches below are the parts that go further, and
 **each is on until you switch it off, except the last**, the inverter's clock. Switch off what you do not want
 *before* pressing the button; what you switch off stays off. With all of them
-off, the test still forces the battery and checks every setting's scale. A wallbox has its own test, in the options of its own entry (below).
+off, the test still forces the battery and checks every setting's scale. A wallbox at its own address has its own test, in the options of its own entry (below); one this inverter reads behind its WiNet-S is tested here, by the last two rows.
 The same switches are under *Allowed tests* on the dashboard's Diagnosis tab,
 which is usually the easier place to find them. *Experimental* marks a test watched on very
 few devices so far.
@@ -137,6 +137,8 @@ few devices so far.
 | *Limit grid import during a short forced charge* | on | Where the inverter answers register 32998 (the **Grid import limit** reading): force-charges the battery for about two minutes, sets the limit halfway between the import that causes and the import without it, checks grid import comes down to it, and puts your limit back. Then writes 0, 5001 and 5000 once each to record which the inverter refuses. Skips itself when PV covers most of the charge, or the battery is full |
 | *Charge under External EMS until its heartbeat runs out* | on | Charges the battery in External EMS mode with the heartbeat (register 13080) at 40 seconds, writes nothing more, and checks the inverter ends the charge by itself; your EMS mode is put back. A passed check is how your firmware gets the **External EMS heartbeat** as a setting. Skips itself when the battery is full or charging already, or the inverter is in External EMS or VPP |
 | *Experimental: set the inverter's clock a minute ahead and back* | **off** | Sets the inverter's own clock a minute ahead for about 15 seconds, checks it runs on from there, and gives it back the offset it had. A passed check is how your inverter gets the **Set clock to Home Assistant time** button. Skips itself in the hour either side of the inverter's midnight |
+| *Experimental: test the wallbox's charging at the inverter while a car charges* | **off** | Offered only where this inverter reads a Sungrow wallbox behind its WiNet-S, which means the inverter manages it. An extended run with a car charging then writes the **inverter's** EV charger settings, never the wallbox's own: user-defined mode, 6, 8 and 10 A (never above the highest current below), 5 A for the inverter to refuse, and a stop and start, watching what the car draws and putting every setting back. **A charge in progress changes current and is stopped for about 15 seconds.** Without a car charging this part waits; in continuous mode it starts when a car charges. The way to test a wallbox that offers no Modbus at its own address, such as an AC011E-01 |
+| *Highest charging current in the test* | empty (10 A) | Never above the wallbox's own rating |
 
 Pause automations that change the inverter while a test runs: a setting the
 test wrote goes back to what it was before the test, whoever changed it since.
@@ -186,8 +188,9 @@ document.
 
 A wallbox with a network connection of its own is set up as an entry of its
 own (**Add integration → Search my network**), read at its own address over
-TLS. That is the only place it can be tested: a wallbox read through an
-inverter's WiNet-S stays read only. Its options:
+TLS. A wallbox read through an inverter's WiNet-S, and nowhere else, is tested
+from that inverter's entry instead ([above](#what-the-capability-test-may-do)),
+and only at the inverter. Its options:
 
 | Option | Default | What it does |
 | --- | --- | --- |

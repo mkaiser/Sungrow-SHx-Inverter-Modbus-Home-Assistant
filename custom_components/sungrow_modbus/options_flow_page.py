@@ -56,6 +56,7 @@ from .const import (
     CONF_BATTERY_CAPACITY,
     CONF_BATTERY_CAPACITY_REPORTED,
     CONF_BATTERY_MAX_POWER,
+    CONF_CAPABILITY_TEST_WALLBOX,
     CONF_ENTITY_IDS,
     CONF_EXTERNAL_SOURCES,
     CONF_INTERVALS,
@@ -63,6 +64,8 @@ from .const import (
     CONF_MAKE_SITE,
     CONF_METER_CHANNEL_2,
     CONF_PERMISSIONS,
+    CONF_WALLBOX_MAX_AMPS,
+    DEFAULT_CAPABILITY_TEST_WALLBOX,
     DEFAULT_PERMISSIONS,
     INTERVAL_MINIMUM,
     INTERVAL_NEVER,
@@ -78,6 +81,7 @@ from .const import (
     capability_test_default,
 )
 from .coordinator import diagnostics_only
+from .diagnosis_settings import tests_dongle_wallbox
 from .options_flow_ids import SungrowIdSteps
 from .route import ROUTE_DIRECT, async_direct
 from .texts import Texts
@@ -404,18 +408,39 @@ class SungrowOptionsPage(SungrowIdSteps):
                 ),
                 {"collapsed": True},
             )
-        return section(
-            probatio.Schema(
-                {
-                    probatio.Required(
-                        key,
-                        default=options.get(key, capability_test_default(key)),
-                    ): BooleanSelector()
-                    for key in CAPABILITY_TEST_OPTIONS
-                }
-            ),
-            {"collapsed": True},
-        )
+        fields: dict[Any, Any] = {
+            probatio.Required(
+                key,
+                default=options.get(key, capability_test_default(key)),
+            ): BooleanSelector()
+            for key in CAPABILITY_TEST_OPTIONS
+        }
+        if tests_dongle_wallbox(self.config_entry):
+            # The wallbox behind this entry's dongle, tested at the inverter:
+            # the same two fields as a wallbox entry's, off until switched on.
+            fields[
+                probatio.Required(
+                    CONF_CAPABILITY_TEST_WALLBOX,
+                    default=options.get(
+                        CONF_CAPABILITY_TEST_WALLBOX, DEFAULT_CAPABILITY_TEST_WALLBOX
+                    ),
+                )
+            ] = BooleanSelector()
+            fields[
+                probatio.Optional(
+                    CONF_WALLBOX_MAX_AMPS,
+                    description={"suggested_value": options.get(CONF_WALLBOX_MAX_AMPS)},
+                )
+            ] = NumberSelector(
+                NumberSelectorConfig(
+                    mode=NumberSelectorMode.BOX,
+                    min=6,
+                    max=32,
+                    step=1,
+                    unit_of_measurement="A",
+                )
+            )
+        return section(probatio.Schema(fields), {"collapsed": True})
 
     @callback
     def _async_polling_schema(self, current: dict[str, int]) -> probatio.Schema:

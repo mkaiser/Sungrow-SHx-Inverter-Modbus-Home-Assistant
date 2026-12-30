@@ -174,7 +174,7 @@ async def _async_setup_wallbox(hass: HomeAssistant, entry: SungrowConfigEntry) -
     entry.async_on_unload(runner.async_shutdown)
     recording.async_setup(hass, entry)
     await runner.async_load_ledger()
-    await _async_check_wallbox_capability_test(hass, entry)
+    await async_check_wallbox_capability_test(hass, entry)
     # What the other entries say about who controls it is read anew with every
     # poll: they load, change and are detached while this one runs.
     await async_texts(hass)
@@ -197,7 +197,7 @@ def _async_wallbox_silent(hass: HomeAssistant, entry: SungrowConfigEntry) -> Non
         hass.config_entries.async_schedule_reload(entry.entry_id)
 
 
-async def _async_check_wallbox_capability_test(
+async def async_check_wallbox_capability_test(
     hass: HomeAssistant, entry: SungrowConfigEntry
 ) -> None:
     """Raise a repair for a wallbox test that did not put everything back.

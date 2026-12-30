@@ -176,9 +176,10 @@ async def test_the_migration_keeps_a_dongle_wallbox_and_a_wallbox_entry(
     assert wallbox.minor_version == MINOR_VERSION
 
 
-async def test_an_inverter_entry_offers_no_wallbox_fields(
+async def test_an_inverter_entry_offers_no_wallbox_address(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
+    """Only the managed test of the wallbox behind its dongle, and its cap."""
     inverter = inverter_entry(hass)
     await set_up_entries(hass, Units(sungrow_unit), inverter)
 
@@ -190,4 +191,5 @@ async def test_an_inverter_entry_offers_no_wallbox_fields(
         for key in getattr(getattr(section, "schema", None), "schema", {})
     }
     assert fields
-    assert not fields & {"wallbox_host", "capability_test_wallbox", "wallbox_max_amps"}
+    assert not fields & {"wallbox_host", "wallbox_standalone", "wallbox_managed_by"}
+    assert {"capability_test_wallbox", "wallbox_max_amps"} <= fields

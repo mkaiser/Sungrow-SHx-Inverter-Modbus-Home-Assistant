@@ -92,12 +92,35 @@ _WALLBOX_ALLOWED: dict[str, Field] = {
     CONF_WALLBOX_STANDALONE: ("boolean", DEFAULT_WALLBOX_STANDALONE),
     CONF_WALLBOX_MAX_AMPS: ("number", (6, 32)),
 }
+#: A hybrid entry's own wallbox, read behind its dongle: the leave for the
+#: managed test and its cap, never *No inverter manages this wallbox* --
+#: behind the inverter's dongle is on the inverter's bus.
+_DONGLE_WALLBOX_ALLOWED: dict[str, Field] = {
+    key: _WALLBOX_ALLOWED[key]
+    for key in (CONF_CAPABILITY_TEST_WALLBOX, CONF_WALLBOX_MAX_AMPS)
+}
 
 
 #: The tests watched on so few devices that their switch says *experimental*
 #: (in its label, `strings.json`): the clock on one firmware, and the
 #: wallbox's writes, whose first run left a wallbox disabled.
 EXPERIMENTAL = frozenset({CONF_CAPABILITY_TEST_CLOCK, CONF_CAPABILITY_TEST_WALLBOX})
+
+
+def tests_dongle_wallbox(entry: SungrowConfigEntry) -> bool:
+    """Whether this hybrid entry reads a wallbox behind its own dongle.
+
+    Such a wallbox is on the inverter's bus, so the inverter manages it, and
+    this entry may run the managed wallbox test itself, with its own leave:
+    the test writes only the inverter at the entry's own unit and reads the
+    wallbox, both on the session the entry already has
+    (`wallbox_capability_test.managing_entry`). The only way to test a wallbox
+    with no Modbus at its own address, as an AC011E-01 at unit 4 (#828).
+    """
+    if entry.data.get(CONF_KIND) is not None:
+        return False
+    runtime = getattr(entry, "runtime_data", None)
+    return getattr(runtime, "wallbox", None) is not None
 
 
 def step_of(entry: SungrowConfigEntry) -> str:
@@ -201,6 +224,8 @@ def parts(entry: SungrowConfigEntry) -> dict[str, dict[str, Field]]:
         return {ANSWERS: _WALLBOX_SAID, TESTS: _WALLBOX_ALLOWED}
     if kind == KIND_STRING_INVERTER:
         return {ANSWERS: _SAID, TESTS: {}}
+    if tests_dongle_wallbox(entry):
+        return {ANSWERS: _SAID, TESTS: {**_ALLOWED, **_DONGLE_WALLBOX_ALLOWED}}
     return {ANSWERS: _SAID, TESTS: _ALLOWED}
 
 

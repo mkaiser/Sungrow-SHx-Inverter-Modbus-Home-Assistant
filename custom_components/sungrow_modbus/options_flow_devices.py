@@ -131,8 +131,9 @@ class SungrowDevicePages(SungrowOptionsPage):
 
         No polling, permissions or ids: a wallbox entry has one coordinator and
         writes nothing outside its capability test. It is the only entry that
-        may write to a wallbox: one read through an inverter's dongle stays
-        read only (`wallbox_capability_test.consented`).
+        may write to a wallbox's own registers: one read through an inverter's
+        dongle is tested at that inverter, if at all
+        (`wallbox_capability_test.consented`).
         """
         errors: dict[str, str] = {}
         inverters = self._inverter_entries()

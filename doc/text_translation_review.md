@@ -1,6 +1,6 @@
 # The texts, for review
 
-**701 texts**: everything in `strings.json` that is not an entity name, by its
+**705 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -3264,7 +3264,7 @@ and bold are kept.
 > Der Hinweis verschwindet, sobald ein späteres Schreiben der Einspeisebegrenzung sauber durchläuft, oder beim Neustart von Home Assistant.
 
 
-## Options flow (164)
+## Options flow (168)
 
 ### `options.step.init.title`
 
@@ -3738,6 +3738,18 @@ and bold are kept.
 
 > **DE** String-Wechselrichter stoppen und wieder starten
 
+### `options.step.init.sections.capability_test.data.capability_test_wallbox`
+
+> **EN** Experimental: test the wallbox's charging at the inverter while a car charges
+
+> **DE** Experimentell: das Laden der Wallbox am Wechselrichter testen, während ein Auto lädt
+
+### `options.step.init.sections.capability_test.data.wallbox_max_amps`
+
+> **EN** Highest charging current in the test
+
+> **DE** Höchster Ladestrom im Test
+
 ### `options.step.init.sections.capability_test.data_description.capability_test_restart`
 
 > **EN** On unless you switch it off. With this on, the test writes the stop register, waits for the inverter to report itself stopped, starts it again and times all three transitions, so each model's figures are on record.
@@ -3825,6 +3837,18 @@ and bold are kept.
 > **EN** Off unless you switch it on. Only on an SG string inverter, and only while it is running in daylight. With this on, the test sends the stop command, waits until the inverter reports stopped, then starts it again and waits until it feeds in again. Generation pauses for a few minutes. If it is not seen running, the test keeps sending the start and tells you in Repairs.
 
 > **DE** Aus, sofern du es nicht einschaltest. Nur bei einem SG-String-Wechselrichter und nur, während er bei Tageslicht läuft. Damit sendet der Test den Stoppbefehl, wartet, bis der Wechselrichter gestoppt meldet, startet ihn wieder und wartet, bis er wieder einspeist. Die Erzeugung pausiert einige Minuten. Läuft er danach nicht, sendet der Test weiter den Start und meldet es unter Reparaturen.
+
+### `options.step.init.sections.capability_test.data_description.capability_test_wallbox`
+
+> **EN** Off until you switch it on. Offered where this inverter reads a Sungrow wallbox behind its WiNet-S, which means the inverter manages it. With this on, an extended test with a car charging writes the **inverter's** EV charger settings, never the wallbox's own: user-defined mode, a charging current of 6, 8 and 10 A (never above the highest charging current below), 5 A for the inverter to refuse, and a stop and start. It watches what the car draws and puts the inverter's settings back, the charge included. **A charge in progress changes current and is stopped for about 15 seconds.** Without a car charging this part waits; in *continuous mode* it starts by itself when a car charges, until each question has an answer. The wallbox controls on the inverter are offered only on firmware where this was watched; a run on yours is how your firmware gets on that list.
+
+> **DE** Aus, bis du es einschaltest. Angeboten, wo dieser Wechselrichter eine Sungrow-Wallbox hinter seinem WiNet-S liest; dann verwaltet der Wechselrichter sie. Eingeschaltet schreibt ein erweiterter Test bei ladendem Auto die Ladeeinstellungen **des Wechselrichters**, nie die eigenen der Wallbox: benutzerdefinierter Modus, ein Ladestrom von 6, 8 und 10 A (nie über dem höchsten Ladestrom unten), 5 A, die der Wechselrichter ablehnen soll, und ein Stopp und Start. Er beobachtet, was das Auto zieht, und setzt die Einstellungen des Wechselrichters zurück, die Ladung eingeschlossen. **Eine laufende Ladung ändert ihren Strom und wird für etwa 15 Sekunden gestoppt.** Ohne ladendes Auto wartet dieser Teil; im *kontinuierlichen Modus* startet er von selbst, wenn ein Auto lädt, bis jede Frage eine Antwort hat. Die Wallbox-Steuerungen am Wechselrichter werden nur auf Firmware angeboten, auf der das beobachtet wurde; ein Lauf auf deiner bringt deine Firmware auf diese Liste.
+
+### `options.step.init.sections.capability_test.data_description.wallbox_max_amps`
+
+> **EN** The most current the wallbox test may offer a car, never more than the wallbox's own rating. Left empty it is 10 A. Set it to what your installation and your car can take.
+
+> **DE** Der höchste Strom, den der Wallbox-Test einem Auto anbieten darf, nie mehr als die Nennleistung der Wallbox. Leer sind es 10 A. Stelle ein, was deine Installation und dein Auto vertragen.
 
 ### `options.step.promote.title`
 

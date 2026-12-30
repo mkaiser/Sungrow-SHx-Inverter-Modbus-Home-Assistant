@@ -27,8 +27,11 @@ are the inverter's to drive (gerd, 2026-11-14), so where an inverter entry in
 this Home Assistant left the wallbox to this entry (`wallbox_elsewhere`), a run
 is `sungrow_modbus.wallbox.managed_test`: it writes that inverter entry's EV
 charger block, reads this entry's wallbox for what the car does, and holds both
-entries' polling off. A wallbox with no inverter entry beside it is not written
-from here at all: nothing an entry has can say no inverter manages it.
+entries' polling off. An inverter entry that reads the wallbox behind its own
+dongle runs the same test itself, with its own leave: the only way in for a
+wallbox with no Modbus at its own address (an AC011E-01, #828), and it writes
+nothing but the inverter. A wallbox with no inverter entry beside it is not
+written from here at all: nothing an entry has can say no inverter manages it.
 """
 
 from __future__ import annotations
@@ -58,7 +61,7 @@ from .const import (
     DOMAIN,
     KIND_WALLBOX,
 )
-from .diagnosis_settings import on_a_simulator
+from .diagnosis_settings import on_a_simulator, tests_dongle_wallbox
 from .kept_firmware import LEDGER_MAX_RUNS, kept_runs, kept_under, key_of, to_keep
 from .repairs import async_clear_wallbox, async_raise_wallbox
 from .write_owner import async_test_owns_writes
@@ -142,12 +145,14 @@ class EntryWallboxPort:
 def consented(entry: SungrowConfigEntry) -> bool:
     """Whether the owner has allowed the wallbox test to write.
 
-    Only a wallbox entry of its own writes, at the wallbox's own address. A
-    wallbox an inverter entry reads through its dongle stays read only: the
-    direct path is the one this integration prefers, and the dongle's few
-    sessions stay the inverter's.
+    A wallbox entry of its own, or an inverter entry that reads its wallbox
+    behind its own dongle (`diagnosis_settings.tests_dongle_wallbox`). The
+    latter only ever runs the managed test: it writes the inverter, on the
+    session the entry already has, and never the wallbox's own registers.
     """
-    return entry.data.get(CONF_KIND) == KIND_WALLBOX and bool(
+    if entry.data.get(CONF_KIND) != KIND_WALLBOX and not tests_dongle_wallbox(entry):
+        return False
+    return bool(
         entry.options.get(CONF_CAPABILITY_TEST_WALLBOX, DEFAULT_CAPABILITY_TEST_WALLBOX)
     )
 
@@ -170,9 +175,12 @@ def managing_entry(
     """Return the loaded inverter entry that manages this entry's wallbox, or None.
 
     The inverter entry that found this wallbox behind its dongle and left it to
-    this entry (`SungrowRuntimeData.wallbox_elsewhere`). Behind the dongle means
+    this entry (`SungrowRuntimeData.wallbox_elsewhere`), or an inverter entry
+    that reads it there itself, which is then its own. Behind the dongle means
     on the inverter's bus, which is what an inverter manages.
     """
+    if tests_dongle_wallbox(entry):
+        return entry
     if hass is None or entry.data.get(CONF_KIND) != KIND_WALLBOX or not entry.unique_id:
         return None
     for other in hass.config_entries.async_entries(DOMAIN):
@@ -182,6 +190,13 @@ def managing_entry(
         if getattr(runtime, "wallbox_elsewhere", None) == entry.unique_id:
             return other
     return None
+
+
+def _distinct(
+    entry: SungrowConfigEntry, other: SungrowConfigEntry | None
+) -> list[SungrowConfigEntry]:
+    """Return the entries a run holds: this one, and its inverter's if another."""
+    return [entry] if other is None or other is entry else [entry, other]
 
 
 def transport_of(entry: SungrowConfigEntry) -> str:
@@ -203,7 +218,12 @@ def check_options(
     """
     on = consented(entry)
     managed = on and managing_entry(hass, entry) is not None
-    alone = on and not managed and declared_standalone(entry)
+    alone = (
+        on
+        and not managed
+        and entry.data.get(CONF_KIND) == KIND_WALLBOX
+        and declared_standalone(entry)
+    )
     return {
         "standalone": alone,
         "follow": alone,
@@ -406,7 +426,7 @@ async def async_restore_leftover(
     inverter_entry = manager if leftover["managed"] else None
     if leftover["managed"] and inverter_entry is None:
         return False
-    held = [entry] if inverter_entry is None else [entry, inverter_entry]
+    held = _distinct(entry, inverter_entry)
     async with (
         entry.runtime_data.async_paused(),
         async_test_owns_writes(held, entry.title),
@@ -731,10 +751,12 @@ class WallboxTestRunner:
 
         # The inverter entry polls the same inverter: held off as this one is.
         # And its controls refuse: the block this run writes is theirs, and
-        # an owner's write in between would be undone by the restore.
+        # an owner's write in between would be undone by the restore. Once,
+        # where this entry is that inverter's own (`tests_dongle_wallbox`).
+        entries = _distinct(self.entry, inverter_entry)
         async with (
             inverter_entry.runtime_data.async_paused(),
-            async_test_owns_writes([self.entry, inverter_entry], self.entry.title),
+            async_test_owns_writes(entries, self.entry.title),
         ):
             try:
                 await self._async_restore_leftover(reader, port)

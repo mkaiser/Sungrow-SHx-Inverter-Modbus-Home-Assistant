@@ -25,7 +25,6 @@ from homeassistant.helpers import (
 )
 from homeassistant.helpers.typing import ConfigType
 from sungrow_modbus import TIER_COMPONENTS, Capability, SungrowInverter
-from sungrow_modbus.energybridge import UNIT as ENERGYBRIDGE_UNIT
 from sungrow_modbus.hybrid_inverter.capabilities import grant, with_sungrow_battery
 from sungrow_modbus.prober import Prober
 
@@ -69,8 +68,10 @@ from .coordinator import (
 )
 from .dashboard import async_register as async_register_dashboard
 from .diagnosis import DiagnosisRunner
+from .diagnosis_settings import tests_dongle_wallbox
 from .download import async_register as async_register_download
 from .entry_kinds import (
+    async_check_wallbox_capability_test,
     async_setup_micro_inverter,
     async_setup_site,
     async_setup_string_inverter,
@@ -93,7 +94,12 @@ from .entry_setup import (
     refuse_nothing_to_poll,
     unit_factory,
 )
-from .entry_subdevices import async_battery, async_energybridge, async_wallbox
+from .entry_subdevices import (
+    async_battery,
+    async_energybridge,
+    async_find,
+    async_wallbox,
+)
 from .external_descriptions import EXTERNAL_SENSORS
 from .migration import (
     async_adopted_ids,
@@ -376,8 +382,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         entry.data[CONF_UNIT_ID],
         silent_units.skipped(hass, entry, serial, route),
     )
+    found = await async_find(entry, prober, route)
     battery, battery_has_cells, battery_modules = await async_battery(
-        hass, entry, inverter, intervals, prober, route
+        hass, entry, inverter, intervals, found.pack
     )
     # Only now: the pack is on a unit of its own, which the inverter's
     # registers cannot see, and a Sungrow pack is what lets a battery's write bounds
@@ -388,15 +395,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         capacity_kwh=_capacity(inverter),
         battery_firmware=inverter.field("battery_firmware_version"),
     )
-    wallbox, wallbox_elsewhere, wallbox_unit = await async_wallbox(
-        hass, entry, inverter, intervals, prober
+    wallbox, wallbox_elsewhere = await async_wallbox(
+        hass, entry, inverter, intervals, found.wallbox
     )
-    # Not where a wallbox answered at its unit, read here or left to an entry
-    # of its own: the unit is the wallbox's, and the read would be wasted.
-    energybridge = (
-        await async_energybridge(hass, entry, inverter, intervals, prober)
-        if wallbox_unit != ENERGYBRIDGE_UNIT
-        else None
+    energybridge = await async_energybridge(
+        hass, entry, inverter, intervals, found.energybridge
     )
     silent_units.async_keep(hass, entry, prober.silent, route)
     inverter_device_id = async_register_inverter(hass, entry, coordinators, route)
@@ -466,6 +469,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
     # what this integration does not do, so this raises a repair and the owner
     # confirming it is the explicit action that does the writing.
     await _async_check_capability_test(hass, entry)
+    if tests_dongle_wallbox(entry):
+        # The managed wallbox test this entry ran itself, on its own wallbox
+        # behind the dongle: reported the same way, never written here.
+        await async_check_wallbox_capability_test(hass, entry)
 
     # A diagnostics entry gets the diagnosis's buttons and sensors and no
     # readings. Everything above is what a diagnosis needs; the value platforms

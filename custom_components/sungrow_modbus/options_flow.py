@@ -34,6 +34,7 @@ from .const import (
     CONF_MAKE_SITE,
     CONF_METER_CHANNEL_2,
     CONF_PERMISSIONS,
+    CONF_WALLBOX_MAX_AMPS,
     DEFAULT_PERMISSIONS,
     ENTITY_IDS_MIGRATE,
     INTERVAL_NEVER,
@@ -50,6 +51,7 @@ from .const import (
     SECTION_POLLING,
     UNIT_247_KINDS,
 )
+from .diagnosis_settings import tests_dongle_wallbox
 from .flow_entity_ids import flow_texts
 from .options_flow_devices import SungrowDevicePages
 
@@ -156,6 +158,13 @@ class SungrowOptionsFlow(SungrowDevicePages):
                     **user_input[SECTION_CAPABILITY_TEST],
                     **battery_options(user_input.get(SECTION_ADVANCED, {})),
                 }
+                if (
+                    tests_dongle_wallbox(self.config_entry)
+                    and CONF_WALLBOX_MAX_AMPS not in user_input[SECTION_CAPABILITY_TEST]
+                ):
+                    # An optional field left empty is a cap taken back, as on
+                    # a wallbox entry's page.
+                    options.pop(CONF_WALLBOX_MAX_AMPS, None)
                 if (
                     SECTION_ADVANCED in user_input
                     and CONF_BATTERY_CAPACITY not in user_input[SECTION_ADVANCED]

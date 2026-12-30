@@ -4109,3 +4109,7 @@ Step 6 of the InfluxDB guide tested on a local InfluxDB 1.13.2: its bound matche
 ## [2026-12-30] update | switched-off tests said
 
 A run records the permissions it lacked (`not_allowed`); the feature report says *switched off* for a set whose only check had no leave; the clock and wallbox switches are labelled experimental. Page: [The capability test](concepts/capability-test.md).
+
+## [2026-12-30] update | managed wallbox test from the inverter entry
+
+An inverter entry that reads its wallbox behind its own dongle may run the managed test itself, by the experimental *Wallbox test* among its allowed tests; for an AC011E-01 with no Modbus at its own address (#828). Page: [Sungrow AC wallbox](entities/device-wallbox.md).

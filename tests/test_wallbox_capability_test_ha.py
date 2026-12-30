@@ -1,7 +1,8 @@
 """The wallbox capability test in Home Assistant: leave, snapshot, ledger, repeat.
 
-It runs only from a wallbox entry of its own, at the wallbox's own address:
-a wallbox an inverter entry reads through its dongle stays read only.
+Its own registers are written only from a wallbox entry of its own, at the
+wallbox's own address: a wallbox an inverter entry reads through its dongle is
+tested at that inverter, if at all (`test_wallbox_dongle_managed_ha.py`).
 
 The procedure is tested in `test_wallbox_capability_test.py` against a wallbox
 that behaves. This tests what only exists because it runs here: that nothing
@@ -105,10 +106,10 @@ async def test_without_the_owners_leave_a_wallbox_run_is_refused(
     assert box.holding == before
 
 
-async def test_a_wallbox_behind_a_dongle_is_never_written(
+async def test_a_wallbox_leave_an_older_version_stored_is_dropped(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
-    """Even with a leave an older version stored: only the direct path writes."""
+    """Minor version 3 takes it off an inverter entry: no old leave writes."""
     box = charging_wallbox(charging=True)
     entry = await _setup_inverter(
         hass, sungrow_unit, box, **{CONF_CAPABILITY_TEST_WALLBOX: True}
@@ -116,6 +117,7 @@ async def test_a_wallbox_behind_a_dongle_is_never_written(
     before = dict(box.holding)
 
     assert entry.runtime_data.wallbox is not None
+    assert CONF_CAPABILITY_TEST_WALLBOX not in entry.options
     assert not wbt.consented(entry)
     assert not entry.runtime_data.diagnosis.async_start_wallbox()
     assert entry.runtime_data.diagnosis.wallbox_awaited() == []

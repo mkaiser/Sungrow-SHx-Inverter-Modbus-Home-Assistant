@@ -163,7 +163,7 @@ vehicle, completed) is inconclusive. A car unplugged at 14 A had read as a decad
 | Path | Protocol | Unit | In the integration |
 | --- | --- | --- | --- |
 | at its own LAN address | Modbus TCP inside TLS, port **516** | **248** | **an entry of its own**, offered by the network search; the preferred path |
-| through the [WiNet-S](device-winet-s.md) | Modbus TCP, port 502 | **3** (2 or 4 reported elsewhere: [which unit](../queries/which-unit-does-a-winet-s-give-a-wallbox.md)) | found behind the inverter's entry by itself, read only, and only while no entry of its own has the same serial |
+| through the [WiNet-S](device-winet-s.md) | Modbus TCP, port 502 | **3** (2 or 4 reported elsewhere: [which unit](../queries/which-unit-does-a-winet-s-give-a-wallbox.md)) | found behind the inverter's entry by itself, and only while no entry of its own has the same serial; never written, but that entry may run the managed test at the inverter |
 
 Unit 3 behind a WiNet-S is not always a wallbox: an [EB80S EnergyBridge](device-energybridge.md) answers there as
 the standard Sungrow meter block from 4096 (device code 4212), and not at the wallbox serial,
@@ -180,7 +180,15 @@ over TLS as **an entry of its own**, identified by its own serial. An inverter
 entry that finds the same wallbox at unit 3 leaves it to that entry and
 removes its own sub-device, so one wallbox is one device; only the entry of
 its own writes to it (`custom_components/sungrow_modbus/entry_kinds.py`,
-`wallbox_capability_test.py`). That entry has a *Diagnosis: start*
+`wallbox_capability_test.py`). **A wallbox with no Modbus at its own address**
+-- an AC011E-01 whose 502, 516 and 443 refused connections, by its owner's
+check in discussion #828, not in a diagnosis -- can only be read behind the
+dongle, so the inverter entry that reads it runs the managed test itself, with
+the experimental *Wallbox test* among its own allowed tests: it writes that
+entry's EV charger block on its own session and reads the wallbox at the
+dongle's unit, never the wallbox's registers (`tests_dongle_wallbox` in
+`custom_components/sungrow_modbus/diagnosis_settings.py`,
+`tests/test_wallbox_dongle_managed_ha.py`). Not yet run on hardware. That entry has a *Diagnosis: start*
 whose read-only mode writes the same wallbox document as `wallbox_direct.py`
 (`custom_components/sungrow_modbus/device_diagnosis.py`), and a capability
 test of its own in the extended modes, with its own leave and cap in the

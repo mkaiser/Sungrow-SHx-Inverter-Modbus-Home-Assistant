@@ -992,6 +992,11 @@ class DiagnosisRunner(DocumentedRuns):
                     attach_capability_test(document, block, self._device())
                     self._folded = await self._async_record(block, document)
                     self._unlocked = self._async_follow_confirmations()
+                    if self.wallbox_due():
+                        # The managed test of the wallbox behind this entry's
+                        # dongle, with its own leave and only with a car to
+                        # judge by (`diagnosis_settings.tests_dongle_wallbox`).
+                        await self._async_wallbox_test()
                 self.attach_kept(document)
                 await recording.async_attach(document, self.entry)
                 await interactive_diagnosis.async_attach(document, self.entry)
