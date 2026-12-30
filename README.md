@@ -288,7 +288,7 @@ from in detail, and under which licence, is in
 
 How the integration grows: each diagnosis you send closes the loop.
 
-![The development cycle, a circle. Developers, in this repository: assume, from Sungrow's documents and earlier diagnoses; write a test that holds the assumption; release through the Marketplace. Users, at their installation: run the diagnosis, read-only or the extended test; send the JSON to the diagnosis issue. Developers again: ingest the JSON into the wiki, the register maps and the firmware gates, which leads to the next assumption. In the middle: a control appears once a test watched it work on your firmware.](doc/images/development_cycle.drawio.svg)
+![The development cycle, a circle. Developers, in this repository: assume, from Sungrow's documents and earlier diagnoses; write a test that holds the assumption; try it on the simulator, a dev Home Assistant against a seed from the register maps; release through the Marketplace. Users, at their installation: run the diagnosis, read-only or the extended test; send the JSON to the diagnosis issue. Developers again: ingest the JSON into the wiki, the register maps and the firmware gates, which leads to the next assumption. In the middle: a control appears once a test watched it work on your firmware.](doc/images/development_cycle.drawio.svg)
 
 - [GitHub discussions](../../discussions) for questions, or
   [Discord](https://discord.gg/ZvYBejFkm2).
