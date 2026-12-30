@@ -4,9 +4,9 @@ title: GitHub news check
 status: Recurring
 assignee: []
 created_date: '2026-12-29T07:17:53Z'
-updated_date: '2026-12-30T12:08:17Z'
+updated_date: '2026-12-30T13:54:22Z'
 field_updated_at:
-  content: '2026-12-30T12:08:17.548Z'
+  content: '2026-12-30T13:54:22.979Z'
 labels:
   - tooling
   - agent
@@ -26,7 +26,7 @@ requires:
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Read what is new in the issues, pull requests and discussions, and report what needs the maintainer (skill check-github): when the maintainer asks, and before a release.
 
-Last checked **2026-12-30 12:07 UTC**.
+Last checked **2026-12-30 13:37 UTC**.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes
@@ -39,4 +39,7 @@ Last checked **2026-12-30 12:07 UTC**.
 2026-12-29 15:30 CET: from 08:37 to 14:24 UTC: #836 (Dunker88, new): the join of split history leaves out the hours that fall into a gap of the living series, confirmed in split_history.py; #832 (musialczyk): the daily import follows on 1.0.12, the daily export creeps up at night while its total stands and then stands still; #824 (jpwenzel): solved by the newest version. No pull request, no discussion. Drafts in tmp/replies.md.
 
 2026-12-30 12:07 UTC: checked before beta 1.0.13b2. New diagnoses in #786 (tborne67 SH10RT P?, electric-node SH5K, drsamasrd 2x SH6.0RT master/slave, PVSonnenfreund 2x S1600S) for T-061 (Ingest new diagnoses); PVSonnenfreund's S1600S register overview in discussion #773 (credit as PVSonnenfreund); #838 a second owner with the same repair (T-341 (Site totals statistics)); #828 josch88's AC011E refuses 516 at its own address, so no wallbox entry and no managed test for P023 (T-003 (Finish wallbox control)), reply drafted. No fix reported failing.
+2026-12-30 14:45 CET: from 12:07 to 13:37 UTC: #839 (apgrieger, new): SH25T with two SBR192 and an EB80T through a WiNet-S2 (units 2, 3, 4). 38.4 kWh matches no single model in battery/power.py, so the limit falls back to the BMS; one pack read; the EnergyBridge is looked for only at unit 3 (energybridge/device.py UNIT), the second pack's unit here. A new diagnostics download attached, for T-061 (Ingest new diagnoses). Reply drafted. No other issue, pull request, discussion or comment.
+
+2026-12-30 14:55 CET: save. Check done to 13:37 UTC; uncommitted: this file. Waiting on the maintainer for three tasks from #839 (multi-stack model and power limit, second pack at unit 3/201, EnergyBridge beyond unit 3 and the EB80T map). Owed to the wiki: device-energybridge, an EB80T forwarded at unit 4 with the second SBR at unit 3 (#839); held back because log.md carries another session's uncommitted edits.
 <!-- SECTION:NOTES:END -->
