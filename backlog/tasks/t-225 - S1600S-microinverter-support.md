@@ -4,9 +4,9 @@ title: S1600S microinverter support
 status: Event
 assignee: []
 created_date: '2026-12-20T19:21:34Z'
-updated_date: '2026-12-30T21:52:52Z'
+updated_date: '2026-12-30T22:12:44Z'
 field_updated_at:
-  content: '2026-12-30T21:52:52.037Z'
+  content: '2026-12-30T22:12:44.670Z'
 labels:
   - integration
   - agent
@@ -113,4 +113,6 @@ The owner's SG8.0RT: supported already, a diagnosis of it is wanted.
 2026-12-30 22:43 CET: follow-ups (a) and (b) done, uncommitted: the library's Step reads once per register space (spans, watching; decode takes one read per span, a refused one leaves its fields out; Sample.refused, the run's refused_fields, section schema 2), the HA runner's tick reads each span (a refused space keeps the other's values, a timeout in either is a gap); micro_inverter_power_limit watches holding 31204/31206 (MicroInverterPowerLimitSetting) beside input 5506/5509 and judges 31206's unit (setting_changed, switch_changed, setting_counts_per_w, setting_unit); dump.MICRO_INVERTER_BANDS reads holding 31200-31229. The script pins 1.1.0b1, so it reads the band from the next release after it. Tests: test_interactive_diagnosis.py, test_interactive_diagnosis_entry.py (171 passed with the micro tests). Docs: architecture (Interactive diagnosis), reference (Microinverter documents), devices-wanted item 19, wiki interactive-diagnosis and device-s1600s, log. Running: make check (/tmp/micro-step-check.log). Next: on green, commit. Open: (c) rejections vs no_answer, (d) the 30339 shift.
 
 2026-12-30 22:52 CET: make check green (exit 0, 16086 passed); committed. The script reads holding 31200-31229 from the release after 1.1.0b1 (its pin). Open: (c) rejections vs no_answer, (d) the 30339 shift; the #773 reply (tmp/replies.md) waits for that release.
+
+2026-12-30 23:12 CET: 1.1.0b1's release run (52840741285) finished, conclusion cancelled, pre-release release not found. It is built from 61e1558, so its power-limit step watches only input 5506/5509 and its diagnosis reads no holding 31200-31229; 199e3fa (pushed) brings both with the next beta, which the script's pin then follows. Next: that beta, then the #773 reply in tmp/replies.md. Open: (c) rejections vs no_answer, (d) the 30339 shift. Nothing uncommitted for this task.
 <!-- SECTION:NOTES:END -->
