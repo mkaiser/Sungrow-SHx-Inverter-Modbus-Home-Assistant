@@ -1,9 +1,10 @@
 """Interactive diagnosis: the owner changes one setting, the registers are watched.
 
 Some questions no register answers alone. What unit an SG's export limit is
-held in, or whether an iHomeManager's 8029 is the app's ratio times the PV
-array, can only be read off a change whose cause is known: the owner changes
-the setting in iSolarCloud, types the value the app shows, and the watched
+held in, which register a microinverter keeps its power limit in, or whether
+an iHomeManager's 8029 is the app's ratio times the PV array, can only be
+read off a change whose cause is known: the owner changes the setting in
+iSolarCloud, types the value the app shows, and the watched
 registers are polled until the change arrives (the cloud can take minutes).
 
 **Read only.** A step writes nothing, so it needs no leave, no snapshot and
@@ -17,6 +18,7 @@ that turns out wrong is corrected at ingest, not lost.
 
 The steps themselves live beside each device's map
 (`ihomemanager/interactive_diagnosis.py`,
+`micro_inverter/interactive_diagnosis.py`,
 `string_inverter/interactive_diagnosis.py`); `catalogue` gathers them by the
 kind of device an entry is.
 """
@@ -282,11 +284,12 @@ def changed(before: Values, after: Values, name: str) -> bool | None:
 def catalogue(kind: str) -> tuple[Step, ...]:
     """Return the steps an entry of this kind has."""
     from .ihomemanager import interactive_diagnosis as ihomemanager
+    from .micro_inverter import interactive_diagnosis as micro_inverter
     from .string_inverter import interactive_diagnosis as string_inverter
 
     return tuple(
         step
-        for step in (*ihomemanager.STEPS, *string_inverter.STEPS)
+        for step in (*ihomemanager.STEPS, *micro_inverter.STEPS, *string_inverter.STEPS)
         if step.kind == kind
     )
 
@@ -294,9 +297,10 @@ def catalogue(kind: str) -> tuple[Step, ...]:
 def find(step_id: str) -> Step | None:
     """Return a step by its id, of any kind."""
     from .ihomemanager import interactive_diagnosis as ihomemanager
+    from .micro_inverter import interactive_diagnosis as micro_inverter
     from .string_inverter import interactive_diagnosis as string_inverter
 
-    for step in (*ihomemanager.STEPS, *string_inverter.STEPS):
+    for step in (*ihomemanager.STEPS, *micro_inverter.STEPS, *string_inverter.STEPS):
         if step.id == step_id:
             return step
     return None

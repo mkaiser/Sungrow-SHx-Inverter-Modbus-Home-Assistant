@@ -279,19 +279,31 @@ class InteractiveDiagnosisRunner:
 
 
 def async_setup(
-    hass: HomeAssistant, entry: Any, unit: Any = None
+    hass: HomeAssistant,
+    entry: Any,
+    unit: Any = None,
+    firmware_key: str | None = None,
 ) -> InteractiveDiagnosisRunner | None:
-    """Give an entry its runner, where its kind has steps; None elsewhere."""
+    """Give an entry its runner, where its kind has steps; None elsewhere.
+
+    A kind with a documented capability test names its device and firmware
+    through it; one without (a microinverter) is read over `unit`, and its
+    firmware is the one read at setup (`firmware_key`).
+    """
     from . import documented_capability_test as documented
 
+    if not library.catalogue(str(entry.data.get(CONF_KIND))):
+        return None
     kind = documented.kind_of(entry)
-    if kind is None or not library.catalogue(str(entry.data.get(CONF_KIND))):
+    if kind is None and unit is None:
         return None
 
     def device() -> Any:
-        return kind.device(entry)
+        return None if kind is None else kind.device(entry)
 
     def firmware() -> str | None:
+        if kind is None:
+            return firmware_key
         polled = device()
         return None if polled is None else kind.firmware_key(polled)
 

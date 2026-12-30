@@ -390,9 +390,32 @@ async def async_setup_micro_inverter(
     entry.runtime_data.diagnosis = runner
     entry.async_on_unload(runner.async_shutdown)
     recording.async_setup(hass, entry, unit)
+    firmware = await _async_micro_firmware(unit)
+    if (
+        steps := interactive_diagnosis.async_setup(hass, entry, unit, firmware)
+    ) is not None:
+        await steps.async_load()
     _reload_on_change(entry)
     await hass.config_entries.async_forward_entry_setups(entry, platforms(entry))
     return True
+
+
+async def _async_micro_firmware(unit: Any) -> str | None:
+    """Return a microinverter's firmware text, or None where it did not answer.
+
+    What its guided steps' kept runs are filed under (`kept_firmware`); a unit
+    that leaves it unread keeps them under no firmware rather than failing setup.
+    """
+    from sungrow_modbus.diagnosis import word_reader
+    from sungrow_modbus.micro_inverter.registers import MicroInverterIdentity
+
+    field = MicroInverterIdentity.declared_fields["firmware"]
+    try:
+        words = await word_reader(unit)("input", field.address, field.count)
+    except (ModbusError, TimeoutError, OSError):
+        return None
+    text = field.decode(list(words))
+    return text if isinstance(text, str) and text else None
 
 
 async def _async_read_ihomemanager(entry: SungrowConfigEntry, unit: Any) -> Any:

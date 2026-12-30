@@ -1,14 +1,14 @@
 ---
 type: concept
 title: Interactive diagnosis
-tags: [diagnosis, dashboard, ihomemanager, sg, export-limit]
+tags: [diagnosis, dashboard, ihomemanager, sg, microinverter, export-limit]
 created: '2026-12-28'
 ---
 
 # Interactive diagnosis
 
-Some questions no register answers alone: what unit a register counts in, or
-whether one register is worked out from another. An **interactive diagnosis step** answers
+Some questions no register answers alone: what unit a register counts in,
+which register holds a setting, or whether one register is worked out from another. An **interactive diagnosis step** answers
 them with a change whose cause is known: the owner changes one setting in
 iSolarCloud and types the value the app shows, while Home Assistant reads the
 step's watched registers every 10 s for up to 10 minutes
@@ -37,5 +37,8 @@ step's watched registers every 10 s for up to 10 minutes
 | --- | --- | --- | --- | --- |
 | `ihomemanager_feed_in_limit` | [iHomeManager](../entities/device-ihomemanager.md) | 8028, 8029, 8031 | PV array in kWp | whether 8029 is 8031 times the array, and whether 8028 reports the app's switch |
 | `string_inverter_export_limit` | [SG-RT](../entities/device-sg-rt.md) | holding 5010, 5011, 5015 | the limit in kW | the unit of 5011 (devices-wanted item 15) |
+| `micro_inverter_power_limit` | [S1600S](../entities/device-s1600s.md) | input 5506, 5509 | the limit in W | whether 5509 holds the limit and in what unit, and what 5506's change means (devices-wanted item 19) |
+
+A microinverter's entry has no capability test, so its runner reads over the entry's unit and files its runs under the firmware text read at setup (`custom_components/sungrow_modbus/interactive_diagnosis.py`, `async_setup`).
 
 No run on hardware yet.

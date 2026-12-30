@@ -8,6 +8,7 @@ check the wiring, never what a unit answers.
 
 from __future__ import annotations
 
+import asyncio
 import json
 from pathlib import Path
 import sys
@@ -19,6 +20,7 @@ from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
+from custom_components.sungrow_modbus import interactive_diagnosis
 from custom_components.sungrow_modbus.const import (
     CONF_KIND,
     CONF_UNIT_ID,
@@ -292,6 +294,30 @@ async def test_its_entry_is_a_diagnosis_and_nothing_measured(
     }
     options = await hass.config_entries.options.async_init(entry.entry_id)
     assert options["reason"] == "micro_inverter_entry"
+
+
+async def test_it_offers_its_power_limit_step(hass: HomeAssistant) -> None:
+    unit = micro_unit()
+    unit.input.update({2581 + i: w for i, w in enumerate(_words("V11.2"))})
+    unit.input.update({5505: 5, 5506: 0, 5507: 0, 5508: 0})
+    entry = await _setup(hass, unit)
+
+    runner = entry.runtime_data.interactive_diagnosis
+    assert [step.id for step in runner.steps] == ["micro_inverter_power_limit"]
+    assert runner._firmware() == "V11.2"
+    unit.input[5508] = 800
+    runner.async_start("micro_inverter_power_limit", {"limit_w": 800})
+    await asyncio.sleep(0)
+    await hass.async_block_till_done()
+    runner.async_end("done")
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    [result] = runner.results
+    assert result["verdict"]["limit_unit"] == "W"
+    document: dict[str, Any] = {}
+    await interactive_diagnosis.async_attach(document, entry)
+    assert document["interactive_diagnosis"]
+    assert SERIAL not in json.dumps(document)
 
 
 async def test_its_diagnosis_masks_its_serial(hass: HomeAssistant) -> None:

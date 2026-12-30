@@ -4,9 +4,9 @@ title: S1600S microinverter support
 status: Event
 assignee: []
 created_date: '2026-12-20T19:21:34Z'
-updated_date: '2026-12-30T19:35:28Z'
+updated_date: '2026-12-30T19:59:30Z'
 field_updated_at:
-  content: '2026-12-30T19:35:28.413Z'
+  content: '2026-12-30T19:59:30.617Z'
 labels:
   - integration
   - agent
@@ -105,4 +105,6 @@ The owner's SG8.0RT: supported already, a diagnosis of it is wanted.
 2026-12-20 23:06 CET: Session closed. Released in 0.1.82: the search finds a microinverter and its diagnosis reads it raw. Nothing in it is confirmed on hardware yet. Next: an owner's diagnosis from #773 (the reply is drafted for the maintainer), then the map from 2516 and 5378 once the list's author grants leave.
 
 2026-12-30 20:35 CET: first two S1600S readings ingested (9367027): PVSonnenfreund's anon-067133 and anon-335471, PEARL-S_03001.02.04, terminal diagnosis 1.0.13b1, unit 1 on 502 (device-diagnosis/results/micro_inverter/). Model text at 2516 and firmware at 2582 answer; serial at 5378, and 2505 holds the same text; input 4949-5214 and holding 4999-5158 silent (no SG or hybrid block, as the search assumes). 2597 and 5800 hold the same text on both units, so not a unit's serial. 5333-5338 read in pairs (37/435, 8/326 ...), 5506 read 5 and 5509 0 on both, holding 32214 0, 32230 and 32223 0xFFFF: meanings unknown. Done-when 2 holds for the terminal diagnosis. Next for 4: what 5506/5509 hold. A guided step would answer it without a write: the owner sets a power limit in the app, types it, presses Done, and the step watches 5506-5509 (kind micro_inverter in sungrow_modbus.interactive_diagnosis; a micro entry sets up neither guided steps nor a recording today, entry_kinds.async_setup_micro_inverter). Until then two terminal diagnoses, the limit changed in the app between them, give the same evidence. Leave for the register list (#773) still open.
+
+2026-12-30 20:59 CET: the guided step built: micro_inverter_power_limit (src/sungrow_modbus/micro_inverter/interactive_diagnosis.py) watches input 5506/5509, asks the limit in W, judges 5509's unit; the micro entry sets it up over its unit with the firmware read at setup. devices-wanted item 19 asks for it. It uses 5506/5509 from the owner's list, so the leave asked in #773 now covers them too; the reply draft asks again. Next: a run on a unit, then a control only after a watched write.
 <!-- SECTION:NOTES:END -->

@@ -109,10 +109,11 @@ finished. Please do not restart Home Assistant while it runs.
 **Stop** ends a run early and needs no unlocking. What was measured is kept,
 and everything the test changed is put back.
 
-### Interactive diagnosis (an SG or an iHomeManager)
+### Interactive diagnosis (an SG, an iHomeManager or a microinverter)
 
 Some answers are in no register: which unit an SG's export limit is held in,
-or how an iHomeManager turns the app's feed-in percentage into kilowatts.
+which register a microinverter keeps its power limit in (set it back
+afterwards), or how an iHomeManager turns the app's feed-in percentage into kilowatts.
 *Run → Start → Interactive diagnosis* asks you to change one setting in iSolarCloud
 while the card watches the registers it should move: type the value it asks
 for, press **Start**, make the change in the app, and press **Done** once the

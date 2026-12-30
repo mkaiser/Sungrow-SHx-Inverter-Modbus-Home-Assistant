@@ -14,8 +14,9 @@ declares only what recognising one takes, and the diagnosis reads the rest raw
   guard leaves it in the document.
 
 2516 and 5378 are from an owner's list found by scanning
-(`.wiki/wiki/entities/device-s1600s.md`); nothing else of that list is used
-until its author agrees. The first diagnosis of a unit is what confirms them.
+(`.wiki/wiki/entities/device-s1600s.md`), and so are 5506 and 5509, which the
+power-limit step watches (`MicroInverterPowerLimit`); nothing else of that
+list is used. The first diagnosis of a unit is what confirms them.
 
 From github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant (MIT),
 where `doc/architecture.md` records which document or measurement each
@@ -24,7 +25,7 @@ register comes from. Keep this line with any copy -- `doc/attribution.md`.
 
 from __future__ import annotations
 
-from modbus_connection.model import Component
+from modbus_connection.model import Component, integer
 
 from ..addresses import reg
 from ..model import string
@@ -54,6 +55,23 @@ class MicroInverterIdentity(Component):
 
     firmware = string(reg(2582), 10)
     """A firmware text, at the hybrid's address; its meaning here is unmeasured."""
+
+
+class MicroInverterPowerLimit(Component):
+    """The power limitation as the owner's list names it, input 5506 to 5509.
+
+    Not in `COMPONENTS`: nothing polls it and no entity shows it until the
+    power-limit step (`interactive_diagnosis.py`) has read it against a limit
+    the owner set in the app. Both diagnoses so far read 5 and 0.
+    """
+
+    register_space = "input"
+
+    power_limit_status_raw = integer(reg(5506), signed=False, nan=65535)
+    """"Power limitation, status" by the owner's list; no codes given."""
+
+    power_limit_raw = integer(reg(5509), signed=False, nan=65535)
+    """"Power limitation, value" in W by the owner's list; unconfirmed."""
 
 
 #: The components, by the name a document groups them under.

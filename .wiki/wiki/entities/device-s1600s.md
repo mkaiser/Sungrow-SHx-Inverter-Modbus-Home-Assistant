@@ -45,4 +45,10 @@ What finding one takes beyond that:
 - for Home Assistant to announce one by itself: its MAC prefix, host name and mDNS record, none of them known. The manual
   lists port 5353 for the units finding each other.
 
-Open, and what a diagnosis has to answer: whether it gives a type code, how many connections it takes, and through which holding registers, if any, its power can be limited. The work is T-225 (S1600S microinverter support).
+Which register holds its power limit is what the interactive diagnosis step `micro_inverter_power_limit` asks
+([interactive diagnosis](../concepts/interactive-diagnosis.md)): it watches input 5506 and 5509 while the owner sets a
+limit in the app and types it in W, and judges 5509's unit against the typed value
+(`src/sungrow_modbus/micro_inverter/interactive_diagnosis.py`). Both registers read 5 and 0 on the two units so far, with
+no limit known to be set. The firmware is read once at setup and files the runs (`custom_components/sungrow_modbus/entry_kinds.py`).
+
+Open, and what a diagnosis has to answer: whether it gives a type code, how many connections it takes, and through which registers, if any, its power can be limited. The work is T-225 (S1600S microinverter support).

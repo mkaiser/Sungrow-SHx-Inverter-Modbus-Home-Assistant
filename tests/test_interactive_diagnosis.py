@@ -8,6 +8,9 @@ from sungrow_modbus import interactive_diagnosis
 from sungrow_modbus.ihomemanager.interactive_diagnosis import FEED_IN_LIMIT
 from sungrow_modbus.ihomemanager.registers import IHomeManagerSettings
 from sungrow_modbus.interactive_diagnosis import Ask, Run, Sample, Step, Watch, label
+from sungrow_modbus.micro_inverter import registers as micro_registers
+from sungrow_modbus.micro_inverter.interactive_diagnosis import POWER_LIMIT
+from sungrow_modbus.micro_inverter.registers import MicroInverterPowerLimit
 from sungrow_modbus.string_inverter import registers as sg_registers
 from sungrow_modbus.string_inverter.interactive_diagnosis import EXPORT_LIMIT
 from sungrow_modbus.string_inverter.registers import SgExportLimit
@@ -24,12 +27,14 @@ def _ihm(raw: int, limit_kw: float, ratio: float) -> dict[str, float | int]:
 def test_catalogue_by_kind() -> None:
     assert interactive_diagnosis.catalogue("ihomemanager") == (FEED_IN_LIMIT,)
     assert interactive_diagnosis.catalogue("string_inverter") == (EXPORT_LIMIT,)
+    assert interactive_diagnosis.catalogue("micro_inverter") == (POWER_LIMIT,)
     assert interactive_diagnosis.catalogue("hybrid") == ()
+    assert interactive_diagnosis.find(POWER_LIMIT.id) is POWER_LIMIT
     assert interactive_diagnosis.find(FEED_IN_LIMIT.id) is FEED_IN_LIMIT
     assert interactive_diagnosis.find("nothing") is None
 
 
-@pytest.mark.parametrize("step", [FEED_IN_LIMIT, EXPORT_LIMIT])
+@pytest.mark.parametrize("step", [FEED_IN_LIMIT, EXPORT_LIMIT, POWER_LIMIT])
 def test_every_step_is_whole(step: Step) -> None:
     ids = [one.id for one in (*interactive_diagnosis.catalogue(step.kind),)]
     assert len(ids) == len(set(ids))
@@ -202,4 +207,29 @@ def test_export_limit_verdict_without_a_value() -> None:
     }
     verdict = EXPORT_LIMIT.judge(absent, absent, {"limit_kw": 0.0})
     assert verdict["counts_per_kw"] is None and verdict["limit_unit"] is None
+    assert verdict["limit_changed"] is None
+
+
+def test_the_micro_power_limit_is_not_polled() -> None:
+    # Which register holds the limit is the open question; read only by the step.
+    assert MicroInverterPowerLimit not in micro_registers.COMPONENTS.values()
+    assert POWER_LIMIT.span == ("input", 5505, 4)
+
+
+@pytest.mark.parametrize(
+    ("raw", "limit_w", "unit"),
+    [(800, 800.0, "W"), (8000, 800.0, "0.1 W"), (80, 800.0, "10 W"), (5, 800.0, None)],
+)
+def test_micro_power_limit_verdict(raw: int, limit_w: float, unit: str | None) -> None:
+    before = {"power_limit_status_raw": 5, "power_limit_raw": 0}
+    after = {"power_limit_status_raw": 6, "power_limit_raw": raw}
+    verdict = POWER_LIMIT.judge(before, after, {"limit_w": limit_w})
+    assert verdict["limit_unit"] == unit
+    assert verdict["limit_changed"] and verdict["status_changed"]
+
+
+def test_micro_power_limit_verdict_without_a_value() -> None:
+    absent = {"power_limit_status_raw": None, "power_limit_raw": None}
+    verdict = POWER_LIMIT.judge(absent, absent, {"limit_w": 0.0})
+    assert verdict["counts_per_w"] is None and verdict["limit_unit"] is None
     assert verdict["limit_changed"] is None

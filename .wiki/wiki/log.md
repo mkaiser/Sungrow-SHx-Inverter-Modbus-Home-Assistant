@@ -4141,3 +4141,7 @@ The effect judge takes a decade within the command's own 25 %, not 35 %, and a f
 ## [2026-12-30] update | the InfluxDB copy fills the gaps where two ids took turns
 
 On 1.x `influx_copy.py` also copies the old id's points inside each gap of a day or more in the new series, found day by day a week per query, kept in the plan file as `gaps`; the delete stays bounded at the cut-off (T-336 (InfluxDB copy fills gaps), #836). Page: [deleting the old series](concepts/influxdb-old-series.md).
+
+## [2026-12-30] update | a microinverter gets the guided step *Power limit in the app*
+
+`micro_inverter_power_limit` watches input 5506 and 5509 while the owner sets a limit in iSolarCloud and types it in W, and judges 5509's unit; the micro entry reads it over its unit and files runs under the firmware read at setup. Pages: [interactive diagnosis](concepts/interactive-diagnosis.md), [S1600S](entities/device-s1600s.md). T-225 (S1600S microinverter support).
