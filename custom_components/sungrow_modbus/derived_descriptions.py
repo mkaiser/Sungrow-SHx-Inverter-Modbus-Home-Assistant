@@ -1030,6 +1030,7 @@ DERIVED_BINARY_SENSORS: tuple[SungrowBinarySensorDescription, ...] = (
         field="fault_reported",
         translation_key="fault_reported",
         depends_on=(
+            "running_state_raw",
             "grid_side_fault",
             "system_fault_1",
             "system_fault_2",

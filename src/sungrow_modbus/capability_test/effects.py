@@ -21,6 +21,7 @@ from .probes import (
 )
 from .records import EffectResult
 from .thresholds import (
+    CEILING_RECOVERY,
     DISCHARGE_SOC_FLOOR,
     EFFECT_FLOOR_W,
     PV_CUT_MIN_W,
@@ -253,6 +254,7 @@ class EffectSteps(ClockEffect, ScanSteps, ScheduleSteps, GridSteps, ModeSteps):
                 commanded_unit="%",
                 setpoint=False,
                 expect_stop=True,
+                resumes_within=CEILING_RECOVERY,
             )
         ]
 

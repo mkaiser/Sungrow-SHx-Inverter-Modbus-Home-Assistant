@@ -7,8 +7,9 @@ from __future__ import annotations
 
 # -- budgets -----------------------------------------------------------------
 #
-# Ten minutes, spent deliberately. The phases below add to 480 seconds rather
-# than to 600, and the 120 seconds of slack is not an oversight: a phase budgeted
+# Ten minutes, spent deliberately. The phases below, `CEILING_RECOVERY` with
+# them, add to 555 seconds rather than to 600, and the slack is not an
+# oversight: a phase budgeted
 # to the cap is a phase that kills the run on a slow link and loses the findings
 # it already had, which is the same reasoning as `block_test.NARROW_BUDGET`.
 #
@@ -66,6 +67,15 @@ The owner who found register 31211 measured PV back 30 to 60 s after `0x55`:
 the inverter searches for the maximum power point again from scratch. A
 `SETTLE` there would measure the search and call it drift."""
 
+CEILING_RECOVERY = 120.0
+"""Longest wait, after `SETTLE`, for a charge to come back once the ceiling is.
+
+An MG6RL's came back about a minute after `battery_max_soc` was put back
+(#786, both runs). `SETTLE` alone opened the window after on 0 W, there and on
+SH10T, SH15T and SH25T houses, and a stop nobody saw end is `INCONCLUSIVE`. A
+battery already charging again costs one sample. Added to the behavioural
+phase, so the wait takes no later check's time."""
+
 DRIFT_ABS_W = 150.0
 DRIFT_FRACTION = 0.15
 STABLE_MAD_W = 200.0
@@ -86,6 +96,15 @@ CHARGE_WINDOW_AFTER = 20
 CHARGE_WINDOW_SOC_STEP = 10
 """Percent above the battery's level the window's target is set, so it has
 something to charge towards and stops soon after if the restore fails."""
+LANDING_CLEAR_W = 300.0
+"""How far a forced power that landed on its command must stand above both its
+neighbours to be judged by its bracket, ahead of drift.
+
+A battery that was charging does not go back to where it was within `SETTLE`:
+an MG6RL read -537 -> 758 -> -245 W around a 1000 W discharge (#786), and
+SH-RT, SH-RS and SH-T houses held 1250 W within 5 W between neighbours far
+apart, all called drift."""
+
 WINDOW_START_W = 300.0
 """Charge power a window must add to count as having started one.
 

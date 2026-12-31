@@ -33,6 +33,7 @@ from sungrow_modbus.capability_test.coverage import (
     NO_PV_CHECK,
 )
 from sungrow_modbus.capability_test.probes import FORCE_STOP
+from sungrow_modbus.capability_test.thresholds import CEILING_RECOVERY
 
 from .capability_run_helpers import (
     CHARGE_ADDRESS,
@@ -72,6 +73,47 @@ async def test_lowering_the_ceiling_under_a_charging_battery_stops_it(
     assert results[0].commanded == pytest.approx(78.0)
     # Once reported as "62.4 W", in a table otherwise full of real watts.
     assert results[0].commanded_unit == "%"
+
+
+async def _ceiling_run(unit: MockModbusUnit, *windows: list[float]) -> tuple:
+    """Run the ceiling check over scripted samples; its result and how long it took."""
+    unit.input[13022] = 800
+    await SungrowInverter(unit).async_update()
+    run = runner(unit)
+    await run._preflight()
+    scripted(run, *windows)
+    started = run.clock.monotonic()
+    [result] = await run._soc_ceiling_effect()
+    return run, result, run.clock.monotonic() - started
+
+
+async def test_a_charge_that_comes_back_a_minute_later_is_waited_for(
+    full_unit: MockModbusUnit,
+) -> None:
+    """An MG6RL's 514 W stopped, and came back after the window after (#786)."""
+    _run, result, _took = await _ceiling_run(
+        full_unit, [-514.0] * 11, [0.0] * 10, [0.0] * 30, [-514.0] * 11
+    )
+    assert result.verdict == CONFIRMED
+    assert result.after == 514.0
+
+
+async def test_a_charge_that_never_comes_back_is_not_a_stop(
+    full_unit: MockModbusUnit,
+) -> None:
+    """The wait ends, and the ceiling was put back before it began."""
+    run, result, took = await _ceiling_run(full_unit, [-514.0] * 11, [0.0] * 200)
+    assert result.verdict == INCONCLUSIVE
+    assert CEILING_RECOVERY < took < CEILING_RECOVERY + 90
+    assert full_unit.holding[13057] == run.snapshot.raw["battery_max_soc"]
+
+
+async def test_nothing_is_waited_for_where_the_charge_carried_on(
+    full_unit: MockModbusUnit,
+) -> None:
+    _run, result, took = await _ceiling_run(full_unit, [-2000.0] * 40)
+    assert result.verdict == NO_EFFECT
+    assert took < CEILING_RECOVERY
 
 
 async def test_a_battery_that_is_not_charging_has_nothing_to_stop(

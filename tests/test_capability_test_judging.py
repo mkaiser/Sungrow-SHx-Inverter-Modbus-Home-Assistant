@@ -254,6 +254,66 @@ async def test_a_drifting_sky_is_inconclusive_and_never_a_failure(
     assert run.code == 3
 
 
+@pytest.mark.parametrize(
+    ("before", "during", "after", "commanded"),
+    [
+        (-537.0, 758.0, -245.0, 1000.0),  # an MG6RL still settling, #786
+        (-1754.5, 1251.5, -2200.0, 1250.0),  # SH10RT-V112, P023
+        (-5226.0, 1253.0, 0.0, 1250.0),  # SH60RS, P066
+    ],
+)
+async def test_a_landing_clear_of_both_neighbours_is_judged_ahead_of_drift(
+    sungrow_unit: MockModbusUnit,
+    before: float,
+    during: float,
+    after: float,
+    commanded: float,
+) -> None:
+    """The battery turned round onto the command; where it went after is no matter."""
+    run = runner(sungrow_unit)
+    scripted(run, [before] * 10, [during] * 10, [after] * 10)
+
+    result = await _bracket(run, commanded, setpoint=True)
+
+    assert result.verdict == CONFIRMED
+    assert result.ratio == pytest.approx(during / commanded)
+    assert run.code == 0
+
+
+@pytest.mark.parametrize(
+    ("before", "during", "after"),
+    [
+        (-516.5, 1280.0, 1280.0),  # stayed there: the command, or the house?
+        (971.5, 1250.0, 794.0),  # 278 W above, too little to stand on its own
+        (-1280.0, 125.0, 137.0),  # moved, but not onto the command
+        (1278.0, 1250.0, 905.0),  # there already
+    ],
+)
+async def test_a_landing_not_clear_of_both_still_answers_to_drift(
+    sungrow_unit: MockModbusUnit, before: float, during: float, after: float
+) -> None:
+    """Published runs again: none of these shows the command did it."""
+    run = runner(sungrow_unit)
+    scripted(run, [before] * 10, [during] * 10, [after] * 10)
+
+    result = await _bracket(run, 1250.0, setpoint=True)
+
+    assert result.verdict == INCONCLUSIVE
+    assert "drift" in (result.detail or "")
+
+
+async def test_a_landing_that_swings_as_far_as_it_rose_is_drift(
+    sungrow_unit: MockModbusUnit,
+) -> None:
+    """A median on the command proves nothing while the samples are all over."""
+    run = runner(sungrow_unit)
+    scripted(run, [0.0] * 10, [600.0, 1250.0, 1900.0] * 3 + [1250.0], [400.0] * 10)
+
+    result = await _bracket(run, 1250.0, setpoint=True)
+
+    assert result.verdict == INCONCLUSIVE
+
+
 async def test_an_input_already_unstable_is_rejected_before_the_write(
     sungrow_unit: MockModbusUnit,
 ) -> None:

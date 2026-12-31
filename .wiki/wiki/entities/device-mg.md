@@ -29,9 +29,9 @@ On that one machine:
 - **A battery without BMS communication reads 0 for its BMS currents and the BDC rating**, so the forced charge
   power cannot be resolved until the owner enters a battery power in the options.
 - **Not yet measured**: forced charge (537 W from PV stayed 537 W), forced discharge (moved, still settling),
-  the charge ceiling (stopped, came back too late for the check), the import limit, the EMS heartbeat and the
+  the charge ceiling (stopped, back after about a minute; the check waits for it now), the import limit, the EMS heartbeat and the
   forced-charging schedule (33208 two answers through the dongle).
-- **Fault words stayed 0 during a grid overvoltage** the owner saw, while 13000 read Fault (0x5500); T-028
+- **Fault words stayed 0 during a grid overvoltage** the owner saw, while 13000 read Fault (0x5500), which `Fault reported` follows too; T-028
   (Fault words in fault).
 - **Tracker 2 reads about 189 V and 0.1 A with nothing connected.**
 

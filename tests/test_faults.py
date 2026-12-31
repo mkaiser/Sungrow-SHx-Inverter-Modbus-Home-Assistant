@@ -8,11 +8,14 @@ entities say what is set rather than a number nobody can read.
 
 from __future__ import annotations
 
+from unittest.mock import patch
+
 from modbus_connection.mock import MockModbusUnit
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.sungrow_modbus.const import CONF_ENTITY_IDS, ENTITY_IDS_NEW
 from homeassistant.core import HomeAssistant
+from sungrow_modbus import SungrowInverter
 from sungrow_modbus.hybrid_inverter.faults import (
     BY_FIELD,
     FAULT_WORDS,
@@ -102,3 +105,30 @@ async def test_a_set_flag_is_counted_named_and_reported(
     assert hass.states.get("binary_sensor.sh10rt_fault_reported").state == "on"
     # A fault is not an alarm.
     assert hass.states.get("binary_sensor.sh10rt_any_alarm").state == "off"
+
+
+async def test_an_inverter_in_fault_reports_one_with_every_word_at_0(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """#840: a grid overvoltage put an MG6RL in Fault, and no word said so."""
+    for address in range(13049, 13079):
+        sungrow_unit.input[address] = 0
+    sungrow_unit.input[12999] = 0x5500
+    await _setup(hass, sungrow_unit)
+
+    assert hass.states.get("binary_sensor.sh10rt_fault_reported").state == "on"
+    assert hass.states.get("binary_sensor.sh10rt_any_alarm").state == "off"
+    assert hass.states.get("sensor.sh10rt_active_grid_side_faults").state == "0"
+
+
+async def test_an_unread_word_is_not_cleared_by_the_running_state(
+    sungrow_unit: MockModbusUnit,
+) -> None:
+    inverter = SungrowInverter(sungrow_unit)
+    await inverter.async_update()
+    derived = inverter.derived
+    values = {"running_state_raw": 0x0040}
+    with patch.object(type(derived), "_value", lambda _self, name: values.get(name)):
+        assert derived.fault_reported is None
+        values["running_state_raw"] = 0x0100
+        assert derived.fault_reported is True

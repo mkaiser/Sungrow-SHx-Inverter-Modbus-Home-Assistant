@@ -128,6 +128,16 @@ into 3 ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431
   [gerd](../entities/installation-gerd.md) the drift gate called two cuts to
   0 W inconclusive (2066 -> 0 -> 2516 W, 3063 -> 0 -> 2201 W); a cloud dims
   PV, it does not take it to 0 W and give it back.
+- **A forced power that landed on its command is judged the same way.** Within 25 % of the command and at least 300 W
+  (`LANDING_CLEAR_W`) above both neighbours, it is `CONFIRMED` however far apart those are: a battery does not go back
+  to where it was within `SETTLE`. An MG6RL read -537 -> 758 -> -245 W around a 1000 W discharge
+  ([the run](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-3-summary.md)), and published SH-RT, SH-RS
+  and SH-T runs held 1250 W within 5 W between neighbours far apart, all "drift" before. One that stays at the command
+  after it was withdrawn is still drift.
+- **A stopped charge is given time to come back.** After the ceiling is put back the check waits up to
+  `CEILING_RECOVERY` (120 s) before the window after: the MG6RL's charge took about a minute, by its owner's watch, and
+  SH10T, SH15T and SH25T runs also read 0 W there. Nothing is changed any more while it waits. How long those houses
+  need is not measured.
 - **A pack keeps a floor under its owner's.** A check asks for a discharge
   only above `DISCHARGE_SOC_FLOOR` (15 %) as well as `battery_min_soc` + 5 %:
   at [mkaiser](../entities/installation-mkaiser.md), with the minimum at 0 %, a
@@ -462,6 +472,7 @@ A later run there, from -209.5 W, landed on 1248 W: the inverter obeys, and that
 a battery already within the tolerance of the command that stays there is not measured (forced charge 7, discharge 8):
 an MG6RL charging 537 W from PV held 537 W under a 700 W forced charge, which landing had taken for obedience
 (`src/sungrow_modbus/capability_test/effects_bracket.py`, `tests/test_capability_test_judging.py`).
+The landing rule took the charge to 8 and the discharge to 9, the wait for the charge took the ceiling to 5.
 The forced discharge went to 3 on 2026-12-10, for the backup reserve above. On 2026-12-21 the charge went to 3 and the discharge to 4, then to 4
 and 5 for the running state. Since 3 and 4
 the window opens once the battery is at the command, or after `FORCED_START_WAIT` (60 s), and `NO_EFFECT` is said only when 13050 and 13051

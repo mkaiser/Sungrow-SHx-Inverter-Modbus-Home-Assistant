@@ -4223,3 +4223,14 @@ comparison. Pages: [the source](sources/dongle-read-framing-2026-12-31-summary.m
 ## [2026-12-31] update | Setup asks a typed address again after a dropped session
 #842: an SH10RT-20 reset setup's session on its LAN port, and setup had one try. It now asks again after 5 and 20 seconds
 and has an error of its own. Not proven at that house. Pages: [contention](concepts/contention.md).
+
+## [2026-12-31] update | A landing is judged ahead of drift, a stopped charge is waited for, Fault counts as a fault
+From the MG6RL's extended runs (#786) and the published runs the same rules had left open: a forced power on its command
+and clear of both neighbours is confirmed, and the charge ceiling waits up to 120 s for the charge to come back. *Fault
+reported* is on in the Fault state too (#840). None of it seen on hardware yet. Pages:
+[capability test](concepts/capability-test.md), [MG](entities/device-mg.md).
+
+## [2026-12-31] update | An empty unit no longer costs every start
+Discussion #828: 1.1.0's unit sweep asked each empty unit behind a dongle again at every start where the house has a pack
+or a wallbox. A kept silent unit is now asked only for a device that was not found. Shown in a test, not at that house.
+Pages: [contention](concepts/contention.md).

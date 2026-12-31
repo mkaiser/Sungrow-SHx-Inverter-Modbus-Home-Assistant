@@ -161,12 +161,14 @@ CHECK_REVISIONS: dict[str, int] = {
     # command or its size the other way, read as a decade or a sign finding.
     # 7: a battery already within the tolerance of the command, staying
     # there, read as `CONFIRMED`. It is now not measured.
-    "forced charge": 7,
+    # 8: one that landed on the command, clear of both its neighbours, read as
+    # drift where the house before and after differed. Now `CONFIRMED`.
+    "forced charge": 8,
     # 3: at the backup reserve with backup mode on the battery
     # gives nothing, which read as `NO_EFFECT`, established. Now not tried.
     # 4 and 5, as the forced charge's 3 and 4.
-    # 6, as the forced charge's 5; 8, as its 7.
-    "forced discharge": 8,
+    # 6, as the forced charge's 5; 8 and 9, as its 7 and 8.
+    "forced discharge": 9,
     # 2, with the two below: a stop verdict compared the
     # absolute power, so a battery charging while a discharge was to stop (or
     # discharging while a charge was) read as power the inverter failed to
@@ -176,7 +178,9 @@ CHECK_REVISIONS: dict[str, int] = {
     # 3: `NO_EFFECT` on an inverter that was not running, on every check a
     # bracket judges: the forced charge's 4, for the others. Now
     # `INCONCLUSIVE` (the running state is read at the end of each bracket).
-    "charge ceiling": 4,
+    # 5: a charge that came back a minute after the ceiling did read as drift.
+    # The window after now waits for it (`CEILING_RECOVERY`).
+    "charge ceiling": 5,
     # 2: a run that skipped the readback of 13074 left the
     # write scale unasked with feed-in limitation off, so the check divided by
     # ten on a firmware that stores the word as handed, and judged a cap a

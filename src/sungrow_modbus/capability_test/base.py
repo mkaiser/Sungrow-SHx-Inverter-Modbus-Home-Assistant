@@ -28,6 +28,7 @@ from .records import (
     Snapshot,
 )
 from .thresholds import (
+    CEILING_RECOVERY,
     CLOCK_BUDGET,
     EFFECT_BUDGET,
     EMS_HEARTBEAT_BUDGET,
@@ -183,7 +184,8 @@ class CapabilityTestBase:
         """
         start = self.clock.monotonic()
         running = start
-        effect = EFFECT_BUDGET + (PV_CUT_BUDGET if self.options.cut_pv else 0.0)
+        effect = EFFECT_BUDGET + CEILING_RECOVERY
+        effect += PV_CUT_BUDGET if self.options.cut_pv else 0.0
         effect += WINDOW_BUDGET * (
             self.options.charge_window + self.options.discharge_window
         )

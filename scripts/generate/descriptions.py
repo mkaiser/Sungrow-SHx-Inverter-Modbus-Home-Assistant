@@ -660,6 +660,9 @@ def render_derived() -> str:
     for key, field in PROBLEMS.items():
         kind = field.removesuffix("_reported")
         depends = tuple(word.field for word in FAULT_WORDS if word.kind == kind)
+        if kind == "fault":
+            # An inverter can be in Fault with every word at 0 (#840).
+            depends = ("running_state_raw", *depends)
         lines += _opening("SungrowBinarySensorDescription", key, field)
         lines.append(f"        depends_on={depends!r},")
         lines.append("        device_class=BinarySensorDeviceClass.PROBLEM,")

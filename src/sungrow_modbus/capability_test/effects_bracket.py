@@ -27,6 +27,7 @@ from .thresholds import (
     EFFECT_FLOOR_W,
     FORCED_EFFECT_W,
     FORCED_START_WAIT,
+    LANDING_CLEAR_W,
     SAMPLE_INTERVAL,
     SETTLE,
     SIGNIFICANCE,
@@ -119,6 +120,7 @@ class BracketSteps(ReadbackSteps):
         commanded_unit: str = "W",
         settle: float | None = None,
         recovery: float = SETTLE,
+        resumes_within: float = 0.0,
         holds: tuple[tuple[Probe, int], ...] = (),
     ) -> EffectResult:
         """Measure one setting's effect, bracketed by two readings of the same state.
@@ -136,6 +138,10 @@ class BracketSteps(ReadbackSteps):
         `FORCED_START_WAIT` to reach the command before the window opens, and
         "nothing happened" is also only said of a command that was still
         standing at the end of it.
+
+        `resumes_within`, for a check that stops something: how long what
+        stopped may take to come back, on top of `recovery`, before the window
+        after opens. Everything is already put back by then.
         """
         blank = EffectResult(
             check=check,
@@ -221,6 +227,8 @@ class BracketSteps(ReadbackSteps):
         finally:
             await undo()
         await self.clock.sleep(recovery)
+        if resumes_within and during and abs(median(during)) <= STOPPED_W:
+            await self._await_return(observable, before_mid, resumes_within)
         after = await self._window(observable)
 
         if not during or not after:
@@ -315,6 +323,21 @@ class BracketSteps(ReadbackSteps):
                 return
             await self.clock.sleep(SAMPLE_INTERVAL)
 
+    async def _await_return(
+        self,
+        observable: Callable[[Sample], float | None],
+        before: float,
+        longest: float,
+    ) -> None:
+        """Wait until what was stopped is back where it was, or the wait is over."""
+        back = before - max(DRIFT_ABS_W, DRIFT_FRACTION * abs(before))
+        deadline = self.clock.monotonic() + longest
+        while self.clock.monotonic() < deadline:
+            value = observable(await self._sample())
+            if value is not None and value >= back and value > STOPPED_W:
+                return
+            await self.clock.sleep(SAMPLE_INTERVAL)
+
     def _verdict(
         self,
         measured: EffectResult,
@@ -334,9 +357,10 @@ class BracketSteps(ReadbackSteps):
 
         The order of the questions is the design, not an accident:
 
-        0. **A bracketed stop or start**, ahead of drift: zero between two
-           windows of real power (`STOP_BRACKET_W`), or a window standing
-           `WINDOW_START_W` above both its neighbours, is attributable whatever
+        0. **A bracketed stop, start or landing**, ahead of drift: zero between
+           two windows of real power (`STOP_BRACKET_W`), a window standing
+           `WINDOW_START_W` above both its neighbours, or a forced power on its
+           command and `LANDING_CLEAR_W` above both, is attributable whatever
            the sky did between them.
         1. **Then drift.** Before and after are two readings of the same
            undisturbed house, and when they disagree nothing else is worth
@@ -382,6 +406,19 @@ class BracketSteps(ReadbackSteps):
             > max(SIGNIFICANCE * max(before_mad, after_mad_), WINDOW_START_W)
         ):
             return measured._replace(verdict=CONFIRMED)
+
+        if (
+            setpoint
+            and commanded
+            and after_mid_ is not None
+            and math.isclose(during_mid, commanded, rel_tol=self.EFFECT_TOLERANCE)
+            and during_mid - max(before_mid, after_mid_)
+            > max(
+                SIGNIFICANCE * max(before_mad, after_mad_, measured.during_mad or 0.0),
+                LANDING_CLEAR_W,
+            )
+        ):
+            return measured._replace(verdict=CONFIRMED, ratio=during_mid / commanded)
 
         if drift > max(DRIFT_ABS_W, DRIFT_FRACTION * abs(before_mid)):
             self._worst(3)

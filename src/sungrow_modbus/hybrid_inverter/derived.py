@@ -565,7 +565,16 @@ class Derived:
 
     @property
     def fault_reported(self) -> bool | None:
-        """Whether any fault or protection word has a named flag set."""
+        """Whether a fault word has a named flag set, or the inverter is in Fault.
+
+        The running state counts on its own: an MG6RL sat in Fault through a
+        grid overvoltage while every fault word stayed 0 (#840). A state that
+        is not Fault clears nothing, so where no word could be read this is
+        still None.
+        """
+        state = self._value("running_state_raw")
+        if state is not None and RUNNING_STATES.get(int(state)) == "Fault":
+            return True
         return self._reported("fault")
 
     @property

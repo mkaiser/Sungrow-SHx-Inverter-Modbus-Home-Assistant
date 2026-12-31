@@ -44,9 +44,9 @@ dongle path ([WiNet-S](../entities/device-winet-s.md)).
 - **The running states seen** over a day of observations: Running, Standby, Starting, Key stop, Emergency
   Charging Operation (0x4001), forced mode (0x0800) and **Fault (0x5500) on 47 polls**. The owner reports a grid
   overvoltage on 2026-12-30 (app fault code 2) for about three minutes, during which `fault_reported`,
-  `any_alarm` and every fault word stayed 0 (#840). `fault_reported` is built from the fault words only
-  (`src/sungrow_modbus/hybrid_inverter/derived.py`, `fault_reported`), so a fault the words do not carry is not
-  reported; T-028 (Fault words in fault) holds the question.
+  `any_alarm` and every fault word stayed 0 (#840). `fault_reported` was built from the fault words only
+  then; it is on in the Fault state as well now (`src/sungrow_modbus/hybrid_inverter/derived.py`). Why the words
+  stayed 0 is open; T-028 (Fault words in fault) holds the question.
 - **Plausibility**: power balance (0.969 over 240), battery V×I (0.999), the meter's phases and export power,
   daily import against power and the midnight reset matched.
 - **33208** read 85 here, in the block; the extended runs show it differs read alone (below).
