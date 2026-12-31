@@ -4,9 +4,9 @@ title: GitHub news check
 status: Recurring
 assignee: []
 created_date: '2026-12-29T07:17:53Z'
-updated_date: '2026-12-30T13:54:22Z'
+updated_date: '2026-12-31T10:24:34Z'
 field_updated_at:
-  content: '2026-12-30T13:54:22.979Z'
+  content: '2026-12-31T10:24:34.684Z'
 labels:
   - tooling
   - agent
@@ -26,7 +26,7 @@ requires:
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Read what is new in the issues, pull requests and discussions, and report what needs the maintainer (skill check-github): when the maintainer asks, and before a release.
 
-Last checked **2026-12-30 13:37 UTC**.
+Last checked **2026-12-31 10:21 UTC**.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes
@@ -42,4 +42,6 @@ Last checked **2026-12-30 13:37 UTC**.
 2026-12-30 14:45 CET: from 12:07 to 13:37 UTC: #839 (apgrieger, new): SH25T with two SBR192 and an EB80T through a WiNet-S2 (units 2, 3, 4). 38.4 kWh matches no single model in battery/power.py, so the limit falls back to the BMS; one pack read; the EnergyBridge is looked for only at unit 3 (energybridge/device.py UNIT), the second pack's unit here. A new diagnostics download attached, for T-061 (Ingest new diagnoses). Reply drafted. No other issue, pull request, discussion or comment.
 
 2026-12-30 14:55 CET: save. Check done to 13:37 UTC; uncommitted: this file. Waiting on the maintainer for three tasks from #839 (multi-stack model and power limit, second pack at unit 3/201, EnergyBridge beyond unit 3 and the EB80T map). Owed to the wiki: device-energybridge, an EB80T forwarded at unit 4 with the second SBR at unit 3 (#839); held back because log.md carries another session's uncommitted edits.
+
+2026-12-31 11:24 CET: before 1.1.0: #840 (MG6RL support, new) and two MG6RL extended runs, agrow74's SH5K-30 with BYD, DaveR2408's and Rittek7's readings (ingested); the MG6RL's forced charge held 537 W under 700 W and read as confirmed, fixed in the bracket before the release. Rest is the maintainer's own replies.
 <!-- SECTION:NOTES:END -->
