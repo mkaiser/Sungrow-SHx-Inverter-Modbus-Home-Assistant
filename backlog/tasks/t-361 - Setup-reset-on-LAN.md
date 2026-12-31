@@ -4,6 +4,9 @@ title: Setup reset on LAN
 status: Ready
 assignee: []
 created_date: '2026-12-31T17:12:07Z'
+updated_date: '2026-12-31T21:47:54Z'
+field_updated_at:
+  content: '2026-12-31T21:47:54.539Z'
 labels:
   - integration
   - agent
@@ -23,3 +26,9 @@ Let setup ride out an inverter that resets the session on its first input-regist
 
 #842 (Christian-Seitz): SH10RT-20 (ARM_SAPPHIRE-H_V11_V01_B) with an SBR128, migrating from the YAML package, which reads this inverter fine over the same LAN port. On 1.0.12, manual setup to the LAN address, port 502, unit 1, fails with 'read_input_registers(4951, 51): Connection lost before response was received', tmodbus logging three resets (Errno 104). The owner read 5000 fine; reads starting at 4950 or 4951 reset the connection, no other client. The attached diagnosis was taken through the WiNet-S (WLAN), not the LAN port, and saw several resets in its first polling round too. T-265 (Ride out session resets) asks a block again in a poll; setup's probe gives up on the first lost connection. Steps: 1. find the setup read that asks 4951+51 and whether it retries after a lost connection (contention: a short retry is not a retry); 2. whether 4951-5001 is the block the YAML package never reads in one piece (compare its input reads near 4950-5000); 3. setup asks again after the link is back, or splits that block; 4. a reply for #842 asking for 1.1.0 and the LAN diagnosis, drafted in tmp/replies.md.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-31 22:48 CET (issue review): 1. Setup's identity read has one try: async_update_identity (hybrid_inverter/device.py) goes past the retry the polls have, and config_flow_probes.async_probe asks once on purpose, for the /24 sweep; a typed address gets the same single try. No setup-flow file changed between 1.0.12 and 1.1.0, so asking #842 to try 1.1.0 would not help. 2. The block's length is not the cause: dozens of published documents with the same ARM string answered the 51-register identity block over the LAN port, and #842's inverter answered it through its WiNet-S. 3. #842's own document (WiNet-S) counts 2216 link drops (the highest of 18 published ones that count them: 126), 27 blocks 'dropped the connection' then 'ok', and a dump with 0 of 2197 addresses: sessions break at that house on both paths. Cause not known: another client, a full session table or the network. Proposed: for a typed address only, ask again after a pause (contention.md: a short retry is not a retry) with the wait shown, and an error text that names a second client; the sweep stays at one try. Ask the owner for a diagnosis against the LAN address.
+<!-- SECTION:NOTES:END -->

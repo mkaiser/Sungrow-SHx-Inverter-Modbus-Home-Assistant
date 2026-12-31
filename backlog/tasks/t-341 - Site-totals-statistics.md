@@ -4,6 +4,9 @@ title: Site totals statistics
 status: Decision
 assignee: []
 created_date: '2026-12-30T07:53:25Z'
+updated_date: '2026-12-31T21:47:54Z'
+field_updated_at:
+  content: '2026-12-31T21:47:54.966Z'
 labels:
   - integration
   - person
@@ -25,3 +28,9 @@ T-301 (Site totals membership step) chose option (c): site_total_pv_generation a
 Options: (a) keep, and say in the release notes and doc/ which entities the Energy dashboard should use instead (each inverter's own counters) and that the statistics may be deleted or kept; (b) a state class again, with option (a) of T-301 (Site totals membership step), a last_reset that moves when the member set changes.
 Reply draft to #838 owed either way.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-31 22:48 CET (issue review): option (b) does not work. Home Assistant's statistics (sensor/recorder.py) start an existing sensor again at 0 when last_reset moves, so the whole new value is booked, the very jump T-301 (Site totals membership step) avoided; site_descriptions.py says so already. What would work is a value that carries an offset across a membership change, a restored state of its own. Recommended: (a), since doc/energy_dashboard.md already says to keep one source per inverter there; add a sentence on the repair. First release without the class: 1.0.10. Draft in tmp/replies.md.
+<!-- SECTION:NOTES:END -->

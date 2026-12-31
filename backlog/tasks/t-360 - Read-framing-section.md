@@ -5,6 +5,9 @@ status: WIP
 assignee:
   - '@session-read-framing'
 created_date: '2026-12-31T17:07:21Z'
+updated_date: '2026-12-31T21:42:37Z'
+field_updated_at:
+  content: '2026-12-31T21:42:37.112Z'
 labels:
   - diagnosis
   - agent
@@ -35,4 +38,6 @@ Add a read-only read_framing section to every diagnosis taken through a communic
 2026-12-31 22:17 CET: the maintainer gave the go for the read-only run at bar12 through its WiNet-S. Not run: the one tunnel is on gerd's site for T-353 (Gerd backup download), chunk 59 of 263, done about 2027-01-01 23:30 CET. Run it then, or in a pause of the download the maintainer agrees to.
 
 2026-12-31 22:35 CET: run at bar12 through its WiNet-S, 22:24-22:32, read only, in a pause of T-353 (Gerd backup download) agreed with its session; tunnel and download restored 22:34. The section works: 487 of 487 compared, 9 differ, repeated with the same 9, 84 s. The expected 18 of 2026-12-19 did not all come back: nine, the charge window among them, agree now, so the dongle's copy is refreshed at times and an empty list clears nothing (reference.md, the docstring and the WiNet-S page say so). Next: a beta, then the MG6RL owner's diagnosis on it.
+
+2026-12-31 22:42 CET (save): all committed (b7c533b, gate green, 16290 passed); eight commits on main unpushed, 2f195c9 of them another session's, waiting for the maintainer's go. A push also shows wanted item 17's "From 1.2.0" in the diagnosis issue before 1.2.0 is out. Next, on the maintainer's go: T-355 (Forced discharge settling) and T-356 (Charge ceiling recovery wait), then a 1.2.0 beta (skill release). Uncommitted: this note.
 <!-- SECTION:NOTES:END -->

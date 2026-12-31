@@ -4,6 +4,9 @@ title: Monthly grid import
 status: Decision
 assignee: []
 created_date: '2026-12-30T07:53:26Z'
+updated_date: '2026-12-31T21:47:55Z'
+field_updated_at:
+  content: '2026-12-31T21:47:55.396Z'
 labels:
   - integration
   - person
@@ -23,3 +26,9 @@ Decide whether the integration adds monthly and yearly grid-import sensors and a
 
 The YAML package's monthly and yearly sensors cover PV generation and export only; import has no such registers to my knowledge, so the sensors would be derived. Home Assistant has both elsewhere: the Energy dashboard prices import and export per tariff, and utility_meter splits any counter by month and year. Options: (a) decline, with a reply pointing to those two; (b) derived import sensors only; (c) both. Reply draft to #837 owed.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-31 22:48 CET (issue review): #837 says there is no grid import sensor; there are two, daily_imported_energy and total_imported_energy, both with a state class. Recommended: (a), decline, with a reply naming them, the Energy dashboard's prices and the utility_meter helper. Draft in tmp/replies.md.
+<!-- SECTION:NOTES:END -->

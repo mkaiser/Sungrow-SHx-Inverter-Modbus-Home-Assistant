@@ -134,8 +134,8 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-341 (Site totals statistics)](tasks/t-341%20-%20Site-totals-statistics.md) | Decision |  |  |  | 2026-12-30 | integration, person | Decide what owners whose statistics used the Site's lifetime totals get now that those carry no state class (#838). |  |  |
-| [T-342 (Monthly grid import)](tasks/t-342%20-%20Monthly-grid-import.md) | Decision |  |  |  | 2026-12-30 | integration, person | Decide whether the integration adds monthly and yearly grid-import sensors and an import, feed-in and net cost calculation (#837). |  |  |
+| [T-341 (Site totals statistics)](tasks/t-341%20-%20Site-totals-statistics.md) | Decision |  |  |  | 2026-12-31 | integration, person | Decide what owners whose statistics used the Site's lifetime totals get now that those carry no state class (#838). |  |  |
+| [T-342 (Monthly grid import)](tasks/t-342%20-%20Monthly-grid-import.md) | Decision |  |  |  | 2026-12-31 | integration, person | Decide whether the integration adds monthly and yearly grid-import sensors and an import, feed-in and net cost calculation (#837). |  |  |
 
 ## Release
 
@@ -209,7 +209,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 |---|---|---|---|---|---|---|---|---|---|
 | [T-120 (iHomeManager capability test)](tasks/t-120%20-%20iHomeManager-capability-test.md) | Hands |  |  |  | 2026-12-27 | ihomemanager, agent | Test the iHomeManager's limitations, forced charge and start/stop from its protocol V1.0.2. |  | hands: an iHomeManager owner's run on 1.0.4 or later: both feed-in orders and the cap with the battery held (#815, devices-wanted, row 2); hands: for start/stop: a unit that reads 0xCF |
 | [T-244 (iHomeManager connections per port)](tasks/t-244%20-%20iHomeManager-connections-per-port.md) | Verify |  |  |  | 2026-12-26 | ihomemanager, agent | Measure how many Modbus TCP connections an iHomeManager port takes, so the one-connection-a-port rule rests on a reading, not only on Sungrow's document. |  | hands: an iHomeManager owner's diagnosis with all three ports opened in the app and other clients stopped, ingested |
-| [T-260 (Charger mode through iHomeManager)](tasks/t-260%20-%20Charger-mode-through-iHomeManager.md) | Verify |  |  |  | 2026-12-26 | ihomemanager, agent | Find out whether writing the iHomeManager's charger mode (8048) changes what the wallbox does, and offer it as a control if so. |  | hands: an iHomeManager owner with a Sungrow charger runs the extended test with the charger's leave and no car plugged in (#816 offered) |
+| [T-260 (Charger mode through iHomeManager)](tasks/t-260%20-%20Charger-mode-through-iHomeManager.md) | Verify |  |  |  | 2026-12-31 | ihomemanager, agent | Find out whether writing the iHomeManager's charger mode (8048) changes what the wallbox does, and offer it as a control if so. |  | hands: an iHomeManager owner with a Sungrow charger runs the extended test with the charger's leave and no car plugged in (#816 offered) |
 
 ### integration
 

@@ -4,10 +4,10 @@ title: Charger mode through iHomeManager
 status: Verify
 assignee: []
 created_date: '2026-12-24T12:07:31Z'
-updated_date: '2026-12-26T17:51:15Z'
+updated_date: '2026-12-31T21:47:55Z'
 field_updated_at:
   status: '2026-12-26T12:16:02.838Z'
-  content: '2026-12-26T17:51:15.975Z'
+  content: '2026-12-31T21:47:55.818Z'
 labels:
   - ihomemanager
   - agent
@@ -49,4 +49,6 @@ Find out whether writing the iHomeManager's charger mode (8048) changes what the
 2026-12-26 18:52 CET: released in 1.0.9 (GitHub release and PyPI; pin-check green). Next: an owner's run, ingested.
 
 2026-12-28 23:55 CET: the owner answered in #816 (now closed). By their account: 8049 only allows charging and does not start a session; they start and stop through iSolarCloud, or directly on the wallbox over Modbus TLS from outside Home Assistant, which shows at once in iSolarCloud; Home Assistant's own Modbus integration has no TLS. They offer to test. Reply draft in tmp/replies.md: the extended test on 1.0.11 with the charger's leave, the wallbox as an entry of its own (it only reads), and the question which registers they write to start and stop it.
+
+2026-12-31 22:48 CET (issue review): s-wolfgang's three numbers in #816 are most likely protocol addresses, one below ours: 21211 = our 21212 Start/Stop, 21202 = our 21203 current, 21262 = our 21263 working mode (0 network, 2 plug and play, 6 EMS; raw cross-reference-wallbox-control-2026-11-13). All three then match what we know, where 21211 as a register number would be the enable, which ends a charge without resuming it. Asked in the draft. If so: Start/Stop holds under an iHomeManager, the current does not.
 <!-- SECTION:NOTES:END -->
