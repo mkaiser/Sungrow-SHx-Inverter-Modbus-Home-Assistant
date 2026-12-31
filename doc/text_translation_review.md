@@ -1,6 +1,6 @@
 # The texts, for review
 
-**680 texts**: everything in `strings.json` that is not an entity name, by its
+**681 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -11,7 +11,7 @@ A `{placeholder}` is filled in by the integration and stays as written; backtick
 and bold are kept.
 
 
-## Setup flow (96)
+## Setup flow (97)
 
 ### `config.flow_title`
 
@@ -84,6 +84,12 @@ and bold are kept.
 > **EN** Failed to connect: {error}
 
 > **DE** Verbindung fehlgeschlagen: {error}
+
+### `config.error.connection_dropped`
+
+> **EN** The device takes the connection and then closes it without an answer, three times in about half a minute. A Sungrow allows only a few connections at once, so another program may be holding them: the YAML package, evcc, a second Home Assistant, a heat pump or an energy manager. Stop it, wait two minutes and try again. If several programs have to read the inverter, put a Modbus proxy in front of it. ({error})
+
+> **DE** Das Gerät nimmt die Verbindung an und schließt sie dann ohne Antwort, dreimal innerhalb von etwa einer halben Minute. Ein Sungrow erlaubt nur wenige Verbindungen gleichzeitig, vielleicht belegt sie also ein anderes Programm: das YAML-Paket, evcc, ein zweites Home Assistant, eine Wärmepumpe oder ein Energiemanager. Beende es, warte zwei Minuten und versuche es noch einmal. Müssen mehrere Programme den Wechselrichter lesen, schalte einen Modbus-Proxy davor. ({error})
 
 ### `config.error.no_serial_number`
 

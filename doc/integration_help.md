@@ -283,6 +283,12 @@ Assistant, EVCC, a logger. Stop it, wait two minutes, and reload the
 integration. The log names the register group that stopped answering, and
 says so again when it answers.
 
+**"The device takes the connection and then closes it" when typing the
+address.** The address is right: something listens there and hangs up. Setup
+has already asked three times, with pauses. Look for another program that reads
+the inverter, as above. If there is none, take the inverter's network cable out
+for two minutes and try again.
+
 **An ERROR from `tmodbus`: "Async TCP connection lost due to error: [Errno 104]
 Connection reset by peer"**, every few minutes. Some inverters end a Modbus
 session by themselves, even with nothing else polling. The integration

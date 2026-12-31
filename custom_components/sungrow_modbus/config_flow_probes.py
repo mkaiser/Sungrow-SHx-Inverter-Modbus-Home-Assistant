@@ -9,12 +9,13 @@ replaces one in one place.
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Mapping
 from dataclasses import dataclass
 import logging
 from typing import Any
 
-from modbus_connection import ModbusError
+from modbus_connection import ModbusConnectionError, ModbusError
 
 from homeassistant.components import network
 from homeassistant.components.modbus import async_get_temporary_unit
@@ -30,7 +31,9 @@ from sungrow_modbus.discovery import (
     Identity,
     async_identify_micro_on,
     async_identify_unit_247_on,
+    async_port_open,
 )
+from sungrow_modbus.dump import CONTENTION_BACKOFF
 from sungrow_modbus.identity import STRING_INVERTER
 from sungrow_modbus.network_names import async_mac_prefix
 from sungrow_modbus.string_inverter import model_for as string_inverter_model_for
@@ -56,6 +59,15 @@ _LOGGER = logging.getLogger(__name__)
 
 #: What 33500 reads on an inverter that is in no master/slave cluster.
 NO_CLUSTER = 0x55
+
+#: Seconds of quiet before an address somebody typed is asked again after it
+#: dropped the session: the backoff's first two steps. Its later ones, 45 and
+#: 90 s, are longer than a form can wait.
+DROP_PAUSES = CONTENTION_BACKOFF[:2]
+
+
+class SessionDroppedError(ModbusConnectionError):
+    """The device takes the connection and closes it unanswered, every time."""
 
 
 async def async_local_addresses(hass: HomeAssistant) -> frozenset[str]:
@@ -148,6 +160,38 @@ async def async_probe(
             else None
         )
     return inverter, direct, battery
+
+
+async def async_probe_after_drop(
+    hass: HomeAssistant,
+    host: str,
+    port: int,
+    unit_id: int,
+    err: ModbusError | HomeAssistantError,
+    *,
+    tls: bool = False,
+) -> tuple[SungrowInverter | FoundMicroInverter, bool | None, bool | None]:
+    """Ask one address again after `async_probe` raised `err`, or raise.
+
+    For an address somebody typed, never for the search: there a pause would
+    multiply by every host that listens. An SH10RT-20 reset the session on
+    each of setup's reads within one second, and setup failed on the first
+    (#842), where a poll asks again. Only a lost connection is asked again,
+    and only where the port still opens, since a mistyped address raises the
+    same error and should say so at once.
+    """
+    if not isinstance(err, ModbusConnectionError) or not await async_port_open(
+        host, port
+    ):
+        raise err
+    for pause in DROP_PAUSES:
+        _LOGGER.debug("%s:%s dropped the session, asking in %s s", host, port, pause)
+        await asyncio.sleep(pause)
+        try:
+            return await async_probe(hass, host, port, unit_id, tls=tls)
+        except ModbusConnectionError as again:
+            err = again
+    raise SessionDroppedError(str(err)) from err
 
 
 async def _async_micro(unit: Any, unit_id: int) -> FoundMicroInverter | None:

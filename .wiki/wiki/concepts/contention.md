@@ -76,6 +76,11 @@ A Sungrow accepts **very few simultaneous sessions**, and the recovery is
   200) got no answer about once a night, a timeout or *connection lost before response* (#826, the owners' log lines;
   no diagnosis came with them). Its poll waits for the inverter and asks again the same way
   (`SungrowBatteryCoordinator._async_ask_again`, `tests/test_battery_entities.py`).
+- **Setup rides out a dropped session too**, at an address somebody typed: an SH10RT-20 on its LAN port reset the
+  session three times in one second while it was being added, and setup gave up on the first (#842, the owner's log; why it
+  drops is not known). It is asked again after 5 and 20 seconds, where the port still opens; the search asks once
+  (`async_probe_after_drop`, `custom_components/sungrow_modbus/config_flow_probes.py`,
+  `tests/test_config_flow_manual.py`). That the pauses are long enough at that house is not shown.
 - **One write lost the connection at the same place twice**: the charge window's write of
   register 33213 at [peter-sm](../entities/installation-peter-sm.md), in both capability tests of
   2026-11-02, over the cable. Whether that is the register or the link is

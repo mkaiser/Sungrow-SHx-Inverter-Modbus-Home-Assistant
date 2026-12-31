@@ -15,6 +15,7 @@
     },
     "error": {
       "cannot_connect": "Verbindung fehlgeschlagen: {error}",
+      "connection_dropped": "Das Gerät nimmt die Verbindung an und schließt sie dann ohne Antwort, dreimal innerhalb von etwa einer halben Minute. Ein Sungrow erlaubt nur wenige Verbindungen gleichzeitig, vielleicht belegt sie also ein anderes Programm: das YAML-Paket, evcc, ein zweites Home Assistant, eine Wärmepumpe oder ein Energiemanager. Beende es, warte zwei Minuten und versuche es noch einmal. Müssen mehrere Programme den Wechselrichter lesen, schalte einen Modbus-Proxy davor. ({error})",
       "no_serial_number": "Das Gerät hat geantwortet, aber keine Seriennummer gemeldet.",
       "unrecognized_inverter": "Das Gerät hat mit einem unbekannten Modellcode ({code}) geantwortet. Bitte eröffne ein Issue mit diesem Code, damit das Modell ergänzt werden kann.",
       "legacy_package_still_loaded": "Das veraltete YAML-Paket läuft noch, daher belegen seine Entitäten weiterhin ihre IDs. Entferne `modbus_sungrow.yaml` aus deiner Konfiguration – oder kommentiere die Zeile aus, die es einbindet –, starte Home Assistant neu und versuche es erneut. Oder wähle „Neu beginnen“.",

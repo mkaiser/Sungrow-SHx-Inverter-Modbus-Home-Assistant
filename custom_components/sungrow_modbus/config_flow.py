@@ -92,14 +92,22 @@ class SungrowConfigFlow(SungrowSearchSteps, domain=DOMAIN):
         errors: dict[str, str] = {}
         placeholders: dict[str, str] = {**probes.where(entry.data), "error": ""}
         if user_input is not None:
+            typed = (
+                self.hass,
+                user_input[CONF_HOST],
+                user_input[CONF_PORT],
+                user_input[CONF_UNIT_ID],
+            )
+            tls = user_input[CONF_PORT] == WALLBOX_TLS_PORT
             try:
-                inverter, direct, _battery = await probes.async_probe(
-                    self.hass,
-                    user_input[CONF_HOST],
-                    user_input[CONF_PORT],
-                    user_input[CONF_UNIT_ID],
-                    tls=user_input[CONF_PORT] == WALLBOX_TLS_PORT,
-                )
+                try:
+                    probed = await probes.async_probe(*typed, tls=tls)
+                except (ModbusError, HomeAssistantError) as err:
+                    probed = await probes.async_probe_after_drop(*typed, err, tls=tls)
+                inverter, direct, _battery = probed
+            except probes.SessionDroppedError as err:
+                errors["base"] = "connection_dropped"
+                placeholders["error"] = str(err)
             except (ModbusError, HomeAssistantError) as err:
                 errors["base"] = "cannot_connect"
                 placeholders["error"] = str(err)

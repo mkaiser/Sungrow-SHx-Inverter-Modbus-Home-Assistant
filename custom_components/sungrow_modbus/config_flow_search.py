@@ -82,6 +82,18 @@ DEVICE_WALLBOX = "wallbox"
 DEVICE_UNIT_247 = "unit_247"
 
 
+def _judge_identity(
+    inverter: Any, errors: dict[str, str], placeholders: dict[str, str]
+) -> None:
+    """Say in `errors` why an inverter that answered cannot be added, if so."""
+    code = inverter.device_type_code
+    if inverter.serial_number is None:
+        errors["base"] = "no_serial_number"
+    elif probes.model_of(inverter) is None:
+        errors["base"] = "unrecognized_inverter"
+        placeholders["code"] = "unknown" if code is None else f"0x{code:04X}"
+
+
 class SungrowSearchSteps(SungrowEntrySteps):
     """Find what there is to set up, and let the owner pick."""
 
@@ -753,8 +765,13 @@ class SungrowSearchSteps(SungrowEntrySteps):
         placeholders: dict[str, str] = {"error": ""}
 
         if user_input is not None:
-            added = await self._async_add_typed(user_input, errors, placeholders)
-            if added is None and errors["base"] == "cannot_connect":
+            added = await self._async_add_typed(
+                user_input, errors, placeholders, patient=True
+            )
+            if added is None and errors["base"] in (
+                "cannot_connect",
+                "connection_dropped",
+            ):
                 added = await self._async_add_at_other_ports(user_input)
             if added is not None:
                 return added
@@ -808,6 +825,7 @@ class SungrowSearchSteps(SungrowEntrySteps):
         *,
         ask_inverter: bool = True,
         wallbox_asked: bool = False,
+        patient: bool = False,
     ) -> ConfigFlowResult | None:
         """Add what answers at one address and port, or say why not in `errors`.
 
@@ -820,9 +838,14 @@ class SungrowSearchSteps(SungrowEntrySteps):
 
         On 516 everything is asked inside TLS, and a wallbox first, because it
         refuses connections in quick succession (unless the caller just asked).
+
+        `patient`, for the port the owner typed: an inverter that dropped the
+        session is asked again after a pause (#842), once unit 247 is ruled
+        out, so an iHomeManager's address never waits for it.
         """
         host, port = typed[CONF_HOST], typed[CONF_PORT]
         unit_id = typed[CONF_UNIT_ID]
+        lost: ModbusError | HomeAssistantError | None = None
         tls = port == WALLBOX_TLS_PORT
         inverter = None
         direct = battery = None
@@ -838,17 +861,11 @@ class SungrowSearchSteps(SungrowEntrySteps):
                     self.hass, host, port, unit_id, tls=tls
                 )
             except (ModbusError, HomeAssistantError) as err:
+                lost = err
                 errors["base"] = "cannot_connect"
                 placeholders["error"] = str(err)
             else:
-                code = inverter.device_type_code
-                if inverter.serial_number is None:
-                    errors["base"] = "no_serial_number"
-                elif probes.model_of(inverter) is None:
-                    errors["base"] = "unrecognized_inverter"
-                    placeholders["code"] = (
-                        "unknown" if code is None else f"0x{code:04X}"
-                    )
+                _judge_identity(inverter, errors, placeholders)
         who = await probes.async_probe_unit_247(self.hass, host, port, tls=tls)
         if who is not None:
             texts = await flow_texts(self)
@@ -867,6 +884,19 @@ class SungrowSearchSteps(SungrowEntrySteps):
             self._found = _described({host: row}, local, texts=texts)
             self._wallboxes = {}
             return await self.async_step_pick()
+        if patient and lost is not None:
+            try:
+                inverter, direct, battery = await probes.async_probe_after_drop(
+                    self.hass, host, port, unit_id, lost, tls=tls
+                )
+            except (ModbusError, HomeAssistantError) as err:
+                if isinstance(err, probes.SessionDroppedError):
+                    errors["base"] = "connection_dropped"
+                placeholders["error"] = str(err)
+            else:
+                errors.clear()
+                placeholders["error"] = ""
+                _judge_identity(inverter, errors, placeholders)
         if inverter is None or errors:
             return None
         serial = inverter.serial_number

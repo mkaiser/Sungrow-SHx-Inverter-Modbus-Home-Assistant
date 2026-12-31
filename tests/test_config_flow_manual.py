@@ -16,7 +16,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from modbus_connection import ModbusConnectionError
+from modbus_connection import ModbusConnectionError, ModbusTimeoutError
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -45,6 +45,9 @@ def only_an_inverter():
         patch(f"{flow}_probes.async_probe_unit_247", return_value=None),
         patch(f"{flow}_probes.async_probe_wallbox", return_value=None),
         patch(f"{flow}_search.async_port_open", return_value=False),
+        # Nothing listens at a mistyped address; a test of a dropped session
+        # opens the port itself.
+        patch(f"{flow}_probes.async_port_open", return_value=False),
     ):
         yield
 
@@ -110,6 +113,151 @@ async def test_the_address_form_says_what_the_inverter_answered(
     if placeholder is not None:
         key, text = placeholder
         assert text in result["description_placeholders"][key]
+
+
+#: #842's own error: the port opened, and the session was reset on the read.
+DROPPED = ModbusConnectionError(
+    "read_input_registers(4951, 51): Connection lost before response was received."
+)
+PROBES = "custom_components.sungrow_modbus.config_flow_probes"
+
+
+@pytest.fixture
+def dropping():
+    """Open the port, and count the pauses rather than wait them out."""
+    with (
+        patch(f"{PROBES}.async_port_open", return_value=True) as port_open,
+        patch(f"{PROBES}.DROP_PAUSES", (0, 0)),
+    ):
+        yield port_open
+
+
+async def _submit_to(hass: HomeAssistant, answers: list) -> tuple[dict, int]:
+    """Type the address, with one answer per probe; how many were asked."""
+    result = await _manual_form(hass)
+    with patch(PROBE, side_effect=answers) as probe:
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], ADDRESS
+        )
+    return result, probe.call_count
+
+
+@pytest.mark.parametrize("drops", [1, 2])
+async def test_a_dropped_session_is_asked_again(
+    hass: HomeAssistant, dropping, drops: int
+) -> None:
+    """#842: setup gave up on the first reset, where a poll asks again."""
+    with patch("custom_components.sungrow_modbus.async_setup_entry", return_value=True):
+        result, asked = await _submit_to(
+            hass, [*[DROPPED] * drops, (_inverter(), True, None)]
+        )
+        await hass.async_block_till_done()
+    assert asked == drops + 1
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_a_session_dropped_every_time_says_so(
+    hass: HomeAssistant, dropping
+) -> None:
+    result, asked = await _submit_to(hass, [DROPPED] * 3)
+    assert asked == 3
+    assert result["step_id"] == "manual"
+    assert result["errors"] == {"base": "connection_dropped"}
+    assert "Connection lost" in result["description_placeholders"]["error"]
+
+
+async def test_a_mistyped_address_is_asked_once(hass: HomeAssistant) -> None:
+    """The same error type, but the port is closed: no pause, the old error."""
+    result, asked = await _submit_to(hass, [DROPPED])
+    assert asked == 1
+    assert result["errors"] == {"base": "cannot_connect"}
+
+
+async def test_a_timeout_is_asked_once(hass: HomeAssistant, dropping) -> None:
+    """What a wrong device address gives; asking again would add two timeouts."""
+    result, asked = await _submit_to(hass, [ModbusTimeoutError("no answer")])
+    assert asked == 1
+    assert result["errors"] == {"base": "cannot_connect"}
+    dropping.assert_not_called()
+
+
+async def test_what_answers_after_a_drop_is_still_judged(
+    hass: HomeAssistant, dropping
+) -> None:
+    result, _asked = await _submit_to(
+        hass, [DROPPED, (_inverter(serial=None), True, None)]
+    )
+    assert result["errors"] == {"base": "no_serial_number"}
+
+
+async def test_an_ihomemanager_never_waits_for_the_pauses(
+    hass: HomeAssistant, dropping
+) -> None:
+    """Unit 247 answered at the address, so the inverter is not asked again."""
+    who = SimpleNamespace(kind="ihomemanager")
+    result = await _manual_form(hass)
+    add = (
+        "custom_components.sungrow_modbus.config_flow.SungrowConfigFlow"
+        "._async_add_unit_247"
+    )
+    with (
+        patch(PROBE, side_effect=[DROPPED]) as probe,
+        patch(f"{PROBES}.async_probe_unit_247", return_value=who),
+        patch(f"{PROBES}.async_unit_247_row", return_value={}),
+        patch(add, return_value={"type": FlowResultType.ABORT, "reason": "added"}),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], ADDRESS
+        )
+    assert result["reason"] == "added"
+    assert probe.call_count == 1
+
+
+def test_the_pauses_are_the_backoffs_first_two() -> None:
+    from custom_components.sungrow_modbus.config_flow_probes import DROP_PAUSES
+
+    assert DROP_PAUSES == (5.0, 20.0)
+
+
+async def test_the_search_asks_an_address_once(hass: HomeAssistant, dropping) -> None:
+    """A pause there would multiply by every host that listens."""
+    from custom_components.sungrow_modbus.config_flow import SungrowConfigFlow
+    from custom_components.sungrow_modbus.config_flow_search import IDENTIFY_UNITS
+
+    flow = SungrowConfigFlow()
+    flow.hass = hass
+    with patch(PROBE, side_effect=DROPPED) as probe:
+        assert await flow._async_identify([(ADDRESS[CONF_HOST], 502)]) == {}
+    assert probe.call_count == len(IDENTIFY_UNITS)
+    dropping.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("answers", "error"),
+    [
+        ([DROPPED, (_inverter(serial=None), True, None)], "no_serial_number"),
+        ([DROPPED] * 3, "connection_dropped"),
+    ],
+    ids=["answers later", "never answers"],
+)
+async def test_reconfigure_rides_out_a_dropped_session(
+    hass: HomeAssistant, dropping, answers: list, error: str
+) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={**ADDRESS, CONF_MODE: MODE_DEVICES},
+        unique_id=SERIAL,
+        title="SH10RT",
+    )
+    entry.add_to_hass(hass)
+    result = await entry.start_reconfigure_flow(hass)
+    with patch(PROBE, side_effect=answers) as probe:
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {**ADDRESS, CONF_HOST: "192.0.2.6"}
+        )
+    assert probe.call_count == len(answers)
+    assert result["errors"] == {"base": error}
+    assert entry.data[CONF_HOST] == ADDRESS[CONF_HOST]
 
 
 async def test_reconfigure_refuses_an_inverter_without_a_serial(

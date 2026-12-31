@@ -4219,3 +4219,7 @@ Its first run on hardware, read only. Nine of 487 holding words read 0 alone, th
 unchanged. So the dongle's copy goes stale and is refreshed, and agreement in one diagnosis clears nothing. 84 s for the
 comparison. Pages: [the source](sources/dongle-read-framing-2026-12-31-summary.md), [WiNet-S](entities/device-winet-s.md),
 [bar12](entities/installation-bar12.md).
+
+## [2026-12-31] update | Setup asks a typed address again after a dropped session
+#842: an SH10RT-20 reset setup's session on its LAN port, and setup had one try. It now asks again after 5 and 20 seconds
+and has an error of its own. Not proven at that house. Pages: [contention](concepts/contention.md).
