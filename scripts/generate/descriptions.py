@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the integration's entity descriptions and their names.
 
-Nine artefacts, one command each, all from tables rather than typed by hand:
+Ten artefacts, one command each, all from tables rather than typed by hand:
 
 * `derived` -- the computed values in `sungrow_modbus.hybrid_inverter.derived`, as the
   entities that replace the YAML package's `template:` sensors;
@@ -10,18 +10,21 @@ Nine artefacts, one command each, all from tables rather than typed by hand:
   typed twice is a bound that will disagree with itself eventually, and the
   number that decides how far a battery discharges is not one to get wrong;
 * `strings` -- every entity's name, to the convention in
-  [tables/naming.py](tables/naming.py), into `strings.json` and its English
-  copy under `translations/`;
+  [tables/naming.py](tables/naming.py), into `strings.json`;
+* `english` -- `translations/en.json`, `strings.json` with its references
+  (`[%key:...%]`, hassfest's ask for a flow string that repeats another)
+  resolved, since Home Assistant does not resolve them for a custom
+  integration;
 * `german` -- `translations/de.json`, every text of `strings.json` in the
   decided German of [tables/naming.py](tables/naming.py);
 * `shipped` -- `shipped_names.py`, every English name an entity with a YAML id
   has had. It reads its own output and only ever adds, so a renamed entity
   keeps its earlier name there.
 
-`strings` reads the descriptions the six before it write, and `german` and
-`shipped` read `strings`, so `all` runs them last.
+`strings` reads the descriptions the six before it write, and `english`,
+`german` and `shipped` read `strings`, so `all` runs them last.
 
-    python scripts/generate/descriptions.py                  # write all nine
+    python scripts/generate/descriptions.py                  # write all ten
     python scripts/generate/descriptions.py --check          # fail if any is stale
     python scripts/generate/descriptions.py numbers --check  # just one
 """
@@ -33,6 +36,7 @@ import ast
 from collections.abc import Callable
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 from typing import Any, NamedTuple
@@ -1133,6 +1137,48 @@ def render_strings() -> str:
     return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
 
 
+#: A text that names another of this integration's texts, as hassfest asks a
+#: config or options flow string that repeats another to be written.
+REFERENCE = re.compile(r"^\[%key:component::sungrow_modbus::(.+)%\]$")
+
+
+def resolve_references(document: dict[str, Any]) -> dict[str, Any]:
+    """Return `document` with every reference to its own texts replaced by the text.
+
+    `strings.json` keeps the references, which is what hassfest reads; Home
+    Assistant does not resolve them in a custom integration's translation
+    files, so `en.json` and `de.json` carry the text itself. One level, as
+    Lokalise and hassfest allow.
+    """
+
+    def lookup(path: str) -> str:
+        node: Any = document
+        for part in path.split("::"):
+            node = node[part]
+        if not isinstance(node, str) or REFERENCE.match(node):
+            raise SystemExit(f"Reference to {path} names no text")
+        return node
+
+    def walk(node: dict[str, Any]) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        for key, value in node.items():
+            if isinstance(value, dict):
+                out[key] = walk(value)
+            elif isinstance(value, str) and (match := REFERENCE.match(value)):
+                out[key] = lookup(match.group(1))
+            else:
+                out[key] = value
+        return out
+
+    return walk(document)
+
+
+def render_english() -> str:
+    """Return `en.json`: `strings.json` with its references resolved."""
+    document = resolve_references(json.loads(render_strings()))
+    return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
+
+
 def render_german() -> str:
     """Return `de.json`: `strings.json` with every text in its German.
 
@@ -1150,6 +1196,9 @@ def render_german() -> str:
             if isinstance(value, dict):
                 translate(value, here)
                 continue
+            if isinstance(value, str) and REFERENCE.match(value):
+                # Resolved below, to the German of the text it names.
+                continue
             if here[0] == "entity" and len(here) == 4 and key == "name":
                 german = GERMAN.get(here[2])
             else:
@@ -1164,6 +1213,7 @@ def render_german() -> str:
         raise SystemExit(
             "No German for: " + ", ".join(missing) + " (scripts/generate/tables/)"
         )
+    document = resolve_references(document)
     return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
 
 
@@ -1261,9 +1311,10 @@ TARGETS: dict[str, Target] = {
         True,
         "the write table",
     ),
-    # Last: it reads what the six above write, and the two after it read it.
-    "strings": Target(
-        (STRINGS, TRANSLATION), render_strings, False, "the descriptions"
+    # Last: it reads what the six above write, and the three after it read it.
+    "strings": Target((STRINGS,), render_strings, False, "the descriptions"),
+    "english": Target(
+        (TRANSLATION,), render_english, False, "strings.json, references resolved"
     ),
     "german": Target((GERMAN_TRANSLATION,), render_german, False, "the German tables"),
     "shipped": Target((SHIPPED,), render_shipped, True, "every name shipped so far"),

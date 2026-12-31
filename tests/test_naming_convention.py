@@ -291,12 +291,12 @@ def test_legacy_names_are_untouched() -> None:
 def test_the_committed_names_are_what_the_generator_produces() -> None:
     # The convention is checked above; this only catches a strings.json edited
     # by hand, which would come back the next time anybody runs the generator.
-    from descriptions import render_strings as render
+    from descriptions import render_english, render_strings as render
 
     assert (COMPONENT / "strings.json").read_text(encoding="utf-8") == render()
     assert (COMPONENT / "translations" / "en.json").read_text(
         encoding="utf-8"
-    ) == render()
+    ) == render_english()
 
 
 def _key_paths(value: object, prefix: str = "") -> set[str]:

@@ -919,6 +919,14 @@ automation the owner made from one, can edit and can delete.
   and in support. Legacy ids are English anyway. English and German ship;
   `tests/test_entity_id_language.py` holds every id English on a German
   system.
+- **A flow text that repeats another is a reference in `strings.json`,
+  resolved in `en.json` and `de.json`.** hassfest asks for
+  `[%key:component::sungrow_modbus::...%]` wherever a config or options flow
+  repeats a label, description, abort or error word for word; Home Assistant
+  resolves such references only when it builds core's translations, not in a
+  custom integration's files. So `scripts/generate/descriptions.py` writes
+  the text itself into both, the German of the text it names, and
+  `tests/test_strings_complete.py` fails on a new copy.
 - **A dialog's chosen sentence is translated, never a placeholder in a
   translated text.** The frontend translates a step's description, its
   errors and abort reasons into the user's profile language but inserts a

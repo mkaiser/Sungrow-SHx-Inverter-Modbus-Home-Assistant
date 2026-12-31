@@ -4,9 +4,9 @@ title: Betas from a branch
 status: Ready
 assignee: []
 created_date: '2026-12-30T18:08:59Z'
-updated_date: '2026-12-30T18:09:18Z'
+updated_date: '2026-12-31T06:41:05Z'
 field_updated_at:
-  content: '2026-12-30T18:09:18.668Z'
+  content: '2026-12-31T06:41:05.766Z'
 labels:
   - release
   - agent
@@ -37,3 +37,9 @@ Traps to write down: version numbers are one line for everyone (a branch's bN fo
 - [ ] #2 doc/maintainer_setup.md's beta paragraph and the release skill's step 1 say how: branch, make check, sync_version, tag on the branch, approve PyPI, merge back taking main's version files
 - [ ] #3 doc/installing.md's Testing a pre-release names Install another version, which lists pre-releases with the switch off too
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-31 07:41 CET: maintainer: a beta should be releasable from any branch, whatever its name, not only main or beta/*.
+<!-- SECTION:NOTES:END -->

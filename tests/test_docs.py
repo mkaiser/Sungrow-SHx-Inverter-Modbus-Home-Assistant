@@ -194,8 +194,14 @@ def test_every_action_is_in_the_help() -> None:
 
 
 def _option_labels() -> set[str]:
-    """Every field label the options flow shows, as `strings.json` words it."""
-    strings = json.loads((INTEGRATION / "strings.json").read_text(encoding="utf-8"))
+    """Every field label the options flow shows, as `en.json` words it.
+
+    `en.json`, not `strings.json`: a label there may be a reference to another
+    text (`[%key:...%]`), which `en.json` carries resolved.
+    """
+    strings = json.loads(
+        (INTEGRATION / "translations" / "en.json").read_text(encoding="utf-8")
+    )
     labels: set[str] = set()
     for step in strings["options"]["step"].values():
         labels.update(step.get("data", {}).values())

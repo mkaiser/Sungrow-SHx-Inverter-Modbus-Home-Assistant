@@ -106,6 +106,8 @@ jobs:
           python scripts/generate/descriptions.py buttons --check
       - name: The entity names follow the naming convention
         run: python scripts/generate/descriptions.py strings --check
+      - name: The English translation is strings.json with its references resolved
+        run: python scripts/generate/descriptions.py english --check
       - name: The German translation matches the German tables
         run: python scripts/generate/descriptions.py german --check
       - name: Every name an entity with a YAML id has had is recorded

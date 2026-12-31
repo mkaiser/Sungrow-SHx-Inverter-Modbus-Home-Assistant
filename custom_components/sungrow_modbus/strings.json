@@ -122,14 +122,14 @@
         "title": "Change the connection",
         "description": "This entry reaches its inverter at **{host}:{port}**, device address {unit}. Give the other way to reach the **same** inverter -- its own LAN port after a cable is laid, the WiNet-S dongle, or a new address.\n\nThe new connection is checked first: it has to answer with this inverter's serial number. Entity IDs, history and settings stay as they are.{error}",
         "data": {
-          "host": "IP address or hostname",
-          "port": "Port",
-          "unit_id": "Device address"
+          "host": "[%key:component::sungrow_modbus::config::step::manual::data::host%]",
+          "port": "[%key:component::sungrow_modbus::config::step::manual::data::port%]",
+          "unit_id": "[%key:component::sungrow_modbus::config::step::manual::data::unit_id%]"
         },
         "data_description": {
-          "host": "As your router lists it.",
+          "host": "[%key:component::sungrow_modbus::config::step::manual::data_description::host%]",
           "port": "502 unless somebody changed it. A Sungrow Logger uses 503.",
-          "unit_id": "1 for a single inverter. A second inverter in a master/slave cluster answers on 2, and its own address is the one to give here."
+          "unit_id": "[%key:component::sungrow_modbus::config::step::manual::data_description::unit_id%]"
         }
       },
       "move": {
@@ -152,11 +152,11 @@
         "title": "Change the connection",
         "description": "**{title}** is read at **{host}**, port **{port}**. Give the **same** device's new address or port.\n\nThe device reports no serial number, so only its kind is checked there, not that it is the same one. Entity IDs, history and settings stay as they are.",
         "data": {
-          "host": "IP address or hostname",
-          "port": "Port"
+          "host": "[%key:component::sungrow_modbus::config::step::manual::data::host%]",
+          "port": "[%key:component::sungrow_modbus::config::step::manual::data::port%]"
         },
         "data_description": {
-          "host": "As your router lists it.",
+          "host": "[%key:component::sungrow_modbus::config::step::manual::data_description::host%]",
           "port": "An iHomeManager answers on 502, 503 or 504; a Sungrow Logger on 502 to 505, or on 516."
         }
       },
@@ -164,7 +164,7 @@
         "title": "Change the wallbox's address",
         "description": "**{title}** is read at **{host}**. Give another address of the **same** wallbox, such as its LAN address instead of its WLAN one; its serial number is checked there.\n\nThe entry then stays at the address you give, even if the wallbox announces another one. Entity IDs, history and settings stay as they are.",
         "data": {
-          "host": "IP address or hostname"
+          "host": "[%key:component::sungrow_modbus::config::step::manual::data::host%]"
         },
         "data_description": {
           "host": "As your router lists it. Reserve it in the router first."
@@ -174,20 +174,20 @@
         "title": "Search my network",
         "description": "Home Assistant tries every address in this range and asks whatever answers what it is. Only Sungrow devices are listed.\n\n**Home Assistant cannot tell which network to search**: it runs in a container that sees only its own virtual network. The inverter can still be reached; type the range it is in.\n\nA `/24` (254 addresses) takes one to two minutes. Much larger ranges are refused.",
         "data": {
-          "network": "Network range"
+          "network": "[%key:component::sungrow_modbus::config::step::search::data::network%]"
         },
         "data_description": {
-          "network": "The range the inverter is in, for example 192.168.178.0/24 (FRITZ!Box) or 192.168.1.0/24. Take the inverter's or the router's address, replace the last number with 0 and add /24."
+          "network": "[%key:component::sungrow_modbus::config::step::search::data_description::network%]"
         }
       },
       "search_tried": {
         "title": "Search my network",
         "description": "Home Assistant tries every address in this range and asks whatever answers what it is. Only Sungrow devices are listed.\n\nSearched already, without finding a Sungrow device: **{tried}**. Type the range your inverter is in.\n\nA `/24` (254 addresses) takes one to two minutes. Much larger ranges are refused.",
         "data": {
-          "network": "Network range"
+          "network": "[%key:component::sungrow_modbus::config::step::search::data::network%]"
         },
         "data_description": {
-          "network": "The range the inverter is in, for example 192.168.178.0/24 (FRITZ!Box) or 192.168.1.0/24. Take the inverter's or the router's address, replace the last number with 0 and add /24."
+          "network": "[%key:component::sungrow_modbus::config::step::search::data_description::network%]"
         }
       }
     },
@@ -2469,7 +2469,7 @@
         "description": "Everything this integration lets you change, in one place. Open a section to see it; what you do not open stays as it is.\n\nConnection details are not here — changing the host or the unit id means talking to a different device, which is **Reconfigure** rather than an option.",
         "data": {
           "add_devices": "Add this endpoint's devices now",
-          "entity_ids": "Entity IDs"
+          "entity_ids": "[%key:component::sungrow_modbus::config::step::entity_ids::data::entity_ids%]"
         },
         "data_description": {
           "add_devices": "This entry was set up for diagnostics only, so it has no entities. Ticking this asks the one question that was skipped — whether to take over the YAML package's entity ids — and then creates them.",
@@ -2610,15 +2610,15 @@
         "title": "Set up the devices",
         "description": "Home Assistant found **{count} entities** from the legacy YAML package `modbus_sungrow.yaml`, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.\n\n**Move to new IDs, with their history** gives the entities this inverter's own IDs, such as `{new_example}`, and brings their history and statistics along. Where the inverter has an area, Home Assistant puts the area's name in front. Dashboards, automations and the Energy dashboard keep the old IDs until you change them there; a repair lists every old ID beside its new one.\n\n**Keep the old IDs** takes those IDs over. History and statistics carry on and your dashboards keep working unchanged.\n\n**Start fresh** gives this inverter new IDs without any history. The old history stays under the old IDs, and your dashboards keep pointing at it.\n\nNothing is copied and nothing is deleted, and the entities are identical in every other respect.\n\nAn AI assistant (Claude Code, Codex, Gemini CLI, …) can walk you through the rest of the move: ask it to follow [the migration skill]({migration_skill}). It reads first and asks before every change.",
         "data": {
-          "entity_ids": "Entity IDs"
+          "entity_ids": "[%key:component::sungrow_modbus::config::step::entity_ids::data::entity_ids%]"
         },
         "data_description": {
-          "entity_ids": "This can be changed later without losing anything."
+          "entity_ids": "[%key:component::sungrow_modbus::config::step::entity_ids::data_description::entity_ids%]"
         }
       },
       "slot_unknown": {
         "title": "Set up the devices",
-        "description": "This house ran the YAML package for more than one inverter, and Home Assistant cannot tell which of them this one was. The package's serial sensors are what say so, and neither the running package nor the recorded history has this inverter's serial.\n\nSo the YAML package's entity IDs are not offered: taking the wrong set would give this inverter another inverter's history. **Submit** sets it up with its own IDs, such as `sensor.sh10rt_total_pv_input_power`.\n\nTo keep its old IDs, put the YAML package back for one restart, so this inverter's serial is recorded, then remove it and restart again. **Configure** can then switch this inverter to its old IDs; the serial stays on record for the recorder's retention, ten days unless you changed it."
+        "description": "[%key:component::sungrow_modbus::config::step::slot_unknown::description%]"
       },
       "other_inverter": {
         "title": "What is the other inverter?",
@@ -2707,16 +2707,16 @@
         "title": "Site",
         "description": "This *Site* adds up every inverter behind one grid meter. If the meter moves to another inverter, or one joins or leaves, change it here: the sensors and their history stay.\n\n**Other inverters in this house** are those this integration does not read as a Sungrow hybrid: one of another make, or a Sungrow string inverter (SG). Without them here the house load reads too low. Add only those behind the same grid meter: one with a grid meter of its own would make it read too high. Give each its energy sensors too, or the sums in kWh leave it out.\n\nTo stop adding them up, delete the *Site*. The inverters and their own entities are not affected.",
         "data": {
-          "master": "Inverter with the grid meter (master)",
-          "slaves": "Slaves",
+          "master": "[%key:component::sungrow_modbus::config::step::cluster::data::master%]",
+          "slaves": "[%key:component::sungrow_modbus::config::step::cluster::data::slaves%]",
           "other_inverters": "Other inverters in this house",
-          "independent": "Other Sungrow hybrids on their own",
+          "independent": "[%key:component::sungrow_modbus::config::step::cluster::data::independent%]",
           "meter_channel_2": "What is on the meter's channel 2?"
         },
         "data_description": {
-          "master": "The inverter the grid meter is wired to. With slaves, that is the master.",
-          "slaves": "Every inverter that follows this master over Sungrow's own communication cable.",
-          "independent": "Every other Sungrow hybrid behind the same grid meter that works without that cable, such as one added later. Not one with a grid meter of its own.",
+          "master": "[%key:component::sungrow_modbus::config::step::cluster::data_description::master%]",
+          "slaves": "[%key:component::sungrow_modbus::config::step::cluster::data_description::slaves%]",
+          "independent": "[%key:component::sungrow_modbus::config::step::cluster::data_description::independent%]",
           "meter_channel_2": "The meter's second clamp measures power, and nothing the inverter reports says what it is on. An inverter picked above: it is counted from its own readings, so the clamp adds nothing. Another inverter: one that is named nowhere on this page; what the clamp reads is added to the PV power and the house load, but not to the sums in kWh. A load in the house: the house load already holds it."
         }
       }
@@ -2728,13 +2728,13 @@
       "wallbox_standalone_and_managed": "This wallbox is declared as one no inverter manages, and an inverter is named as managing it. Answer one of the two.",
       "cluster_no_master": "Other inverters are picked, but not the one with the grid meter. Pick it.",
       "cluster_no_slave": "Only the inverter with the grid meter is picked. Pick at least one more; with it alone there is nothing to add up.",
-      "cluster_master_is_slave": "One inverter is picked in more than one field. It can only be in one of them.",
+      "cluster_master_is_slave": "[%key:component::sungrow_modbus::config::error::cluster_master_is_slave%]",
       "site_needs_generator": "A Site needs another inverter to add up. Name its power sensor, or say that it is on the meter's channel 2.",
       "wallbox_manager_inverter": "{manager} has a wallbox at its *Charger access port*, and none is linked to it here, so it probably controls this one. It would then overwrite this wallbox's own settings within seconds, and a test of them would measure nothing. If it does, switch *No inverter manages this wallbox* off and name it under *Which inverter manages this wallbox?*. If its wallbox is another one, you can ignore this.",
       "wallbox_manager_ihomemanager": "{manager} reports a charger, so it probably controls this wallbox. It may then overwrite this wallbox's own settings, and a test of them would measure nothing. If it does, leave *No inverter manages this wallbox* off. If its charger is another one, you can ignore this.",
       "wallbox_manager_ihomemanager_proven": "{manager} controls this wallbox: while a car charged, its charger power matched this wallbox's own. It overwrites this wallbox's own settings, so a test of them would measure nothing: switch *No inverter manages this wallbox* off.",
       "wallbox_manager_detached": "{manager} is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*).",
-      "ids_history_unknown": "Home Assistant's recorder did not answer, so it could not be checked whether the legacy YAML package `modbus_sungrow.yaml` left history here. If you ran that package, keep its IDs or move them; if you never did, choose **Start fresh**."
+      "ids_history_unknown": "[%key:component::sungrow_modbus::config::error::ids_history_unknown%]"
     },
     "abort": {
       "micro_inverter_entry": "This entry shows a Sungrow microinverter's diagnosis and has no settings. Nothing of its map is published yet: its diagnosis is what will make sensors possible. If it moves to another address, **Reconfigure** on the entry points it there.",

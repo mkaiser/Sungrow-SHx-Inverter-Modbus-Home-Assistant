@@ -1,6 +1,6 @@
 # The texts, for review
 
-**705 texts**: everything in `strings.json` that is not an entity name, by its
+**680 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -11,7 +11,7 @@ A `{placeholder}` is filled in by the integration and stays as written; backtick
 and bold are kept.
 
 
-## Setup flow (109)
+## Setup flow (96)
 
 ### `config.flow_title`
 
@@ -523,41 +523,11 @@ and bold are kept.
 >
 > Die neue Verbindung wird zuerst geprüft: Sie muss mit der Seriennummer dieses Wechselrichters antworten. Entitäts-IDs, Verlauf und Einstellungen bleiben, wie sie sind.{error}
 
-### `config.step.reconfigure.data.host`
-
-> **EN** IP address or hostname
-
-> **DE** IP-Adresse oder Hostname
-
-### `config.step.reconfigure.data.port`
-
-> **EN** Port
-
-> **DE** Port
-
-### `config.step.reconfigure.data.unit_id`
-
-> **EN** Device address
-
-> **DE** Geräteadresse
-
-### `config.step.reconfigure.data_description.host`
-
-> **EN** As your router lists it.
-
-> **DE** So, wie dein Router sie anzeigt.
-
 ### `config.step.reconfigure.data_description.port`
 
 > **EN** 502 unless somebody changed it. A Sungrow Logger uses 503.
 
 > **DE** 502, sofern es niemand geändert hat. Ein Sungrow Logger verwendet 503.
-
-### `config.step.reconfigure.data_description.unit_id`
-
-> **EN** 1 for a single inverter. A second inverter in a master/slave cluster answers on 2, and its own address is the one to give here.
-
-> **DE** 1 bei einem einzelnen Wechselrichter. Ein zweiter Wechselrichter in einem Master/Slave-Verbund antwortet auf 2, und seine eigene Adresse ist hier anzugeben.
 
 ### `config.step.move.title`
 
@@ -647,24 +617,6 @@ and bold are kept.
 >
 > Das Gerät meldet keine Seriennummer, daher wird dort nur seine Art geprüft, nicht, ob es dasselbe ist. Entitäts-IDs, Verlauf und Einstellungen bleiben, wie sie sind.
 
-### `config.step.reconfigure_unit_247.data.host`
-
-> **EN** IP address or hostname
-
-> **DE** IP-Adresse oder Hostname
-
-### `config.step.reconfigure_unit_247.data.port`
-
-> **EN** Port
-
-> **DE** Port
-
-### `config.step.reconfigure_unit_247.data_description.host`
-
-> **EN** As your router lists it.
-
-> **DE** So, wie dein Router sie anzeigt.
-
 ### `config.step.reconfigure_unit_247.data_description.port`
 
 > **EN** An iHomeManager answers on 502, 503 or 504; a Sungrow Logger on 502 to 505, or on 516.
@@ -686,12 +638,6 @@ and bold are kept.
 > **DE** **{title}** wird unter **{host}** gelesen. Gib eine andere Adresse **derselben** Wallbox an, etwa ihre LAN- statt ihrer WLAN-Adresse; ihre Seriennummer wird dort geprüft.
 >
 > Der Eintrag bleibt dann bei der Adresse, die du angibst, auch wenn die Wallbox eine andere ankündigt. Entitäts-IDs, Verlauf und Einstellungen bleiben, wie sie sind.
-
-### `config.step.reconfigure_wallbox.data.host`
-
-> **EN** IP address or hostname
-
-> **DE** IP-Adresse oder Hostname
 
 ### `config.step.reconfigure_wallbox.data_description.host`
 
@@ -719,18 +665,6 @@ and bold are kept.
 >
 > Ein `/24` (254 Adressen) dauert ein bis zwei Minuten. Deutlich größere Bereiche werden abgelehnt.
 
-### `config.step.search_not_detected.data.network`
-
-> **EN** Network range
-
-> **DE** Netzwerkbereich
-
-### `config.step.search_not_detected.data_description.network`
-
-> **EN** The range the inverter is in, for example 192.168.178.0/24 (FRITZ!Box) or 192.168.1.0/24. Take the inverter's or the router's address, replace the last number with 0 and add /24.
-
-> **DE** Der Bereich, in dem der Wechselrichter ist, zum Beispiel 192.168.178.0/24 (FRITZ!Box) oder 192.168.1.0/24. Nimm die Adresse des Wechselrichters oder des Routers, ersetze die letzte Zahl durch 0 und hänge /24 an.
-
 ### `config.step.search_tried.title`
 
 > **EN** Search my network
@@ -750,18 +684,6 @@ and bold are kept.
 > Schon durchsucht, ohne ein Sungrow-Gerät zu finden: **{tried}**. Gib den Bereich ein, in dem dein Wechselrichter ist.
 >
 > Ein `/24` (254 Adressen) dauert ein bis zwei Minuten. Deutlich größere Bereiche werden abgelehnt.
-
-### `config.step.search_tried.data.network`
-
-> **EN** Network range
-
-> **DE** Netzwerkbereich
-
-### `config.step.search_tried.data_description.network`
-
-> **EN** The range the inverter is in, for example 192.168.178.0/24 (FRITZ!Box) or 192.168.1.0/24. Take the inverter's or the router's address, replace the last number with 0 and add /24.
-
-> **DE** Der Bereich, in dem der Wechselrichter ist, zum Beispiel 192.168.178.0/24 (FRITZ!Box) oder 192.168.1.0/24. Nimm die Adresse des Wechselrichters oder des Routers, ersetze die letzte Zahl durch 0 und hänge /24 an.
 
 ### `config.progress.searching`
 
@@ -3264,7 +3186,7 @@ and bold are kept.
 > Der Hinweis verschwindet, sobald ein späteres Schreiben der Einspeisebegrenzung sauber durchläuft, oder beim Neustart von Home Assistant.
 
 
-## Options flow (168)
+## Options flow (156)
 
 ### `options.step.init.title`
 
@@ -3287,12 +3209,6 @@ and bold are kept.
 > **EN** Add this endpoint's devices now
 
 > **DE** Die Geräte dieses Endpunkts jetzt hinzufügen
-
-### `options.step.init.data.entity_ids`
-
-> **EN** Entity IDs
-
-> **DE** Entitäts-IDs
 
 ### `options.step.init.data_description.add_devices`
 
@@ -3882,37 +3798,11 @@ and bold are kept.
 >
 > Ein KI-Assistent (Claude Code, Codex, Gemini CLI, …) führt dich durch den Rest des Umzugs: lass ihn [dem Migrations-Skill]({migration_skill}) folgen. Er liest zuerst und fragt vor jeder Änderung.
 
-### `options.step.promote.data.entity_ids`
-
-> **EN** Entity IDs
-
-> **DE** Entitäts-IDs
-
-### `options.step.promote.data_description.entity_ids`
-
-> **EN** This can be changed later without losing anything.
-
-> **DE** Das lässt sich später ändern, ohne dass etwas verloren geht.
-
 ### `options.step.slot_unknown.title`
 
 > **EN** Set up the devices
 
 > **DE** Die Geräte einrichten
-
-### `options.step.slot_unknown.description`
-
-> **EN** This house ran the YAML package for more than one inverter, and Home Assistant cannot tell which of them this one was. The package's serial sensors are what say so, and neither the running package nor the recorded history has this inverter's serial.
->
-> So the YAML package's entity IDs are not offered: taking the wrong set would give this inverter another inverter's history. **Submit** sets it up with its own IDs, such as `sensor.sh10rt_total_pv_input_power`.
->
-> To keep its old IDs, put the YAML package back for one restart, so this inverter's serial is recorded, then remove it and restart again. **Configure** can then switch this inverter to its old IDs; the serial stays on record for the recorder's retention, ten days unless you changed it.
-
-> **DE** In diesem Haus lief das YAML-Paket für mehr als einen Wechselrichter, und Home Assistant kann nicht erkennen, welcher davon dieser war. Das sagen die Seriennummer-Sensoren des Pakets, und weder das laufende Paket noch der aufgezeichnete Verlauf kennt die Seriennummer dieses Wechselrichters.
->
-> Deshalb werden die Entitäts-IDs des YAML-Pakets nicht angeboten: Mit dem falschen Satz bekäme dieser Wechselrichter den Verlauf eines anderen. **OK** richtet ihn mit eigenen IDs ein, zum Beispiel `sensor.sh10rt_total_pv_input_power`.
->
-> Um die alten IDs zu behalten, aktiviere das YAML-Paket für einen Neustart wieder, damit die Seriennummer dieses Wechselrichters aufgezeichnet wird, entferne es dann und starte erneut. Mit **Konfigurieren** lässt sich dieser Wechselrichter danach auf seine alten IDs umstellen; die Seriennummer bleibt für die Aufbewahrungsdauer des Recorders gespeichert, zehn Tage, sofern du sie nicht geändert hast.
 
 ### `options.step.other_inverter.title`
 
@@ -4232,53 +4122,17 @@ and bold are kept.
 >
 > Sollen sie nicht mehr zusammengezählt werden, lösche die *Anlage*. Die Wechselrichter und ihre eigenen Entitäten betrifft das nicht.
 
-### `options.step.site.data.master`
-
-> **EN** Inverter with the grid meter (master)
-
-> **DE** Wechselrichter mit dem Netzzähler (Master)
-
-### `options.step.site.data.slaves`
-
-> **EN** Slaves
-
-> **DE** Slaves
-
 ### `options.step.site.data.other_inverters`
 
 > **EN** Other inverters in this house
 
 > **DE** Andere Wechselrichter in diesem Haus
 
-### `options.step.site.data.independent`
-
-> **EN** Other Sungrow hybrids on their own
-
-> **DE** Weitere Sungrow-Hybride, die für sich arbeiten
-
 ### `options.step.site.data.meter_channel_2`
 
 > **EN** What is on the meter's channel 2?
 
 > **DE** Was hängt an Kanal 2 des Zählers?
-
-### `options.step.site.data_description.master`
-
-> **EN** The inverter the grid meter is wired to. With slaves, that is the master.
-
-> **DE** Der Wechselrichter, an dem der Netzzähler hängt. Mit Slaves ist das der Master.
-
-### `options.step.site.data_description.slaves`
-
-> **EN** Every inverter that follows this master over Sungrow's own communication cable.
-
-> **DE** Jeder Wechselrichter, der diesem Master über Sungrows eigene Kommunikationsleitung folgt.
-
-### `options.step.site.data_description.independent`
-
-> **EN** Every other Sungrow hybrid behind the same grid meter that works without that cable, such as one added later. Not one with a grid meter of its own.
-
-> **DE** Jeder weitere Sungrow-Hybrid hinter demselben Netzzähler, der ohne diese Leitung arbeitet, etwa ein später ergänzter. Keiner mit eigenem Netzzähler.
 
 ### `options.step.site.data_description.meter_channel_2`
 
@@ -4322,12 +4176,6 @@ and bold are kept.
 
 > **DE** Es ist nur der Wechselrichter mit dem Netzzähler ausgewählt. Wähle mindestens einen weiteren; mit ihm allein gibt es nichts zusammenzuzählen.
 
-### `options.error.cluster_master_is_slave`
-
-> **EN** One inverter is picked in more than one field. It can only be in one of them.
-
-> **DE** Ein Wechselrichter ist in mehreren Feldern ausgewählt. Er kann nur in einem davon stehen.
-
 ### `options.error.site_needs_generator`
 
 > **EN** A Site needs another inverter to add up. Name its power sensor, or say that it is on the meter's channel 2.
@@ -4357,12 +4205,6 @@ and bold are kept.
 > **EN** {manager} is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*).
 
 > **DE** {manager} ist mit dieser Wallbox als der Wechselrichter verknüpft, der sie verwaltet, aber sein *Charger access port* steht auf Aus: Er steuert keine Wallbox. Wurde die Wallbox absichtlich getrennt, leere *Welcher Wechselrichter verwaltet diese Wallbox?* und schalte *Kein Wechselrichter verwaltet diese Wallbox* ein, wenn nichts anderes sie steuert. Um sie wieder zu koppeln, stelle den Port in iSolarCloud zurück (Installateurskonto, *Energy management parameters*).
-
-### `options.error.ids_history_unknown`
-
-> **EN** Home Assistant's recorder did not answer, so it could not be checked whether the legacy YAML package `modbus_sungrow.yaml` left history here. If you ran that package, keep its IDs or move them; if you never did, choose **Start fresh**.
-
-> **DE** Der Recorder von Home Assistant hat nicht geantwortet. Deshalb ließ sich nicht prüfen, ob das alte YAML-Paket `modbus_sungrow.yaml` hier Verlaufsdaten hinterlassen hat. Wenn du das Paket verwendet hast, behalte seine IDs oder verschiebe sie; wenn nicht, wähle **Neu beginnen**.
 
 ### `options.abort.micro_inverter_entry`
 

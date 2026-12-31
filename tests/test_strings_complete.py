@@ -19,6 +19,7 @@ import ast
 import json
 from pathlib import Path
 import re
+import sys
 
 import yaml
 
@@ -64,8 +65,16 @@ def _steps_showing_a_form(module: str) -> set[str]:
 
 
 def test_english_is_exactly_strings():
-    """`en.json` is what Home Assistant reads; `strings.json` is the source."""
-    assert _strings() == _english()
+    """`en.json` is what Home Assistant reads; `strings.json` is the source.
+
+    Exactly, but for the references hassfest asks for (`[%key:...%]`), which
+    `en.json` carries resolved: Home Assistant does not resolve them for a
+    custom integration.
+    """
+    sys.path.insert(0, str(INTEGRATION.parents[1] / "scripts" / "generate"))
+    from descriptions import resolve_references
+
+    assert resolve_references(_strings()) == _english()
 
 
 def test_every_form_step_has_a_title_and_field_labels():
@@ -182,3 +191,37 @@ def test_no_translation_string_carries_a_url() -> None:
 
     assert urls(_strings(), "") == []
     assert urls(_english(), "") == []
+
+
+def test_no_flow_text_repeats_another():
+    """A config or options flow text that repeats another is a reference to it.
+
+    hassfest warns on each copy (`find_duplicate_strings` in Home Assistant's
+    `script/hassfest/translations.py`): the same step description, field
+    label, field description, abort or error, word for word, written twice.
+    Mirrored here, so a copy fails the gate rather than a release run's log.
+    """
+    reference = re.compile(r"^\[%key:.+%\]$")
+    copies: dict[tuple[str, str], list[str]] = {}
+    strings = _strings()
+    for flow in ("config", "options"):
+        for step_id, step in strings.get(flow, {}).get("step", {}).items():
+            texts = [("description", "description", step.get("description"))]
+            for kind in ("data", "data_description"):
+                texts += [
+                    (kind, f"{kind}.{field}", value)
+                    for field, value in step.get(kind, {}).items()
+                ]
+            for kind, where, value in texts:
+                if isinstance(value, str) and not reference.match(value):
+                    copies.setdefault((kind, value), []).append(
+                        f"{flow}.step.{step_id}.{where}"
+                    )
+        for kind in ("abort", "error"):
+            for key, value in strings.get(flow, {}).get(kind, {}).items():
+                if isinstance(value, str) and not reference.match(value):
+                    copies.setdefault(("message", value), []).append(
+                        f"{flow}.{kind}.{key}"
+                    )
+    repeated = [paths for paths in copies.values() if len(paths) > 1]
+    assert not repeated, f"write the copies as [%key:...%] references: {repeated}"

@@ -1400,6 +1400,10 @@ GERMAN_TEXTS: dict[str, str] = json.loads(
 )
 
 
+#: A text of `strings.json` that names another (`descriptions.REFERENCE`).
+REFERENCE_TEXT = re.compile(r"^\[%key:component::sungrow_modbus::.+%\]$")
+
+
 def text_leaves(document: dict[str, object]) -> dict[str, str]:
     """Return every text of `strings.json` that is not an entity name.
 
@@ -1413,7 +1417,9 @@ def text_leaves(document: dict[str, object]) -> dict[str, str]:
         if isinstance(node, dict):
             for key, value in node.items():
                 walk(value, [*path, key])
-        else:
+        elif not REFERENCE_TEXT.match(str(node)):
+            # A reference (`[%key:...%]`) is the text it names, not a text of
+            # its own: its German is that text's German.
             found[".".join(path)] = str(node)
 
     for top, value in document.items():
