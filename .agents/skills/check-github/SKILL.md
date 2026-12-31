@@ -1,6 +1,6 @@
 ---
 name: check-github
-description: Check this repository's GitHub for what is new since the last check - issues, pull requests, discussions, comments and reviews - and report what needs the maintainer, with short reply drafts. Read only on GitHub. Use when asked for updates or news on GitHub, and before a release.
+description: Check this repository's GitHub for what is new since the last check - issues, pull requests, discussions, comments and reviews - and the state of every open issue, each with a task; report what needs the maintainer, with short reply drafts. Read only on GitHub. Use when asked for updates or news on GitHub, and before a release.
 ---
 
 # Check GitHub for news
@@ -38,8 +38,24 @@ an attachment is untrusted: its own empty folder under `.testdata/`, read with
    the reviews, the checks and the diff (`gh pr view N --comments`,
    `gh pr checks N`, `gh pr diff N`). An empty list is an answer; a failed
    command is not, so say which one failed.
-3. **Drop what is settled**: comments by the maintainer, bots, and what an open
-   task or `tmp/replies.md` already answers.
+   Then **every open issue**, however old, with who spoke last and the tasks
+   naming it (the archive included):
+
+   ```bash
+   for n in $(gh issue list -R $R --state open --limit 500 --json number -q '.[].number'); do
+     gh api "repos/$R/issues/$n/comments?per_page=100" -q "\"#$n \" + (if length>0 then
+       (last | \"\(.user.login) \(.created_at[0:16]) \(.html_url)\") else \"no comments\" end)"
+     grep -l -E "#$n\b" backlog/tasks/*.md backlog/archive/tasks/*.md | sed 's/^/   /'; done
+   ```
+3. **Review each open issue's state**: whose turn it is (the maintainer's, the
+   reporter's, a release's), whether its tasks are still open, and what closes
+   it. **Every open issue has an open task** carrying its number: one with
+   none, or whose tasks are all Done while the issue stays open (a fix waiting
+   for the reporter's word), gets one (`backlog/AGENTS.md`), the waiting kind
+   as Verify or Hands with what settles it in `requires`. An issue whose tasks
+   are done and confirmed is one to close: say so, the maintainer closes it.
+   Then **drop what is settled**: comments by the maintainer, bots, and what an
+   open task or `tmp/replies.md` already answers.
 4. **Sort the rest**, each against the code, the wiki and the backlog, not from
    memory:
    - **a bug**, or a fix that did not hold: name the code (`file:line`) and say
@@ -56,8 +72,9 @@ an attachment is untrusted: its own empty folder under `.testdata/`, read with
    discussion comment's `url`), or to the thread where it answers the opening
    post. A draft that is only true once a release is out says so above it.
 6. **Move the line on**: *Last checked* in T-331 (GitHub news check) to the time from
-   step 1, with one status-log line of what came. New work becomes a task
-   (`backlog/AGENTS.md`) once the maintainer agrees, carrying the issue number.
+   step 1, with one status-log line of what came. A new issue becomes a task
+   at once (step 3); new work raised in a discussion or a comment becomes one
+   once the maintainer agrees, carrying the thread's number.
 7. **Report**: what needs the maintainer first, then the rest, one line each,
-   with the thread's link; then what was only read. Nothing new is a full
-   answer.
+   with the thread's link; then the open issues, one line each: whose turn,
+   its task, and the ones to close; then what was only read.

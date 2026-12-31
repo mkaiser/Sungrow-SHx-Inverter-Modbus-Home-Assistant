@@ -29,4 +29,6 @@ Add a read-only read_framing section to every diagnosis taken through a communic
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-31 18:27 CET: built. `src/sungrow_modbus/read_framing.py` (wanted: a dump and 6100 refused; async_compare: each answered holding word alone, a difference re-read as block and word, differs / moved / lost by register number, a 180 s budget; published: drops what the published dump masks), Step.READ_FRAMING after the dump in `diagnosis.py`, both producers (Home Assistant's step text, the terminal's progress bar and line), `diagnosis_summary.py`'s line, reference.md's *Read framing* and schema 36, wanted item 17, the WiNet-S wiki row. Tests `tests/test_read_framing.py` and the collector order in `tests/test_diagnosis_api.py`. Next: a terminal diagnosis at bar12 through its WiNet-S (agent-live, read only, with the maintainer's go) should reproduce the 2026-12-19 single-read list as differs, and give the minutes it adds; then a beta, and the MG6RL owner's diagnosis on it settles T-357 (WiNet-S2 forced-charging read).
+
+2026-12-31 18:55 CET: save. Committed with the gate green (16272 passed), not pushed. Waiting on the maintainer's go for the bar12 read-only run.
 <!-- SECTION:NOTES:END -->
