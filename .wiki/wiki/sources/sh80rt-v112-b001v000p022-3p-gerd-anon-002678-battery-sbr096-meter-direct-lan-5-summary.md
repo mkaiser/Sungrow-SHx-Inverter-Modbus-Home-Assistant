@@ -32,7 +32,7 @@ the session's notes are `raw/hardware-session-2026-12-31.md`.
 | --- | --- | --- |
 | **The clock can be set on P022** | the clock moved 59 s of 60 s and ran on for 12 s from there | did as it was told; P022 added to `CONFIRMED_ON_FIRMWARE[CLOCK_CONTROL]` |
 | Forced charge, global MPP scan, forced-charging window, site import limit, EMS heartbeat | MPPT1 551 V to 258 V after 0xAA; the EMS charge ended by itself between 41 and 43 s with 40 s written | did as told, already confirmed on P022 |
-| 13057 refuses 101 %; the battery powers take 4960 W over 4860 W, the start powers 1010 W over 1000 W | exception 0x04; stored and read back | as on P023 at [bar12](sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-meter-direct-lan-3-summary.md) |
+| 13058 (protocol 13057) refuses 101 %; the battery powers take 4960 W over 4860 W, the start powers 1010 W over 1000 W | exception 0x04; stored and read back | as on P023 at [bar12](sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-meter-direct-lan-3-summary.md) |
 | Stop and restart | running after 181 s, settings survived | did as told |
 | Restore | six words, each at the first attempt | complete |
 | 40 checks waiting | battery near its floor, no export on a winter morning | waiting |

@@ -4173,3 +4173,8 @@ run with every *Allowed tests* switch on (`raw/hardware-session-2026-12-31.md`).
 59 s of 60 s and ran on 12 s: P022 and P023 join `CONFIRMED_ON_FIRMWARE[CLOCK_CONTROL]`. 20 passed,
 5 not supported, none failed at each; everything restored at the first attempt. Pages: the two
 source pages, register 5000-5005, P022, P023, the installations gerd and bar12, the index.
+
+## [2026-12-31] update | upper bounds on P022 and P023 with an SBR096
+
+From the same two runs: 13058 refuses 101 %, while 33047, 33048 and 13052 store 4960 W over a
+4860 W ceiling and the start powers 1010 W, at gerd (P022) and bar12 (P023). Pages: P022, P023.

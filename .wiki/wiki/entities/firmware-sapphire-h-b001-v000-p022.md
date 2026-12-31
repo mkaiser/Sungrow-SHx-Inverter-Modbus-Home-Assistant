@@ -33,6 +33,8 @@ SH-RT firmware in the B001 numbering ([SH-RT](device-sh-rt.md)).
 - **[Register 13080](register-13080.md), the External EMS heartbeat, ends a charge by itself**: 40 written, a 1250 W
   charge over 38 to 40 s later ([the check](../sources/gerd-ems-heartbeat-2026-12-19-summary.md)).
 
+- **Upper bounds, over the cable**: at [gerd](installation-gerd.md) (SBR096, 4860 W battery ceiling) 13058 refuses 101 % with 0x04, while 33047, 33048 and [13052](register-13052.md) store 4960 W and 33149 and 33150 store 1010 W: the inverter does not hold these to the battery, so the integration's own maximum does ([the run](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-5-summary.md)).
+
 - **[The clock](register-5000-to-5005.md) can be set**: a minute ahead in one write, 59 s read back and running on 12 s, at [gerd](installation-gerd.md) over the cable ([the run](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-5-summary.md)), so P022 is in `CONFIRMED_ON_FIRMWARE` for `CLOCK_CONTROL`.
 
 ## Diagnoses
