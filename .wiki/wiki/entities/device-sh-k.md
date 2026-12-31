@@ -13,7 +13,12 @@ SH3K6-30, SH4K6-30 and SH5K-30 (`DEVICE_TYPES`, `src/sungrow_modbus/const.py`). 
 [the first diagnosis](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-summary.md),
 [the second, with an extended test](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2-summary.md)). And an SH5K-V13 (`0x0D03`, version 1 `LCD_SH5K-V13_V40`) over its own LAN port behind a Modbus proxy, without a
 battery ([Wayne](installation-wayne.md), [the diagnosis](../sources/sh5k-v13-1p-wayne-anon-159613-battery-none-direct-lan-summary.md)): 5720, 13200 and 13250-13280
-timed out there too, 3 of 3 rounds, so its version 1 is in `ABSENT_ON_FIRMWARE` with the same capabilities.
+timed out there too, 3 of 3 rounds, so its version 1 is in `ABSENT_ON_FIRMWARE` with the same capabilities. And a
+second SH5K-30 on **version 1 `LCD_SH5K-30_V01_V01_O`**, with a BYD battery over its own LAN port and no other poller
+([the diagnosis](../sources/sh5k-30-1p-anonymous-anon-246263-battery-unknown-direct-lan-summary.md)): the same five
+blocks timed out 3 of 3 rounds, so version O is in `ABSENT_ON_FIRMWARE` too. Read before 1.0.13b1, it shows the battery
+missed exactly as on ScotchlineHome's first reading: `battery_voltage` None, no battery granted, 33047 and 33048 at
+655350 W.
 
 ## What is established
 
@@ -38,4 +43,5 @@ On that one machine:
 
 - [SH5K-30, ScotchlineHome, the second reading, with an extended test](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2-summary.md)
 - [SH5K-30, ScotchlineHome, over the inverter's LAN port](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-summary.md)
+- [SH5K-30, anonymous, version O with a BYD battery, with an extended test](../sources/sh5k-30-1p-anonymous-anon-246263-battery-unknown-direct-lan-summary.md)
 - [SH5K-V13, Wayne, over the inverter's LAN port behind a Modbus proxy](../sources/sh5k-v13-1p-wayne-anon-159613-battery-none-direct-lan-summary.md)

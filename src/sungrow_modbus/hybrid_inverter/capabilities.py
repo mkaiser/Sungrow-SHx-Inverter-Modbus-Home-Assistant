@@ -579,6 +579,17 @@ ABSENT_ON_FIRMWARE: dict[str, frozenset[Capability]] = {
             Capability.METER_PHASE_MEASUREMENTS,
         }
     ),
+    # And on version O of the same model, an anonymous SH5K-30 with a BYD
+    # battery over its own LAN port, no other poller (2026-12-30): the same
+    # five blocks timed out 3 of 3 rounds, every neighbour answering.
+    #   sh5k-30-1p-anonymous-anon-246263-battery-unknown-direct-lan.json
+    "LCD_SH5K-30_V01_V01_O": frozenset(
+        {
+            Capability.FIRMWARE_VERSIONS,
+            Capability.METER_CHANNEL_2,
+            Capability.METER_PHASE_MEASUREMENTS,
+        }
+    ),
     # And on an SH5K-V13, the second K model read, over its own LAN port behind
     # a Modbus proxy (2026-12-30): the same blocks timed out 3 of 3 rounds, and
     # 5741 and 5744 got no answer, every neighbour answering.
@@ -945,8 +956,13 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # And the anonymous SH10RT-V112 on 95.01 through a WiNet-S, 2026-12-29:
     # tracker 1 from 451 V to 274 V.
     #   sh10rt-v112-3p-anonymous-anon-927333-battery-sbr096-winet-wlan.json
+    # And an anonymous MG6RL on BARITE-H P021 through a WiNet-S2, 2026-12-31,
+    # the first MG read: tracker 2 from 297 V to 137 V. Keyed by version 1:
+    # the integration's own read of 13250 is empty through that dongle.
+    #   mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-3.json
     Capability.GLOBAL_MPP_SCAN_CONTROL: frozenset(
         {
+            "BARITE-H_01011.01.21",
             "PEARL-H_01011.01.30",
             "PEARL-H_01011.01.31",
             "PEARL-H_B000.V000.P071",

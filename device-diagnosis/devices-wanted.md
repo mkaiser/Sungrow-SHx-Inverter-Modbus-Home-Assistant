@@ -22,7 +22,7 @@ details are under [Why each one](#why-each-one).
 
 | # | Device or situation | What one diagnosis settles |
 | --- | --- | --- |
-| 1 | **An inverter of the K or MG family** (SH*K, MG*RL), above all **an SH*K with a Sungrow or other battery and the extended test** | One K has been read, an SH5K-30, read-only: several blocks stay silent there and the integration loses its battery with them. Nothing from the MG family has been read, and no write to either has been watched, so their controls are an inference |
+| 1 | **An SH*K or MG*RL with a battery and the extended test, on integration 1.1.0 or later**; for an MG, above all one whose battery talks to the inverter (BMS communication), and a run after dark | Two SH5K-30 and an SH5K-V13 have been read: five blocks stay silent, and before 1.0.13b1 the integration lost the battery with them, so no forced charge or discharge has run on a K yet. One MG6RL has run the extended test: its global MPP scan and export limit work, but with a battery that reports no limits its forced charge and discharge could not be judged. See [item 1](#1-an-inverter-of-the-k-or-mg-family) |
 | 2 | **An iHomeManager** (unit 247, port 502, 503 or 504): a **recording** of 24 hours or longer, and the extended test in continuous mode, **on a day the house exports over 1 kW** | Six units have been read and agree; three ran the extended test on winter days without export, so whether it obeys its feed-in limitation is still unwatched. One stored the ratio once the limitation was switched on first. Its Modbus TCP must be opened in the app first, see [item 2](#2-an-ihomemanager-recorded-for-a-day) |
 | 3 | **An SH10T (or any SH-T on P038 or P041) through its WiNet-S**, with the capability test and feed-in limitation allowed, in daylight with export, and nothing else polling it | Two SH15Ts held their export limit with register 13074 storing the word as handed, on P071 and on P067; on the SH10T's P041 that answer is the probe's alone, with no export to cap. A cap watched holding export there settles it for the SH10T too |
 | 4 | **A Sungrow Logger1000, 3000 or 4000**; **recording**, 24 hours or longer | The first reading of the Logger itself: inverters have been read through one, the Logger not. A recording shows its array power through a day, which its capability test will be judged by. Answer *a Logger* to the transport question so the diagnosis also reads the Logger itself |
@@ -38,7 +38,7 @@ details are under [Why each one](#why-each-one).
 | 14 | **An SH-T (SH10T, SH15T, SH20T, SH25T) on other firmware than P071 and P073 read over RS485**, through a Modbus RTU adapter (the T series has no LAN port of its own), **with the extended test**, on a steady sunny day with the battery above 50 % and more than 2 kW going into the grid | Two have been tested this way: an SH15T on version 1 `01011.01.30` and again on P073, both times with the battery near empty, and an SH25T on P071, also at 60 % with 9.7 kW of export, where the forced charge and discharge followed at once and export fell to the 1250 W cap while PV moved too much to judge it. Still unmeasured without a WiNet-S are an export limit judged on a steady day, and the forced discharge and export limit on any other firmware |
 | 15 | **An SG string inverter with an export (feed-in) limit set**: the interactive diagnosis step *Export limit in the app* on the Sungrow dashboard's Diagnosis, or its value as the app or the inverter's web page shows it written in the diagnosis's comment, read by the standalone diagnosis (its register dump) | What unit holding 5011, the export limit's value, has: Sungrow's documents disagree (0.01 kW, or none printed), and the one SG read with a limit set (an SG10RT: 5011 = 866, 5015 = 69.9 %) fits neither reading. See [item 15](#15-an-sg-with-an-export-limit-set) |
 | 16 | **Any hybrid with a battery on other firmware than P020, P022, P023, the SH-RT's version 1 `01011.51.04`, `01011.95.01` and `01011.95.03`, the SH-RS's P070 and the SH-T's P073 and version 1 `01011.01.30` and `01011.01.31`**, with the capability test's `--ems-heartbeat` (in Home Assistant, an extended test), the battery under 85 % and not charging | Whether the External EMS heartbeat (register 13080) ends a charge there, which is what makes it a setting on that firmware ([#808](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/808)). See [item 16](#16-a-heartbeat-watched-on-other-firmware) |
-| 17 | **A hybrid with its own LAN port and a WiNet-S2, both connected** (an SH8.0RS or SH10RS, for example): one diagnosis over each, a few minutes apart, with the register sweep on and no setting changed in between | Whether a WiNet-S2 answers some reads from an old copy of its own, as the WiNet-S does, so that a setting shows a value the inverter does not hold. See [item 17](#17-a-winet-s2-beside-the-inverters-own-lan-port) |
+| 17 | **A hybrid with its own LAN port and a WiNet-S2, both connected** (an SH8.0RS or SH10RS, for example): one diagnosis over each, a few minutes apart, with the register sweep on and no setting changed in between | Whether a WiNet-S2 answers some reads from an old copy of its own, as the WiNet-S does, so that a setting shows a value the inverter does not hold: one WiNet-S2 gave two answers for 33208, with no cable to say which was right. See [item 17](#17-a-winet-s2-beside-the-inverters-own-lan-port) |
 | 18 | **An SH-RT exporting more than 2 kW from PV**, above all **in a master/slave cluster**, in daylight, with the capability test and feed-in limitation allowed | Whether the export limit (register 13074) holds back PV. On the SH-RT's current firmware (P020, P022, P023) it was only ever watched against an export made by discharging the battery: single inverters held that, two cluster masters did not. Until a cluster is watched holding PV export, the limit is a reading there, not a control. See [item 18](#18-an-export-limit-watched-on-pv) |
 | 19 | **A Sungrow microinverter** (S450S, S800S, S1000S, S1600S) with Modbus TCP switched on in the app's local access, **in daylight** | Nothing of its map is published or read here: one document is what sensors would be built from, and says whether it answers an inverter's identity block at all. In Home Assistant, also the interactive diagnosis step *Power limit in the app* on the Sungrow dashboard's Diagnosis: it says which register holds the limit. See [item 19](#19-a-microinverter) |
 | 20 | **Any hybrid with a battery or PV on other firmware than P023 and the SH-T's P071 and P073, the capability test with feed-in limitation allowed, over a cable or through a dongle**, on integration 1.0.2 or later | Whether register 13088 (the feed-in ratio) stores a written ratio as handed, and whether 13074 follows it. Both hold on P023 and, over RS485, on the SH-T's P071 and P073; through a WiNet-S on P069 the answer may be the dongle's cache. If it does on every firmware, the feed-in limit can be written as a ratio and the ×10 question is gone. The check runs only where the same run measured 13074's write factor. See [item 20](#20-a-feed-in-ratio-written) |
@@ -73,21 +73,21 @@ inverter answers 0xFFFF -- so a third is no longer wanted on its own account.
 
 Generated from [`results/`](results/) by `scripts/generate/generate_devices_wanted.py`; edit that, not this.
 
-71 inverters, each counted once by its stand-in serial however many times it was read: 66 hybrids and 5 SG string inverters. Beside them 5 wallboxes read, 4 at their own address and 1 on an inverter's bus, and 6 iHomeManagers.
+73 inverters, each counted once by its stand-in serial however many times it was read: 68 hybrids and 5 SG string inverters. Beside them 5 wallboxes read, 4 at their own address and 1 on an inverter's bus, and 6 iHomeManagers.
 
 | Axis | Covered | Missing |
 | --- | --- | --- |
-| Hybrid inverter model | **16 of 61**: SH10RS, SH10RT, SH10RT-20, SH10RT-V112, SH10T, SH15T, SH20T, SH25T, SH5.0RT-V112, SH5K-30, SH5K-V13, SH6.0RS, SH6.0RT-20, SH6.0RT-V112, SH8.0RT, SH8.0RT-V112 | the other models |
-| Product family | K, RS, RT, T | CX, MG, RL, TL |
+| Hybrid inverter model | **17 of 61**: MG6RL, SH10RS, SH10RT, SH10RT-20, SH10RT-V112, SH10T, SH15T, SH20T, SH25T, SH5.0RT-V112, SH5K-30, SH5K-V13, SH6.0RS, SH6.0RT-20, SH6.0RT-V112, SH8.0RT, SH8.0RT-V112 | the other models |
+| Product family | K, MG, RS, RT, T | CX, RL, TL |
 | SG string inverter model | **4 of 196**: SG10RT, SG15RT, SG15RT-P2, SG5.0RS | the other models |
 | Phase / output type | single phase, three phase 3P4L | three phase 3P3L |
 | Inverter firmware | PEARL-H `B000.V000.P067`, `B000.V000.P069`, `B000.V000.P071`, `B000.V000.P073`, `B001.V001.P038`, `B001.V001.P041`; SAPPHIRE-H `B001.V000.P019`, `B001.V000.P020`, `B001.V000.P022`, `B001.V000.P023`; SUNSTONE-H `B000.V001.P066`, `B000.V001.P068`, `B000.V001.P070`, `B000.V002.P057`, `B000.V002.P059`, `B000.V002.P065`, `B000.V002.P067`, `B000.V002.P073` | any other |
-| Version 1 | LCD `SH5K-30_V01_V01_U`, `SH5K-V13_V40`; PEARL-H `01011.01.30`, `01011.01.31`, `01011.01.41`, `01011.01.42`, `01011.01.43`, `01011.01.45`, `01011.01.47`, `01011.94.41`, `01011.95.41`; SAPPHIRE-H `01011.51.04`, `01011.51.05`, `01011.51.08`, `01011.71.21`, `01011.95.01`, `01011.95.03`, `01011.95.10`, `01011.95.11`, `01011.95.12`, `01011.95.13`, `01011.95.14`, `01011.95.15`; SUNSTONE-H `01011.02.57`, `01011.02.61`, `01011.02.65`, `01011.02.67`, `01011.02.69`, `01011.02.73`, `01011.03.66`, `01011.03.68`, `01011.03.70` | see item 7 |
+| Version 1 | BARITE-H `01011.01.21`; LCD `SH5K-30_V01_V01_O`, `SH5K-30_V01_V01_U`, `SH5K-V13_V40`; PEARL-H `01011.01.30`, `01011.01.31`, `01011.01.41`, `01011.01.42`, `01011.01.43`, `01011.01.45`, `01011.01.47`, `01011.94.41`, `01011.95.41`; SAPPHIRE-H `01011.51.04`, `01011.51.05`, `01011.51.08`, `01011.71.21`, `01011.95.01`, `01011.95.03`, `01011.95.10`, `01011.95.11`, `01011.95.12`, `01011.95.13`, `01011.95.14`, `01011.95.15`; SUNSTONE-H `01011.02.57`, `01011.02.61`, `01011.02.65`, `01011.02.67`, `01011.02.69`, `01011.02.73`, `01011.03.66`, `01011.03.68`, `01011.03.70` | see item 7 |
 | Communication module | `WINET-SV200.001.00` P036, P038, P040, P043, P044, P045; `WINET-SV300.001.03` P021, P024, P030, P031, P032, P033, P035, P036 | any other |
 | Sungrow battery | SBH100, SBH150, SBH200, SBH300, SBH400, SBR064, SBR096, SBR128, SBR160, SBR192, SBR224, SBR256 | SBH250, SBH350 |
-| Third-party battery (as reported) | 4 inverters | other packs |
+| Third-party battery (as reported) | 6 inverters | other packs |
 | Transport | Logger, RS485, WiNet-S, WiNet-S or Logger, WiNet-S over WiFi, WiNet-S wired, direct LAN; 23 inverters through a Modbus proxy | any route not listed |
-| Capability test | 34 of 66 hybrid inverters | every other model and firmware |
+| Capability test | 36 of 68 hybrid inverters | every other model and firmware |
 | Wallbox | AC011E-01, AC22E-01 | AC007-00 |
 | iHomeManager | `SV930.001.00.P014`, `SV930.001.00.P020`, `SV930.001.00.P023` | any other firmware |
 | Sungrow Logger | the Logger itself unread; 2 inverters read through one | the Logger's own registers |
@@ -101,12 +101,20 @@ What has been measured, and what each answer would change, is in the
 
 ### 1. An inverter of the K or MG family
 
-One K has been read, an SH5K-30 over its own LAN port, read-only
-([the K family](../.wiki/wiki/entities/device-sh-k.md)): five blocks time out
-there, and the integration loses the trackers, the phase and the battery with
-one of them. A second K says whether that is the family or that machine, and an
-extended test whether forced charge and discharge can be written at all.
-Nothing from the MG family has been read. Every capability the two are given in
+Three K machines have been read over their own LAN ports
+([the K family](../.wiki/wiki/entities/device-sh-k.md)): two SH5K-30, on
+versions U and O, and an SH5K-V13. On all three the same five blocks time out,
+and before 1.0.13b1 the integration lost the trackers, the phase and the
+battery with one of them, so the extended test skipped every battery check. An
+extended test on 1.1.0 or later says whether forced charge and discharge can be
+written on a K at all.
+
+One MG6RL has been read, through a WiNet-S2, with two extended runs
+([the MG family](../.wiki/wiki/entities/device-mg.md)): the global MPP scan
+and the export limit work. Its battery reports no limits, so forced charge and
+discharge ran only on a power the owner typed in, against PV that moved, and
+could not be judged; the import limit and the heartbeat need a night. Every
+other capability the two families are given in
 [compatibility.md](../doc/compatibility.md) is inferred from the family. Fewer
 entities than the YAML package gave on the same machine is itself a finding.
 
@@ -292,8 +300,11 @@ writes only with your leave and puts everything back.
 A WiNet-S answers a read from a copy of its own when the read starts on certain
 registers, and that copy can be old: at one house it showed an empty charge
 window while the inverter held one ([the comparison](../.wiki/wiki/sources/dongle-read-framing-2026-12-19-summary.md)).
-No diagnosis through a WiNet-S2 shows a sign of it, but none had the cable
-beside it, and only the cable shows what the inverter holds. The register
+A WiNet-S2 shows a sign of it now: at an MG6RL it read 33208 as 0 when the
+read started there and as 85 in a block, twice
+([the run](../.wiki/wiki/sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-3-summary.md)).
+That machine has no cable beside it, and only the cable shows which of the two
+the inverter holds. The register
 sweep is part of the diagnosis unless you switch it off. An SH-T has no LAN
 port of its own, so this is mainly one for an SH-RS. It reads only; the
 capability test is not needed.

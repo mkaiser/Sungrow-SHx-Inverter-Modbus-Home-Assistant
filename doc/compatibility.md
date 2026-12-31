@@ -15,6 +15,9 @@ no diagnosis is listed as **untested** rather than assumed to work.
 
 | Setup | By | Model | Connection | Battery (as reported) | ARM firmware | Phases | MPPT3 | MPPT4 | Battery | Sungrow battery | Meter direct | Firmware block | PV power limit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-2` | anonymous | MG6RL (`0x0D28`) | WiNet-S, wired (reported) | 48 V, about 60 Ah, rebuilt with cells of unknown type, no BMS communication | `BARITE-H_B001.V001.P021` | single phase | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | no |
+| `mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-3` | anonymous | MG6RL (`0x0D28`) | WiNet-S, wired (reported) | 48 V, about 60 Ah, rebuilt with cells of unknown type, no BMS communication | `BARITE-H_B001.V001.P021` | single phase | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | no |
+| `mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan` | anonymous | MG6RL (`0x0D28`) | WiNet-S, wired (reported) | — | `BARITE-H_B001.V001.P021` | single phase | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | no |
 | `sh10rs-b000v002p057-1p-bleughb-anon-921005-battery-sungrow-winet-wlan` | bleughb | SH10RS (`0x0D1B`) | WiNet-S, WiFi (reported) | SBH25- Sungrow | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh10rs-b000v002p059-1p-anonymous-anon-272416-battery-sungrow-winet-lan` | anonymous | SH10RS (`0x0D1B`) | WiNet-S, wired (reported) | — | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh10rs-b000v002p065-1p-jam3s97-anon-351225-battery-sbh300-winet-lan` | Jam3s97 | SH10RS (`0x0D1B`) | WiNet-S, wired (reported) | — | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
@@ -149,6 +152,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh50rt-v112-b001v000p023-3p-mahagon-anon-111870-battery-sbr096-meter-direct-lan-2` | Mahagon | SH5.0RT-V112 (`0x0E0C`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh50rt-v112-b001v000p023-3p-mahagon-anon-111870-battery-sbr096-meter-direct-lan` | Mahagon | SH5.0RT-V112 (`0x0E0C`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh50rt-v112-b001v000p023-3p-mahagon-anon-111870-battery-sbr096-winet-wlan` | Mahagon | SH5.0RT-V112 (`0x0E0C`) | WiNet-S, WiFi (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
+| `sh5k-30-1p-anonymous-anon-246263-battery-unknown-direct-lan` | anonymous | SH5K-30 (`0x0D0C`) | direct LAN port (reported) | BYD | `—` | single phase | yes | no | yes | — | — | — | yes |
 | `sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2` | ScotchlineHome | SH5K-30 (`0x0D0C`) | direct LAN port (reported) | Troppo batteries, approximately 20kwh, 5 modules | `—` | single phase | yes | no | yes | — | — | — | yes |
 | `sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan` | ScotchlineHome | SH5K-30 (`0x0D0C`) | direct LAN port (reported) | Troppo batteries, approximately 20kwh, 5 modules | `—` | single phase | yes | no | yes | — | — | — | yes |
 | `sh5k-v13-1p-wayne-anon-159613-battery-none-direct-lan` | Wayne | SH5K-V13 (`0x0D03`) | direct LAN port (reported), **via a Modbus proxy** | No battery connected to sungrow | `—` | single phase | yes | yes | no | — | — | — | yes |
@@ -387,6 +391,7 @@ that has only one would make the next pair.
 
 | Model | Transport | Inverter firmware |
 | --- | --- | --- |
+| MG6RL | winet_lan | unknown (3 readings) |
 | SH10RS | module (measured) | B000.V002.P067 (2 readings) |
 | SH10RS | winet_lan | B000.V002.P059 (1 reading) |
 | SH10RS | winet_lan | B000.V002.P065 (1 reading) |
@@ -438,7 +443,7 @@ that has only one would make the next pair.
 | SH25T | winet_lan | B000.V000.P073 (1 reading) |
 | SH5.0RT-V112 | direct_lan | B001.V000.P023 (2 readings) |
 | SH5.0RT-V112 | winet_wlan | B001.V000.P023 (1 reading) |
-| SH5K-30 | direct_lan | unknown (2 readings) |
+| SH5K-30 | direct_lan | unknown (3 readings) |
 | SH5K-V13 | direct_lan | unknown (1 reading) |
 | SH6.0RS | direct (measured) | B000.V001.P066 (1 reading) |
 | SH6.0RS | direct_lan | B000.V001.P066 (1 reading) |
@@ -483,7 +488,7 @@ finding, not a reason to hide it.
 | `0x0D1A` | SH8.0RS | RS | untested | battery_start_power, firmware_versions, meter_channel_2, mppt3, pv_power_limitation, three_phase |
 | `0x0D1B` | SH10RS | RS | **yes** | battery_start_power, firmware_versions, meter_channel_2, mppt3, pv_power_limitation, three_phase |
 | `0x0D27` | MG5RL | MG | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, mppt4, pv_power_limitation |
-| `0x0D28` | MG6RL | MG | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, mppt4, pv_power_limitation |
+| `0x0D28` | MG6RL | MG | **yes** | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, mppt4, pv_power_limitation |
 | `0x0D29` | MG8RL | MG | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, mppt4, pv_power_limitation |
 | `0x0D2A` | MG10RL | MG | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, mppt4, pv_power_limitation |
 | `0x0D2B` | SH5RL | RL | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, pv_power_limitation, three_phase |

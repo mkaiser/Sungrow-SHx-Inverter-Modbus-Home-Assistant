@@ -28,6 +28,9 @@ on [P022](firmware-sapphire-h-b001-v000-p022.md). Each read 0x55, swept both tra
 and was back at full PV within 1.4-2.2 s. **Through bar12's [WiNet-S](device-winet-s.md)** 30230 reads 0x55 too, the
 write is taken, and the sweep shows in the dongle's readings.
 
+On an [MG6RL](device-mg.md) on [BARITE-H P021](firmware-barite-h-b001-v001-p021.md) through a WiNet-S2, the capability test's check: tracker 2 from 297 V to 137 V
+([the run](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-2-summary.md)), the first MG.
+
 On an SH15T on [PEARL-H 01.30](firmware-pearl-h-01011-01-30.md) over RS485, the capability test's check: tracker 2 from 81 V to 839 V
 ([the reading](../sources/sh15t-3p-anonymous-anon-150953-battery-sbh100-meter-direct-lan-summary.md)).
 

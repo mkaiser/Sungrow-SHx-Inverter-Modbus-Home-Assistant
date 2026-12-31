@@ -9,6 +9,8 @@ from __future__ import annotations
 
 SEEN_FIRMWARE: frozenset[str] = frozenset(
     {
+        "BARITE-H_01011.01.21",
+        "LCD_SH5K-30_V01_V01_O",
         "LCD_SH5K-30_V01_V01_U",
         "LCD_SH5K-V13_V40",
         "PEARL-H_01011.01.30",

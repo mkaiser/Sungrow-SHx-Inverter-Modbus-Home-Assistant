@@ -1400,12 +1400,16 @@ def _table_rows() -> dict[str, dict[str, str]]:
     lines = (REPO / "doc" / "compatibility.md").read_text(encoding="utf-8").splitlines()
     header = next(line for line in lines if line.startswith("| Setup"))
     columns = [cell.strip() for cell in header.strip().strip("|").split("|")]
+    # Keyed by the committed documents' own names, not by a model prefix:
+    # the first MG6RL fell outside a hand-kept `sh`/`unknown-` list.
+    stems = {path.stem for path in INVERTER_DOCUMENTS}
     rows = {}
     for line in lines:
-        if not line.startswith(("| `sh", "| `unknown-")):
+        if not line.startswith("| `"):
             continue
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        rows[cells[0].strip("`")] = dict(zip(columns, cells, strict=False))
+        if cells[0].strip("`") in stems:
+            rows[cells[0].strip("`")] = dict(zip(columns, cells, strict=False))
     return rows
 
 

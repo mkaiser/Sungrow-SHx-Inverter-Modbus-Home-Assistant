@@ -4184,3 +4184,17 @@ From the same two runs: 13058 refuses 101 %, while 33047, 33048 and 13052 store 
 An MG6RL in #786 held 537 W from PV under a 700 W forced charge, which the bracket took for landing
 on the command. Staying within the tolerance it was already in is now not measured; forced charge
 revision 7, forced discharge 8. Page: the capability test.
+
+## [2026-12-31] ingested | the first MG, an MG6RL on BARITE-H P021, and a second SH5K-30 on version O
+
+AndreSteynPersonal's MG6RL (#840, #786), anonymous, through a WiNet-S2: read only and two extended runs. The global
+MPP scan watched (tracker 2 from 297 V to 137 V), so P021 joins `CONFIRMED_ON_FIRMWARE[GLOBAL_MPP_SCAN_CONTROL]`;
+the export limit watched, 13074 as handed. The BMS limits and BDC rating read 0 without BMS communication; the forced
+charge was not measured (537 W throughout), the forced discharge and the charge ceiling could not tell (T-355
+(Forced discharge settling), T-356 (Charge ceiling recovery wait)); 33208 two answers through the dongle, as at bar12
+and gerd; Fault in 13000 with the fault words at 0 (T-028 (Fault words in fault)). agrow74's SH5K-30, anonymous,
+with a BYD battery: version O times out on the same five blocks as version U, so it joins `ABSENT_ON_FIRMWARE`; read
+before 1.0.13b1, it missed the battery as T-321 (K family silent block) describes. Pages: [MG](entities/device-mg.md),
+[P021](entities/firmware-barite-h-b001-v001-p021.md), [SH-K](entities/device-sh-k.md),
+[WiNet-S](entities/device-winet-s.md), [30230](entities/register-30230.md), [13074](entities/register-13074.md), the
+four source pages.

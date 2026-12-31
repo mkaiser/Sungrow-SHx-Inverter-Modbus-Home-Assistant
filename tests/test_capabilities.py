@@ -375,7 +375,7 @@ def test_firmware_absence_is_an_exact_measured_version() -> None:
         version
         for version, absent in ABSENT_ON_FIRMWARE.items()
         if Capability.METER_PHASE_MEASUREMENTS in absent
-    } == {"LCD_SH5K-30_V01_V01_U", "LCD_SH5K-V13_V40"}
+    } == {"LCD_SH5K-30_V01_V01_O", "LCD_SH5K-30_V01_V01_U", "LCD_SH5K-V13_V40"}
 
 
 def test_every_firmware_entry_names_a_committed_document() -> None:
