@@ -33,4 +33,6 @@ Add a read-only read_framing section to every diagnosis taken through a communic
 2026-12-31 18:42 CET: save. Committed with the gate green (16272 passed), not pushed. Waiting on the maintainer's go for the bar12 read-only run.
 
 2026-12-31 22:17 CET: the maintainer gave the go for the read-only run at bar12 through its WiNet-S. Not run: the one tunnel is on gerd's site for T-353 (Gerd backup download), chunk 59 of 263, done about 2027-01-01 23:30 CET. Run it then, or in a pause of the download the maintainer agrees to.
+
+2026-12-31 22:35 CET: run at bar12 through its WiNet-S, 22:24-22:32, read only, in a pause of T-353 (Gerd backup download) agreed with its session; tunnel and download restored 22:34. The section works: 487 of 487 compared, 9 differ, repeated with the same 9, 84 s. The expected 18 of 2026-12-19 did not all come back: nine, the charge window among them, agree now, so the dongle's copy is refreshed at times and an empty list clears nothing (reference.md, the docstring and the WiNet-S page say so). Next: a beta, then the MG6RL owner's diagnosis on it.
 <!-- SECTION:NOTES:END -->

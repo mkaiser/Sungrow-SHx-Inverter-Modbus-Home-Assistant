@@ -4212,3 +4212,10 @@ From schema 36 a diagnosis through a communication module reads every holding wo
 alone, and publishes `read_framing`: what differs twice, what moved, what was lost (`src/sungrow_modbus/read_framing.py`),
 so a WiNet-S2 shows whether it answers some registers from a copy of its own without a cable beside it. Pages:
 [WiNet-S](entities/device-winet-s.md).
+
+## [2026-12-31] ingested | the diagnosis's single-read comparison at bar12 through its WiNet-S
+Its first run on hardware, read only. Nine of 487 holding words read 0 alone, the same nine twice and all on the list of
+2026-12-19; the other nine of that list, the charge window 33210-33214 among them, agree now, with the block words
+unchanged. So the dongle's copy goes stale and is refreshed, and agreement in one diagnosis clears nothing. 84 s for the
+comparison. Pages: [the source](sources/dongle-read-framing-2026-12-31-summary.md), [WiNet-S](entities/device-winet-s.md),
+[bar12](entities/installation-bar12.md).

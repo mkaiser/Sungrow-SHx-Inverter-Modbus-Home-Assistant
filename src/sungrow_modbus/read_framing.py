@@ -18,7 +18,9 @@ the block and the single register both -- before it is called one, so a
 setting the house changed in between is `moved`, not `differs`. Read only.
 
 Which of two answers is the inverter's needs a cable beside the dongle; this
-says only that there are two.
+says only that there are two. And it says so for the moment it ran: the
+dongle refreshes its copy, and nine of bar12's eighteen agreed again on
+2026-12-31. A register missing from `differs` is not cleared for good.
 """
 
 from __future__ import annotations
@@ -36,9 +38,9 @@ from .model import Silent
 #: The section's own version, beside the document's `SCHEMA`.
 SCHEMA = 1
 
-#: Seconds the comparison may take. About 490 single reads at a dongle's
-#: tenth of a second each is under a minute; three times that ends a slow
-#: link without claiming coverage it did not have (`not_reached`).
+#: Seconds the comparison may take. 487 single reads took 84 s through a
+#: WiNet-S over a VPN (bar12, 2026-12-31); twice that ends a slow link
+#: without claiming coverage it did not have (`not_reached`).
 BUDGET = 180.0
 
 #: Called with (words compared, words to compare).

@@ -36,3 +36,4 @@ Standby; [register 13017](register-13017.md) and a forced charge each wake it, a
 - [The search of 0.1.77](../sources/bar12-search-0-1-77-2026-12-19-summary.md), 2026-12-19, LAN port and WiNet-S both listed
 - [A silent unit with and without a proxy](../sources/silent-unit-proxy-and-dongle-2026-12-20-summary.md), 2026-12-20, read only: neither path loses the question after one
 - [Third LAN-port reading, on 1.1.0b1](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-meter-direct-lan-3-summary.md), 2026-12-31, an extended run with the clock: it can be set on P023
+- [Single reads against the dump's blocks](../sources/dongle-read-framing-2026-12-31-summary.md), 2026-12-31, nine holding words read 0 alone through the WiNet-S

@@ -312,7 +312,9 @@ framing). Register numbers, not protocol addresses:
 - `compared` of `of`; `not_reached` when the budget (`read_framing.BUDGET`)
   ended it first.
 
-Which of two answers is the inverter's takes a cable beside the dongle. Over a
+Which of two answers is the inverter's takes a cable beside the dongle. The
+dongle refreshes its copy, so a register that agrees in one document can differ
+in the next: an empty `differs` clears nothing. Over a
 cable the section is not taken, and its absence is not evidence.
 
 ### The `network_names` section
