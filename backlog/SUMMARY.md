@@ -12,7 +12,7 @@ Waiting (see [Waiting](#waiting)): Decision 2, On-demand 2, Go 2, Dependency 9, 
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (3)
+### Agent (2)
 
 Ready, and an agent can do it (actor label).
 
@@ -20,7 +20,6 @@ Ready, and an agent can do it (actor label).
 |---|---|---|---|---|---|
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
 | [T-351 (Betas from a branch)](tasks/t-351%20-%20Betas-from-a-branch.md) | low | agent | Next |  | release.yml refuses a tag whose commit is not on main (the step *The tagged commit must be on main*, against a mistake: a tag runs the tagged commit's own copy of the file). |
-| [T-352 (Integration version per firmware)](tasks/t-352%20-%20Integration-version-per-firmware.md) | low | agent | Next |  | doc/firmware_support.md (scripts/generate/generate_firmware_support.py) should say which integration version each firmware column was tested with, so a reader can tell a finding on an old release from a current one (maintainer, 2026-12-30). |
 
 ### Maintainer (41)
 
@@ -112,7 +111,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-349 (Dongle unit sweep)](tasks/t-349%20-%20Dongle-unit-sweep.md) | Verify |  | 2 |  | 2026-12-30 | integration, agent | One sweep of the forwarding units behind a dongle that names each answering unit by what it answers (pack, wallbox, EnergyBridge), shared by every sub-device, instead of a unit list per device type (#839). |  | event: a release carrying the sweep, and a WiNet-S house with a device past unit 3 (#839) reads it |
 | [T-350 (Update discards kept results)](tasks/t-350%20-%20Update-discards-kept-results.md) | Done |  |  |  | 2026-12-30 | diagnosis, agent | Discard every kept diagnosis result when the integration is updated, as the maintainer asked (2026-12-30): capability-test runs, the readings' checks and the interactive diagnosis's runs, for every device. |  |  |
 | [T-351 (Betas from a branch)](tasks/t-351%20-%20Betas-from-a-branch.md) | Ready |  |  |  | 2026-12-31 | release, agent | release.yml refuses a tag whose commit is not on main (the step *The tagged commit must be on main*, against a mistake: a tag runs the tagged commit's own copy of the file). |  |  |
-| [T-352 (Integration version per firmware)](tasks/t-352%20-%20Integration-version-per-firmware.md) | Ready |  |  |  | 2026-12-30 | docs, agent | doc/firmware_support.md (scripts/generate/generate_firmware_support.py) should say which integration version each firmware column was tested with, so a reader can tell a finding on an old release from a current one (maintainer, 2026-12-30). |  |  |
+| [T-352 (Integration version per firmware)](tasks/t-352%20-%20Integration-version-per-firmware.md) | Done |  |  |  | 2026-12-31 | docs, agent | doc/firmware_support.md (scripts/generate/generate_firmware_support.py) should say which integration version each firmware column was tested with, so a reader can tell a finding on an old release from a current one (maintainer, 2026-12-30). |  |  |
 | [T-354 (Translation key references)](tasks/t-354%20-%20Translation-key-references.md) | Verify |  |  |  | 2026-12-31 | integration, agent | The 1.1.0b1 release run (Verify and build, hassfest) warned that ten strings in strings.json repeat others and should be [%key:component::sungrow_modbus::...%] references: config.step.reconfigure, reconfigure_unit_247 and reconfigure_wallbox data.host/port/unit_id duplicate config.step.manual.data.*; options.step.init.data.entity_ids and options.step.promote.data(_description).entity_ids duplicate config.step.entity_ids.*; options.step.slot_unknown.description duplicates config.step.slot_unknown.description. |  | event: the next release run, whose log shows no [TRANSLATIONS] duplicate warnings |
 
 ## Decision

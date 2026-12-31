@@ -9,6 +9,7 @@ from firmware_cells import NO, NOT_FITTED, UNTESTED, YES, cell_of, ranges
 from firmware_readings import REFUSALS, Column, behind_logger, printable
 from generate_compatibility import _reports
 import review_names
+from schema_releases import releases_of
 
 from sungrow_modbus.addresses import device_components, fields_of
 from sungrow_modbus.battery.device import PUBLISHED_NAMES
@@ -32,6 +33,9 @@ class PackReading:
     #: the diagnosis recorded no type.
     silent: dict[str, str | None]
     logger: bool = False
+    #: The oldest and newest integration release it can have come from
+    #: (`schema_releases.releases_of`).
+    integration: tuple[str, str | None] = ("", "")
 
 
 def _pack_model(capacity: object) -> str:
@@ -85,6 +89,7 @@ def pack_readings() -> tuple[list[PackReading], list[str]]:
                 logger=unit == 2 and behind_logger(document),
                 values=block.get("values") or {},
                 silent=silent_components(block),
+                integration=releases_of(document),
             )
         )
     return readings, skipped

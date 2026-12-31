@@ -17,6 +17,9 @@ registers are not in this page.
 
 **Register** is the number in Sungrow's documents, one above the protocol
 address; `h` marks a holding register, the rest are input registers.
+**Integration**, in a column key, is the releases its diagnoses came from:
+the version a document names (from 1.1.0b1), or else the releases that wrote
+its schema, so an older finding reads as older.
 
 ## Reading the tables
 
@@ -116,44 +119,44 @@ What moves between firmware versions of one platform, over one kind of link:
 
 ### Columns
 
-| Column | Platform | Firmware | Version 1 | Link | Models | Diagnoses |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | LCD | SH5K-30_V01_V01_U | U | direct | SH5K-30 | 2 |
-| 2 | LCD | SH5K-V13_V40 | V40 | direct | SH5K-V13 | 1 |
-| 3 | PEARL-H | 01011.01.30 | 01011.01.30 | direct | SH15T | 1 |
-| 4 | PEARL-H | 01011.01.31 | 01011.01.31 | dongle | SH15T | 1 |
-| 5 | PEARL-H | B000.V000.P067 | 01011.01.41 | dongle | SH15T | 6 |
-| 6 | PEARL-H | B000.V000.P067 | 01011.94.41, 01011.95.41 | Logger | SH15T, SH25T | 2 |
-| 7 | PEARL-H | B000.V000.P069 | 01011.01.43 | dongle | SH15T | 2 |
-| 8 | PEARL-H | B000.V000.P071 | 01011.01.45 | direct | SH25T | 3 |
-| 9 | PEARL-H | B000.V000.P071 | 01011.01.45 | dongle | SH15T, SH20T, SH25T | 10 |
-| 10 | PEARL-H | B000.V000.P073 | 01011.01.47 | direct | SH15T | 2 |
-| 11 | PEARL-H | B000.V000.P073 | 01011.01.47 | dongle | SH15T, SH25T | 3 |
-| 12 | PEARL-H | B001.V001.P038 | 01011.01.42 | dongle | SH10T | 2 |
-| 13 | PEARL-H | B001.V001.P041 | 01011.01.45 | dongle | SH10T | 3 |
-| 14 | SAPPHIRE-H | 01011.51.04 | 01011.51.04 | dongle | SH10RT-V112 | 1 |
-| 15 | SAPPHIRE-H | 01011.51.05 | 01011.51.05 | direct | SH10RT-V112 | 1 |
-| 16 | SAPPHIRE-H | 01011.51.08 | 01011.51.08 | direct | SH6.0RT-V112 | 2 |
-| 17 | SAPPHIRE-H | 01011.71.21 | 01011.71.21 | direct | SH10RT-V112 | 1 |
-| 18 | SAPPHIRE-H | 01011.95.01 | 01011.95.01 | direct | SH8.0RT | 1 |
-| 19 | SAPPHIRE-H | 01011.95.01 | 01011.95.01 | dongle | SH10RT-V112 | 1 |
-| 20 | SAPPHIRE-H | 01011.95.03 | 01011.95.03 | direct | SH10RT-20, SH10RT-V112, SH8.0RT-V112 | 10 |
-| 21 | SAPPHIRE-H | 01011.95.03 | 01011.95.03 | dongle | SH10RT-V112 | 2 |
-| 22 | SAPPHIRE-H | B001.V000.P020 | 01011.95.11, 01011.95.12 | direct | SH10RT, SH10RT-V112 | 9 |
-| 23 | SAPPHIRE-H | B001.V000.P020 | 01011.95.12 | dongle | SH10RT-20 | 2 |
-| 24 | SAPPHIRE-H | B001.V000.P022 | 01011.95.13 | direct | SH6.0RT-20, SH8.0RT-V112 | 5 |
-| 25 | SAPPHIRE-H | B001.V000.P022 | 01011.95.13 | dongle | SH8.0RT-V112 | 4 |
-| 26 | SAPPHIRE-H | B001.V000.P023 | 01011.95.14, 01011.95.15 | direct | SH10RT, SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112, SH8.0RT-V112 | 45 |
-| 27 | SAPPHIRE-H | B001.V000.P023 | 01011.95.14 | dongle | SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112 | 8 |
-| 28 | SUNSTONE-H | B000.V001.P066 | 01011.03.66 | direct | SH6.0RS | 2 |
-| 29 | SUNSTONE-H | B000.V001.P066 | 01011.03.66 | dongle | SH6.0RS | 1 |
-| 30 | SUNSTONE-H | B000.V001.P068 | 01011.03.68 | dongle | SH6.0RS | 1 |
-| 31 | SUNSTONE-H | B000.V001.P070 | 01011.03.70 | dongle | SH6.0RS | 2 |
-| 32 | SUNSTONE-H | B000.V002.P057 | 01011.02.57 | dongle | SH10RS | 1 |
-| 33 | SUNSTONE-H | B000.V002.P059 | 01011.02.61 | dongle | SH10RS | 1 |
-| 34 | SUNSTONE-H | B000.V002.P065 | 01011.02.65 | dongle | SH10RS | 1 |
-| 35 | SUNSTONE-H | B000.V002.P067 | 01011.02.67, 01011.02.69 | dongle | SH10RS | 2 |
-| 36 | SUNSTONE-H | B000.V002.P073 | 01011.02.73 | dongle | SH10RS | 2 |
+| Column | Platform | Firmware | Version 1 | Link | Models | Diagnoses | Integration |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | LCD | SH5K-30_V01_V01_U | U | direct | SH5K-30 | 2 | 0.1.87 to 1.0.11 |
+| 2 | LCD | SH5K-V13_V40 | V40 | direct | SH5K-V13 | 1 | 1.0.12 or later |
+| 3 | PEARL-H | 01011.01.30 | 01011.01.30 | direct | SH15T | 1 | 0.1.87 to 1.0.11 |
+| 4 | PEARL-H | 01011.01.31 | 01011.01.31 | dongle | SH15T | 1 | 0.1.87 to 1.0.11 |
+| 5 | PEARL-H | B000.V000.P067 | 01011.01.41 | dongle | SH15T | 6 | 0.1.0a52 to 0.1.72 |
+| 6 | PEARL-H | B000.V000.P067 | 01011.94.41, 01011.95.41 | Logger | SH15T, SH25T | 2 | 0.1.0a25 to 0.1.0a27 |
+| 7 | PEARL-H | B000.V000.P069 | 01011.01.43 | dongle | SH15T | 2 | 0.1.87 to 1.0.11 |
+| 8 | PEARL-H | B000.V000.P071 | 01011.01.45 | direct | SH25T | 3 | 0.1.73 to 1.0.11 |
+| 9 | PEARL-H | B000.V000.P071 | 01011.01.45 | dongle | SH15T, SH20T, SH25T | 10 | 0.1.0a3 to 1.0.11 |
+| 10 | PEARL-H | B000.V000.P073 | 01011.01.47 | direct | SH15T | 2 | 0.1.87 to 1.0.12 or later |
+| 11 | PEARL-H | B000.V000.P073 | 01011.01.47 | dongle | SH15T, SH25T | 3 | 0.1.87 to 1.0.11 |
+| 12 | PEARL-H | B001.V001.P038 | 01011.01.42 | dongle | SH10T | 2 | 0.1.0a29 to 0.1.66 |
+| 13 | PEARL-H | B001.V001.P041 | 01011.01.45 | dongle | SH10T | 3 | 0.1.0a52 to 0.1.86 |
+| 14 | SAPPHIRE-H | 01011.51.04 | 01011.51.04 | dongle | SH10RT-V112 | 1 | 0.1.87 to 1.0.11 |
+| 15 | SAPPHIRE-H | 01011.51.05 | 01011.51.05 | direct | SH10RT-V112 | 1 | 0.1.87 to 1.0.11 |
+| 16 | SAPPHIRE-H | 01011.51.08 | 01011.51.08 | direct | SH6.0RT-V112 | 2 | 1.0.12 or later |
+| 17 | SAPPHIRE-H | 01011.71.21 | 01011.71.21 | direct | SH10RT-V112 | 1 | 0.1.87 to 1.0.11 |
+| 18 | SAPPHIRE-H | 01011.95.01 | 01011.95.01 | direct | SH8.0RT | 1 | 0.1.87 to 1.0.11 |
+| 19 | SAPPHIRE-H | 01011.95.01 | 01011.95.01 | dongle | SH10RT-V112 | 1 | 1.0.12 or later |
+| 20 | SAPPHIRE-H | 01011.95.03 | 01011.95.03 | direct | SH10RT-20, SH10RT-V112, SH8.0RT-V112 | 10 | 0.1.0a15 to 1.0.12 or later |
+| 21 | SAPPHIRE-H | 01011.95.03 | 01011.95.03 | dongle | SH10RT-V112 | 2 | 0.1.0a11 to 0.1.0a12 |
+| 22 | SAPPHIRE-H | B001.V000.P020 | 01011.95.11, 01011.95.12 | direct | SH10RT, SH10RT-V112 | 9 | 0.1.0a15 to 0.1.0a51 |
+| 23 | SAPPHIRE-H | B001.V000.P020 | 01011.95.12 | dongle | SH10RT-20 | 2 |  |
+| 24 | SAPPHIRE-H | B001.V000.P022 | 01011.95.13 | direct | SH6.0RT-20, SH8.0RT-V112 | 5 | 0.1.0a11 to 0.1.0a51 |
+| 25 | SAPPHIRE-H | B001.V000.P022 | 01011.95.13 | dongle | SH8.0RT-V112 | 4 | 0.1.0a13 to 0.1.86 |
+| 26 | SAPPHIRE-H | B001.V000.P023 | 01011.95.14, 01011.95.15 | direct | SH10RT, SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112, SH8.0RT-V112 | 45 | 0.1.0a11 to 1.0.11 |
+| 27 | SAPPHIRE-H | B001.V000.P023 | 01011.95.14 | dongle | SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112 | 8 | 0.1.0a11 to 0.1.86 |
+| 28 | SUNSTONE-H | B000.V001.P066 | 01011.03.66 | direct | SH6.0RS | 2 | 0.1.0a25 to 0.1.0a51 |
+| 29 | SUNSTONE-H | B000.V001.P066 | 01011.03.66 | dongle | SH6.0RS | 1 | 0.1.0a25 to 0.1.0a27 |
+| 30 | SUNSTONE-H | B000.V001.P068 | 01011.03.68 | dongle | SH6.0RS | 1 | 0.1.0a15 to 0.1.0a24 |
+| 31 | SUNSTONE-H | B000.V001.P070 | 01011.03.70 | dongle | SH6.0RS | 2 | 0.1.73 to 0.1.86 |
+| 32 | SUNSTONE-H | B000.V002.P057 | 01011.02.57 | dongle | SH10RS | 1 | 0.1.0a15 to 0.1.0a24 |
+| 33 | SUNSTONE-H | B000.V002.P059 | 01011.02.61 | dongle | SH10RS | 1 | 0.1.0a15 to 0.1.0a24 |
+| 34 | SUNSTONE-H | B000.V002.P065 | 01011.02.65 | dongle | SH10RS | 1 | 0.1.0a15 to 0.1.0a24 |
+| 35 | SUNSTONE-H | B000.V002.P067 | 01011.02.67, 01011.02.69 | dongle | SH10RS | 2 | 0.1.0a25 to 0.1.0a51 |
+| 36 | SUNSTONE-H | B000.V002.P073 | 01011.02.73 | dongle | SH10RS | 2 | 0.1.73 to 1.0.11 |
 
 Left out, with neither a register dump nor a capability test, no firmware or no way to tell the link:
 
@@ -665,23 +668,23 @@ What moves between firmware versions of one platform, over one kind of link:
 
 ### Columns
 
-| Column | Platform | Firmware | Link | Models | Diagnoses |
-| --- | --- | --- | --- | --- | --- |
-| B1 | SBHBCU-S | 22011.04.07 | unit 2 (dongle) | 25.34 kWh, no single model | 1 |
-| B2 | SBHBCU-S | 22011.04.08+32 | unit 2 (dongle) | SBH300 | 1 |
-| B3 | SBHBCU-S | 22011.04.09 | unit 2 (dongle) | SBH100, SBH200 | 8 |
-| B4 | SBHBCU-S | 22011.04.10 | unit 2 (dongle) | SBH150 | 1 |
-| B5 | SBHBCU-S | 22011.04.11 | unit 200 (cable) | SBH100, SBH400 | 5 |
-| B6 | SBHBCU-S | 22011.04.11 | unit 2 (dongle) | 25.34 kWh, no single model, SBH100, SBH150, SBH200, SBH300, SBH400 | 15 |
-| B7 | SBRBCU-S | 22011.01.21 | unit 200 (cable) | SBR096 | 2 |
-| B8 | SBRBCU-S | 22011.01.21 | unit 2 (dongle) | SBR096 | 1 |
-| B9 | SBRBCU-S | 22011.01.27 | unit 200 (cable) | SBR096, SBR128, SBR256 | 4 |
-| B10 | SBRBCU-S | 22011.01.27 | unit 2 (dongle) | SBR096 | 3 |
-| B11 | SBRBCU-S | 22011.01.27+24 | unit 2 (dongle) | 32 kWh, no single model | 1 |
-| B12 | SBRBCU-S | 22011.01.30 | unit 200 (cable) | SBR064, SBR096, SBR128, SBR160, SBR192, SBR224, SBR256 | 50 |
-| B13 | SBRBCU-S | 22011.01.30 | unit 2 (dongle) | 38.4 kWh, no single model, 38.6 kWh, no single model, 44.8 kWh, no single model, SBR096, SBR128, SBR192, SBR224 | 22 |
-| B14 | SBRBCU-S | 22011.01.30+44 | unit 2 (dongle) | SBR192 | 1 |
-| B15 | SBSBCU-S | 22011.05.03 | unit 2 (dongle) | 15.36 kWh, no single model | 2 |
+| Column | Platform | Firmware | Link | Models | Diagnoses | Integration |
+| --- | --- | --- | --- | --- | --- | --- |
+| B1 | SBHBCU-S | 22011.04.07 | unit 2 (dongle) | 25.34 kWh, no single model | 1 | 0.1.0a15 to 0.1.0a24 |
+| B2 | SBHBCU-S | 22011.04.08+32 | unit 2 (dongle) | SBH300 | 1 | 0.1.0a15 to 0.1.0a24 |
+| B3 | SBHBCU-S | 22011.04.09 | unit 2 (dongle) | SBH100, SBH200 | 8 | 0.1.0a29 to 0.1.72 |
+| B4 | SBHBCU-S | 22011.04.10 | unit 2 (dongle) | SBH150 | 1 | 0.1.87 to 1.0.11 |
+| B5 | SBHBCU-S | 22011.04.11 | unit 200 (cable) | SBH100, SBH400 | 5 | 0.1.73 to 1.0.12 or later |
+| B6 | SBHBCU-S | 22011.04.11 | unit 2 (dongle) | 25.34 kWh, no single model, SBH100, SBH150, SBH200, SBH300, SBH400 | 15 | 0.1.0a3 to 1.0.11 |
+| B7 | SBRBCU-S | 22011.01.21 | unit 200 (cable) | SBR096 | 2 | 0.1.0a25 to 1.0.11 |
+| B8 | SBRBCU-S | 22011.01.21 | unit 2 (dongle) | SBR096 | 1 | 0.1.0a25 to 0.1.0a27 |
+| B9 | SBRBCU-S | 22011.01.27 | unit 200 (cable) | SBR096, SBR128, SBR256 | 4 | 0.1.0a11 to 0.1.0a27 |
+| B10 | SBRBCU-S | 22011.01.27 | unit 2 (dongle) | SBR096 | 3 | 0.1.0a11 to 0.1.86 |
+| B11 | SBRBCU-S | 22011.01.27+24 | unit 2 (dongle) | 32 kWh, no single model | 1 | 0.1.0a15 to 0.1.0a24 |
+| B12 | SBRBCU-S | 22011.01.30 | unit 200 (cable) | SBR064, SBR096, SBR128, SBR160, SBR192, SBR224, SBR256 | 50 | 0.1.0a11 to 1.0.11 |
+| B13 | SBRBCU-S | 22011.01.30 | unit 2 (dongle) | 38.4 kWh, no single model, 38.6 kWh, no single model, 44.8 kWh, no single model, SBR096, SBR128, SBR192, SBR224 | 22 | 0.1.0a13 to 1.0.12 or later |
+| B14 | SBRBCU-S | 22011.01.30+44 | unit 2 (dongle) | SBR192 | 1 | 0.1.0a15 to 0.1.0a24 |
+| B15 | SBSBCU-S | 22011.05.03 | unit 2 (dongle) | 15.36 kWh, no single model | 2 | 0.1.73 to 0.1.86 |
 
 Left out, with a battery firmware but no pack reading, or no battery firmware:
 

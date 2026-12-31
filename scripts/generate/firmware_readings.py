@@ -8,11 +8,16 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field as dataclass_field
+from pathlib import Path
+import sys
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "tables"))
 
 from document_route import route_of
 from generate_compatibility import _model, _pack_decoded, _reports
 from modbus_connection import ModbusExceptionError
+from schema_releases import releases_of
 
 from sungrow_modbus import Capability
 from sungrow_modbus.addresses import device_components, fields_of
@@ -56,6 +61,9 @@ class Reading:
     read_at: str | None = None
     #: The build, from version 1 (2582): one firmware name can cover several.
     build: str = ""
+    #: The oldest and newest integration release it can have come from
+    #: (`schema_releases.releases_of`).
+    integration: tuple[str, str | None] = ("", "")
 
 
 @dataclass(frozen=True)
@@ -355,6 +363,7 @@ def all_readings() -> tuple[list[Reading], list[str]]:
                 serial=(document.get("device") or {}).get("serial_anonymized_hashed"),
                 read_at=document.get("read_at"),
                 build=_build(document),
+                integration=releases_of(document),
             )
         )
     return readings, skipped

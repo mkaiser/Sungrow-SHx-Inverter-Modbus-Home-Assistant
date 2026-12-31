@@ -47,6 +47,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO / "scripts" / "helpers"))
 sys.path.insert(0, str(REPO / "scripts" / "generate"))
+sys.path.insert(0, str(REPO / "scripts" / "generate" / "tables"))
 
 from firmware_cells import (  # noqa: E402
     LOST,
@@ -81,6 +82,7 @@ from firmware_readings import (  # noqa: E402
 )
 from generated import main as write_or_check  # noqa: E402
 import review_names  # noqa: E402
+from schema_releases import span  # noqa: E402
 
 from sungrow_modbus import Capability  # noqa: E402
 from sungrow_modbus.capability_test import coverage  # noqa: E402
@@ -499,8 +501,8 @@ def _column_key(
         "",
         "| Column | Platform | Firmware | "
         + ("Version 1 | " if builds else "")
-        + "Link | Models | Diagnoses |",
-        "| --- | --- | --- | --- | --- | --- |" + (" --- |" if builds else ""),
+        + "Link | Models | Diagnoses | Integration |",
+        "| --- | --- | --- | --- | --- | --- | --- |" + (" --- |" if builds else ""),
     ]
     for index, (column, members) in enumerate(columns.items(), 1):
         models = ", ".join(sorted({r.model for r in members}))
@@ -509,7 +511,8 @@ def _column_key(
             build = f"{', '.join(sorted({r.build for r in members if r.build}))} | "
         lines.append(
             f"| {prefix}{index} | {column.platform} | {column.firmware} | {build}"
-            f"{links.get(column.link, column.link)} | {models} | {len(members)} |"
+            f"{links.get(column.link, column.link)} | {models} | {len(members)} | "
+            f"{span([r.integration for r in members])} |"
         )
     if skipped:
         lines += ["", f"Left out, {why}:", "", *(f"- `{label}`" for label in skipped)]
@@ -597,6 +600,9 @@ def render() -> str:
         "",
         "**Register** is the number in Sungrow's documents, one above the protocol",
         "address; `h` marks a holding register, the rest are input registers.",
+        "**Integration**, in a column key, is the releases its diagnoses came from:",
+        "the version a document names (from 1.1.0b1), or else the releases that wrote",
+        "its schema, so an older finding reads as older.",
         "",
         "## Reading the tables",
         "",
