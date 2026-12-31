@@ -55,13 +55,19 @@ For a change that should reach a few testers first (`doc/maintainer_setup.md`,
 section 1, the paragraph on a beta). Steps 1 to 5 as above, with these
 differences:
 
-- On `main`, as a release (`release.yml` refuses any other commit):
-  `make version VERSION=X.Y.ZbN`, commit `Beta X.Y.ZbN: ...`, tag
-  `vX.Y.ZbN` with a note saying it is a pre-release and what to try. From
-  then on `main`'s diagnosis launchers pin the beta: say so to the maintainer
-  before the push.
-- With leave: `git push --follow-tags origin main`. Check the GitHub release
-  came out as a pre-release: `gh release view vX.Y.ZbN --json isPrerelease`.
+- On any branch (`release.yml` refuses only a full release off `main`); the
+  how and the traps are `doc/maintainer_setup.md`, section 1. On a branch
+  other than `main`: `make check` there first, since validate.yml checks only
+  `main`. Then `make version VERSION=X.Y.ZbN`, commit `Beta X.Y.ZbN: ...`,
+  tag `vX.Y.ZbN` with a note saying it is a pre-release, what to try and,
+  off `main`, which branch. On `main` its diagnosis launchers then pin the
+  beta: say so to the maintainer before the push.
+- With leave: `git push --follow-tags origin <branch>`. Check the GitHub
+  release came out as a pre-release: `gh release view vX.Y.ZbN --json
+  isPrerelease`.
+- A branch's beta: its change goes into the next beta of that version, or
+  `main`'s next `bN+1` takes it from the testers again. Merging back, take
+  `main`'s side of the version files.
 - No announcement and no `Fixes #n`: the issue waits for the full release.
   Draft each tester a short reply (the maintainer posts it) linking
   `doc/installing.md`, *Testing a pre-release*.

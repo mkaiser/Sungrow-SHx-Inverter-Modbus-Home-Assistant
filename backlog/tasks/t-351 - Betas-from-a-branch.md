@@ -1,12 +1,13 @@
 ---
 id: T-351
 title: Betas from a branch
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-30T18:08:59Z'
-updated_date: '2026-12-31T06:41:05Z'
+updated_date: '2026-12-31T07:30:23Z'
 field_updated_at:
-  content: '2026-12-31T06:41:05.766Z'
+  status: '2026-12-31T07:30:23.380Z'
+  content: '2026-12-31T07:30:23.380Z'
 labels:
   - release
   - agent
@@ -17,6 +18,13 @@ ordinal: 202000
 workflow_history:
   - at: '2026-12-30T18:08:59Z'
     status: Ready
+  - at: '2026-12-31T07:22:16Z'
+    from: Ready
+    status: WIP
+  - at: '2026-12-31T07:30:23Z'
+    from: WIP
+    status: Done
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -33,13 +41,15 @@ Traps to write down: version numbers are one line for everyone (a branch's bN fo
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 release.yml accepts a pre-release tag whose commit is on a beta/* branch and still refuses a full release off main; tests/ holds the workflow to that
-- [ ] #2 doc/maintainer_setup.md's beta paragraph and the release skill's step 1 say how: branch, make check, sync_version, tag on the branch, approve PyPI, merge back taking main's version files
-- [ ] #3 doc/installing.md's Testing a pre-release names Install another version, which lists pre-releases with the switch off too
+- [x] #1 release.yml accepts a pre-release tag whose commit is on any branch and still refuses a full release off main; tests/ holds the workflow to that
+- [x] #2 doc/maintainer_setup.md's beta paragraph and the release skill's beta section say how: branch, make check, sync_version, tag on the branch, approve PyPI, merge back taking main's version files
+- [x] #3 doc/installing.md's Testing a pre-release names Install another version, which lists pre-releases with the switch off too
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-31 07:41 CET: maintainer: a beta should be releasable from any branch, whatever its name, not only main or beta/*.
+
+2026-12-31 08:30 CET: release.yml decides pre-release first, then checks main only for a full release; a beta may be tagged on any branch. Test in tests/test_check_published_files.py; maintainer_setup.md section 1, the release skill's beta section and installing.md (Install another version) describe it and its three traps. Gate: 16089 passed, the one failure (schema_releases.py missing from development.md) fixed in its own commit.
 <!-- SECTION:NOTES:END -->

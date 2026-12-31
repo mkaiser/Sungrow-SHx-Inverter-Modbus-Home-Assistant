@@ -196,7 +196,13 @@ it:
 2. **⋮ → Refresh information**; the update is then offered like a release.
    **Update**, then restart.
 
-The menu then reads *Exclude pre-releases*, which switches it back. Until you
+To try one particular pre-release instead, without being offered every
+later one: **⋮ → Install another version**, which lists every release,
+pre-releases included, whether or not they are switched on; pick the version
+you were asked to test, then restart. The same list takes you back to a
+release.
+
+After *Include pre-releases*, the menu reads *Exclude pre-releases*, which switches it back. Until you
 do, every later pre-release is offered too; the next full release is newer
 than its pre-releases, so it reaches you either way. The same setting is the
 *Pre-release* switch on the Marketplace's device for Sungrow Modbus (disabled

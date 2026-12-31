@@ -75,16 +75,6 @@ jobs:
         with:
           python-version: "3.14"
 
-      # Against a mistake, not against misuse: a tag set on a commit of a
-      # side branch, which no push to main ever checked.
-      - name: The tagged commit must be on main
-        run: |
-          git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"
-          if ! git merge-base --is-ancestor HEAD origin/main; then
-            echo "::error::$(git rev-parse --short HEAD) is not on main: tag a commit of main"
-            exit 1
-          fi
-
       - name: Resolve version from the tag
         id: version
         # Through the environment, never pasted into the script: an input is
@@ -117,6 +107,19 @@ jobs:
             echo "prerelease=true" >> "$GITHUB_OUTPUT"
           else
             echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Against a mistake, not against misuse: a full release tagged on a
+      # commit of a side branch, which no push to main ever checked. A
+      # pre-release may come from any branch, so a change can reach testers
+      # before it is merged (`doc/maintainer_setup.md`, section 1).
+      - name: A full release's tagged commit must be on main
+        if: steps.version.outputs.prerelease != 'true'
+        run: |
+          git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$(git rev-parse --short HEAD) is not on main: tag a commit of main, or a pre-release"
+            exit 1
           fi
 
       - name: The tag, pyproject.toml and manifest.json must agree

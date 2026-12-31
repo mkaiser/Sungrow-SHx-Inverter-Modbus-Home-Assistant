@@ -150,7 +150,23 @@ def test_the_release_asks_before_a_container_runs() -> None:
     assert "needs: release" in text
 
 
-def test_the_release_refuses_a_tag_off_main() -> None:
+def _release_step(text: str, name: str) -> str:
+    start = text.index(f"- name: {name}")
+    end = text.find("\n      - ", start + 1)
+    return text[start:end]
+
+
+def test_the_release_refuses_a_full_release_off_main() -> None:
+    """A full release only from main; a pre-release from any branch.
+
+    The check needs the pre-release decision, so it comes after it, and
+    before anything is built.
+    """
     text = (REPO / ".github/workflows/release.yml").read_text(encoding="utf-8")
-    assert "merge-base --is-ancestor" in text
-    assert text.index("merge-base --is-ancestor") < text.index("run: make ci")
+    name = "A full release's tagged commit must be on main"
+    step = _release_step(text, name)
+    assert "merge-base --is-ancestor HEAD origin/main" in step
+    assert "if: steps.version.outputs.prerelease != 'true'" in step
+    assert "refs/heads/beta" not in text
+    assert text.index("- name: Resolve version from the tag") < text.index(name)
+    assert text.index(name) < text.index("run: make ci")

@@ -156,12 +156,31 @@ becomes a GitHub pre-release, which the Marketplace offers only where
 pre-releases are switched on for the integration. There is no other channel
 and no rehearsal upload.
 
-A beta is tagged on `main` like a release (`release.yml` refuses a tag
-whose commit is not on `main`). Until the next version commit, `main`'s
-diagnosis launchers pin the beta library (`sync_version.py` writes their pins
-too), so whoever clones `main` for the command-line diagnosis runs the beta;
-the dashboard's diagnosis runs whatever version that Home Assistant installed.
-Testers choose *Include pre-releases* in the Marketplace's menu for the integration
+A beta is tagged on any branch, `main` or one of its own (`release.yml`
+refuses only a full release whose commit is not on `main`). On a branch:
+`make check` there (validate.yml runs only on `main`; the release job still
+runs `make ci`, hassfest and HACS on the tagged commit), then
+`make version VERSION=X.Y.ZbN`, commit, tag `vX.Y.ZbN` on that commit, push
+the branch and the tag, and approve PyPI. Three traps:
+
+- Version numbers are one line for everyone. A branch's `bN` followed by a
+  `bN+1` from `main` without that change takes it away again from every
+  tester who presses *Update*: the next beta of that version carries it, or
+  gets a new minor.
+- Merging the branch back conflicts in the version files `sync_version.py`
+  wrote (`pyproject.toml`, `manifest.json`, the diagnosis launchers' pins):
+  take `main`'s side.
+- `main`'s diagnosis launchers keep their pin, so the command-line diagnosis
+  does not run a branch's beta; the dashboard's diagnosis runs whatever
+  version that Home Assistant installed.
+
+A beta tagged on `main` moves `main`'s launchers to the beta library until
+the next version commit, so whoever clones `main` for the command-line
+diagnosis runs it.
+
+Testers either choose *Include pre-releases* in the Marketplace's menu for
+the integration, or pick the version under *Install another version*, which
+lists every GitHub release, pre-releases included, with that switch off too
 ([installing.md](installing.md#testing-a-pre-release)); the final release
 `X.Y.Z` is newer than every `X.Y.ZbN`, so it reaches them without a switch.
 
