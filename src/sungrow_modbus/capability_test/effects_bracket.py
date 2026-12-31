@@ -395,7 +395,10 @@ class BracketSteps(ReadbackSteps):
             setpoint
             and commanded
             and before_mid >= commanded * (1 - self.EFFECT_TOLERANCE)
-            and not math.isclose(during_mid, commanded, rel_tol=self.EFFECT_TOLERANCE)
+            and (
+                not math.isclose(during_mid, commanded, rel_tol=self.EFFECT_TOLERANCE)
+                or math.isclose(before_mid, commanded, rel_tol=self.EFFECT_TOLERANCE)
+            )
             and abs(delta)
             <= max(SIGNIFICANCE * max(before_mad, after_mad_), EFFECT_FLOOR_W)
         ):
@@ -403,7 +406,10 @@ class BracketSteps(ReadbackSteps):
             # from something else under a 1250 W forced charge (measured) held
             # its 5244 W throughout, and "nothing moved" then said nothing
             # about the command -- yet `NO_EFFECT` ranks as established and is
-            # never asked again. Landing on the setpoint still confirms, and a
+            # never asked again. Nor does staying within the tolerance of the
+            # setpoint it was already in: an MG6RL charging 537 W from PV held
+            # 537 W under a 700 W forced charge (#786), which "landing" took
+            # for obedience. Landing from elsewhere still confirms, and a
             # clear move still goes on to the decade and the sign below.
             self._worst(3)
             self._note(

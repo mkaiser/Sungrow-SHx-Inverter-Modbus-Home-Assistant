@@ -458,7 +458,10 @@ measured rather than `NO_EFFECT`. At firetribe it charged 5244 W before a 1250 W
 5303 W during, which revision 1 recorded as established
 ([the run](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-2-summary.md)).
 A later run there, from -209.5 W, landed on 1248 W: the inverter obeys, and that is the kept verdict
-([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-3-summary.md)). Landing on the command still confirms, and a clear move to a decade is still the decade finding.
+([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-3-summary.md)). Landing on the command from elsewhere still confirms, and a clear move to a decade is still the decade finding;
+a battery already within the tolerance of the command that stays there is not measured (forced charge 7, discharge 8):
+an MG6RL charging 537 W from PV held 537 W under a 700 W forced charge, which landing had taken for obedience
+(`src/sungrow_modbus/capability_test/effects_bracket.py`, `tests/test_capability_test_judging.py`).
 The forced discharge went to 3 on 2026-12-10, for the backup reserve above. On 2026-12-21 the charge went to 3 and the discharge to 4, then to 4
 and 5 for the running state. Since 3 and 4
 the window opens once the battery is at the command, or after `FORCED_START_WAIT` (60 s), and `NO_EFFECT` is said only when 13050 and 13051

@@ -375,6 +375,23 @@ async def test_a_battery_already_charging_past_the_command_is_not_measured(
     assert run.code == 3
 
 
+async def test_a_battery_already_near_the_command_that_stays_is_not_measured(
+    sungrow_unit: MockModbusUnit,
+) -> None:
+    """Charging 537 W from PV under a 700 W forced charge, and still 537 W (#786).
+
+    Within the tolerance of the command before it was given, and nothing moved:
+    that says nothing about the command, so it is asked again.
+    """
+    run = runner(sungrow_unit)
+    scripted(run, [537.0] * 10, [537.0] * 10, [537.0] * 10)
+
+    result = await _bracket(run, 700.0, setpoint=True)
+
+    assert result.verdict == INCONCLUSIVE
+    assert result.detail == "it was already at the commanded power"
+
+
 async def test_a_battery_already_charging_brought_to_the_command_confirms(
     sungrow_unit: MockModbusUnit,
 ) -> None:

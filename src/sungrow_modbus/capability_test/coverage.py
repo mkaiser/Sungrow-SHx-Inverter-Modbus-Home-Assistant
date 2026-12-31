@@ -159,12 +159,14 @@ CHECK_REVISIONS: dict[str, int] = {
     # firmware update it read as `NO_EFFECT`. Now `INCONCLUSIVE`.
     # 5: a battery that stayed where it was, a tenth of the
     # command or its size the other way, read as a decade or a sign finding.
-    "forced charge": 6,
+    # 7: a battery already within the tolerance of the command, staying
+    # there, read as `CONFIRMED`. It is now not measured.
+    "forced charge": 7,
     # 3: at the backup reserve with backup mode on the battery
     # gives nothing, which read as `NO_EFFECT`, established. Now not tried.
     # 4 and 5, as the forced charge's 3 and 4.
-    # 6, as the forced charge's 5.
-    "forced discharge": 7,
+    # 6, as the forced charge's 5; 8, as its 7.
+    "forced discharge": 8,
     # 2, with the two below: a stop verdict compared the
     # absolute power, so a battery charging while a discharge was to stop (or
     # discharging while a charge was) read as power the inverter failed to

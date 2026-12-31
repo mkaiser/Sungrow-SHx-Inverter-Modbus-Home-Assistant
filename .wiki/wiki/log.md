@@ -4178,3 +4178,9 @@ source pages, register 5000-5005, P022, P023, the installations gerd and bar12, 
 
 From the same two runs: 13058 refuses 101 %, while 33047, 33048 and 13052 store 4960 W over a
 4860 W ceiling and the start powers 1010 W, at gerd (P022) and bar12 (P023). Pages: P022, P023.
+
+## [2026-12-31] update | a battery already near the forced command is not measured
+
+An MG6RL in #786 held 537 W from PV under a 700 W forced charge, which the bracket took for landing
+on the command. Staying within the tolerance it was already in is now not measured; forced charge
+revision 7, forced discharge 8. Page: the capability test.
