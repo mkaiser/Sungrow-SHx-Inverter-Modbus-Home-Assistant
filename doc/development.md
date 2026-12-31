@@ -260,6 +260,7 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | `tables/naming.py` | **Input table**: the entity-name convention, and the German name for every key (`GERMAN`). Feeds `strings.json`, `translations/de.json`, `review_names.py` and the Influx helper |
 | `tables/german_texts.json` | **Input table**: German for every `strings.json` text that is not an entity name, by path; read through `naming.GERMAN_TEXTS`. Feeds `translations/de.json` and `review_names.py --texts` (`doc/text_translation_review.md`) |
 | `tables/datasheet_names.json` | **Input table**: Sungrow's own name for every register an entity reads, as the hybrid's V1.1.11 and the SG's V1.1.58 datasheets print it, by `space:register`. Feeds the **Datasheet** column of `review_names.py` |
+| `tables/schema_releases.py` | **Input table**: the integration releases that wrote each diagnosis schema, for a document older than its `library_version` field. Feeds the **Integration** column of `doc/firmware_support.md`; held to the git tags by `tests/test_firmware_support_versions.py` |
 | `generate_compatibility.py` | Build `doc/compatibility.md` from the committed diagnoses |
 | `document_route.py` | Part of the generators: the route a diagnosis took to its device, measured before reported |
 | `generated.py` | Part of the generators: the end every generator of one file shares, write it or `--check` the committed one |
