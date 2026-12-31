@@ -64,6 +64,7 @@ from sungrow_modbus import (
     document_sections,
     document_transport,
     dump as register_dump,
+    read_framing,
     string_inverter,
     wallbox as wallbox_reader,
 )
@@ -282,6 +283,7 @@ async def async_build(
         capability_probes=collected.capability_probes,
         contention=_contention(runtime, block_test_run=blocks_measured is not None),
         register_dump=collected.register_dump,
+        read_framing=collected.read_framing,
         wallbox=collected.wallbox,
         meter=collected.meter,
         block_read_test=(
@@ -420,6 +422,9 @@ class _EntrySource:
     async def register_dump(self) -> dict[str, Any] | None:
         return await _async_dump(self.device, self.step) if self.dumping else None
 
+    async def read_framing(self, collected: Any) -> dict[str, Any]:
+        return await _async_read_framing(self.device, collected, self.step)
+
     async def battery(self, _collected: Any) -> dict[str, Any] | None:
         return await _async_battery_pack(self.runtime)
 
@@ -464,6 +469,23 @@ async def _async_dump(device: Any, step: Step) -> dict[str, Any]:
         step(f"reading raw registers: {why} ({done} of {total})")
 
     return await register_dump.async_dump(device.async_read_words, on_progress=on_block)
+
+
+async def _async_read_framing(
+    device: Any, collected: Any, step: Step
+) -> dict[str, Any]:
+    """Read the dump's holding words alone, through the module, as a step.
+
+    `read_framing.wanted` decides it runs; the step sensor counts the words.
+    """
+    holding = (collected.register_dump or {}).get("holding") or {}
+
+    def on_word(done: int, total: int) -> None:
+        step(f"reading settings one at a time ({done} of {total})")
+
+    return await read_framing.async_compare(
+        device.async_read_words, holding, on_progress=on_word
+    )
 
 
 async def _async_probe_words(

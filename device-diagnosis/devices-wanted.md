@@ -304,7 +304,9 @@ A WiNet-S2 shows a sign of it now: at an MG6RL it read 33208 as 0 when the
 read started there and as 85 in a block, twice
 ([the run](../.wiki/wiki/sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-3-summary.md)).
 That machine has no cable beside it, and only the cable shows which of the two
-the inverter holds. The register
+the inverter holds. From 1.2.0 a diagnosis through any dongle reads each setting
+alone as well and lists where the two answers differ, so a WiNet-S2 alone
+already shows whether it has them; the cable beside it says which is right. The register
 sweep is part of the diagnosis unless you switch it off. An SH-T has no LAN
 port of its own, so this is mainly one for an SH-RS. It reads only; the
 capability test is not needed.

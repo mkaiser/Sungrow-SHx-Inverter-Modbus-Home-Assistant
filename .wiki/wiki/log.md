@@ -4206,3 +4206,9 @@ is the WiNet-S2 at COM1, whose Ethernet socket is the datasheets' "Ethernet (opt
 meter's and the BMS port's is reserved. So every MG is read through its dongle and none can be compared over a
 cable. Pages: [the manual](sources/mg5-12rl-user-manual-ver13-summary.md), [MG](entities/device-mg.md),
 [where Sungrow's documents are](queries/where-are-sungrows-documents.md).
+
+## [2026-12-31] update | The diagnosis compares single reads with the dump's blocks through a module
+From schema 36 a diagnosis through a communication module reads every holding word its dump answered once more,
+alone, and publishes `read_framing`: what differs twice, what moved, what was lost (`src/sungrow_modbus/read_framing.py`),
+so a WiNet-S2 shows whether it answers some registers from a copy of its own without a cable beside it. Pages:
+[WiNet-S](entities/device-winet-s.md).

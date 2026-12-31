@@ -121,10 +121,10 @@ What moves between firmware versions of one platform, over one kind of link:
 
 | Column | Platform | Firmware | Version 1 | Link | Models | Diagnoses | Integration |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | BARITE-H | 01011.01.21 | 01011.01.21 | dongle | MG6RL | 3 | 1.0.12 or later |
-| 2 | LCD | SH5K-30_V01_V01_O | O | direct | SH5K-30 | 1 | 1.0.12 or later |
+| 1 | BARITE-H | 01011.01.21 | 01011.01.21 | dongle | MG6RL | 3 | 1.0.12 to 1.1.0 |
+| 2 | LCD | SH5K-30_V01_V01_O | O | direct | SH5K-30 | 1 | 1.0.12 to 1.1.0 |
 | 3 | LCD | SH5K-30_V01_V01_U | U | direct | SH5K-30 | 2 | 0.1.87 to 1.0.11 |
-| 4 | LCD | SH5K-V13_V40 | V40 | direct | SH5K-V13 | 1 | 1.0.12 or later |
+| 4 | LCD | SH5K-V13_V40 | V40 | direct | SH5K-V13 | 1 | 1.0.12 to 1.1.0 |
 | 5 | PEARL-H | 01011.01.30 | 01011.01.30 | direct | SH15T | 1 | 0.1.87 to 1.0.11 |
 | 6 | PEARL-H | 01011.01.31 | 01011.01.31 | dongle | SH15T | 1 | 0.1.87 to 1.0.11 |
 | 7 | PEARL-H | B000.V000.P067 | 01011.01.41 | dongle | SH15T | 6 | 0.1.0a52 to 0.1.72 |
@@ -132,17 +132,17 @@ What moves between firmware versions of one platform, over one kind of link:
 | 9 | PEARL-H | B000.V000.P069 | 01011.01.43 | dongle | SH15T | 2 | 0.1.87 to 1.0.11 |
 | 10 | PEARL-H | B000.V000.P071 | 01011.01.45 | direct | SH25T | 3 | 0.1.73 to 1.0.11 |
 | 11 | PEARL-H | B000.V000.P071 | 01011.01.45 | dongle | SH15T, SH20T, SH25T | 10 | 0.1.0a3 to 1.0.11 |
-| 12 | PEARL-H | B000.V000.P073 | 01011.01.47 | direct | SH15T | 2 | 0.1.87 to 1.0.12 or later |
+| 12 | PEARL-H | B000.V000.P073 | 01011.01.47 | direct | SH15T | 2 | 0.1.87 to 1.1.0 |
 | 13 | PEARL-H | B000.V000.P073 | 01011.01.47 | dongle | SH15T, SH25T | 3 | 0.1.87 to 1.0.11 |
 | 14 | PEARL-H | B001.V001.P038 | 01011.01.42 | dongle | SH10T | 2 | 0.1.0a29 to 0.1.66 |
 | 15 | PEARL-H | B001.V001.P041 | 01011.01.45 | dongle | SH10T | 3 | 0.1.0a52 to 0.1.86 |
 | 16 | SAPPHIRE-H | 01011.51.04 | 01011.51.04 | dongle | SH10RT-V112 | 1 | 0.1.87 to 1.0.11 |
 | 17 | SAPPHIRE-H | 01011.51.05 | 01011.51.05 | direct | SH10RT-V112 | 1 | 0.1.87 to 1.0.11 |
-| 18 | SAPPHIRE-H | 01011.51.08 | 01011.51.08 | direct | SH6.0RT-V112 | 2 | 1.0.12 or later |
+| 18 | SAPPHIRE-H | 01011.51.08 | 01011.51.08 | direct | SH6.0RT-V112 | 2 | 1.0.12 to 1.1.0 |
 | 19 | SAPPHIRE-H | 01011.71.21 | 01011.71.21 | direct | SH10RT-V112 | 1 | 0.1.87 to 1.0.11 |
 | 20 | SAPPHIRE-H | 01011.95.01 | 01011.95.01 | direct | SH8.0RT | 1 | 0.1.87 to 1.0.11 |
-| 21 | SAPPHIRE-H | 01011.95.01 | 01011.95.01 | dongle | SH10RT-V112 | 1 | 1.0.12 or later |
-| 22 | SAPPHIRE-H | 01011.95.03 | 01011.95.03 | direct | SH10RT-20, SH10RT-V112, SH8.0RT-V112 | 10 | 0.1.0a15 to 1.0.12 or later |
+| 21 | SAPPHIRE-H | 01011.95.01 | 01011.95.01 | dongle | SH10RT-V112 | 1 | 1.0.12 to 1.1.0 |
+| 22 | SAPPHIRE-H | 01011.95.03 | 01011.95.03 | direct | SH10RT-20, SH10RT-V112, SH8.0RT-V112 | 10 | 0.1.0a15 to 1.1.0 |
 | 23 | SAPPHIRE-H | 01011.95.03 | 01011.95.03 | dongle | SH10RT-V112 | 2 | 0.1.0a11 to 0.1.0a12 |
 | 24 | SAPPHIRE-H | B001.V000.P020 | 01011.95.11, 01011.95.12 | direct | SH10RT, SH10RT-V112 | 9 | 0.1.0a15 to 0.1.0a51 |
 | 25 | SAPPHIRE-H | B001.V000.P020 | 01011.95.12 | dongle | SH10RT-20 | 2 |  |
@@ -676,7 +676,7 @@ What moves between firmware versions of one platform, over one kind of link:
 | B2 | SBHBCU-S | 22011.04.08+32 | unit 2 (dongle) | SBH300 | 1 | 0.1.0a15 to 0.1.0a24 |
 | B3 | SBHBCU-S | 22011.04.09 | unit 2 (dongle) | SBH100, SBH200 | 8 | 0.1.0a29 to 0.1.72 |
 | B4 | SBHBCU-S | 22011.04.10 | unit 2 (dongle) | SBH150 | 1 | 0.1.87 to 1.0.11 |
-| B5 | SBHBCU-S | 22011.04.11 | unit 200 (cable) | SBH100, SBH400 | 5 | 0.1.73 to 1.0.12 or later |
+| B5 | SBHBCU-S | 22011.04.11 | unit 200 (cable) | SBH100, SBH400 | 5 | 0.1.73 to 1.1.0 |
 | B6 | SBHBCU-S | 22011.04.11 | unit 2 (dongle) | 25.34 kWh, no single model, SBH100, SBH150, SBH200, SBH300, SBH400 | 15 | 0.1.0a3 to 1.0.11 |
 | B7 | SBRBCU-S | 22011.01.21 | unit 200 (cable) | SBR096 | 2 | 0.1.0a25 to 1.0.11 |
 | B8 | SBRBCU-S | 22011.01.21 | unit 2 (dongle) | SBR096 | 1 | 0.1.0a25 to 0.1.0a27 |
@@ -684,7 +684,7 @@ What moves between firmware versions of one platform, over one kind of link:
 | B10 | SBRBCU-S | 22011.01.27 | unit 2 (dongle) | SBR096 | 3 | 0.1.0a11 to 0.1.86 |
 | B11 | SBRBCU-S | 22011.01.27+24 | unit 2 (dongle) | 32 kWh, no single model | 1 | 0.1.0a15 to 0.1.0a24 |
 | B12 | SBRBCU-S | 22011.01.30 | unit 200 (cable) | SBR064, SBR096, SBR128, SBR160, SBR192, SBR224, SBR256 | 51 | 0.1.0a11 to 1.1.0b1 |
-| B13 | SBRBCU-S | 22011.01.30 | unit 2 (dongle) | 38.4 kWh, no single model, 38.6 kWh, no single model, 44.8 kWh, no single model, SBR096, SBR128, SBR192, SBR224 | 22 | 0.1.0a13 to 1.0.12 or later |
+| B13 | SBRBCU-S | 22011.01.30 | unit 2 (dongle) | 38.4 kWh, no single model, 38.6 kWh, no single model, 44.8 kWh, no single model, SBR096, SBR128, SBR192, SBR224 | 22 | 0.1.0a13 to 1.1.0 |
 | B14 | SBRBCU-S | 22011.01.30+44 | unit 2 (dongle) | SBR192 | 1 | 0.1.0a15 to 0.1.0a24 |
 | B15 | SBSBCU-S | 22011.05.03 | unit 2 (dongle) | 15.36 kWh, no single model | 2 | 0.1.73 to 0.1.86 |
 

@@ -830,9 +830,10 @@ async def test_a_sibling_refusal_is_recorded_as_one(monkeypatch) -> None:
 class _Source:
     """A diagnosis source that records the order it is asked in."""
 
-    def __init__(self, fail: dict | None = None) -> None:
+    def __init__(self, fail: dict | None = None, *, module: bool = False) -> None:
         self.asked: list[str] = []
         self.fail = fail or {}
+        self.module = module
 
     async def _answer(self, step: str, value):
         self.asked.append(step)
@@ -857,10 +858,18 @@ class _Source:
 
     async def connection(self, diagnosis):
         assert diagnosis.probe_states, "the connection is decided from the probes"
+        if self.module:
+            return await self._answer(
+                "connection", {"winet_restricted_block_6100": "refused"}
+            )
         return await self._answer("connection", {"verdict": "direct"})
 
     async def register_dump(self):
-        return await self._answer("register dump", {"input": {}})
+        return await self._answer("register dump", {"input": {}, "holding": {}})
+
+    async def read_framing(self, diagnosis):
+        assert diagnosis.register_dump is not None, "it compares the dump's words"
+        return await self._answer("read framing", {"compared": 0})
 
     async def battery(self, diagnosis):
         return await self._answer("battery", None)
@@ -875,12 +884,24 @@ class _Source:
 async def test_one_order_for_both_producers() -> None:
     from sungrow_modbus.diagnosis import Step, async_capability_diagnosis
 
-    source = _Source()
+    source = _Source(module=True)
     diagnosis = await async_capability_diagnosis(source)
     assert source.asked == [str(step) for step in Step]
     assert diagnosis.serial == "A123456789"
-    assert diagnosis.connection == {"verdict": "direct"}
+    assert diagnosis.read_framing == {"compared": 0}
     assert diagnosis.failed == {}
+
+
+async def test_no_read_framing_over_a_cable() -> None:
+    # Over the inverter's own port every read reaches the inverter: the
+    # comparison would add a minute and find nothing.
+    from sungrow_modbus.diagnosis import Step, async_capability_diagnosis
+
+    source = _Source()
+    diagnosis = await async_capability_diagnosis(source)
+    assert source.asked == [str(s) for s in Step if s is not Step.READ_FRAMING]
+    assert diagnosis.connection == {"verdict": "direct"}
+    assert diagnosis.read_framing is None
 
 
 async def test_a_step_the_link_loses_costs_only_its_own_section() -> None:

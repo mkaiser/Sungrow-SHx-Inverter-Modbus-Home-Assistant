@@ -84,7 +84,7 @@ order: `schema`, `library_version`, `command_line`, `read_at`,
 `user_inputs`, `ip_address_last_two_octets`, `lan_address` (where there is
 one), `device`, `firmware`,
 `connection`, `readings`, `capability_probes`, then whichever of
-`steps_lost`, `contention`, `register_dump`, `wallbox`, `meter`, `block_read_test`, `battery_pack`,
+`steps_lost`, `contention`, `register_dump`, `read_framing`, `wallbox`, `meter`, `block_read_test`, `battery_pack`,
 `network_names`, `capability_test`, `plausibility` and `export_scale` the run produced, and last
 `features`.
 Up to schema 24 the `capability_test` block is called `control_test`.
@@ -295,6 +295,25 @@ addresses that got no answer at all (`"input 13100-13109"`, a timeout or a lost
 link); every other `null` was refused. Before 31 a `null` is either, so
 `doc/firmware_support.md` shows it as ✗ and never counts it as a firmware
 difference. `bands_not_reached` names the bands the budget cut short.
+
+### Read framing
+
+From schema 36, a diagnosis taken through a communication module (6100
+refused) reads every holding word its dump answered once more, alone, and
+`read_framing` (`sungrow_modbus.read_framing`, a `schema` of its own) says where
+the two differ. A WiNet-S answers a read that starts on a register it tracks
+with its own copy; the block goes through to the inverter (wiki: dongle read
+framing). Register numbers, not protocol addresses:
+
+- `differs`: the block read the same word twice, and the single read another
+  twice (`block`, `alone`).
+- `moved`: the word changed between the reads, so nothing is said of it.
+- `lost`: no word came back, a timeout or a refusal.
+- `compared` of `of`; `not_reached` when the budget (`read_framing.BUDGET`)
+  ended it first.
+
+Which of two answers is the inverter's takes a cable beside the dongle. Over a
+cable the section is not taken, and its absence is not evidence.
 
 ### The `network_names` section
 
@@ -740,6 +759,9 @@ whose shape a reader must tell apart:
   where the verdict and they disagree. Written by Home Assistant alone and only
   once a step ran, so its absence means none did. Raising the number also starts
   every house's kept results again.
+- **36** admits **`read_framing`** (*Read framing*), through a module only; its
+  absence is not evidence. Raising the number also starts every house's kept
+  results again.
 - **A meter probe that answered 0** names no meter in a document's filename
   (`document_label._has_meter`). The two documents named `-meter-` from such a
   0 were written at 23 and keep their names; `tests/test_document_filenames.py`

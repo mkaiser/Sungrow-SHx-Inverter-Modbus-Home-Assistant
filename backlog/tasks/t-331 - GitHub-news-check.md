@@ -26,7 +26,7 @@ requires:
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Read what is new in the issues, pull requests and discussions, and report what needs the maintainer (skill check-github): when the maintainer asks, and before a release.
 
-Last checked **2026-12-31 10:21 UTC**.
+Last checked **2026-12-31 17:13 UTC**.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes
@@ -44,4 +44,6 @@ Last checked **2026-12-31 10:21 UTC**.
 2026-12-30 14:55 CET: save. Check done to 13:37 UTC; uncommitted: this file. Waiting on the maintainer for three tasks from #839 (multi-stack model and power limit, second pack at unit 3/201, EnergyBridge beyond unit 3 and the EB80T map). Owed to the wiki: device-energybridge, an EB80T forwarded at unit 4 with the second SBR at unit 3 (#839); held back because log.md carries another session's uncommitted edits.
 
 2026-12-31 11:24 CET: before 1.1.0: #840 (MG6RL support, new) and two MG6RL extended runs, agrow74's SH5K-30 with BYD, DaveR2408's and Rittek7's readings (ingested); the MG6RL's forced charge held 537 W under 700 W and read as confirmed, fixed in the bracket before the release. Rest is the maintainer's own replies.
+
+2026-12-31 18:25 CET: from 10:21 to 17:13 UTC: #841 (PVSonnenfreund, S1600S limit registers, three runs; T-225 (S1600S microinverter support) and T-061 (Ingest new diagnoses)) and #842 (Christian-Seitz, SH10RT-20 setup reset on LAN; T-361 (Setup reset on LAN)) taken up by other sessions; #816 (s-wolfgang) the iHomeManager overrides 21202, 21211 holds, tries 21262 EMS/Network (T-260 (Charger mode through iHomeManager)); #828 (josch88) cannot find the inverter's wallbox test switch on 1.1.0 (a collapsed section, shown only where the entry reads its wallbox behind the dongle) and startup went from about 5 to 31 s, likely the new unit sweep's timeouts behind the WiNet-S (`src/sungrow_modbus/sweep.py`), asked for a debug log. Drafts in tmp/replies.md.
 <!-- SECTION:NOTES:END -->

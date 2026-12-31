@@ -157,6 +157,16 @@ def _summary(results: list[Outcome], echo) -> None:
         dump = document.get("register_dump")
         if dump:
             echo(f"  read  register dump    {dump.get('summary', 'written')}")
+        framing = document.get("read_framing")
+        if framing:
+            differs = framing.get("differs", [])
+            named = ", ".join(str(e["register"]) for e in differs[:8])
+            echo(
+                f"  read  alone vs block   {len(differs)} of "
+                f"{framing.get('compared', 0)} differ"
+                + (f": {named}" if named else "")
+                + (" (budget ended it)" if framing.get("not_reached") else "")
+            )
         echo("")
         _summary_blocks(result, echo)
         _summary_actions(result, echo)

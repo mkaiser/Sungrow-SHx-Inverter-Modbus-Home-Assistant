@@ -83,7 +83,7 @@ def test_the_table_is_what_the_tags_say() -> None:
     [
         ({"library_version": "1.1.0b1", "schema": 35}, ("1.1.0b1", "1.1.0b1")),
         ({"schema": 34}, ("0.1.87", "1.0.11")),
-        ({"schema": 35}, ("1.0.12", None)),
+        ({"schema": 35}, ("1.0.12", "1.1.0")),
         ({"schema": 14}, UNRELEASED),
         ({"schema": 30}, UNRELEASED),
         ({}, UNRELEASED),

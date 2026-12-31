@@ -18,7 +18,7 @@ from typing import Any, Protocol
 from modbus_connection import ModbusError, ModbusExceptionError
 from modbus_connection.model import Component
 
-from . import document_probes, document_sections, document_transport
+from . import document_probes, document_sections, document_transport, read_framing
 from .addresses import (
     DIRECT_ONLY_PROBE,
     declared_field,
@@ -508,6 +508,7 @@ class Step(StrEnum):
     PROBES = "probes"
     CONNECTION = "connection"
     REGISTER_DUMP = "register dump"
+    READ_FRAMING = "read framing"
     BATTERY = "battery"
     WALLBOX = "wallbox"
     METER = "meter"
@@ -540,6 +541,13 @@ class DiagnosisSource(Protocol):
     async def register_dump(self) -> dict[str, Any] | None:
         """Return the raw address bands, or None when this run takes none."""
 
+    async def read_framing(self, diagnosis: CapabilityDiagnosis) -> dict[str, Any]:
+        """Return `read_framing.async_compare` on the dump's holding words.
+
+        Called only where `read_framing.wanted` says so: a dump, through a
+        communication module.
+        """
+
     async def battery(self, diagnosis: CapabilityDiagnosis) -> dict[str, Any] | None:
         """Return the pack's `{"unit", "readings"}`, or None without one."""
 
@@ -566,6 +574,7 @@ class CapabilityDiagnosis:
     probe_states: dict[str, str] = field(default_factory=dict)
     connection: dict[str, Any] = field(default_factory=dict)
     register_dump: dict[str, Any] | None = None
+    read_framing: dict[str, Any] | None = None
     battery_pack: dict[str, Any] | None = None
     wallbox: dict[str, Any] | None = None
     meter: dict[str, Any] | None = None
@@ -615,9 +624,10 @@ async def async_capability_diagnosis(
 
     Identity first, because firmware is what makes two documents comparable;
     then the decoded readings; then the probes, and the connection from them;
-    then the optional extras -- the raw bands, the pack, the wallbox, a
-    meter at unit 3 -- which
-    are the slow part and the part a link is most likely to drop.
+    then the optional extras -- the raw bands and, through a module, their
+    holding words read alone (`read_framing`), the pack, the wallbox, a
+    meter at unit 3 -- which are the slow part and the part a link is most
+    likely to drop.
 
     **A step the link loses costs its own section and nothing else.** A
     `ModbusError`, a timeout or a lost socket is caught here, recorded in
@@ -651,6 +661,12 @@ async def async_capability_diagnosis(
         await take(Step.CONNECTION, lambda: source.connection(diagnosis)) or {}
     )
     diagnosis.register_dump = await take(Step.REGISTER_DUMP, source.register_dump)
+    # Straight after the dump, whose block words it compares against: a
+    # setting the house changes later would otherwise read as the dongle's.
+    if read_framing.wanted(diagnosis.connection, diagnosis.register_dump):
+        diagnosis.read_framing = await take(
+            Step.READ_FRAMING, lambda: source.read_framing(diagnosis)
+        )
     diagnosis.battery_pack = await take(Step.BATTERY, lambda: source.battery(diagnosis))
     diagnosis.wallbox = await take(Step.WALLBOX, lambda: source.wallbox(diagnosis))
     diagnosis.meter = await take(Step.METER, lambda: source.meter(diagnosis))

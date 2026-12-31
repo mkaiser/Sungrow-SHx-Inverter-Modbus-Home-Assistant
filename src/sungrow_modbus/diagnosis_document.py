@@ -45,7 +45,7 @@ from .document_transport import measured_connection
 #: and the minor part of `LIBRARY_VERSION` (`kept_firmware.py`): a minor
 #: release starts them again anyway, so a raise costs a house its kept results
 #: only in a patch, which then should be a minor release (the release skill).
-SCHEMA = 35
+SCHEMA = 36
 
 
 def _library_version() -> str:
@@ -171,6 +171,7 @@ def assemble_document(
     capability_probes: Mapping[str, object],
     contention: Mapping[str, object] | None = None,
     register_dump: Mapping[str, Any] | None = None,
+    read_framing: Mapping[str, Any] | None = None,
     wallbox: Mapping[str, object] | None = None,
     meter: Mapping[str, object] | None = None,
     block_read_test: object = None,
@@ -202,13 +203,15 @@ def assemble_document(
 
     `register_dump` is the raw bands and is masked here, never by a caller:
     the serial's ten registers sit inside the identity band and would
-    otherwise be published as words. `wallbox` is a finished section, from
+    otherwise be published as words. `read_framing` (`read_framing.async_compare`)
+    is published only beside a dump, without any register the masked dump
+    blanks. `wallbox` is a finished section, from
     `wallbox_section` or `wallbox_from_dump`, which own its mask, and `meter`
     one from `meter_from_dump`, which owns the meter's. A
     `battery_pack` with no value read is left out: a pack that answered its
     presence probe already says so under `capability_probes`.
     """
-    from . import dump as dump_module
+    from . import dump as dump_module, read_framing as read_framing_module
 
     document: dict[str, object] = {
         "schema": SCHEMA,
@@ -239,9 +242,17 @@ def assemble_document(
         # The block the serial is documented at, then every run of words that
         # spells it anywhere else: no reading shows an inverter repeating it,
         # and a document is published on nothing having shown it yet.
-        document["register_dump"] = mask_serial_words(
+        published_dump = mask_serial_words(
             dump_module.masked(dict(register_dump)), [serial]
         )
+        document["register_dump"] = published_dump
+        # The dump's holding words read alone, through a module: what the
+        # published dump masks is dropped here too, by the same rule.
+        if read_framing:
+            holding = published_dump.get("holding")
+            document["read_framing"] = read_framing_module.published(
+                read_framing, holding if isinstance(holding, Mapping) else {}
+            )
     if wallbox:
         document["wallbox"] = dict(wallbox)
     if meter:
@@ -360,6 +371,7 @@ def publish_document(
             raw_data.get("registers", {}),
         ),
         register_dump=raw_data.get("register_dump"),
+        read_framing=raw_data.get("read_framing"),
         wallbox=(
             wallbox_from_dump(
                 wallbox_raw["unit"],

@@ -22,6 +22,7 @@ from sungrow_modbus import (
     dump as register_dump,
     further_pack_units,
     meter_unit,
+    read_framing,
     wallbox_unit,
     word_reader,
 )
@@ -451,6 +452,28 @@ class _TerminalSource:
         if total:
             print(f"  {'register dump':<38}{answered} of {total} addresses")
         return dump
+
+    async def read_framing(self, diagnosis: CapabilityDiagnosis) -> dict:
+        # Through a module only (`read_framing.wanted`): each holding word the
+        # dump's blocks answered, read alone once more.
+        holding = (diagnosis.register_dump or {}).get("holding") or {}
+        answered = sum(1 for word in holding.values() if word is not None)
+        bar = _Progress("single reads", answered)
+        try:
+            section = await read_framing.async_compare(
+                word_reader(self.unit),
+                holding,
+                block=DUMP_BLOCK,
+                silent=self.silent,
+                on_progress=lambda _done, _total: bar.step(),
+            )
+        finally:
+            bar.finish()
+        print(
+            f"  {'single reads':<38}{len(section['differs'])} of "
+            f"{section['compared']} differ from the block"
+        )
+        return section
 
     async def battery(self, diagnosis: CapabilityDiagnosis) -> dict | None:
         # The battery's own registers, on whichever unit answered for it.

@@ -613,6 +613,8 @@ async def capabilities(args: argparse.Namespace) -> Reading:
         raw["readings"] = diagnosis.readings
     if diagnosis.register_dump is not None:
         raw["register_dump"] = diagnosis.register_dump
+    if diagnosis.read_framing is not None:
+        raw["read_framing"] = diagnosis.read_framing
     raw["connection"] = probe_link.with_link_drops(diagnosis.connection)
     raw["registers"] = diagnosis.probe_values
     probed["registers"] = diagnosis.probe_states
