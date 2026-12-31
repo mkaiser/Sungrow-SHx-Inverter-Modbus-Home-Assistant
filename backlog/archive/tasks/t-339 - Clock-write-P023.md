@@ -4,10 +4,10 @@ title: Clock write P023
 status: Hands
 assignee: []
 created_date: '2026-12-29T15:10:01Z'
-updated_date: '2026-12-30T12:30:19Z'
+updated_date: '2026-12-31T17:12:19Z'
 field_updated_at:
   labels: '2026-12-30T07:54:04.032Z'
-  content: '2026-12-30T12:30:19.206Z'
+  content: '2026-12-31T17:12:19.743Z'
 labels:
   - integration
   - person
@@ -39,4 +39,6 @@ Prove the clock write (5000-5005, CLOCK_CONTROL) on SAPPHIRE-H P023, the most co
 2026-12-30 11:40 CET: the maintainer's extended run at bar12 on 1.0.13b1 (10:13-10:24 UTC) did not include the clock check: capability_test_clock is not in the entry's options (default off), so the document has the clock as readable ('its registers answered; nothing wrote to them'). Next: switch the option on under Configure > What the capability test may do, then Diagnosis: start in extended mode again (skip completed tests is on, so the rest is skipped).
 
 2026-12-30 13:40 CET: bar12's extended run with the clock switched on (Allowed tests) watched the clock work on P023: the tab's box says unlocked, clock control (raw: bar12-clock-p023-2026-12-30, from a screenshot). The document is not in hand; the maintainer reruns on the next beta and sends it, then CONFIRMED_ON_FIRMWARE gets P023 from it.
+
+2026-12-31 18:00 CET: done. 1.1.0b1's extended runs with the clock at gerd (P022) and bar12 (P023) moved both clocks 59 s and they ran on; both documents committed and P022 and P023 are in CONFIRMED_ON_FIRMWARE[CLOCK_CONTROL] (src/sungrow_modbus/hybrid_inverter/capabilities.py; commit 541d7d4), shipped in 1.1.0.
 <!-- SECTION:NOTES:END -->

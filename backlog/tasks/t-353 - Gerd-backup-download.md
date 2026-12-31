@@ -4,9 +4,9 @@ title: Gerd backup download
 status: Ready
 assignee: []
 created_date: '2026-12-30T22:32:45Z'
-updated_date: '2026-12-31T14:00:17Z'
+updated_date: '2026-12-31T16:48:44Z'
 field_updated_at:
-  content: '2026-12-31T14:00:17.458Z'
+  content: '2026-12-31T16:48:44.451Z'
 labels:
   - migration
   - agent-live
@@ -58,4 +58,10 @@ Download gerd's full Home Assistant backup (full-2026-12-31, slug 2d131a3c, 6.87
 2026-12-31 14:53 CET: on the maintainer's word, a new unencrypted full backup instead of the lost download: full-2026-12-31 (/backup/2d131a3c.tar on the Pi, 6874603520 B, 263 chunks; made 14:50 CET by ha backups new; the newer 'Automatic backup 2026.12.4' was encrypted and lacked media/share/addons/local). Pi's sha256 in /home/vscode/gerd-backup/pi.sha256. fetch.sh rewritten (/home/vscode/gerd-backup-tools/fetch.sh, FILE= PAR=), running since 14:50 CET: FILE=2d131a3c.tar PAR=1, setsid, log /home/vscode/gerd-backup/fetch.log. Resume after a crash: sudo ~/.claude/sungrow/vpn.sh up gerd, rerun the same. Done: cat chunks/[0-9]* > full-2026-12-31.tar, sha256sum against pi.sha256, then AC #1, then vpn.sh down. Uncommitted: this task.
 
 2026-12-31 15:00 CET (save): running, 1/263 chunks (about 6.8 min each, ETA 2027-01-01 about 21:00 CET). FILE=2d131a3c.tar PAR=1 fetch.sh, log /home/vscode/gerd-backup/fetch.log; tunnel sg-gerd up. Session cron job at :23 reports hourly, restarts the fetch if it died, and at 263 joins and compares with pi.sha256; AC #1 (delete the two tmp snapshots) only after the maintainer's go. Resume after a crash: as in the 14:53 note. Uncommitted: this task.
+
+2026-12-31 15:48 CET (save): running, 7/263 chunks, about 7 min each, ETA 2027-01-01 about 21:00 CET. Chunk 6 failed once at 15:34 (ssh: message authentication code incorrect, i.e. corrupted in transit) and was retried. Resume and uncommitted as in the 15:00 note.
+
+2026-12-31 16:48 CET (save): running, 15/263 chunks, about 7.3 min each; ETA now 2027-01-02 about 00:00 CET. One failed try so far (chunk 6). Resume and uncommitted as in the 15:00 note.
+
+2026-12-31 17:48 CET (save): running, 24/263 chunks, about 7.5 min each; ETA now 2027-01-02 about 05:30 CET. Resume and uncommitted as in the 15:00 note.
 <!-- SECTION:NOTES:END -->

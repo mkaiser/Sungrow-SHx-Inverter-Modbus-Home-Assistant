@@ -1,12 +1,12 @@
 ---
 id: T-225
 title: S1600S microinverter support
-status: Event
+status: Hands
 assignee: []
 created_date: '2026-12-20T19:21:34Z'
-updated_date: '2026-12-30T22:12:44Z'
+updated_date: '2026-12-31T17:12:21Z'
 field_updated_at:
-  content: '2026-12-30T22:12:44.670Z'
+  content: '2026-12-31T17:12:21.089Z'
 labels:
   - integration
   - agent
@@ -18,7 +18,6 @@ workflow_history:
   - at: '2026-12-20T19:21:34Z'
     status: Ready
 requires:
-  - "event: the owner's answer in discussion #773, with leave to use their register list"
   - "hands: an S1600S owner's diagnosis, then an extended test in daylight"
 ---
 
@@ -115,4 +114,6 @@ The owner's SG8.0RT: supported already, a diagnosis of it is wanted.
 2026-12-30 22:52 CET: make check green (exit 0, 16086 passed); committed. The script reads holding 31200-31229 from the release after 1.1.0b1 (its pin). Open: (c) rejections vs no_answer, (d) the 30339 shift; the #773 reply (tmp/replies.md) waits for that release.
 
 2026-12-30 23:12 CET: 1.1.0b1's release run (52840741285) finished, conclusion cancelled, pre-release release not found. It is built from 61e1558, so its power-limit step watches only input 5506/5509 and its diagnosis reads no holding 31200-31229; 199e3fa (pushed) brings both with the next beta, which the script's pin then follows. Next: that beta, then the #773 reply in tmp/replies.md. Open: (c) rejections vs no_answer, (d) the 30339 shift. Nothing uncommitted for this task.
+
+2026-12-31 18:00 CET (backlog revision): the event it waited on happened (the owner's register overview with leave, ingested 2026-12-30 22:37), so it is dropped from requires. #841 (PVSonnenfreund) brings three read-only runs on 1.1.0b1 with the limit changed in the app: holding 31206 the limit in 0.1 W, input 5509 in W, and a new holding 31205 at 0.1 % of the rated 1600 W; for T-061 (Ingest new diagnoses) to ingest, then this task's step 2.
 <!-- SECTION:NOTES:END -->

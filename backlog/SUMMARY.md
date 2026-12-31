@@ -6,18 +6,19 @@ extension. What to start next: [Start now](#start-now), `python3 backlog/tools/n
 
 Open tasks: 106. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 2, On-demand 2, Go 2, Dependency 9, Upstream-release 2, Event 6, Hands 25.
+Waiting (see [Waiting](#waiting)): Decision 2, On-demand 2, Go 2, Dependency 9, Upstream-release 2, Event 5, Hands 25.
 
 ## Start now
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (5)
+### Agent (6)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
+| [T-361 (Setup reset on LAN)](tasks/t-361%20-%20Setup-reset-on-LAN.md) | high | agent | Next |  | Let setup ride out an inverter that resets the session on its first input-register read over the direct LAN port, as polling does since 1.0.8 (#842). #842 (Christian-Seitz): SH10RT-20 (ARM_SAPPHIRE-H_V11_V01_B) with an SBR128, migrating from the YAML package, which reads this inverter fine over the same LAN port. |
 | [T-353 (Gerd backup download)](tasks/t-353%20-%20Gerd-backup-download.md) | medium | agent-live | Next |  | Download gerd's full Home Assistant backup (full-2026-12-31, slug 2d131a3c, 6.87 GB, unencrypted, HA 2026.12.4, all folders and add-ons) to this container over his WireGuard tunnel in 25 MiB chunks, join it and verify its sha256 against the Pi's. |
 | [T-355 (Forced discharge settling)](tasks/t-355%20-%20Forced-discharge-settling.md) | medium | agent | Next |  | Judge the forced discharge by a clear change of direction, or read longer, when the battery is still settling at the last reading. |
 | [T-356 (Charge ceiling recovery wait)](tasks/t-356%20-%20Charge-ceiling-recovery-wait.md) | medium | agent | Next |  | Give the charge ceiling check a recovery wait long enough for an MG6RL. |
@@ -30,7 +31,6 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 
 | Task | Priority | State | Section | Unblocks | Needs |
 |---|---|---|---|---|---|
-| [T-339 (Clock write P023)](tasks/t-339%20-%20Clock-write-P023.md) | high | Hands | Next |  | hands: the maintainer switches the clock check on and runs an extended test at bar12 (and gerd), not within an hour of the inverter's midnight |
 | [T-052 (Preview users handover)](tasks/t-052%20-%20Preview-users-handover.md) | high | Go | Release |  | go: 2027-01-05, two weeks after the handover repair reached the mirror |
 | [T-205 (Car at gerd's)](tasks/t-205%20-%20Car-at-gerds.md) | medium | Hands | Future | 5 | hands: a car at gerd's and somebody beside it |
 | [T-204 (Standalone wallbox)](tasks/t-204%20-%20Standalone-wallbox.md) | medium | Hands | Future | 3 | hands: an owner of a wallbox no inverter manages, with a car (devices-wanted row 6) |
@@ -57,6 +57,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-192 (Channel 2 house load)](tasks/t-192%20-%20Channel-2-house-load.md) | medium | Verify | Future |  | hands: KuzonCode on a released version: channel 2 set to another inverter, Load power (corrected) against the house's real load |
 | [T-197 (SG export limit read)](tasks/t-197%20-%20SG-export-limit-read.md) | medium | Hands | Future |  | hands: an SG owner's export limit setting beside a reading (devices-wanted row 15) |
 | [T-213 (Site beyond clusters)](tasks/t-213%20-%20Site-beyond-clusters.md) | medium | Verify | Future |  | hands: a retrofit house in daylight on a release with this (Firetribe, #809): the Site's Load power against both inverters' power, the meter and channel 2 |
+| [T-225 (S1600S microinverter support)](tasks/t-225%20-%20S1600S-microinverter-support.md) | medium | Hands | Future |  | hands: an S1600S owner's diagnosis, then an extended test in daylight |
 | [T-260 (Charger mode through iHomeManager)](tasks/t-260%20-%20Charger-mode-through-iHomeManager.md) | medium | Verify | Future |  | hands: an iHomeManager owner with a Sungrow charger runs the extended test with the charger's leave and no car plugged in (#816 offered) |
 | [T-341 (Site totals statistics)](tasks/t-341%20-%20Site-totals-statistics.md) | medium | Decision | Decision |  | the maintainer's answer |
 | [T-312 (Wallbox 21364 echo)](tasks/t-312%20-%20Wallbox-21364-echo.md) | low | Hands | Next | 1 | hands: a cleared installation's wallbox and its app, to change Plug&Play |
@@ -105,7 +106,6 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-334 (Split history gaps)](tasks/t-334%20-%20Split-history-gaps.md) | Verify |  |  | @claude | 2026-12-29 | integration, agent, legacy-ids | Join the hours the YAML package's older id holds inside a gap of the living series, not only those before its first hour (#836). |  | event: an owner whose two ids took turns (Dunker88, #836) joins the gap on a release with it |
 | [T-335 (Daily register runs ahead)](tasks/t-335%20-%20Daily-register-runs-ahead.md) | Verify |  |  | @claude | 2026-12-29 | inverter, agent | Count the day from the total sooner where a daily grid register rises while its total stands (#832). |  | event: musialczyk (#832) sees the day's export right on a release with it |
 | [T-336 (InfluxDB copy fills gaps)](tasks/t-336%20-%20InfluxDB-copy-fills-gaps.md) | Verify |  |  |  | 2026-12-30 | tooling, agent | Copy the points an older id holds inside a gap of the living series too, not only those before its first point (#836). scripts/helpers/influx_copy.py decides one cut-off per pair and copies the old series' points before it. |  | hands: the #836 owner runs the dry run and the copy on their InfluxDB 1.x and the gaps fill |
-| [T-339 (Clock write P023)](tasks/t-339%20-%20Clock-write-P023.md) | Hands |  |  |  | 2026-12-30 | integration, person, firmware | Prove the clock write (5000-5005, CLOCK_CONTROL) on SAPPHIRE-H P023, the most common hybrid firmware (62 diagnoses), at bar12's SH10RT-20; follows T-330 (Clock write P020). |  | hands: the maintainer switches the clock check on and runs an extended test at bar12 (and gerd), not within an hour of the inverter's midnight |
 | [T-343 (Switched-off tests shown)](tasks/t-343%20-%20Switched-off-tests-shown.md) | Verify |  |  | @claude-beta-session | 2026-12-30 | diagnosis, agent | Make the capability test's switched-off and experimental steps visible on the dashboard's Diagnosis tab, and show when a run started. |  | hands: on a beta with this change, the Diagnosis tab shows the switched-off box at the top, its link scrolls to Allowed tests, and an extended run with the clock off names it in the finished notice |
 | [T-344 (SG iHM allowed tests)](tasks/t-344%20-%20SG-iHM-allowed-tests.md) | Done |  |  |  | 2026-12-30 | diagnosis, agent | The dashboard's *Allowed tests* (Diagnosis tab, Settings) has no switches for a string inverter or an iHomeManager: `diagnosis_settings.parts()` gives an SG no TESTS and an iHM (DIAGNOSIS_ONLY_KINDS) nothing at all. |  |  |
 | [T-345 (Managed test via dongle)](tasks/t-345%20-%20Managed-test-via-dongle.md) | Verify |  |  |  | 2026-12-30 | wallbox, agent, firmware | Let an inverter entry that reads its wallbox behind its own WiNet-S run the managed wallbox test (sungrow_modbus.wallbox.managed_test) itself, opted in by the experimental switch Wallbox test under its Allowed tests. |  | event: a managed wallbox test run from an inverter entry with a car charging, on a release that has it |
@@ -116,6 +116,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-350 (Update discards kept results)](tasks/t-350%20-%20Update-discards-kept-results.md) | Done |  |  |  | 2026-12-30 | diagnosis, agent | Discard every kept diagnosis result when the integration is updated, as the maintainer asked (2026-12-30): capability-test runs, the readings' checks and the interactive diagnosis's runs, for every device. |  |  |
 | [T-351 (Betas from a branch)](tasks/t-351%20-%20Betas-from-a-branch.md) | Done |  |  |  | 2026-12-31 | release, agent | release.yml refuses a tag whose commit is not on main (the step *The tagged commit must be on main*, against a mistake: a tag runs the tagged commit's own copy of the file). |  |  |
 | [T-352 (Integration version per firmware)](tasks/t-352%20-%20Integration-version-per-firmware.md) | Done |  |  |  | 2026-12-31 | docs, agent | doc/firmware_support.md (scripts/generate/generate_firmware_support.py) should say which integration version each firmware column was tested with, so a reader can tell a finding on an old release from a current one (maintainer, 2026-12-30). |  |  |
+| [T-361 (Setup reset on LAN)](tasks/t-361%20-%20Setup-reset-on-LAN.md) | Ready |  |  |  | 2026-12-31 | integration, agent | Let setup ride out an inverter that resets the session on its first input-register read over the direct LAN port, as polling does since 1.0.8 (#842). #842 (Christian-Seitz): SH10RT-20 (ARM_SAPPHIRE-H_V11_V01_B) with an SBR128, migrating from the YAML package, which reads this inverter fine over the same LAN port. |  |  |
 | [T-353 (Gerd backup download)](tasks/t-353%20-%20Gerd-backup-download.md) | Ready |  |  |  | 2026-12-31 | migration, agent-live | Download gerd's full Home Assistant backup (full-2026-12-31, slug 2d131a3c, 6.87 GB, unencrypted, HA 2026.12.4, all folders and add-ons) to this container over his WireGuard tunnel in 25 MiB chunks, join it and verify its sha256 against the Pi's. |  |  |
 | [T-354 (Translation key references)](tasks/t-354%20-%20Translation-key-references.md) | Verify |  |  |  | 2026-12-31 | integration, agent | The 1.1.0b1 release run (Verify and build, hassfest) warned that ten strings in strings.json repeat others and should be [%key:component::sungrow_modbus::...%] references: config.step.reconfigure, reconfigure_unit_247 and reconfigure_wallbox data.host/port/unit_id duplicate config.step.manual.data.*; options.step.init.data.entity_ids and options.step.promote.data(_description).entity_ids duplicate config.step.entity_ids.*; options.step.slot_unknown.description duplicates config.step.slot_unknown.description. |  | event: the next release run, whose log shows no [TRANSLATIONS] duplicate warnings |
 | [T-355 (Forced discharge settling)](tasks/t-355%20-%20Forced-discharge-settling.md) | Ready |  |  |  | 2026-12-31 | capability-test, agent | Judge the forced discharge by a clear change of direction, or read longer, when the battery is still settling at the last reading. |  |  |
@@ -220,7 +221,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-199 (Export limit at clusters)](tasks/t-199%20-%20Export-limit-at-clusters.md) | Event |  |  |  | 2026-12-20 | integration, person, legacy-ids | Give a cluster member the export limit (13074) back as a control once clusters are watched holding it on PV export. |  | event: the capability test caps PV export at clusters, P023 above all (devices-wanted row 18) |
 | [T-206 (Cluster in daylight)](tasks/t-206%20-%20Cluster-in-daylight.md) | Hands |  | 2 |  | 2026-12-18 | integration, person | A look at a real master-and-slave cluster in daylight on a released version. |  | hands: a master-and-slave cluster in daylight on 0.1.72 or later |
 | [T-213 (Site beyond clusters)](tasks/t-213%20-%20Site-beyond-clusters.md) | Verify |  |  | @claude | 2026-12-20 | integration, agent | Make the Site one grid meter and every generator behind it, not only a master and its slaves: a retrofitted Sungrow without a meter of its own and another make's inverter get the same sums, kWh and power flow. |  | hands: a retrofit house in daylight on a release with this (Firetribe, #809): the Site's Load power against both inverters' power, the meter and channel 2 |
-| [T-225 (S1600S microinverter support)](tasks/t-225%20-%20S1600S-microinverter-support.md) | Event |  |  |  | 2026-12-30 | integration, agent | Support Sungrow's S1600S microinverter as a device of its own: sensors, the diagnosis and the extended test, as for the other devices. |  | event: the owner's answer in discussion #773, with leave to use their register list; hands: an S1600S owner's diagnosis, then an extended test in daylight |
+| [T-225 (S1600S microinverter support)](tasks/t-225%20-%20S1600S-microinverter-support.md) | Hands |  |  |  | 2026-12-31 | integration, agent | Support Sungrow's S1600S microinverter as a device of its own: sensors, the diagnosis and the extended test, as for the other devices. |  | hands: an S1600S owner's diagnosis, then an extended test in daylight |
 
 ### diagnosis
 
@@ -308,12 +309,11 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-038 (SBH module arrays)](tasks/t-038%20-%20SBH-module-arrays.md), Future: upstream-release: the SBH register document
 - [T-267 (Reset logged as error)](tasks/t-267%20-%20Reset-logged-as-error.md), Next: upstream-release: tmodbus logs a connection the peer reset below ERROR (wlcrs/tmodbus issue drafted in tmp/replies.md, for the maintainer to post)
 
-### Event (6)
+### Event (5)
 
 - [T-028 (Fault words in fault)](tasks/t-028%20-%20Fault-words-in-fault.md), Future: event: a reading during a real grid or battery fault; hands: the battery words through a dongle
 - [T-199 (Export limit at clusters)](tasks/t-199%20-%20Export-limit-at-clusters.md), Future: event: the capability test caps PV export at clusters, P023 above all (devices-wanted row 18)
 - [T-209 (Groma retest)](tasks/t-209%20-%20Groma-retest.md), Future: event: the retest date, Saturday 2027-01-02
-- [T-225 (S1600S microinverter support)](tasks/t-225%20-%20S1600S-microinverter-support.md), Future: event: the owner's answer in discussion #773, with leave to use their register list; hands: an S1600S owner's diagnosis, then an extended test in daylight
 - [T-243 (SG firmware version)](tasks/t-243%20-%20SG-firmware-version.md), Future: event: an SG diagnosis with a release after 0.1.86
 - [T-245 (Wallbox moves on proof)](tasks/t-245%20-%20Wallbox-moves-on-proof.md), Next: event: Omar reports how the wallbox behaves with its address typed in Reconfigure
 
@@ -337,10 +337,10 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-204 (Standalone wallbox)](tasks/t-204%20-%20Standalone-wallbox.md), Future: hands: an owner of a wallbox no inverter manages, with a car (devices-wanted row 6)
 - [T-205 (Car at gerd's)](tasks/t-205%20-%20Car-at-gerds.md), Future: hands: a car at gerd's and somebody beside it
 - [T-206 (Cluster in daylight)](tasks/t-206%20-%20Cluster-in-daylight.md), Future: hands: a master-and-slave cluster in daylight on 0.1.72 or later
+- [T-225 (S1600S microinverter support)](tasks/t-225%20-%20S1600S-microinverter-support.md), Future: hands: an S1600S owner's diagnosis, then an extended test in daylight
 - [T-246 (WiNet-S blueprint runs)](tasks/t-246%20-%20WiNet-S-blueprint-runs.md), Next: hands: an inverter behind a WiNet-S whose owner lets the blueprints write
 - [T-255 (Global MPP scan rollout)](tasks/t-255%20-%20Global-MPP-scan-rollout.md), Future: hands: an extended capability test in daylight on each firmware
 - [T-307 (InfluxDB helper recipes)](tasks/t-307%20-%20InfluxDB-helper-recipes.md), Next: hands: an InfluxDB 2.x server to run the recipes on
 - [T-312 (Wallbox 21364 echo)](tasks/t-312%20-%20Wallbox-21364-echo.md), Next: hands: a cleared installation's wallbox and its app, to change Plug&Play
 - [T-319 (Ctrl+C on Windows)](tasks/t-319%20-%20CtrlC-on-Windows.md), Future: hands: a Windows host with the diagnosis and a terminal
-- [T-339 (Clock write P023)](tasks/t-339%20-%20Clock-write-P023.md), Next: hands: the maintainer switches the clock check on and runs an extended test at bar12 (and gerd), not within an hour of the inverter's midnight
 - [T-358 (MG6RL schedule map)](tasks/t-358%20-%20MG6RL-schedule-map.md), Future: hands: Sungrow's Modbus document for the MG family
