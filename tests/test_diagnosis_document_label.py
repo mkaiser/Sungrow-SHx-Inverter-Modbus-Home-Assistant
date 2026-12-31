@@ -725,8 +725,10 @@ def test_every_published_document_separates_claims_from_readings(path) -> None:
 
     assert document["schema"] >= 5, "predates the user_inputs section"
     assert "user_inputs" in document
-    # First of the substantive keys, after the three that say what this file is.
-    keys = list(document)
+    # First of the substantive keys, after the three that say what this file is
+    # (and `library_version`, which a document from 1.0.12 on names after
+    # `schema`).
+    keys = [key for key in document if key != "library_version"]
     assert keys[:5] == [
         "schema",
         "command_line",

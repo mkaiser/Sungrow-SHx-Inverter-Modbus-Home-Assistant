@@ -33,8 +33,11 @@ SH-RT firmware in the B001 numbering ([SH-RT](device-sh-rt.md)).
 - **[Register 13080](register-13080.md), the External EMS heartbeat, ends a charge by itself**: 40 written, a 1250 W
   charge over 38 to 40 s later ([the check](../sources/gerd-ems-heartbeat-2026-12-19-summary.md)).
 
+- **[The clock](register-5000-to-5005.md) can be set**: a minute ahead in one write, 59 s read back and running on 12 s, at [gerd](installation-gerd.md) over the cable ([the run](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-5-summary.md)), so P022 is in `CONFIRMED_ON_FIRMWARE` for `CLOCK_CONTROL`.
+
 ## Diagnoses
 
+- [sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-5](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-5-summary.md), 2026-12-31, 1.1.0b1, the clock
 - [SH6.0RT-20, B001.V000.P022, anonymous, through a Modbus proxy, SBR128](../sources/sh60rt-20-b001v000p022-3p-anonymous-anon-451320-battery-sbr128-meter-direct-lan-summary.md)
 - [SH8.0RT-V112, B001.V000.P022, gerd, the inverter's own LAN port](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-summary.md)
 - [SH8.0RT-V112, B001.V000.P022, gerd, the inverter's own LAN port, second reading](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-2-summary.md)

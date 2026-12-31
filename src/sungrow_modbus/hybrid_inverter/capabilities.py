@@ -964,10 +964,16 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # Rittek's SH8.0RT-V112 on 95.03 over the cable, 2026-12-30: 59.5 s of
     # 60 s, running on from there.
     #   sh80rt-v112-3p-rittek-anon-763725-battery-sbr096-meter-direct-lan.json
+    # gerd's SH8.0RT-V112 on P022 and bar12's SH10RT-20 on P023, both over the
+    # cable, 2026-12-31: the clock moved 59 s and ran on for 12 s (gerd's
+    # ...-meter-direct-lan-5.json, bar12's ...-meter-direct-lan-3.json; wiki
+    # raw: hardware-session-2026-12-31).
     Capability.CLOCK_CONTROL: frozenset(
         {
             "SAPPHIRE-H_01011.95.03",
             "SAPPHIRE-H_B001.V000.P020",
+            "SAPPHIRE-H_B001.V000.P022",
+            "SAPPHIRE-H_B001.V000.P023",
         }
     ),
 }

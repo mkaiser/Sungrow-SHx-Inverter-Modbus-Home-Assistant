@@ -62,8 +62,10 @@ The most-measured firmware in the corpus.
   ([firmware gating](../concepts/firmware-gating.md)). On `.95.15` forced charge and discharge, the
   export limit, the site import limit and the EMS heartbeat have been watched since ([peter-sm](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-914778-battery-sbr160-meter-direct-lan-3-summary.md)); the PV cut has not.
 
+- **[The clock](register-5000-to-5005.md) can be set**: a minute ahead in one write, 59 s read back and running on 12 s, at [bar12](installation-bar12.md) over the cable ([the run](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-meter-direct-lan-3-summary.md)), so P023 is in `CONFIRMED_ON_FIRMWARE` for `CLOCK_CONTROL`.
 ## Diagnoses
 
+- [sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-meter-direct-lan-3](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-meter-direct-lan-3-summary.md), 2026-12-31, 1.1.0b1, the clock
 - [SH5.0RT-V112, B001.V000.P023, mahagon, the inverter's own LAN port](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-111870-battery-sbr096-meter-direct-lan-summary.md)
 - [SH5.0RT-V112, B001.V000.P023, mahagon, the inverter's own LAN port, second reading](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-111870-battery-sbr096-meter-direct-lan-2-summary.md)
 - [SH10RT-V112, B001.V000.P023, anonymous, the inverter's own LAN port, thirty-first reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-914778-battery-sbr160-meter-direct-lan-3-summary.md)

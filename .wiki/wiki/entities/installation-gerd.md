@@ -93,3 +93,4 @@ exit 5. RS485-2 uncouples too. Left on RS485-1, as found
 - [The heartbeat check on P022](../sources/gerd-ems-heartbeat-2026-12-19-summary.md), 2026-12-19, 13080 ended the charge
 - [What a silent unit costs the next question](../sources/gerd-silent-unit-2026-12-20-summary.md), 2026-12-20, read only, through the WiNet-S's proxy
 - [A silent unit with and without a proxy](../sources/silent-unit-proxy-and-dongle-2026-12-20-summary.md), 2026-12-20, read only, the proxy's cable and WiNet-S ports
+- [Fifth reading, on 1.1.0b1](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-5-summary.md), 2026-12-31, an extended run with the clock: it can be set on P022

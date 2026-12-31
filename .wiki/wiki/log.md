@@ -4165,3 +4165,11 @@ PVSonnenfreund's overview from #773, frozen in `raw/` with their leave to use it
 ## [2026-12-30] ingested | whether an AC011E-01 answers Modbus at its own address
 
 #828's owner found 502, 516 and 443 refused on an AC011E-01 on WLAN; four evcc discussions, evcc's template and KevinD987/sungrow-ac011e agree that its WLAN serves the app and OCPP and that Modbus is RTU on its RS485 at unit 248, reached through the WiNet-S or a gateway that takes it from the inverter. Whether a newer firmware opens 516 is unknown. Pages: [the reports](sources/ac011e-01-own-address-2026-12-30-summary.md), [wallbox](entities/device-wallbox.md).
+
+## [2026-12-31] ingested | the clock set on P022 and P023, on 1.1.0b1
+
+1.1.0b1 installed at gerd and bar12 through their Marketplaces, then each Home Assistant's extended
+run with every *Allowed tests* switch on (`raw/hardware-session-2026-12-31.md`). Both clocks moved
+59 s of 60 s and ran on 12 s: P022 and P023 join `CONFIRMED_ON_FIRMWARE[CLOCK_CONTROL]`. 20 passed,
+5 not supported, none failed at each; everything restored at the first attempt. Pages: the two
+source pages, register 5000-5005, P022, P023, the installations gerd and bar12, the index.

@@ -35,6 +35,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh10rt-20-b001v000p020-3p-bar12-anon-812576-battery-sbr096-winet-wlan` | bar12 | SH10RT-20 (`0x0E13`) | WiNet-S, WiFi (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh10rt-20-b001v000p023-3p-anonymous-anon-819738-battery-unknown-module` | anonymous | SH10RT-20 (`0x0E13`) | WiNet-S / Logger | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | no |
 | `sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-meter-direct-lan-2` | bar12 | SH10RT-20 (`0x0E13`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
+| `sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-meter-direct-lan-3` | Bar12 | SH10RT-20 (`0x0E13`) | direct LAN port (reported) | Sungrow SBH096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-meter-direct-lan` | bar12 | SH10RT-20 (`0x0E13`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-winet-wlan-2` | bar12 | SH10RT-20 (`0x0E13`) | WiNet-S, WiFi (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-winet-wlan-3` | bar12 | SH10RT-20 (`0x0E13`) | WiNet-S, WiFi (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
@@ -171,6 +172,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-2` | gerd | SH8.0RT-V112 (`0x0E0E`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-3` | gerd | SH8.0RT-V112 (`0x0E0E`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-4` | gerd | SH8.0RT-V112 (`0x0E0E`) | direct LAN port (reported), **via a Modbus proxy** | SBR 096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
+| `sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-5` | gerd | SH8.0RT-V112 (`0x0E0E`) | direct LAN port (reported), **via a Modbus proxy** | SBR 096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan` | gerd | SH8.0RT-V112 (`0x0E0E`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-wallbox-winet-wlan-2` | gerd | SH8.0RT-V112 (`0x0E0E`) | WiNet-S, WiFi (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-wallbox-winet-wlan-3` | gerd | SH8.0RT-V112 (`0x0E0E`) | WiNet-S, WiFi (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
@@ -396,7 +398,7 @@ that has only one would make the next pair.
 | SH10RT | direct_lan | B001.V000.P020 (7 readings) |
 | SH10RT | direct_lan | B001.V000.P023 (1 reading) |
 | SH10RT | unstated | B001.V000.P020 (1 reading) |
-| SH10RT-20 | direct_lan | B001.V000.P023 (3 readings) |
+| SH10RT-20 | direct_lan | B001.V000.P023 (4 readings) |
 | SH10RT-20 | direct_lan | unknown (7 readings) |
 | SH10RT-20 | module (measured) | B001.V000.P023 (1 reading) |
 | SH10RT-20 | winet_lan | B001.V000.P020 (1 reading) |
@@ -449,7 +451,7 @@ that has only one would make the next pair.
 | SH6.0RT-V112 | direct_lan | unknown (2 readings) |
 | SH6.0RT-V112 | winet_lan | B001.V000.P023 (1 reading) |
 | SH8.0RT | direct_lan | unknown (1 reading) |
-| SH8.0RT-V112 | direct_lan | B001.V000.P022 (4 readings) |
+| SH8.0RT-V112 | direct_lan | B001.V000.P022 (5 readings) |
 | SH8.0RT-V112 | direct_lan | B001.V000.P023 (1 reading) |
 | SH8.0RT-V112 | direct_lan | unknown (1 reading) |
 | SH8.0RT-V112 | winet_wlan | B001.V000.P022 (4 readings) |
