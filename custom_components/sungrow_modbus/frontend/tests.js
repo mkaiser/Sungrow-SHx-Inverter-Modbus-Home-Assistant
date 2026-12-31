@@ -353,7 +353,7 @@ export class SungrowModbusTestsCard extends HTMLElement {
       if (one.reason === "unlocked" && controls.length) {
         const named = el("ul");
         for (const control of controls) named.append(el("li", "", control));
-        item.append(named, el("div", "", say("worth_unlocked_then", lang)));
+        item.append(named);
       }
       list.append(item);
     }
