@@ -294,6 +294,9 @@ tree.
 
 ## Pitfalls
 
+- **Right after a Home Assistant beta is cut, core's `dev` is a month past PyPI.** The clone from `make refs` then names a
+  month with not even a pre-release, and `ha_venv.sh` builds `.venv-marketplace/` with the newest pre-release instead
+  and keeps it, and says so. Building it from scratch can take over 20 minutes: give `make hassfest` the time.
 - **"Cannot find integration" can mean recovery mode.** A Home Assistant that cannot set up the frontend, for one because
   `--skip-pip` left `home-assistant-frontend` uninstalled, starts in recovery mode, which loads no custom integration. The
   log says *recovery mode* once, far above the error. Install what the configured components require, or boot without

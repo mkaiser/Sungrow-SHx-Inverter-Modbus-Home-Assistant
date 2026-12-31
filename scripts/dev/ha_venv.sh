@@ -36,13 +36,25 @@ from homeassistant.const import MAJOR_VERSION, MINOR_VERSION
 print(f'{MAJOR_VERSION}.{MINOR_VERSION}')
 " 2>/dev/null || true)"
 fi
+# Right after a beta is cut, dev is a month past even the pre-releases: the
+# newest on PyPI is then the nearest there is, and the venv is kept at it
+# rather than rebuilt on every run.
+_newest="$(python3 -m pip index versions --pre homeassistant 2>/dev/null \
+    | sed -n '1s/.*(\(.*\)).*/\1/p')"
+_spec="homeassistant==${_month}.*"
+if [[ -n "${_newest}" ]] && ! python3 -m pip index versions --pre homeassistant 2>/dev/null \
+    | grep -q "[ ,]${_month}\.[0-9]"; then
+    echo "no Home Assistant ${_month} on PyPI; using the newest, ${_newest}"
+    _month="${_newest%.*}"
+    _spec="homeassistant==${_newest}"
+fi
 if [[ "${_have}" != "${_month}" ]]; then
-    echo "building ${VENV} with Home Assistant ${_month}, the reference clone's -- a few minutes"
+    echo "building ${VENV} with Home Assistant ${_month} -- a few minutes"
     rm -rf "${PWD}/.venv-marketplace"
     python3 -m venv "${VENV}"
     "${VENV}/bin/pip" install --quiet --upgrade pip
     # A month not released yet (the clone is on dev) has only pre-releases.
-    "${VENV}/bin/pip" install --quiet "homeassistant==${_month}.*" \
-        || "${VENV}/bin/pip" install --quiet --pre "homeassistant==${_month}.*"
+    "${VENV}/bin/pip" install --quiet "${_spec}" \
+        || "${VENV}/bin/pip" install --quiet --pre "${_spec}"
 fi
-unset _core _month _have
+unset _core _month _have _newest _spec
