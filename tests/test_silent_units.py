@@ -111,6 +111,27 @@ async def test_a_device_the_entry_has_had_is_always_asked_for(
     assert getattr(entry.runtime_data, kind) is not None
 
 
+async def test_an_empty_unit_is_not_asked_for_devices_that_are_found(
+    hass: HomeAssistant, house: House, path: list[str | None]
+) -> None:
+    """#828: with a pack and a wallbox behind the dongle, unit 4 cost every start."""
+    path[0] = ROUTE_WINET
+    house.add("battery")
+    house.add("wallbox")
+    entry = await _entry(hass)
+    assert entry.runtime_data.battery is not None
+    assert entry.runtime_data.wallbox is not None
+    assert 4 in entry.data[CONF_SILENT_UNITS]["units"]
+
+    for _ in range(2):
+        house.asked.clear()
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+        assert not set(house.asked) & set(entry.data[CONF_SILENT_UNITS]["units"])
+        assert entry.runtime_data.battery is not None
+        assert entry.runtime_data.wallbox is not None
+
+
 @pytest.mark.parametrize("kind", ["battery", "wallbox", "energybridge"])
 async def test_the_button_finds_a_device_fitted_later(
     hass: HomeAssistant, house: House, path: list[str | None], kind: str

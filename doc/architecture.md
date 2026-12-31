@@ -216,7 +216,8 @@ the meter's channel 2 did not answer this time.
 Setup keeps them in the entry's data with the address and the path, and the next
 one leaves them out: behind a proxy they cost every reader of it 20 s each. Only
 silence is kept, and only where the inverter itself still answered; a refusal
-costs nothing. Asked again are the units of a device the registry has, always, and
+costs nothing. Asked again are the units a device may be at that the registry has
+and the units that do answer did not hold (`silent_units.missed`), and
 all of them at another address, over another path, or after *Look for new devices*
 (`button.LookForNewDevicesButton`, refused while a capability test holds the
 controls), which forgets them and reloads the entry. That button is how one

@@ -54,7 +54,10 @@ A Sungrow accepts **very few simultaneous sessions**, and the recovery is
   for the inverter before the next one (`src/sungrow_modbus/prober.py`). Each unit that is not there costs 20 s so, for
   every reader of the proxy: 101 s at a house with none of the devices looked for
   ([the setup](../sources/mkaiser-proxy-setup-0-1-79-2026-12-20-summary.md)). So the integration asks a silent unit once and
-  keeps that (`custom_components/sungrow_modbus/silent_units.py`).
+  keeps that (`custom_components/sungrow_modbus/silent_units.py`). A kept unit is asked for a device the entry has had
+  only when the units that answer do not hold it: asked for every device it had, a dongle with a pack and a wallbox behind
+  it paid two timeouts for the empty unit 4 at each start. An owner's start went from about 5 to 31 s on 1.1.0, which
+  that would explain; their log has not confirmed it (discussion #828).
   Because that answer is kept, one lost read must not be it: a unit that did not answer is asked once more, after the
   inverter answers again and a pause of the backoff's first step (`prober.RETRY_PAUSE`), and only then counts as silent
   (`tests/test_prober.py`). That second ask is not measured on hardware: a simulated link.

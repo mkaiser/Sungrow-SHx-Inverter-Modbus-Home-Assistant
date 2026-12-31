@@ -15,7 +15,7 @@ from sungrow_modbus import DEFAULT_INTERVALS, SungrowInverter
 from sungrow_modbus.battery.device import SungrowBattery
 from sungrow_modbus.energybridge import SungrowEnergyBridge
 from sungrow_modbus.prober import Prober
-from sungrow_modbus.sweep import Found, async_sweep
+from sungrow_modbus.sweep import KIND_UNITS, Found, async_sweep
 from sungrow_modbus.wallbox.device import SungrowWallbox
 
 from .battery_descriptions import MODULE_DESCRIPTIONS
@@ -28,12 +28,17 @@ from .coordinator import (
 )
 from .entry_setup import polled, unit_factory
 from .route import ROUTE_MODULE, ROUTE_WINET
+from .silent_units import missed
 
 _LOGGER = logging.getLogger(__name__)
 
 
 async def async_find(
-    entry: SungrowConfigEntry, prober: Prober, route: str | None
+    hass: HomeAssistant,
+    entry: SungrowConfigEntry,
+    prober: Prober,
+    route: str | None,
+    serial: str,
 ) -> Found:
     """Sweep the units behind this endpoint for a pack, a wallbox and a bridge.
 
@@ -41,8 +46,16 @@ async def async_find(
     moves with the transport and with what else the dongle forwards
     (`sungrow_modbus.sweep`). Logged whole, because an owner whose device is
     not found wants to see which units were asked and what each said (#839).
+
+    Units that were silent before are left out, and asked only for a device
+    the entry has had that the others did not have (`silent_units.missed`).
     """
-    found = await async_sweep(prober, route in (ROUTE_WINET, ROUTE_MODULE))
+    module = route in (ROUTE_WINET, ROUTE_MODULE)
+    found = await async_sweep(prober, module)
+    if (kinds := missed(hass, entry, serial, found)) and prober.ask_skipped(
+        frozenset(unit for kind in kinds for unit in KIND_UNITS[kind])
+    ):
+        found = found.with_more(await async_sweep(prober, module, kinds))
     _LOGGER.debug("%s: units behind the endpoint: %s", entry.title, found.describe())
     if len(found.packs) > 1:
         _LOGGER.debug(

@@ -26,7 +26,7 @@ from sungrow_modbus import UpdateReport
 from sungrow_modbus.battery.device import SungrowBattery
 from sungrow_modbus.energybridge import SungrowEnergyBridge
 from sungrow_modbus.prober import Prober
-from sungrow_modbus.sweep import ENERGYBRIDGE, PACK, WALLBOX, async_sweep
+from sungrow_modbus.sweep import async_sweep
 from sungrow_modbus.wallbox.device import SungrowWallbox
 
 from .const import CONF_UNIT_ID, DOMAIN
@@ -38,16 +38,9 @@ from .coordinator import (
 )
 from .entry_setup import unit_factory
 from .route import ROUTE_MODULE, ROUTE_WINET
-from .silent_units import known
+from .silent_units import SWEEP_KIND, known
 
 _LOGGER = logging.getLogger(__name__)
-
-#: The sweep's name for each kind of sub-device.
-_SWEEP_KIND = {
-    SungrowBatteryCoordinator.kind: PACK,
-    SungrowWallboxCoordinator.kind: WALLBOX,
-    SungrowEnergyBridgeCoordinator.kind: ENERGYBRIDGE,
-}
 
 #: The first look after a setup, doubled after every one that found nothing.
 FIRST_LOOK = timedelta(minutes=10)
@@ -103,7 +96,7 @@ async def async_answers(
     alone would reload the entry for nothing.
     """
     report: UpdateReport
-    wanted = _SWEEP_KIND[kind]
+    wanted = SWEEP_KIND[kind]
     found = await async_sweep(prober, route in (ROUTE_WINET, ROUTE_MODULE), (wanted,))
     if (unit := found.unit_of(wanted)) is None:
         return False

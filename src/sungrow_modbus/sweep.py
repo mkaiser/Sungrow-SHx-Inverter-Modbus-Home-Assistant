@@ -62,7 +62,8 @@ CABLE_PACK_UNITS: tuple[int, ...] = (200, 201, 202, 203)
 WALLBOX_ADAPTER_UNIT = 248
 
 #: Every unit a kind may be looked for at, on any path: what a kept silent
-#: unit is forgiven for, where the entry has had a device of that kind.
+#: unit is asked for after all, where the entry has had a device of that kind
+#: and the units that answer did not hold it.
 KIND_UNITS: dict[str, tuple[int, ...]] = {
     PACK: (*range(2, LAST_DONGLE_UNIT + 1), *CABLE_PACK_UNITS),
     WALLBOX: tuple(sorted({*range(2, LAST_DONGLE_UNIT + 1), *WALLBOX_UNITS})),
@@ -90,6 +91,22 @@ class Found:
         if kind == PACK:
             return self.pack
         return self.wallbox if kind == WALLBOX else self.energybridge
+
+    def with_more(self, more: Found) -> Found:
+        """Add what a second sweep found of the kinds this one did not."""
+        return Found(
+            self.packs or more.packs,
+            self.wallbox if self.wallbox is not None else more.wallbox,
+            self.energybridge if self.energybridge is not None else more.energybridge,
+            {
+                **self.units,
+                **{
+                    unit: said
+                    for unit, said in more.units.items()
+                    if self.units.get(unit) not in KINDS
+                },
+            },
+        )
 
     def describe(self) -> str:
         """Say it in one line, for a log: `2 pack, 4 energybridge, 5 silent`."""

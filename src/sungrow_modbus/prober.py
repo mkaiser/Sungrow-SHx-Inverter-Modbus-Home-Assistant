@@ -69,6 +69,12 @@ class Prober:
             return _SkippedUnit()
         return _ProbedUnit(self._unit_for(unit_id), unit_id, self)
 
+    def ask_skipped(self, units: frozenset[int]) -> bool:
+        """Ask these from now on, skipped or not; whether any of them was."""
+        asked = self._skip & units
+        self._skip -= units
+        return bool(asked)
+
     def has_answered(self, unit_id: int) -> bool:
         """Whether this unit gave words or a refusal, to any probe so far."""
         return unit_id in self._answered

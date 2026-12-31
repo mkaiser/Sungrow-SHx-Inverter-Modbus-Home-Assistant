@@ -381,9 +381,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
     prober = Prober(
         unit_factory(hass, entry),
         entry.data[CONF_UNIT_ID],
-        silent_units.skipped(hass, entry, serial, route),
+        silent_units.skipped(entry, route),
     )
-    found = await async_find(entry, prober, route)
+    found = await async_find(hass, entry, prober, route, serial)
     battery, battery_has_cells, battery_modules = await async_battery(
         hass, entry, inverter, intervals, found.pack
     )
