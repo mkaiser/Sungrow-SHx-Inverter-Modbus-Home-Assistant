@@ -4198,3 +4198,11 @@ before 1.0.13b1, it missed the battery as T-321 (K family silent block) describe
 [P021](entities/firmware-barite-h-b001-v001-p021.md), [SH-K](entities/device-sh-k.md),
 [WiNet-S](entities/device-winet-s.md), [30230](entities/register-30230.md), [13074](entities/register-13074.md), the
 four source pages.
+
+## [2026-12-31] ingested | the MG5-12RL user manual: no LAN port of its own
+
+Sungrow's MG5/6/8/10/12RL user manual (UEN-Ver13-202604) and the MG datasheets: the inverter's only network path
+is the WiNet-S2 at COM1, whose Ethernet socket is the datasheets' "Ethernet (optional)"; COM2's RS485 is the
+meter's and the BMS port's is reserved. So every MG is read through its dongle and none can be compared over a
+cable. Pages: [the manual](sources/mg5-12rl-user-manual-ver13-summary.md), [MG](entities/device-mg.md),
+[where Sungrow's documents are](queries/where-are-sungrows-documents.md).

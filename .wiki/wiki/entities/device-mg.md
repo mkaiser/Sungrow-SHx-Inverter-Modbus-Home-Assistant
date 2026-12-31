@@ -15,6 +15,11 @@ through the hybrid map. One machine in the corpus: an anonymous **MG6RL** (`0x0D
 [first run](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-2-summary.md),
 [second run](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-3-summary.md)).
 
+**It has no LAN port of its own and no RS485 for a third party**: COM1 takes a WiNet-S2, and Modbus TCP goes
+through the module's Ethernet or WLAN ([the manual](../sources/mg5-12rl-user-manual-ver13-summary.md)). So every
+MG is read through its dongle, with everything the [WiNet-S page](device-winet-s.md) lists, and none can be compared
+over a cable.
+
 On that one machine:
 
 - **It answers as an [SH-RS](device-sh-rs.md) does through a dongle**: its DSP string is
@@ -36,6 +41,7 @@ schedule map).
 
 ## Sources
 
+- [The MG5/6/8/10/12RL user manual, Ver13](../sources/mg5-12rl-user-manual-ver13-summary.md)
 - [MG6RL, anonymous, read only through a WiNet-S2](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-summary.md)
 - [MG6RL, the first extended run](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-2-summary.md)
 - [MG6RL, the second extended run](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-3-summary.md)
