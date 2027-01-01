@@ -4,10 +4,10 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2027-01-01T03:47:08Z'
+updated_date: '2027-01-01T05:53:50Z'
 field_updated_at:
   assignee: '2026-12-27T13:43:42.945Z'
-  content: '2027-01-01T03:47:08.209Z'
+  content: '2027-01-01T05:53:50.082Z'
 due_date: '2027-01-10'
 labels:
   - tooling
@@ -231,4 +231,12 @@ Method: a scan for such patterns, coverage of the tests' own lines, and mutants 
 2027-01-01 04:09 CET: the maintainer asked for all remaining batches one after another, autonomously. Batch 2 running (subagents: generators and helpers, dev/release/CI, other devices, hybrid inverter map; gate logs /tmp/review-{gen,devci,devices,hybrid}-gate.log). Then batch 3 (CT judging, integration entities, diagnosis scripts, CT running), then batch 4: the Tests unit split into four slices of tests/ by file name. After each batch: Last executed dates in review-code.md, a note here, one commit. Uncommitted: this note.
 
 2027-01-01 04:47 CET: batch 2 done, nothing pushed. Generators and helpers fcc966c (influx_copy false MISMATCH, shorten_stand_ins half-edit). Dev, release and CI cf83e49 (pushed tag messages privacy-checked, ha_venv offline, full-release-off-main test), T-368 (Pin GitHub's actions) filed. Hybrid inverter map 0d28eb8 (three measured 13074 factors into WRITE_SCALE_ON_FIRMWARE from committed probe answers, MG single-phase in ABSENT_IN, tests/test_layout.py). Other devices 2ad50e0 (21203 one-step move, busy wallbox probe raises, pack model by firmware family), T-369 (Battery word family) filed; partly closes T-366 (Busy answer in sweep). Gates: hybrid and other devices green (16350, 16377 passed); generators and dev/CI red only from the other-devices reviewer's then-uncommitted document_label edit, since reverted. For batch 3's CT running review: probes.py MODE_ON = 0xAA and a literal 4 in EMS_CONTROLLED copy const.MODE_ENABLED and derived.VPP. Next: batch 3.
+
+2027-01-01 04:48 CET (save): batch 3 running (subagents: CT judging, integration entities, diagnosis scripts, CT running; gate logs /tmp/review-{ctjudge,entities,scripts,ctrun}-gate.log). Then batch 4, the tests split in four slices. Uncommitted: this note.
+
+2027-01-01 06:19 CET (save): batch 3's four reviewers stopped at about 05:00 CET on the account's 5-hour usage limit, their edits uncommitted in the worktree (capability_test/*, continuous.py, write_owner.py, diagnosis scripts, tests, capability-test-restore.md; new T-370 (Cap decade revisions) and T-371 (Discharge need at rating) not yet committed); resumed 06:18 CET after the reset. Then batch 4. Uncommitted: this note.
+
+2027-01-01 06:48 CET (save): batch 3: diagnosis scripts 369501f, T-372 (Ctrl+C at a prompt) filed; CT judging 2cce5fb, T-370 (Cap decade revisions) and T-371 (Discharge need at rating) filed; CT running b7f9bab + e7ec61a (restore kept a stop marked through a cancellation). Integration entities still running. To file at batch close: a snapshot store OSError is reported as a lost link (exit 1, 'no restart: the run ended on a lost link'); the restore still runs. Then dates, commit, batch 4. Uncommitted: this note.
+
+2027-01-01 06:53 CET: batch 3 done, nothing pushed. CT judging 2cce5fb (two readings checks to revision 2, lost 13088 read), T-370 (Cap decade revisions), T-371 (Discharge need at rating). Integration entities 378ad89 (owner writes locked per entry, documented auto repeat capped, stale channel 2 unknown), T-373 (Legacy rows test). Diagnosis scripts 369501f (damaged snapshot exits 5, managed test snapshot first), T-372 (Ctrl+C at a prompt). CT running b7f9bab + e7ec61a (a stop stays marked through a cancellation; a failed touch save still reports), T-374 (Store failure label) filed from its note. Tests green in each (16394-16400 passed); make check red only on others' uncommitted files at the time. Next: batch 4, the Tests unit in four slices.
 <!-- SECTION:NOTES:END -->

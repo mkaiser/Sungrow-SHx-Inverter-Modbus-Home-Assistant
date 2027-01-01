@@ -4,9 +4,9 @@ title: Gerd backup download
 status: Ready
 assignee: []
 created_date: '2026-12-30T22:32:45Z'
-updated_date: '2027-01-01T01:22:16Z'
+updated_date: '2027-01-01T05:19:05Z'
 field_updated_at:
-  content: '2027-01-01T01:22:16.007Z'
+  content: '2027-01-01T05:19:05.795Z'
 labels:
   - migration
   - agent-live
@@ -86,4 +86,8 @@ Download gerd's full Home Assistant backup (full-2026-12-31, slug 2d131a3c, 6.87
 2027-01-01 02:21 CET (save): still paused, 77/263. The GitHub activity check session reads gerd until about 02:35 CET, then takes sg-gerd down for a few minutes to read the maintainer's inverter and brings it back; the maintainer asked it to send 'resume'. Start nothing on the tunnel before that. Wiki: gerd-link-saturation-2027-01-01 (raw note, source page, installation gerd, index, log), uncommitted with these notes.
 
 2027-01-01 02:22 CET: resumed on the other session's 'resume' (its reading done, sg-gerd back up): PAR=1 fetch.sh restarted, from chunk 77. The hourly job runs as before.
+
+2027-01-01 03:48 CET (save): running, 85/263 chunks; since about 03:00 CET back up to about 5.3 min a chunk (about 80 KB/s), ETA 2027-01-01 about 19:30 CET. Resume as in the 15:00 note. Uncommitted: this note.
+
+2027-01-01 06:19 CET (save): running, 100/263 chunks, about 6 min each since 05:00, ETA 2027-01-01 about 22:30 CET. Resume as in the 15:00 note.
 <!-- SECTION:NOTES:END -->
