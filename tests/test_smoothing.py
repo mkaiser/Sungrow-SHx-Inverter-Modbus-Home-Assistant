@@ -82,6 +82,20 @@ def test_a_missed_reading_keeps_the_samples_already_taken() -> None:
     assert average.update(120.0, 10.0) == pytest.approx(10.0)
 
 
+def test_a_source_without_a_value_lets_the_average_run_out() -> None:
+    """Read and empty for a whole window: no value, and none carried over."""
+    average = TimeWeightedAverage(300)
+    average.update(0.0, 60.0)
+    average.update(60.0, 60.0)
+
+    average.nothing_to_read(359.0)
+    assert average.value(359.0) == pytest.approx(60.0)
+    average.nothing_to_read(360.0)
+    assert average.value(360.0) is None
+    # The next reading starts afresh instead of sharing with last night's.
+    assert average.update(30_000.0, 20.0) == pytest.approx(20.0)
+
+
 def test_the_average_is_weighted_by_time_not_by_sample_count() -> None:
     """Four samples of 0 in ten seconds must not outvote 290 seconds of 10.
 

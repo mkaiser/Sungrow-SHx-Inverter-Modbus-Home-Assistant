@@ -90,6 +90,12 @@ def is_running(word: int | None) -> bool:
 #: map keeps it unsigned: every other firmware measured reads a magnitude.
 SIGNED_13022_FIRMWARE: frozenset[str] = frozenset({"SAPPHIRE-H_01011.95.03"})
 
+#: PV, battery and AC output each at or below this, in W: nothing was
+#: measured. Every Standby diagnosed read 0 to 6 W; most inverters Running
+#: with nothing to convert draw 22 to 81 W, and 13034 reports that (wiki:
+#: `concepts/inverter-self-consumption.md`).
+IDLE_W = 10
+
 #: 13050's External EMS mode: an energy manager drives the inverter.
 EXTERNAL_EMS = 3
 
@@ -741,14 +747,16 @@ class Derived:
         #626 tried it as a template and never shipped it, so there is no
         entity id to adopt.
 
-        **It cannot see a Standby draw.** In Standby PV, battery and AC
-        output all read about 0, and the inverter's own draw is counted in
-        the house load. Kept as a number there all the same, the
-        maintainer's call (2026-11-21).
+        **None while the inverter is idle.** In Standby PV, battery and AC
+        output all read about 0 (`IDLE_W`) and the inverter's own draw is
+        counted in the house load, so the balance would say 0 W for a draw
+        it cannot see; an owner took that for a measurement (#843).
         """
         pv, output = self.pv_power, self._value("total_active_power")
         battery = self._battery_discharge_w()
         if pv is None or output is None or battery is None:
+            return None
+        if max(abs(float(pv)), abs(battery), abs(float(output))) <= IDLE_W:
             return None
         return round(float(pv) + battery - float(output))
 

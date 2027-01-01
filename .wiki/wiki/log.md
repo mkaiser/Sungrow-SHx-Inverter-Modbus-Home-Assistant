@@ -4333,3 +4333,6 @@ T-061 (Ingest new diagnoses). [Josch's SH6.0RT-V112 with an AC011E-01](sources/s
 
 ## [2027-01-01] changed | A wallbox's firmware text is read over fifteen registers
 T-383 (Cut wallbox version): the next data point starts at 21241, by the starts measured over TLS, so 21226-21240 is one field; an AC011E-01's text passes twenty characters (#828). Not yet seen on an AC011E-01. Page: [wallbox](entities/device-wallbox.md).
+
+## [2027-01-02] changed | The self consumption is unknown in Standby
+T-384 (Night draw reads zero), from issue #843: all eleven Standby inverters diagnosed read AC output at 0 W, while 19 of 24 that run with nothing to convert read -22 to -81 W, so the balance sees the draw in the second case only. Within 10 W of 0 on all three inputs the sensor is unknown now. Page: [inverter self consumption](concepts/inverter-self-consumption.md).

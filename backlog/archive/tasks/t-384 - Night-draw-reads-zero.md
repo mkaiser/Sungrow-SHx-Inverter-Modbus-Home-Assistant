@@ -1,12 +1,13 @@
 ---
 id: T-384
 title: Night draw reads zero
-status: Event
+status: Done
 assignee: []
 created_date: '2027-01-01T21:31:55Z'
-updated_date: '2027-01-01T22:00:41Z'
+updated_date: '2027-01-01T23:29:08Z'
 field_updated_at:
-  content: '2027-01-01T22:00:41.331Z'
+  content: '2027-01-01T23:29:08.612Z'
+  status: '2027-01-01T23:29:08.612Z'
 labels:
   - integration
   - person
@@ -17,6 +18,9 @@ ordinal: 224000
 workflow_history:
   - at: '2027-01-01T21:31:56Z'
     status: Decision
+  - at: '2027-01-01T23:29:08Z'
+    from: Event
+    status: Done
 requires:
   - "event: elektrinis (#843) reports whether stopping the inverter takes the 100 W away"
 ---
@@ -35,4 +39,8 @@ Also from #843: the YAML package's run/stop is the actions sungrow_modbus.stop_i
 
 <!-- SECTION:NOTES:BEGIN -->
 2027-01-01 23:00 CET: the maintainer defers it. Taken up again when elektrinis (#843) says whether stopping the inverter takes the 100 W away.
+
+2027-01-02 00:12 CET: gone through with the maintainer, still deferred, nothing built. Recommendation (a) made precise: unknown only while PV, battery and AC output are all about 0; a night on battery keeps its value, because the balance sees the inverter's own use there. Cost: blank for most of a winter night with an empty battery, hardly ever in summer. With (a) the energy counter still leaves the standby draw out, so the help of both sensors (doc/integration_help.md) should say so. The balance from meter and load (PV + battery + import - export - load) does not see the standby draw either, so going back to it is no way out. Reply draft for #843 is in tmp/replies.md, not posted when last read (2027-01-01 23:55 CET). Next: wait for the owner's answer there. Uncommitted from this session: this note and the one in T-383 (Cut wallbox version).
+
+2027-01-02 00:29 CET: the maintainer takes it up again; (a) built. Unknown while PV, battery and AC output are each within 10 W of 0 (derived.IDLE_W), from the idle inverters among the committed diagnoses; the 15-minute average runs out instead of holding the evening's value (TimeWeightedAverage.nothing_to_read); help in doc/integration_help.md, decision in doc/architecture.md, wiki concept inverter-self-consumption. Tests fail without either half. make quick and make test exit 0 (17156 passed). The reply draft for #843 is for after the next push; the owner's stop test is theirs to report, nothing here waits on it.
 <!-- SECTION:NOTES:END -->

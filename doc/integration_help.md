@@ -137,6 +137,13 @@ the WiNet-S or iSolarCloud. Correct the time or its time zone there instead.
 
 ## Known limitations
 
+- **The inverter's own use in standby is not measured.** *Inverter self
+  consumption (estimated)* is PV power plus battery discharge minus AC output,
+  averaged over 15 minutes. In standby, typically at night with an empty
+  battery, the inverter reports all three as 0 and counts what it draws from
+  the grid as house load. The sensor is *unknown* then, and *Inverter self
+  consumption energy (estimated)* stands still, so that total leaves standby
+  out. Only a meter on the inverter's own AC line shows it.
 - **Few connections.** A Sungrow accepts very few Modbus sessions at once and
   needs about 90 seconds of quiet to recover from too many. The integration
   shares one connection between everything it reads and writes; a second

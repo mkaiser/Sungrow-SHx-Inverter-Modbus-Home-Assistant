@@ -147,6 +147,18 @@ class TimeWeightedAverage:
         total += (now - start) * previous[1]
         return total / self.window
 
+    def nothing_to_read(self, now: float) -> None:
+        """Note that the source was read at `now` and had no value.
+
+        Unlike a missed reading, which says nothing about the source. Once
+        that has lasted a whole window the samples are forgotten: the last of
+        them would otherwise hold for as long as the source has no value, and
+        then be averaged into the first reading after it.
+        """
+        if self._samples and self._samples[-1][0] + self.window <= now:
+            self._samples.clear()
+            self._last_leak = None
+
     def _leak(self, boundary: float) -> None:
         """Drop the samples that have aged out, remembering the last of them."""
         while self._samples and self._samples[0][0] + self.window <= boundary:

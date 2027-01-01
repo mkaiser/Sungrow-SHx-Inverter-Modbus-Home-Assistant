@@ -244,6 +244,33 @@ async def test_self_consumption_needs_no_meter() -> None:
     assert device.derived.inverter_self_consumption == 150
 
 
+@pytest.mark.parametrize(
+    ("battery", "output", "expected"),
+    [
+        # Standby: 0 W is no measurement of what the inverter draws (#843).
+        (0, 0, None),
+        (6, 0, None),
+        (0, -3, None),
+        # Running with nothing to convert: 13034 reports the draw.
+        (0, -22, 22),
+        (0, -81, 81),
+        # A night on battery.
+        (900, 830, 70),
+    ],
+)
+async def test_self_consumption_is_unknown_only_while_nothing_is_measured(
+    battery: int, output: int, expected: int | None
+) -> None:
+    device = await _inverter(
+        {
+            5011: 0,
+            5013: 0,
+            **_words({5016: 0, 5213: battery, 13033: output}),
+        }
+    )
+    assert device.derived.inverter_self_consumption == expected
+
+
 #: fwitten's master at first light, 2026-12-28 08:52 (P023): 342.6 V and
 #: 0.2 A on tracker 1, 22.9 V and no current on tracker 2, running, and 5017
 #: at 0 W (`.wiki/raw/witten-low-light-5017-2026-12-28.md`).

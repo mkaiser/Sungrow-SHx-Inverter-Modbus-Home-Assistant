@@ -637,6 +637,11 @@ automation the owner made from one, can edit and can delete.
   voltage times current for that 0, while the inverter runs, and the register
   everywhere else: the currents come in 0.1 A steps, too coarse to replace a
   register that answers. Decided by what is read, not by firmware.
+- **The inverter's self consumption is unknown while nothing is measured.** In
+  standby the inverter reports PV, battery and AC output as about 0 and counts
+  its own draw in the house load, so the balance has no answer, and a 0 W reads
+  as one. A poll that reads and finds no value lets the 15-minute average run
+  out, where a missed poll keeps it. The energy counter leaves standby out.
 - **What shows or computes reads `shown`, what judges reads `field`.**
   `SungrowInverter.shown` hands out both stand-ins above (`STOOD_IN_FOR`): to
   the sensors, the Site, the flow card, inverter self consumption and the

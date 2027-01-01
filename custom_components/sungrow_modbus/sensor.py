@@ -590,13 +590,18 @@ class SungrowSensor(SungrowEntity, SensorEntity):
         *there* -- it is just a minute old and about to be a minute older, and
         averaging it in would report a moving average of a value nobody
         measured. Home Assistant's own filter ignores an unavailable source too.
+
+        A poll that did read it and found no value (an idle inverter's self
+        consumption) is something else: it lets the average run out.
         """
         assert self._average is not None
-        value = self._reading if self.read_this_poll else None
-        self._average.update(
-            self.hass.loop.time(),
-            float(value) if isinstance(value, (int, float)) else None,
-        )
+        if not self.read_this_poll:
+            return
+        value = self._reading
+        if isinstance(value, (int, float)):
+            self._average.update(self.hass.loop.time(), float(value))
+        else:
+            self._average.nothing_to_read(self.hass.loop.time())
 
 
 class _DailyCycleData(ExtraStoredData):

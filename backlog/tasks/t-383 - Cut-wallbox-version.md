@@ -4,10 +4,10 @@ title: Cut wallbox version
 status: Verify
 assignee: []
 created_date: '2027-01-01T21:24:48Z'
-updated_date: '2027-01-01T22:00:41Z'
+updated_date: '2027-01-01T22:12:37Z'
 field_updated_at:
   status: '2027-01-01T22:00:41.814Z'
-  content: '2027-01-01T22:00:41.814Z'
+  content: '2027-01-01T22:12:37.169Z'
 labels:
   - wallbox
   - agent
@@ -37,4 +37,6 @@ The next known field starts at 21241 (a second version text on the AC22E-01, doc
 
 <!-- SECTION:NOTES:BEGIN -->
 2027-01-01 23:00 CET: built: the field is fifteen registers (21226-21240), because 21241 is the next start that answers over TLS (doc/wallbox_registers.md); version_string, WALLBOX_BANDS, the guide's rows and a test. Left: an AC011E-01's text whole on a release with it.
+
+2027-01-01 23:12 CET: committed as f853174, with T-385 (Evcc guide first start) and T-386 (Handled counter still fails); not pushed, the maintainer has been asked. Committed before its gate was green: make check had stopped at backlog-check on another session's uncommitted edit of T-127 (Code review round), line 247. Since then make test on f853174: 17148 passed, 1 skipped, exit 0; backlog/tools/check.py --staged exit 0. make check stays red in this worktree until that edit names its tasks. Next: after the push the maintainer can post the #794 draft in tmp/replies.md; the release decision (1.2.0b3, then 1.2.0) is open. Uncommitted from this session: this note.
 <!-- SECTION:NOTES:END -->
