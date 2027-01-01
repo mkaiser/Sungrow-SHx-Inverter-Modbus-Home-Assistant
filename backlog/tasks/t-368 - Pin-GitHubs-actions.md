@@ -1,12 +1,15 @@
 ---
 id: T-368
 title: Pin GitHub's actions
-status: Ready
-assignee: []
+status: Verify
+assignee:
+  - '@build-t368'
 created_date: '2027-01-01T03:16:27Z'
-updated_date: '2027-01-01T08:58:37Z'
+updated_date: '2027-01-01T09:18:09Z'
 field_updated_at:
-  content: '2027-01-01T08:58:37.193Z'
+  status: '2027-01-01T09:06:45.161Z'
+  assignee: '2027-01-01T09:06:45.161Z'
+  content: '2027-01-01T09:18:09.063Z'
 labels:
   - release
   - agent
@@ -17,6 +20,11 @@ ordinal: 217000
 workflow_history:
   - at: '2027-01-01T03:16:29Z'
     status: Ready
+  - at: '2027-01-01T09:06:45Z'
+    from: Ready
+    status: WIP
+requires:
+  - "event: the next release run (release.yml) passes with the pinned actions"
 ---
 
 ## Description
@@ -38,4 +46,6 @@ Recommendation: 2; 3 if Renovate's pull requests are welcome for actions. Deploy
 
 <!-- SECTION:NOTES:BEGIN -->
 2027-01-01 09:58 CET: maintainer's decision: option 2. Pin every action that runs in a job holding credentials (release.yml's pypi and github jobs: download-artifact, and checkout/setup-python if they run there) to a commit with the tag in a comment; bumped by hand in the copier-agent-workflow-update review like the four already pinned; doc/maintainer_setup.md names the rule. Renovate stays limited to the cards. Verified by the next release run.
+
+2027-01-01 10:18 CET: built, not pushed. Pinned to the commit their tag names today, tag and version in a comment: release.yml all jobs (release builds what pypi and github publish): checkout v7.0.1 3d3c42e, setup-python v7.1.0 6d4fd22, upload-artifact v7.0.2 cf430e0, download-artifact v8.0.2 9000827; diagnosis-issue.yml update (issues: write, github.token): checkout, setup-python; mark_stale_and_close.yaml close-issues (issues/pull-requests: write, GITHUB_TOKEN): stale v11.0.0 4391f3d. validate.yml's read-only jobs keep their tags. tests/test_workflow_pins.py enforces it (a write permission, id-token, an environment, a secret or the job token, or a job such a job needs). doc/maintainer_setup.md names the rule; T-130 (Method and tool updates) now bumps every pinned action. Gate: make check red only on other builders' uncommitted src/sungrow_modbus/sweep.py and custom_components/sungrow_modbus/subdevice_retry.py (ruff); make test 16562 passed, 2 failed in tests/test_sweep.py (the same uncommitted sweep work). Verify: the next release run.
 <!-- SECTION:NOTES:END -->

@@ -22,7 +22,7 @@ ordinal: 36000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Bring the method (a newer copier-agent-workflow tag) and the agent tooling (Backlog.md, copier, llmwiki, agent CLIs, editor extensions, the pinned hassfest and HACS actions) up to date, each tool checked to run here, every 6 weeks (skill copier-agent-workflow-update).
+Bring the method (a newer copier-agent-workflow tag) and the agent tooling (Backlog.md, copier, llmwiki, agent CLIs, editor extensions, the GitHub Actions pinned to a commit in .github/workflows/) up to date, each tool checked to run here, every 6 weeks (skill copier-agent-workflow-update).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes

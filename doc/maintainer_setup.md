@@ -114,13 +114,16 @@ hassfest and the HACS action are pinned to commit SHAs, the branch named in
 a comment beside each, in `release.yml` and `validate.yml` alike. The pin
 fixes the action's wrapper, not what it runs: both pull a container image by
 a moving tag, so `release.yml` hands the verified build on before either
-starts. The two publishing
-actions, `pypa/gh-action-pypi-publish` and
-`softprops/action-gh-release`, are pinned the same way, because they run with
-the release's credentials. GitHub's own actions keep their tags. The
+starts. Every other action is pinned the same way, the tag
+beside it, in a job that holds a credential (a write permission, `id-token`,
+an environment or a secret) or builds what such a job publishes: all of
+`release.yml`, the diagnosis issue's and the stale issues' jobs. An action in
+a read-only job without secrets, GitHub's own in `validate.yml`, keeps its
+tag. `tests/test_workflow_pins.py` holds the workflows to this. Renovate does
+not move the pins (`.github/renovate.json5` is for the cards alone): the
 copier-agent-workflow-update review
-(`.agents/skills/copier-agent-workflow-update/`) bumps all of them, every file
-in one commit.
+(`.agents/skills/copier-agent-workflow-update/`) bumps all of them by hand,
+to the commit their tag or branch names then, every file in one commit.
 
 Before tagging:
 

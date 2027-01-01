@@ -51,6 +51,11 @@ on:
 
 # Read only, but for the job that creates the GitHub release: the others
 # install and run third-party code.
+#
+# Every action in this file is pinned to a commit, the tag beside it: pypi
+# and github hold the release's credentials, and release builds what they
+# publish, so a moved tag anywhere here could end on PyPI
+# (`doc/maintainer_setup.md`, `tests/test_workflow_pins.py`).
 permissions:
   contents: read
 
@@ -65,13 +70,13 @@ jobs:
     steps:
       # No token left in .git/config while `make ci` runs third-party code:
       # nothing in this job pushes, and the one fetch below is anonymous.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (v7.0.1)
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7 (v7.1.0)
         with:
           python-version: "3.14"
 
@@ -152,7 +157,7 @@ jobs:
       # workspace mounted writable, and what they could change in `dist/`
       # after the wheel was checked must not be what PyPI gets.
       - name: Hand the verified build on
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7 (v7.0.2)
         with:
           name: dist
           path: |
@@ -171,7 +176,7 @@ jobs:
           HEAD:custom_components/sungrow_modbus
 
       - name: Hand the integration's zip on
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7 (v7.0.2)
         with:
           name: integration
           path: sungrow_modbus.zip
@@ -251,13 +256,11 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8 (v8.0.2)
         with:
           name: dist
           path: dist/
 
-      # The two publishing actions hold the release's credentials, so they
-      # are pinned to a commit like hassfest, the ref beside each.
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1 (v1.14.3)
         with:
           skip-existing: true
@@ -283,7 +286,7 @@ jobs:
         if: needs.release.outputs.prerelease != 'true'
         run: sleep 660
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8 (v8.0.2)
         with:
           name: integration
 
