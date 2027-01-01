@@ -205,6 +205,11 @@ async def _run(
     clock: Any = None,
 ) -> int:
     """Do the whole thing, and return the exit code."""
+    directory = _workspace()
+    snapshot_path = directory / f"{_stamp()}-managed-wallbox-snapshot.json"
+    # Before the wallbox is looked for: a Ctrl+C during the search leaves a
+    # house the snapshot given to --restore may still describe.
+    _SNAPSHOTS.append(Path(args.restore) if args.restore else snapshot_path)
     closers: list[Any] = []
     wallbox_unit = args.wallbox_unit
     if inverter is None:
@@ -234,9 +239,6 @@ async def _run(
                 # A snapshot says the house may be changed, and it still may.
                 return 5 if args.restore else 1
             wallbox = WallboxReader(inverter.connection, wallbox_unit)
-    directory = _workspace()
-    snapshot_path = directory / f"{_stamp()}-managed-wallbox-snapshot.json"
-    _SNAPSHOTS.append(Path(args.restore) if args.restore else snapshot_path)
     try:
         if args.restore:
             return await _restore_mode(inverter, wallbox, Path(args.restore), clock)
@@ -314,9 +316,16 @@ async def _restore_mode(
     inverter: mt.InverterPort, wallbox: mt.WallboxReader, path: Path, clock: Any
 ) -> int:
     """Put a saved snapshot back, the charge included."""
-    data = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        # Read here, where a damaged file can still end in exit 5: the restore
+        # reads these words before it can catch anything.
+        raw = {int(address): int(word) for address, word in data["raw"].items()}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
+        print(probe.unreadable_snapshot(path, err), file=sys.stderr)
+        return 5
     runner = mt.ManagedWallboxTest(inverter, wallbox, mt.Options(), clock=clock)
-    runner.snapshot = data
+    runner.snapshot = {**data, "raw": raw}
     with probe.interrupted(lambda: _all_back(runner), _SNAPSHOTS.clear):
         await shielded(runner.async_restore(), "managed wallbox test")
     print(
@@ -373,11 +382,10 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     if not args.host:
         _parser().error("the inverter's address is required")
-    for name in ("restore",):
-        if (given := getattr(args, name)) and not Path(given).is_file():
-            # Before anything connects: found out later, it would cost a run.
-            print(f"--{name.replace('_', '-')}: no such file: {given}", file=sys.stderr)
-            return 2
+    if args.restore and not Path(args.restore).is_file():
+        # Before anything connects: found out later, it would cost a run.
+        print(f"--restore: no such file: {args.restore}", file=sys.stderr)
+        return 2
     try:
         code = probe.run(_run(args))
     except KeyboardInterrupt:

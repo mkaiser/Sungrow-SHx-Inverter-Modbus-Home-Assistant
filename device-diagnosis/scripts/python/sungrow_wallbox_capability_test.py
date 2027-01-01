@@ -314,11 +314,16 @@ def _all_back(runner: wct.WallboxCapabilityTest) -> bool:
 
 async def _restore_mode(port: wct.WallboxPort, path: Path) -> int:
     """Put a saved snapshot back, and say what could not be put back."""
-    data = json.loads(path.read_text(encoding="utf-8"))
-    raw = {int(address): int(word) for address, word in data["raw"].items()}
-    # A snapshot is saved before the first write, with nothing touched yet:
-    # an empty list is a run that wrote nothing, not one that names no register.
-    touched = [int(address) for address in data.get("touched", raw)]
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        raw = {int(address): int(word) for address, word in data["raw"].items()}
+        # A snapshot is saved before the first write, with nothing touched yet:
+        # an empty list is a run that wrote nothing, not one that names no
+        # register.
+        touched = [int(address) for address in data.get("touched", raw)]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
+        print(probe.unreadable_snapshot(path, err), file=sys.stderr)
+        return 5
     runner = wct.WallboxCapabilityTest(port, wct.Options())
     runner.snapshot = {
         "raw": raw,

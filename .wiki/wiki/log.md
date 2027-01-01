@@ -4258,3 +4258,6 @@ Code review (hybrid inverter map): 51.04, 01.31 and BARITE-H 01.21 had answered 
 
 ## [2027-01-01] lint | A busy dongle is no absent wallbox; a pack is named within its family
 Code review (other devices): the wallbox's model-name probe raises on 0x04/0x06 as the EnergyBridge's does, and the battery device's name and `doc/firmware_support.md` look in the family 13280 names; a diagnosis's file name waits on T-369 (Battery word family). Pages: [a failed read is not a refusal](concepts/failed-read-is-not-refusal.md), [SBR battery](entities/device-sbr-battery.md).
+
+## [2027-01-01] lint | A damaged snapshot is exit 5 in both wallbox tests
+Code review (diagnosis scripts): `--restore` given an unreadable snapshot ended in a traceback in the wallbox and managed wallbox tests; it is exit 5 now, as the inverter's. Page: [the restore](concepts/capability-test-restore.md).

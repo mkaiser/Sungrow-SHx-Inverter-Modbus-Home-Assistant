@@ -254,6 +254,24 @@ def test_the_default_cap_is_the_librarys(cli):
     assert _args(cli).leave is False
 
 
+@pytest.mark.parametrize(
+    "text", ["{not json", json.dumps({"touched": [21202]}), json.dumps([1, 2])]
+)
+async def test_a_snapshot_that_cannot_be_read_is_exit_5_not_a_traceback(
+    cli, tmp_path, capsys, text
+):
+    """It was written before the run's first write: the house may be changed."""
+    box = FakeWallbox()
+    saved = tmp_path / "snapshot.json"
+    saved.write_text(text)
+
+    assert await cli._run(_args(cli, "--restore", str(saved)), box, FakeClock()) == 5
+
+    assert box.writes == []
+    assert saved.exists()
+    assert "cannot be read as a snapshot" in capsys.readouterr().err
+
+
 def test_an_interrupt_names_the_snapshot_it_leaves(cli, tmp_path, monkeypatch, capsys):
     """Exit 5 and the restore option where a snapshot is left, else exit 1."""
     saved = tmp_path / "x-wallbox-snapshot.json"

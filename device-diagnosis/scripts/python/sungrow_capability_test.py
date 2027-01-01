@@ -548,16 +548,7 @@ async def _restore_run(args: argparse.Namespace) -> int:
     try:
         saved = Snapshot.from_dict(json.loads(snapshot.read_text(encoding="utf-8")))
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
-        # Exit 5 as well: the file was written before a run's first write, so
-        # the house may carry that run's values and nothing here can say.
-        print(
-            f"\n--restore: {snapshot} cannot be read as a snapshot "
-            f"({type(err).__name__}: {err}), so nothing was written and nothing "
-            "is known to be back. Keep the file. What the run changed is in its "
-            "report, under what it wrote; set those back by hand, in the "
-            "inverter's own app or on its display.",
-            file=sys.stderr,
-        )
+        print(probe.unreadable_snapshot(snapshot, err), file=sys.stderr)
         return 5
     try:
         connection, unit = await _connect(args.host, args.port, args.unit, args.timeout)

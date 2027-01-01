@@ -287,12 +287,7 @@ async def _find(args, echo) -> list[Found]:
             # read once, on the first port it answered.
             if not any(manager.host == host for manager in managers):
                 managers.append(
-                    ihomemanager_direct.Found(
-                        host,
-                        port,
-                        who.model or "iHomeManager",
-                        tls=port == probe_link.TLS_PORT,
-                    )
+                    ihomemanager_direct.Found(host, port, who.model or "iHomeManager")
                 )
             continue
         if who.kind == "logger":
@@ -300,9 +295,7 @@ async def _find(args, echo) -> list[Found]:
             # like an iHomeManager, by its own package.
             if not any(manager.host == host for manager in managers):
                 managers.append(
-                    ihomemanager_direct.Found(
-                        host, port, who.model, "logger", tls=port == probe_link.TLS_PORT
-                    )
+                    ihomemanager_direct.Found(host, port, who.model, "logger")
                 )
             continue
         if who.kind == "micro_inverter":
@@ -311,11 +304,7 @@ async def _find(args, echo) -> list[Found]:
             if not any(manager.host == host for manager in managers):
                 managers.append(
                     ihomemanager_direct.Found(
-                        host,
-                        port,
-                        who.model or "microinverter",
-                        "micro_inverter",
-                        tls=port == probe_link.TLS_PORT,
+                        host, port, who.model or "microinverter", "micro_inverter"
                     )
                 )
             continue
@@ -396,7 +385,7 @@ def _report_shared_serials(found: list[Found], echo) -> None:
     for entry in found:
         if entry.who.serial:
             serials.setdefault(entry.who.serial, []).append(entry)
-    for serial, entries in serials.items():
+    for entries in serials.values():
         if len(entries) < 2:
             continue
         where = ", ".join(f"{entry.host}:{entry.port}" for entry in entries)
@@ -406,7 +395,6 @@ def _report_shared_serials(found: list[Found], echo) -> None:
         echo("  the inverter and a dongle beside it. Both are worth scanning,")
         echo("  and each answer below applies to the path being scanned, not")
         echo("  to the machine.")
-        del serial
 
 
 def _ask_network(echo) -> str:

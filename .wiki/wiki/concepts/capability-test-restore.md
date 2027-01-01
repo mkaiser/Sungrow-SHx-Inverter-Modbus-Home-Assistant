@@ -285,7 +285,10 @@ exist so that a house is never left changed without anyone knowing.
   both values to check by hand; a probe that returned has read both back, and its `left_changed` decides. A
   simulator's answer is refused a merge (`tests/test_capability_test_cli.py`).
 - **A snapshot that cannot be read is exit 5 too**: `--restore` given a damaged file writes nothing, keeps the
-  file and says so, since the file's existence is what says a house may be changed.
+  file and says so, since the file's existence is what says a house may be changed. The same for both wallbox
+  tests, whose restore ended in a traceback there (`probe.unreadable_snapshot` in
+  `device-diagnosis/scripts/python/probe.py`, `tests/test_wallbox_capability_test_cli.py`,
+  `tests/test_wallbox_managed_test_cli.py`).
 - **A snapshot that cannot be saved before the restart's stop costs the restart, not the report**: no stop is
   sent, the run says why, and what it measured and restored is still reported
   (`_restart` in `src/sungrow_modbus/capability_test/restore.py`, `tests/test_capability_test_restart.py`).

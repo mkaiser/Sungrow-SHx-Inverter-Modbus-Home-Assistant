@@ -248,7 +248,7 @@ async def test_a_logger_on_516_is_identified_over_tls() -> None:
         found = await ihomemanager_direct.async_identify_tls("192.0.2.62")
 
     assert found == ihomemanager_direct.Found(
-        "192.0.2.62", 516, "a Logger1000", "logger", tls=True
+        "192.0.2.62", 516, "a Logger1000", "logger"
     )
     assert [type(params) for params in opened] == [ModbusTlsParams]
     assert opened[0].port == 516
@@ -262,9 +262,7 @@ async def test_a_dongle_on_516_is_not_taken_for_a_logger() -> None:
 
 
 async def test_a_logger_read_over_tls_says_so_in_its_document(tmp_path) -> None:
-    found = ihomemanager_direct.Found(
-        "192.0.2.64", 516, "a Logger1000", "logger", tls=True
-    )
+    found = ihomemanager_direct.Found("192.0.2.64", 516, "a Logger1000", "logger")
     answers = SimpleNamespace(timeout=1, reporter="tester", comment="")
     opened: list = []
     with (
@@ -288,7 +286,7 @@ async def test_a_logger_read_over_tls_says_so_in_its_document(tmp_path) -> None:
 
 async def test_a_host_with_only_516_open_is_asked_for_a_logger_over_tls() -> None:
     """`--host` on a Logger whose 502 is off still finds it."""
-    tls = ihomemanager_direct.Found("192.0.2.65", 516, "a Logger1000", "logger", True)
+    tls = ihomemanager_direct.Found("192.0.2.65", 516, "a Logger1000", "logger")
 
     async def no_wallbox(_host):
         return None

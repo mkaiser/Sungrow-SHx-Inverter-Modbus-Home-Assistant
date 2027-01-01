@@ -123,6 +123,21 @@ def save_file(path: Path, text: str) -> Path:
     return path
 
 
+def unreadable_snapshot(path: Path, error: BaseException) -> str:
+    """Say that a snapshot given to `--restore` cannot be read; the run exits 5.
+
+    5, not 1: the file was written before a run's first write, so the house
+    may carry that run's values, and nothing here can say which.
+    """
+    return (
+        f"\n--restore: {path} cannot be read as a snapshot "
+        f"({type(error).__name__}: {error}), so nothing was written and nothing "
+        "is known to be back. Keep the file. What the run changed is in its "
+        "report, under what it wrote; set those back by hand, in the device's "
+        "own app or on its display."
+    )
+
+
 def names_address(text: str, host: str) -> bool:
     """Whether a text to publish holds the address a device was reached at.
 

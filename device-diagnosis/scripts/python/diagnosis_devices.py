@@ -120,9 +120,7 @@ async def _find_loggers_behind(results: list[diagnosis_summary.Outcome], echo) -
             continue
         echo(f"  {host}:{port}  {probe.described(who)}, read after the inverter")
         diagnosis_finding._MANAGERS.append(
-            ihomemanager_direct.Found(
-                host, port, who.model, "logger", tls=port == probe_link.TLS_PORT
-            )
+            ihomemanager_direct.Found(host, port, who.model, "logger")
         )
 
 

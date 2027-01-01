@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import importlib.util
 import json
 from pathlib import Path
@@ -125,6 +126,44 @@ async def test_restore_puts_a_saved_snapshot_back(cli, tmp_path):
     assert house.block[ev.MODE] == ev.FAST
     assert house.block[ev.USER_CURRENT] == 160
     assert house.session
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["{not json", json.dumps({"touched": []}), json.dumps({"raw": {"x": 1}})],
+)
+async def test_a_snapshot_that_cannot_be_read_is_exit_5_not_a_traceback(
+    cli, tmp_path, capsys, text
+):
+    """It was written before the run's first write: the house may be changed."""
+    house = FakeHouse()
+    saved = tmp_path / "x-managed-wallbox-snapshot.json"
+    saved.write_text(text)
+
+    assert await _go(cli, house, "--restore", str(saved)) == 5
+
+    assert house.writes == []
+    assert saved.exists()
+    assert "cannot be read as a snapshot" in capsys.readouterr().err
+
+
+async def test_a_ctrl_c_while_the_wallbox_is_looked_for_names_the_restore(
+    cli, tmp_path, monkeypatch
+):
+    """The snapshot given to --restore still describes the house: exit 5."""
+    saved = tmp_path / "x-managed-wallbox-snapshot.json"
+    saved.write_text("{}")
+
+    async def interrupted(_connection, _inverter_unit):
+        raise asyncio.CancelledError
+
+    monkeypatch.setattr(cli, "_find_wallbox_unit", interrupted)
+    monkeypatch.setattr(cli, "_SNAPSHOTS", [])
+
+    with pytest.raises(asyncio.CancelledError):
+        await cli._run(_args(cli, "--restore", str(saved)))
+
+    assert [saved] == cli._SNAPSHOTS
 
 
 class _Unit:

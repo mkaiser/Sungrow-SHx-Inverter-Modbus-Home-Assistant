@@ -40,20 +40,16 @@ from typing import Any, NamedTuple
 from modbus_connection import (
     ModbusConnectionError,
     ModbusExceptionError,
-    ModbusTcpParams,
     ModbusTimeoutError,
-    ModbusTlsParams,
 )
 from modbus_connection.tmodbus import ModbusConnection
+import probe_link
 
 from sungrow_modbus import dump as register_dump, ihomemanager, logger, micro_inverter
 from sungrow_modbus.addresses import IHOMEMANAGER_TYPE
 from sungrow_modbus.diagnosis import word_reader
 from sungrow_modbus.discovery import async_identify_unit_247
 from sungrow_modbus.document_privacy import ADDRESS_HIDDEN, address_tail
-
-#: Where a Logger or an iHomeManager serves Modbus inside TLS.
-TLS_PORT = 516
 
 
 class Found(NamedTuple):
@@ -63,7 +59,11 @@ class Found(NamedTuple):
     port: int
     model: str
     kind: str = "ihomemanager"
-    tls: bool = False
+
+    @property
+    def tls(self) -> bool:
+        """Whether it is read inside TLS, which its port decides."""
+        return self.port == probe_link.TLS_PORT
 
 
 #: The library package for each kind `Found` can carry.
@@ -74,17 +74,6 @@ PACKAGES: dict[str, Any] = {
 }
 
 
-def params(host: str, port: int, *, tls: bool) -> ModbusTcpParams | ModbusTlsParams:
-    """Return the link: plain Modbus TCP, or Modbus inside TLS, unverified.
-
-    Unverified as for a wallbox: the certificate is Sungrow's own, and what
-    is read is checked by the type code, not by the certificate.
-    """
-    if tls:
-        return ModbusTlsParams(host=host, port=port, verify=False, check_hostname=False)
-    return ModbusTcpParams(host=host, port=port)
-
-
 async def async_identify_tls(host: str, timeout: float = 6.0) -> Found | None:
     """Return the Logger or iHomeManager answering unit 247 over TLS, or None.
 
@@ -93,14 +82,16 @@ async def async_identify_tls(host: str, timeout: float = 6.0) -> Found | None:
     """
 
     def connect(_params: object, timeout: float) -> ModbusConnection:
-        return ModbusConnection(params(host, TLS_PORT, tls=True), timeout=timeout)
+        return ModbusConnection(
+            probe_link.link_params(host, probe_link.TLS_PORT), timeout=timeout
+        )
 
     who = await async_identify_unit_247(
-        host, TLS_PORT, timeout=timeout, connection_factory=connect
+        host, probe_link.TLS_PORT, timeout=timeout, connection_factory=connect
     )
     if who is None or who.kind not in PACKAGES:
         return None
-    return Found(host, TLS_PORT, who.model or who.kind, who.kind, tls=True)
+    return Found(host, probe_link.TLS_PORT, who.model or who.kind, who.kind)
 
 
 #: What one more connection to a port came back with. Three-valued, because
@@ -145,7 +136,9 @@ async def async_second_connection(
     """
     ports: dict[str, str] = {}
     for port in ihomemanager.PORTS:
-        second = ModbusConnection(params(found.host, port, tls=False), timeout=timeout)
+        second = ModbusConnection(
+            probe_link.link_params(found.host, port), timeout=timeout
+        )
         try:
             ports[str(port)] = await _ask_type_code(second)
         finally:
@@ -178,7 +171,7 @@ async def async_diagnosis(
     package = PACKAGES[found.kind]
     read_at = datetime.now(UTC).isoformat(timespec="seconds")
     connection = ModbusConnection(
-        params(found.host, found.port, tls=found.tls), timeout=answers.timeout
+        probe_link.link_params(found.host, found.port), timeout=answers.timeout
     )
     bands = package.BANDS
     total = register_dump.block_count(bands)
