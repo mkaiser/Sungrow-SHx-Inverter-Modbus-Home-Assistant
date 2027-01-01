@@ -23,7 +23,7 @@ it.
 | How agents share one tree: commits, pushes, shared files | `AGENTS.workflow.md`, *Git* |
 | Recurring procedures (check GitHub for news, ingest new diagnoses, release, run a diagnosis for a contributor, close a session, the recurring reviews) | `.agents/skills/`, with stubs for Claude Code in `.claude/skills/`; any agent can follow them. Each recurring one has a task in milestone Recurring holding its trigger, and its project data (units, checklists) in `backlog/recurring/` |
 | Skills for users' assistants (install, migration, InfluxDB), one-shot: fetched by raw URL from README and `llms.txt` | `skills/`; not the dev skills in `.agents/skills/` |
-| Issues and contributors' diagnoses | GitHub issues of this repository; diagnoses arrive in the general thread #786 and in issues of their own |
+| Issues and contributors' diagnoses | GitHub issues of this repository; diagnoses arrive in one issue per installation (form `diagnosis.yml`, label `diagnosis`); #786 says which are wanted, and older ones are in its thread |
 | Where the integration stands on Home Assistant's quality scale | `custom_components/sungrow_modbus/quality_scale.yaml`, held to the code by `tests/test_quality_scale.py` |
 
 ## Two tracks

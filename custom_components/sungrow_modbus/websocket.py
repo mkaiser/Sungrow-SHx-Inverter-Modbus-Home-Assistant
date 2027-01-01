@@ -27,9 +27,9 @@ from sungrow_modbus.capability_test import results
 from sungrow_modbus.capability_test.labels import CONTROLS
 
 from . import cluster, diagnosis_settings, interactive_diagnosis, modes
-from .const import DIAGNOSIS_ISSUE_URL, DOMAIN
+from .const import DOMAIN
 from .coordinator import SungrowConfigEntry
-from .download import async_download_url
+from .download import async_download_url, diagnosis_form_url
 
 
 @callback
@@ -143,7 +143,7 @@ def ws_results(
         or {"en": capability.value, "de": capability.value}
         for capability in sorted(runner.awaiting_test())
     ]
-    view["send_to"] = DIAGNOSIS_ISSUE_URL
+    view["send_to"] = diagnosis_form_url(hass, entry)
     view["worth_sending"] = runner.worth_sending()
     # What a run started now would leave out, and when the last one began.
     view["switched_off"] = diagnosis_settings.switched_off(entry)

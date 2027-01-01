@@ -297,7 +297,7 @@ real_hardware:
       me whether it is news.
     In Claude Code, /run-diagnosis does the same. It searches the network you
     name, asks the questions, runs the diagnosis, ingests it on a scratch
-    branch and opens a PR or hands over the file for #786. It writes only
+    branch and opens a PR or hands over the file for an issue. It writes only
     after a yes to the capability test.
 
   prefer_the_simulator: >-

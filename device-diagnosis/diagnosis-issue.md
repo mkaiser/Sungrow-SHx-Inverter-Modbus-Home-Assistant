@@ -1,17 +1,26 @@
-Hi everyone!
+## ➡️ [Send a diagnosis here](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=diagnosis.yml), in an issue of your own
 
-**Sungrow Modbus 1.0 is out**: the Home Assistant integration that replaces the YAML package, with a migration that keeps your history ([install it](../doc/installing.md)). It covers hybrid and string inverters, the battery, and reads Sungrow wallboxes, the iHomeManager, the EnergyBridge and the Logger.
+Hi everyone! Thanks to you, this thread has become too long to follow. From now on **each installation has its own issue**, so that your files, your questions and the answers stay together.
 
-Sungrow publishes no firmware changelogs, and controls behave differently between firmware versions: the export limit is written ×10 on some and 1:1 on others, and a PV cut or a schedule works on one version and not the next. So **a control appears in the integration only on firmware where a test watched it work**. Those tests come from your installations.
+- **A new file?** [Open your issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=diagnosis.yml) and drag the `.json` file into it.
+- **You have a diagnosis issue already?** Add the file there as a comment: [your diagnosis issues](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues?q=is%3Aissue+label%3Adiagnosis+author%3A%40me).
+- **You sent files here before?** They are taken in, no need to send them again. Open an issue with your next one.
+- **We are in the middle of a conversation here?** Let's finish it here.
 
-<img src="../doc/images/development_cycle.drawio.svg" alt="The development cycle, a circle: developers on the left, users on the right. Developers, in this repository: assume, from Sungrow's documents and earlier diagnoses; write a test that holds the assumption; try it on the simulator, a dev Home Assistant against a seed from the register maps; release through the Marketplace. Users, at their installation: run the diagnosis, read-only or the extended test; if the notification asks for it, send the JSON to the diagnosis issue. Developers again: ingest the JSON into the wiki, the register maps and the firmware gates, which leads to the next assumption. In the middle: a control appears once a test watched it work on your firmware." width="600">
+Up to version 1.2.0b2, the integration's own link still leads to this page. Please use the links above.
 
-**What helps most: the extended test.** It reads everything a read-only diagnosis reads, then tests the controls: it writes each setting, watches what the inverter does, and puts your value back, checked by reading it again. A control it watched work appears on your inverter right away, and once you send the file, for everyone on your firmware. Best in daylight with some export, and a battery neither full nor empty; [what it does to your house, and how to switch parts of it off](README.md#two-modes-read-only-or-with-capability-tests).
+## Why your diagnosis matters
 
-**How:** in Home Assistant, the Sungrow dashboard's **Diagnosis** tab: the mode *Extended test* is already chosen, press **Start** ([step by step, with screenshots](../doc/dashboard_diagnosis.md)). In a terminal or with an AI coding agent, see [the diagnosis README](README.md#contributing-your-device-diagnosis): the last question is the test's, and Enter runs it. 5–40 minutes per device. If you would rather nothing is written, *Read-only* still helps: it shows what your device has.
+Sungrow publishes no firmware changelogs, and controls behave differently from one firmware to the next. So **a control appears in the integration only on firmware where a test watched it work**, and those tests come from your installations.
 
-**What to send:** attach the `.json` file to this issue. Your serial is replaced by a stand-in, and your address is left out unless it is a home-network one (such as `192.168.1.20`), which says nothing about where you live. Keep the `.log` file to yourself.
+## How to run it
 
-**Which devices are missing:** below, in order of usefulness.
+In Home Assistant, open the Sungrow dashboard's **Diagnosis** tab and press **Start** ([step by step, with screenshots](../doc/dashboard_diagnosis.md)). It takes 5 to 40 minutes for each device. No integration installed yet? [Run it in a terminal](README.md#contributing-your-device-diagnosis).
 
-Thanks!
+- **The extended test helps most.** It tries each control, watches what the inverter does and puts your setting back ([what it does to your house](README.md#two-modes-read-only-or-with-capability-tests)). Best in daylight with some export, and a battery neither full nor empty.
+- **Read-only helps too**, and writes nothing.
+- **Is it worth sending?** The Diagnosis tab tells you at the end.
+
+Your serial number is replaced by a stand-in, and your address is left out unless it is a home-network one (such as `192.168.1.20`). Keep the `.log` file to yourself: it holds the real serial.
+
+<img src="../doc/images/development_cycle.drawio.svg" alt="The development cycle, a circle: developers on the left, users on the right. Developers, in this repository: assume, from Sungrow's documents and earlier diagnoses; write a test that holds the assumption; try it on the simulator, a dev Home Assistant against a seed from the register maps; release through the Marketplace. Users, at their installation: run the diagnosis, read-only or the extended test; if the notification asks for it, send the JSON in a diagnosis issue. Developers again: ingest the JSON into the wiki, the register maps and the firmware gates, which leads to the next assumption. In the middle: a control appears once a test watched it work on your firmware." width="600">

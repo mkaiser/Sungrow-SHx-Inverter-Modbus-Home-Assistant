@@ -263,7 +263,7 @@ class WallboxDiagnosisRunner(DiagnosisRunner):
         texts = async_cached_texts(self.hass)
         persistent_notification.async_create(
             self.hass,
-            lapsed_text(texts, self._summary(document)),
+            lapsed_text(self.hass, self.entry, texts, self._summary(document)),
             title=texts("notice_title_finished", title=self.entry.title),
             notification_id=self._notification_id,
         )

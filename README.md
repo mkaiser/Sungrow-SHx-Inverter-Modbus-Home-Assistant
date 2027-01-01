@@ -111,8 +111,8 @@ Assistant: Modbus over your LAN or WiFi, no cloud required.
   and puts everything back. Both run from the dashboard
   ([device-diagnosis/README.md](device-diagnosis/README.md)). A control appears
   only on firmware where a test watched it work: an *Extended test* unlocks
-  what it watched on your own inverter, and sent to
-  [the diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786)
+  what it watched on your own inverter, and sent in
+  [a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=diagnosis.yml)
   on everyone's with your firmware.
 
 ## Current status
@@ -290,7 +290,7 @@ from in detail, and under which licence, is in
 
 How the integration grows: each diagnosis you send closes the loop.
 
-![The development cycle, a circle: developers on the left, users on the right. Developers, in this repository: assume, from Sungrow's documents and earlier diagnoses; write a test that holds the assumption; try it on the simulator, a dev Home Assistant against a seed from the register maps; release through the Marketplace. Users, at their installation: run the diagnosis, read-only or the extended test; if the notification asks for it, send the JSON to the diagnosis issue. Developers again: ingest the JSON into the wiki, the register maps and the firmware gates, which leads to the next assumption. In the middle: a control appears once a test watched it work on your firmware.](doc/images/development_cycle.drawio.svg)
+![The development cycle, a circle: developers on the left, users on the right. Developers, in this repository: assume, from Sungrow's documents and earlier diagnoses; write a test that holds the assumption; try it on the simulator, a dev Home Assistant against a seed from the register maps; release through the Marketplace. Users, at their installation: run the diagnosis, read-only or the extended test; if the notification asks for it, send the JSON in a diagnosis issue. Developers again: ingest the JSON into the wiki, the register maps and the firmware gates, which leads to the next assumption. In the middle: a control appears once a test watched it work on your firmware.](doc/images/development_cycle.drawio.svg)
 
 - [GitHub discussions](../../discussions) for questions, or
   [Discord](https://discord.gg/ZvYBejFkm2).
@@ -298,8 +298,9 @@ How the integration grows: each diagnosis you send closes the loop.
   a **diagnostics download**, which carries no serial and no address: your model,
   firmware and connection are read from it, so you do not type them in.
 - **A diagnosis of your installation** is the most useful contribution, one that
-  says everything works included: send it to
-  [the diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786).
+  says everything works included: send it in
+  [a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=diagnosis.yml).
+  [Which devices are wanted](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786).
 
 ## Supporting the project
 

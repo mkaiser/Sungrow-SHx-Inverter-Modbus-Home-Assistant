@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 from modbus_connection.mock import MockModbusUnit
 from pytest_homeassistant.common import MockConfigEntry, MockUser
@@ -15,13 +16,14 @@ from custom_components.sungrow_modbus import diagnosis_settings
 from custom_components.sungrow_modbus.const import (
     CONF_KIND,
     CONF_WALLBOX_MANAGED_BY,
-    DIAGNOSIS_ISSUE_URL,
+    DIAGNOSIS_FORM_URL,
     DOMAIN,
     KIND_IHOMEMANAGER,
     KIND_LOGGER,
     KIND_MICRO_INVERTER,
     KIND_WALLBOX,
 )
+from custom_components.sungrow_modbus.download import diagnosis_form_url
 from custom_components.sungrow_modbus.websocket import _without
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
@@ -82,12 +84,32 @@ async def test_the_card_counts_what_the_extended_test_could_unlock(
     assert answer["result"]["hidden_controls"] == [
         {"en": "EMS heartbeat", "de": "EMS-Heartbeat"}
     ]
-    assert answer["result"]["send_to"] == DIAGNOSIS_ISSUE_URL
+    assert answer["result"]["send_to"].startswith(
+        f"{DIAGNOSIS_FORM_URL}&title=%5BDiagnosis%5D%20"
+    )
     # Unseen firmware, and a read-only state that leaves the control hidden.
     assert [one["reason"] for one in answer["result"]["worth_sending"]] == [
         "unseen",
         "hidden",
     ]
+
+
+async def test_the_send_link_names_the_model_and_firmware_alone(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """What goes to GitHub in an address: no serial, no name the owner gave."""
+    entry = await _setup(hass, sungrow_unit)
+    registry = dr.async_get(hass)
+    device = registry.async_get(_device(hass, entry.entry_id))
+    assert device is not None
+    registry.async_update_device(device.id, name_by_user="Cellar at home")
+    query = parse_qs(urlsplit(diagnosis_form_url(hass, entry)).query)
+    assert query == {
+        "template": ["diagnosis.yml"],
+        "title": [f"[Diagnosis] {device.model}, {device.sw_version}"],
+    }
+    assert device.serial_number
+    assert device.serial_number not in query["title"][0]
 
 
 async def test_a_control_the_runs_watched_is_no_longer_hidden(

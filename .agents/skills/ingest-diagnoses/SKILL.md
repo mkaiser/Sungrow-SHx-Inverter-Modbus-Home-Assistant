@@ -1,6 +1,6 @@
 ---
 name: ingest-diagnoses
-description: Check the diagnosis issues for new device diagnoses and ingest them into device-diagnosis/results, the wiki and the wanted list the diagnosis issue shows. Use for the daily diagnosis check, or when someone mentions a diagnosis posted on #786 or another issue.
+description: Check the diagnosis issues (one per installation, label diagnosis) for new device diagnoses and ingest them into device-diagnosis/results, the wiki and the wanted list #786 shows. Use for the daily diagnosis check, or when someone mentions a diagnosis posted on an issue.
 ---
 
 # Ingest new diagnoses
@@ -9,8 +9,10 @@ The rules are in `AGENTS.md` (serials, the wiki) and `.wiki/schema/ingest.md` (t
 ingest workflow); this is the order to apply them in.
 
 1. **Find what is new.** T-061 (Ingest new diagnoses), in milestone Recurring, holds
-   the last-checked time and the two `gh` commands; read only comments newer
-   than it. A bug report there is not ingested; step 7 traces it into the code
+   the last-checked time and the `gh` commands. Each installation has one issue
+   (form `diagnosis.yml`, label `diagnosis`): an open one is not taken in yet or
+   waits for an answer. A later file is a comment in it, also once it is closed,
+   or still in #786, so read the comments newer than the last check as well. A bug report there is not ingested; step 7 traces it into the code
    for the maintainer. Only a diagnosis that arrived is taken in: who offered
    or promised one is not tracked, and nothing is kept waiting for it.
 2. **Fetch each attachment into its own empty scratch folder** and read it with
@@ -66,7 +68,7 @@ ingest workflow); this is the order to apply them in.
    The outcome (what it settles, what it changes, what it asks) goes into the
    report, the `log.md` entry and the last-checked line of T-061 (Ingest new diagnoses).
 8. **The wanted list**, `device-diagnosis/devices-wanted.md`, is the top of
-   the pinned diagnosis issue. Its *Most wanted* and *Not needed any more* are
+   the pinned issue #786. Its *Most wanted* and *Not needed any more* are
    hand-written: drop or reword every row this diagnosis settles (or
    narrows), adjust the inverter counts in *Not needed*, and keep each
    *Why each one* heading numbered and named like its row, since the table's
@@ -82,3 +84,7 @@ ingest workflow); this is the order to apply them in.
    (`.github/workflows/diagnosis-issue.yml`), so say when the list changed.
    The report gives step 7's evaluation: outcome, code changes proposed or
    filed, questions for the owner.
+11. **Answer in the owner's issue**: a draft in `tmp/replies.md` saying what the
+   file showed and what follows from it. The maintainer posts it and closes the
+   issue, unless it asks the owner something. A bug found in it goes on in a
+   bug issue or a task, so the diagnosis issue need not stay open for it.

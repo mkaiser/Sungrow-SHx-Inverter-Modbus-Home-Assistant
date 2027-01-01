@@ -76,7 +76,6 @@ from . import interactive_diagnosis, recording
 from .const import (
     CONF_DIAGNOSIS_DUMP,
     DEFAULT_DIAGNOSIS_DUMP,
-    DIAGNOSIS_ISSUE_URL,
     DIAGNOSIS_MODE_AUTO_REPEAT,
     DIAGNOSIS_MODE_EXTENDED,
     DIAGNOSIS_MODE_READ_ONLY,
@@ -1296,16 +1295,20 @@ class DiagnosisRunner(DocumentedRuns):
 
     def _worth_sending(self, texts: Texts) -> str:
         """Say `worth_sending` in the notice, with what this run unlocked."""
+        # Imported late, as above.
+        from .download import diagnosis_form_url
+
         unlocked, self._unlocked = self._unlocked, frozenset()
         lang = "de" if self.hass.config.language.startswith("de") else "en"
         out = []
+        url = diagnosis_form_url(self.hass, self.entry)
         for one in self.worth_sending(unlocked):
             reason = one["reason"]
             values = {
                 "firmware": str(one.get("firmware", "")),
                 "count": str(one.get("count", len(one.get("controls", [])))),
                 "controls": ", ".join(c[lang] for c in one.get("controls", [])),
-                "url": DIAGNOSIS_ISSUE_URL,
+                "url": url,
             }
             out.append(f"\n\n{texts(_NOTICE_OF[reason], **values)}")
         return "".join(out)
@@ -1476,7 +1479,7 @@ class DiagnosisRunner(DocumentedRuns):
         texts = async_cached_texts(self.hass)
         persistent_notification.async_create(
             self.hass,
-            lapsed_text(texts, summarise(texts, document)),
+            lapsed_text(self.hass, self.entry, texts, summarise(texts, document)),
             title=self._finished_title(texts),
             notification_id=self._notification_id,
         )

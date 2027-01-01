@@ -1,4 +1,4 @@
-"""The diagnosis issue's body: the call for diagnoses and the list's top, linked."""
+"""The pinned issue's body: the way to an issue of one's own, then what is wanted."""
 
 from __future__ import annotations
 
@@ -20,9 +20,11 @@ def _body() -> str:
     return diagnosis_issue_body.body(text, REPO, REF, intro)
 
 
-def test_the_body_stops_before_the_reasons() -> None:
+def test_the_body_holds_the_wanted_rows_and_nothing_after() -> None:
     body = _body()
-    assert "## Most wanted" in body
+    assert re.search(r"<summary>[1-9]\d* devices and tests", body)
+    assert "| 1 | " in body
+    assert "## Not needed any more" not in body
     assert "## Why each one" not in body
     assert len(body) < 65536, "GitHub refuses an issue body over 65536 characters"
 
@@ -49,9 +51,11 @@ def test_every_absolute_link_names_a_file_that_exists() -> None:
             assert (repo_root / path).exists(), path
 
 
-def test_the_call_for_diagnoses_comes_first() -> None:
+def test_the_way_to_an_issue_of_ones_own_comes_first() -> None:
+    """Released versions link here, so the form has to be the first thing seen."""
     body = _body()
-    assert body.index("Hi everyone!") < body.index("## Most wanted")
+    assert "issues/new?template=diagnosis.yml" in body[:400]
+    assert body.index("Hi everyone!") < body.index("<details>")
 
 
 def test_an_image_becomes_a_raw_file_url() -> None:

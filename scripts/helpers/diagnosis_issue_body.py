@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Build the body of the one diagnosis issue (#786).
+"""Build the body of the pinned issue that says which diagnoses are wanted (#786).
 
 A GitHub issue cannot embed a file from its repository, so
 `.github/workflows/diagnosis-issue.yml` writes this into the pinned issue on
 every change to either source: the hand-written call for diagnoses in
-`device-diagnosis/diagnosis-issue.md`, then `device-diagnosis/devices-wanted.md` down
-to *Why each one*. Every relative link becomes an absolute one and every
-`<img src>` a raw file URL, since a relative path in an issue points
-nowhere; it ends with a link to the whole list. Prints to stdout; connects to
-nothing.
+`device-diagnosis/diagnosis-issue.md`, which sends each installation to an issue
+of its own, then the *Most wanted* table of `device-diagnosis/devices-wanted.md`,
+folded up, since most readers only want the link above it. Every relative link
+becomes an absolute one and every `<img src>` a raw file URL, since a relative
+path in an issue points nowhere; it ends with a link to the whole list. Prints
+to stdout; connects to nothing.
 
     python scripts/helpers/diagnosis_issue_body.py [--repo owner/name] [--ref branch]
 """
@@ -23,8 +24,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 SOURCE = REPO_ROOT / "device-diagnosis" / "devices-wanted.md"
 INTRO = REPO_ROOT / "device-diagnosis" / "diagnosis-issue.md"
 
-#: Where the issue body stops: the detailed reasons stay in the file.
-CUT = "## Why each one"
+#: The part of the list the issue shows; the rest stays in the file.
+WANTED = "## Most wanted"
+CUT = "## Not needed any more"
 
 #: A Markdown link or image target that is relative: not a URL, not an
 #: anchor, not a mail address.
@@ -63,24 +65,27 @@ def _absolute(text: str, repo: str, ref: str) -> str:
 def body(text: str, repo: str, ref: str, intro: str = "") -> str:
     """Return the issue body: `intro`, then the list `text`, linked into `repo`."""
     full = f"https://github.com/{repo}/blob/{ref}/device-diagnosis/devices-wanted.md"
-    head, _sep, _rest = text.partition(CUT)
+    head = text.partition(CUT)[0]
+    head = head.partition(WANTED)[2] or head
+    count = len(re.findall(r"^\| \d+ \|", head, re.MULTILINE))
     head = _absolute(head, repo, ref)
     # The table's anchors point into the part that was cut off.
     head = re.sub(r"\]\(#", f"]({full}#", head)
-    banner = (
-        "> **This issue is the one place to send a diagnosis.** Attach the "
-        "document the diagnosis writes as a comment. This text is written into "
-        "the issue from [diagnosis-issue.md]"
-        f"(https://github.com/{repo}/blob/{ref}/device-diagnosis/diagnosis-issue.md) "
-        f"and [devices-wanted.md]({full}) whenever they change, so edit the "
-        "files, not the issue.\n\n"
+    note = (
+        "<!-- Written from device-diagnosis/diagnosis-issue.md and "
+        "devices-wanted.md whenever they change: edit the files, not the issue. -->\n\n"
     )
-    opening = _absolute(intro, repo, ref).rstrip() + "\n\n---\n\n" if intro else ""
+    opening = _absolute(intro, repo, ref).rstrip() + "\n\n" if intro else ""
     return (
-        banner
+        note
         + opening
-        + head.rstrip()
-        + f"\n\nThe reasons for each line: [Why each one]({full}#why-each-one).\n"
+        + "## What is still wanted\n\n"
+        + f"<details><summary>{count} devices and tests, the most useful first"
+        + "</summary>\n\n"
+        + head.strip()
+        + "\n\n</details>\n\n"
+        + f"The [whole list]({full}) also says why each one is wanted, how to make "
+        + "a recording, and what is not needed any more.\n"
     )
 
 

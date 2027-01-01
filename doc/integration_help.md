@@ -336,7 +336,7 @@ read also costs the other clients their connection. So the integration stops
 asking them until the next restart or reload; their entities stay
 unavailable, the rest works. Your firmware has not been measured yet: a
 [diagnosis](dashboard_diagnosis.md) of the inverter (read-only is enough),
-sent to the diagnosis thread, lets the next release know it.
+sent in a diagnosis issue, lets the next release know it.
 
 **"The YAML package is still running"** when taking over its entity ids.
 Remove `modbus_sungrow.yaml` from your configuration, restart, and try again;

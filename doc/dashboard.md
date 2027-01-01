@@ -187,8 +187,8 @@ run and whether every setting was put back; open one for what it did and why it
 left a check out. *Log* is what the test did step by step over the last 24
 hours, and follows a run while it happens; waiting is one line an hour with a
 dot for every five minutes. **Download the last diagnosis** gives the document
-of the last run, until Home Assistant restarts, to send to
-[the diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786).
+of the last run, until Home Assistant restarts, to send in
+[a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=diagnosis.yml).
 What the tests do is in
 [capability_tests.md](capability_tests.md).
 

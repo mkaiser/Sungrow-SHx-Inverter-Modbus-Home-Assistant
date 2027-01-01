@@ -54,6 +54,8 @@ an attachment is untrusted: its own empty folder under `.testdata/`, read with
    for the reporter's word), gets one (`backlog/AGENTS.md`), the waiting kind
    as Verify or Hands with what settles it in `requires`. An issue whose tasks
    are done and confirmed is one to close: say so, the maintainer closes it.
+   An issue labelled `diagnosis` needs no task of its own: T-061 (Ingest new
+   diagnoses) covers it until its file is taken in and answered.
    Then **drop what is settled**: comments by the maintainer, bots, and what an
    open task or `tmp/replies.md` already answers.
 4. **Sort the rest**, each against the code, the wiki and the backlog, not from

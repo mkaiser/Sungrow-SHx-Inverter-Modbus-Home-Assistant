@@ -165,4 +165,4 @@ inverters behind **one** meter are another case, whatever their make:
   upgrade.
 
 Tell us what you see at your house in
-[the diagnosis thread](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786).
+[the discussions](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/discussions).

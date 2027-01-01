@@ -792,8 +792,9 @@ channel needing to exist.
 
 ### Then send it
 
-- **[The diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786)**:
-  attach the file as a comment, where every diagnosis is collected.
+- **[A diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=diagnosis.yml)**:
+  one for each installation; attach the file there, and a later one as a
+  comment.
 - **A pull request** adding your file to
   [device-diagnosis/results/](../device-diagnosis/results/), if you are comfortable
   with git. This is the format the capability model already reads, so

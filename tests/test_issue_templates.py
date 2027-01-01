@@ -64,6 +64,14 @@ def test_a_bug_report_needs_the_file() -> None:
     assert fields["diagnostics"]["validations"]["required"] is True
 
 
+def test_a_diagnosis_gets_the_label_the_ingest_looks_for() -> None:
+    """The integration links to this file by name, with a title of its own."""
+    form = _load(TEMPLATES / "diagnosis.yml")
+    assert form["labels"] == ["diagnosis"]
+    fields = {f["id"]: f for f in _fields(TEMPLATES / "diagnosis.yml")}
+    assert fields["diagnosis"]["validations"]["required"] is True
+
+
 def test_no_template_names_the_yaml_packages_file() -> None:
     for path in TEMPLATES.iterdir():
         assert "modbus_sungrow.yaml" not in path.read_text(encoding="utf-8"), path.name

@@ -381,7 +381,11 @@ class DeviceDiagnosisRunner(DocumentedRuns):
         persistent_notification.async_create(
             self.hass,
             lapsed_text(
-                texts, self._summary(texts, self.state.document), never_expires=False
+                self.hass,
+                self.entry,
+                texts,
+                self._summary(texts, self.state.document),
+                never_expires=False,
             ),
             title=texts("notice_title_finished", title=self.entry.title),
             notification_id=self._notification_id,

@@ -151,7 +151,7 @@ It is **news** when any of these hold, and say which:
 - a register answering, refusing or decoding differently from its wiki page.
 
 It is **not** news when it matches a device under *Not needed any more* with
-nothing above; say so honestly, and that attaching it to #786 is still
+nothing above; say so honestly, and that sending it is still
 welcome but settles nothing new.
 
 Ingest is the wiki workflow (`.wiki/schema/ingest.md`): the raw document into the
@@ -168,20 +168,21 @@ Ask: **Open a pull request** with the document and the pages,
 or **just give me the file** for the issue. Recommend the PR only if it is news.
 
 **The file:** give the absolute path of each `.json` to send, and
-<https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786>.
-In VS Code: right-click the file in the Explorer, *Download…*, then drag it into a
-comment there. Remind them: not the `.log`. Delete the scratch branch if
+<https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=diagnosis.yml>,
+or their own diagnosis issue if they have one.
+In VS Code: right-click the file in the Explorer, *Download…*, then drag it into
+the form, or a comment there. Remind them: not the `.log`. Delete the scratch branch if
 nothing was committed.
 
 **The PR:**
 
 1. `git commit -- <only the paths you added or changed>`; the message names
-   the contributor (no `@`) and #786, unless `anonymous`, and ends with your
+   the contributor (no `@`) and their diagnosis issue, if any, unless `anonymous`, and ends with your
    agent's co-author line, if it has one.
 2. `gh auth status`. If `origin` is not theirs, `gh repo fork --remote` (it
    renames the original to `upstream`).
 3. **Ask before pushing**, then `git push -u origin diagnosis/<label>` and
    `gh pr create --repo mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant
    --base main`, the body listing the news found, the files
-   and `Refs #786`.
+   and `Refs #<their diagnosis issue>`, if they have one.
 4. Give them the PR link, and switch back to the branch they started on.

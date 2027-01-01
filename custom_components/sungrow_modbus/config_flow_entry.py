@@ -46,7 +46,7 @@ from .const import (
     CONF_UNIT_ID,
     DASHBOARD_GUIDE_URL,
     DEFAULT_NAME,
-    DIAGNOSIS_ISSUE_URL,
+    DIAGNOSIS_FORM_URL,
     DOMAIN,
     ENERGY_DASHBOARD_GUIDE_URL,
     ENTITY_IDS_NEW,
@@ -602,7 +602,7 @@ class SungrowEntrySteps(ConfigFlow):
             # hassfest refuses a URL inside a translation string.
             description_placeholders={
                 "names": waiting,
-                "diagnosis_issue_url": DIAGNOSIS_ISSUE_URL,
+                "diagnosis_issue_url": DIAGNOSIS_FORM_URL,
                 "dashboard_url": DASHBOARD_GUIDE_URL,
                 "energy_dashboard_url": ENERGY_DASHBOARD_GUIDE_URL,
             },

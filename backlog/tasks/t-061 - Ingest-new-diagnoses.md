@@ -4,10 +4,10 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2027-01-01T19:18:34Z'
+updated_date: '2027-01-01T19:42:34Z'
 field_updated_at:
   assignee: '2027-01-01T19:17:52.295Z'
-  content: '2027-01-01T19:18:34.894Z'
+  content: '2027-01-01T19:42:34.524Z'
 due_date: '2027-01-02'
 labels:
   - diagnosis
@@ -23,16 +23,17 @@ ordinal: 1000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses).
 
-Every day after noon, read the general diagnosis thread
-([#786](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786))
-and any issue a diagnosis was posted to since the last check. Comments older than
-the last check are done; read only what is newer. Ingest each new
+Every day after noon, read the open issues labelled `diagnosis`, one per
+installation, and whatever was posted since the last check to a closed one, to
+[#786](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786)
+or to any other issue. Comments older than the last check are done. Ingest each new
 diagnosis as `.wiki/schema/ingest.md` describes (raw file, source page, entity pages,
 index, log), and name the contributor (without `@`) and the issue number in
 the commit; a diagnosis signed `anonymous` stays unnamed. Then move the date
 below on.
 
 ```bash
+gh issue list -l diagnosis -s open -L 200
 gh issue list -s all --search "updated:>=2027-01-01T19:15:00Z" -L 50
 gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2027-01-01T19:15:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
@@ -210,4 +211,6 @@ for 13080 writable (T-200 (Writable EMS heartbeat)). Before, 2026-12-14 07:23: K
 2027-01-01 20:17 CET: the SH8.0RT-20's second document ingested (anon-733159, -2). No code change: P023 already has the clock confirmed, and the device unlocks it by its own watched write. Nothing newer in #786.
 
 2027-01-01 20:18 CET (save): the gate passed on this ingest (exit 0). Next: the maintainer's go for the push.
+
+2027-01-01 20:42 CET (save): committed a76d09f (ingest) and 0277dac (T-209 (Groma retest) archived), not pushed; the maintainer was asked. Also asked, no answer yet: move the collection of diagnoses from #786 to one issue per installation. Measured: 188 comments, 56 contributors, 106 comments with 154 files, half of the contributors came back, 17 never named in a reply. Proposal: an issue form with the label diagnosis (a returning owner comments in their own issue); the dashboard's send link opens it with model and firmware in the title (const.DIAGNOSIS_ISSUE_URL) and is less prominent where worth_sending says known; #786 stays as landing page, open while released versions link to it, locked a month or two after the release; an issue is closed once ingested and answered. Touches: .github/ISSUE_TEMPLATE, diagnosis-issue.md, scripts/helpers/diagnosis_issue_body.py, the docs that link #786, the skills ingest-diagnoses, run-diagnosis and check-github (every open issue has a task), AGENTS.md. On a yes: file a task of its own.
 <!-- SECTION:NOTES:END -->

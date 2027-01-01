@@ -86,7 +86,7 @@ is a procedure any coding agent can follow (Claude Code loads it as the
 runs the device diagnosis against real hardware from this container: it
 sweeps the LAN you name (mDNS does not reach the container), asks the
 diagnosis's questions and passes them as flags, runs it, ingests the result
-on a scratch branch, and opens a PR or hands over the file for #786. It
+on a scratch branch, and opens a PR or hands over the file for a diagnosis issue. It
 writes to the inverter only after an explicit yes to the capability test.
 Paste:
 
@@ -110,7 +110,7 @@ by hand. It is the container's own login: gh on Windows keeps the host's in
 `%AppData%\GitHub CLI`. The token sits in the host's `~/.claude`, so treat
 that folder as holding a credential.
 
-Rewriting the pinned diagnosis issue, for one, is then
+Rewriting the pinned issue with the wanted devices (#786), for one, is then
 `gh workflow run diagnosis-issue.yml`.
 
 ## Day-to-day
@@ -264,7 +264,7 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | `generate_compatibility.py` | Build `doc/compatibility.md` from the committed diagnoses |
 | `document_route.py` | Part of the generators: the route a diagnosis took to its device, measured before reported |
 | `generated.py` | Part of the generators: the end every generator of one file shares, write it or `--check` the committed one |
-| `generate_devices_wanted.py` | Rewrite the coverage table of `device-diagnosis/devices-wanted.md` (and so of the pinned diagnosis issue) from the committed diagnoses, each device counted once by its stand-in serial; the wanted list above it stays hand-written |
+| `generate_devices_wanted.py` | Rewrite the coverage table of `device-diagnosis/devices-wanted.md` from the committed diagnoses, each device counted once by its stand-in serial; the wanted list above it stays hand-written |
 | `generate_contributors.py` | Rewrite the README's list of everyone who sent a diagnosis, between its markers, from the name each typed into it (`user_inputs.reporter`): anonymous ones and the maintainer's left out, names differing only in case or sharing a device's stand-in serial merged |
 | `generate_firmware_support.py` | Build `doc/firmware_support.md`: every inverter entity, with its registers, against every platform and firmware the diagnoses cover, the settings first (offered, confirmed, or only a reading: `CONFIRMED_ON_FIRMWARE` and the capability tests), each diagnosis's register dump replayed through the integration's decoding and capability probe; then every SBR/SBH pack entity against every BCU firmware, from the diagnoses' decoded pack readings |
 | `firmware_readings.py` | Part of `generate_firmware_support.py`: what each diagnosis answered, one `Reading` each |
@@ -282,7 +282,7 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | `influx_migration.py` | Print the Grafana regexes, or the table of old and new ids, for InfluxDB users; connects to nothing |
 | `influx_copy.py` | Copy InfluxDB history from changed entity ids to their new ones (1.x and 2.x, HTTP API, standard library only); read-only without `--write`, only points older than the new series' first point |
 | `review_names.py` | Lay the entity names out for review -- grouped by subject, each with the entity id it produces and its legacy name. `--markdown` prints the name table (redirect it into `doc/entity_names.md`), `--texts` the other texts of `strings.json` in English and German (into `doc/text_translation_review.md`), `--ids` each new entity id beside the YAML package's, for migrating users (into `doc/entity_ids.md`); `--check` fails when any of the three has drifted |
-| `diagnosis_issue_body.py` | Build the body of the pinned diagnosis issue (#786) from `device-diagnosis/diagnosis-issue.md` and `devices-wanted.md`, links made absolute; `.github/workflows/diagnosis-issue.yml` runs it. Prints to stdout |
+| `diagnosis_issue_body.py` | Build the body of the pinned issue that says which diagnoses are wanted (#786) from `device-diagnosis/diagnosis-issue.md` and `devices-wanted.md`, links made absolute; `.github/workflows/diagnosis-issue.yml` runs it. Prints to stdout |
 | `shorten_stand_ins.py` | Cut the stand-ins of a diagnosis from an older version to six digits, in its text and file name; the ingest runs it before committing such a file |
 | `make_brand_icon.py` | Regenerate the integration's `brand/` icons and wide logos, light and dark (`--preview` also renders a check sheet of the icons, at the sizes they are shown at and on both backgrounds, to `build/brand_preview.png`) |
 

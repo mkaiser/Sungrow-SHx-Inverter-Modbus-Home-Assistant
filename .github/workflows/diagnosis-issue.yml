@@ -1,5 +1,5 @@
-# Writes the call for diagnoses and the wanted list into the one pinned
-# diagnosis issue (#786).
+# Writes the call for diagnoses and the wanted list into the pinned issue
+# #786. The diagnoses themselves come in issues of their own.
 # A GitHub issue cannot embed a repository file, so the file is copied in
 # whenever it changes. Set the repository variable SURVEY_ISSUE to the
 # issue's number; until then this does nothing.

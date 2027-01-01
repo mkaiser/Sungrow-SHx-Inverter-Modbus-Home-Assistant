@@ -765,13 +765,13 @@ and bold are kept.
 >
 > - **Dashboard**: **Settings → Dashboards → Add dashboard**, then *Sungrow Modbus* under *Community dashboards* ([guide]({dashboard_url})).
 > - **Energy dashboard**: several sensors have names that look right and are not; [the guide]({energy_dashboard_url}) says which to pick.
-> - **Help this project**: a reading from your inverter improves the support for it. It takes a few minutes and changes nothing. Answer the questions under **Configure** first, then press **Diagnosis: start** on the device page. When a notification says it is done, send the file from **Download diagnostics** to [the diagnosis issue]({diagnosis_issue_url}). Your serial number is replaced in it.
+> - **Help this project**: a reading from your inverter improves the support for it. It takes a few minutes and changes nothing. Answer the questions under **Configure** first, then press **Diagnosis: start** on the device page. When a notification says it is done, send the file from **Download diagnostics** in [a diagnosis issue]({diagnosis_issue_url}). Your serial number is replaced in it.
 
 > **DE** **Dieser Wechselrichter ist eingerichtet.** Seine Entitäten sind auf seiner Geräteseite.
 >
 > - **Dashboard**: **Einstellungen → Dashboards → Dashboard hinzufügen**, dann *Sungrow Modbus* unter *Community-Dashboards* ([Anleitung]({dashboard_url})).
 > - **Energie-Dashboard**: Mehrere Sensoren haben Namen, die richtig aussehen und es nicht sind; [die Anleitung]({energy_dashboard_url}) sagt, welche du brauchst.
-> - **Hilf diesem Projekt**: Eine Messung von deinem Wechselrichter verbessert seine Unterstützung. Sie dauert ein paar Minuten und ändert nichts. Beantworte zuerst die Fragen unter **Konfigurieren**, dann drücke **Diagnose: starten** auf der Geräteseite. Sobald eine Benachrichtigung meldet, dass sie fertig ist, schicke die Datei aus **Diagnosedaten herunterladen** an [das Diagnose-Issue]({diagnosis_issue_url}). Deine Seriennummer ist darin ersetzt.
+> - **Hilf diesem Projekt**: Eine Messung von deinem Wechselrichter verbessert seine Unterstützung. Sie dauert ein paar Minuten und ändert nichts. Beantworte zuerst die Fragen unter **Konfigurieren**, dann drücke **Diagnose: starten** auf der Geräteseite. Sobald eine Benachrichtigung meldet, dass sie fertig ist, schicke die Datei aus **Diagnosedaten herunterladen** in [einem Diagnose-Issue]({diagnosis_issue_url}). Deine Seriennummer ist darin ersetzt.
 
 ### `config.create_entry.waiting`
 
@@ -781,7 +781,7 @@ and bold are kept.
 >
 > - **Dashboard**: **Settings → Dashboards → Add dashboard**, then *Sungrow Modbus* under *Community dashboards* ([guide]({dashboard_url})).
 > - **Energy dashboard**: several sensors have names that look right and are not; [the guide]({energy_dashboard_url}) says which to pick.
-> - **Help this project**: a reading from your inverter improves the support for it. It takes a few minutes and changes nothing. Answer the questions under **Configure** first, then press **Diagnosis: start** on the device page. When a notification says it is done, send the file from **Download diagnostics** to [the diagnosis issue]({diagnosis_issue_url}). Your serial number is replaced in it.
+> - **Help this project**: a reading from your inverter improves the support for it. It takes a few minutes and changes nothing. Answer the questions under **Configure** first, then press **Diagnosis: start** on the device page. When a notification says it is done, send the file from **Download diagnostics** in [a diagnosis issue]({diagnosis_issue_url}). Your serial number is replaced in it.
 
 > **DE** **Noch hinzuzufügen: {names}.** Schließe dieses Fenster und drücke **Hinzufügen** auf ihren Karten unter *Entdeckt*.
 >
@@ -789,7 +789,7 @@ and bold are kept.
 >
 > - **Dashboard**: **Einstellungen → Dashboards → Dashboard hinzufügen**, dann *Sungrow Modbus* unter *Community-Dashboards* ([Anleitung]({dashboard_url})).
 > - **Energie-Dashboard**: Mehrere Sensoren haben Namen, die richtig aussehen und es nicht sind; [die Anleitung]({energy_dashboard_url}) sagt, welche du brauchst.
-> - **Hilf diesem Projekt**: Eine Messung von deinem Wechselrichter verbessert seine Unterstützung. Sie dauert ein paar Minuten und ändert nichts. Beantworte zuerst die Fragen unter **Konfigurieren**, dann drücke **Diagnose: starten** auf der Geräteseite. Sobald eine Benachrichtigung meldet, dass sie fertig ist, schicke die Datei aus **Diagnosedaten herunterladen** an [das Diagnose-Issue]({diagnosis_issue_url}). Deine Seriennummer ist darin ersetzt.
+> - **Hilf diesem Projekt**: Eine Messung von deinem Wechselrichter verbessert seine Unterstützung. Sie dauert ein paar Minuten und ändert nichts. Beantworte zuerst die Fragen unter **Konfigurieren**, dann drücke **Diagnose: starten** auf der Geräteseite. Sobald eine Benachrichtigung meldet, dass sie fertig ist, schicke die Datei aus **Diagnosedaten herunterladen** in [einem Diagnose-Issue]({diagnosis_issue_url}). Deine Seriennummer ist darin ersetzt.
 
 
 ## Device names (1)
@@ -2446,9 +2446,9 @@ and bold are kept.
 
 ### `selector.flow_text.options.notice_send`
 
-> **EN** It carries a stand-in rather than the real serial number, and the device's address only where it is a home-network one (such as 192.168.1.20), which says nothing about where you live. Send it to [the diagnosis issue]({url}).
+> **EN** It carries a stand-in rather than the real serial number, and the device's address only where it is a home-network one (such as 192.168.1.20), which says nothing about where you live. To send it, attach it to [a diagnosis issue]({url}). Each installation has one: if you have yours already, comment there.
 
-> **DE** Es enthält einen Platzhalter statt der echten Seriennummer und die Adresse des Geräts nur, wenn sie eine aus dem Heimnetz ist (etwa 192.168.1.20), die nichts darüber verrät, wo du wohnst. Schicke es an [das Diagnose-Issue]({url}).
+> **DE** Es enthält einen Platzhalter statt der echten Seriennummer und die Adresse des Geräts nur, wenn sie eine aus dem Heimnetz ist (etwa 192.168.1.20), die nichts darüber verrät, wo du wohnst. Zum Einsenden hängst du es an [ein Diagnose-Issue]({url}) an. Jede Anlage hat eines: Gibt es deines schon, kommentiere dort.
 
 ### `selector.flow_text.options.notice_switched_off`
 
@@ -2464,9 +2464,9 @@ and bold are kept.
 
 ### `selector.flow_text.options.notice_unlocked`
 
-> **EN** **This run watched {controls} work on your inverter.** No test in this release had confirmed that on firmware {firmware}, so they appear here once no test is running and continuous mode has ended. Send this document to [the diagnosis issue]({url}): it brings them to every inverter on this firmware.
+> **EN** **This run watched {controls} work on your inverter.** No test in this release had confirmed that on firmware {firmware}, so they appear here once no test is running and continuous mode has ended. Send this document in [a diagnosis issue]({url}): it brings them to every inverter on this firmware.
 
-> **DE** **Dieser Lauf hat gesehen, dass {controls} an deinem Wechselrichter funktioniert.** Auf Firmware {firmware} hatte das bisher kein Test dieser Version bestätigt; sie erscheinen hier, sobald kein Test läuft und der kontinuierliche Modus beendet ist. Schicke dieses Dokument an [das Diagnose-Issue]({url}): Dann bekommt sie jeder Wechselrichter mit dieser Firmware.
+> **DE** **Dieser Lauf hat gesehen, dass {controls} an deinem Wechselrichter funktioniert.** Auf Firmware {firmware} hatte das bisher kein Test dieser Version bestätigt; sie erscheinen hier, sobald kein Test läuft und der kontinuierliche Modus beendet ist. Schicke dieses Dokument in [einem Diagnose-Issue]({url}): Dann bekommt sie jeder Wechselrichter mit dieser Firmware.
 
 ### `selector.flow_text.options.notice_unseen`
 

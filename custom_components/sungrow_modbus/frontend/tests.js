@@ -24,6 +24,10 @@ const KINDS = ["effect", "readback", "plausibility", "wallbox"];
 const EVIDENCE = ["observable", "commanded", "before", "during", "after", "original", "written", "library_read", "detail"];
 const MEASURED = new Set(["before", "during", "after", "commanded", "original", "written", "library_read"]);
 
+// The reasons that ask for the document, out of all the server gives. A device
+// with no firmware table to weigh has none of either kind.
+const newsOf = (reasons) => reasons.filter((one) => !["known", "hidden"].includes(one.reason));
+
 const LOG_HOURS = 24;
 const LOG_LINES = 1500;
 const DOT_MS = 5 * 60_000;
@@ -253,7 +257,8 @@ export class SungrowModbusTestsCard extends HTMLElement {
       });
       links.append(link);
       if (view.send_to) {
-        const send = el("a", "", say("send", lang));
+        const reasons = view.worth_sending ?? [];
+        const send = el("a", "", say(reasons.length && !newsOf(reasons).length ? "send_anyway" : "send", lang));
         send.href = view.send_to;
         send.target = "_blank";
         send.rel = "noreferrer";
@@ -337,7 +342,7 @@ export class SungrowModbusTestsCard extends HTMLElement {
   // Whether the document is worth sending, and why. Hidden controls have their
   // own note above, and are named here only when nothing else is to be said.
   _advice(reasons, lang) {
-    const news = reasons.filter((one) => !["known", "hidden"].includes(one.reason));
+    const news = newsOf(reasons);
     const said = news.length ? news : reasons;
     if (!said.length) return undefined;
     const box = el("div", news.length ? "advice send" : "advice");

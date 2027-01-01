@@ -32,7 +32,7 @@ from custom_components.sungrow_modbus.const import (
     CONF_DIAGNOSIS_TRANSPORT,
     CONF_MODE,
     CONF_REPORTER,
-    DIAGNOSIS_ISSUE_URL,
+    DIAGNOSIS_FORM_URL,
     DIAGNOSIS_MODE_EXTENDED,
     DIAGNOSIS_MODE_READ_ONLY,
     DOMAIN,
@@ -465,7 +465,7 @@ async def test_the_finished_diagnosis_offers_the_document(
     assert notify.called
     message = notify.call_args.args[1]
     assert f"/api/sungrow_modbus/diagnosis/{entry.entry_id}" in message
-    assert DIAGNOSIS_ISSUE_URL in message
+    assert DIAGNOSIS_FORM_URL in message
     assert "discord.gg" not in message
     assert "stand-in" in message
 

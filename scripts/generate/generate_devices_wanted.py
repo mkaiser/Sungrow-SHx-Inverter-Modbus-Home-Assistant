@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Write the coverage table of `device-diagnosis/devices-wanted.md` from the diagnoses.
 
-The pinned diagnosis issue shows that file's top (`diagnosis_issue_body.py`),
-coverage table included, so a count typed by hand goes stale on the next
-ingest and the issue then asks for devices already read. This rewrites only
+A count typed by hand goes stale on the next ingest, and the page then asks for
+devices already read. This rewrites only
 the part between the two markers; the wanted list above it stays hand-written,
 because what is worth asking for is a judgement, not a count.
 

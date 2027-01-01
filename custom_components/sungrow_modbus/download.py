@@ -25,6 +25,7 @@ from http import HTTPStatus
 import json
 import logging
 from typing import TYPE_CHECKING, Any
+from urllib.parse import quote
 
 from aiohttp import web
 
@@ -36,6 +37,7 @@ from homeassistant.components.http import (
 )
 from homeassistant.components.http.auth import STORAGE_KEY, async_sign_path
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
 from sungrow_modbus.document_label import label_for
 from sungrow_modbus.document_privacy import without_targets
@@ -44,7 +46,7 @@ if TYPE_CHECKING:
     from .coordinator import SungrowConfigEntry
     from .texts import Texts
 
-from .const import DIAGNOSIS_ISSUE_URL, DOMAIN, LINK_VALID
+from .const import DIAGNOSIS_FORM_URL, DOMAIN, LINK_VALID
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -171,6 +173,30 @@ def async_download_url(hass: HomeAssistant, entry: SungrowConfigEntry) -> str:
 
 
 @callback
+def diagnosis_form_url(hass: HomeAssistant, entry: SungrowConfigEntry) -> str:
+    """Return the issue form with this device's model and firmware as the title.
+
+    From the device page, which every kind of entry has one of. Nothing else
+    goes into the address: no serial, no name its owner gave it. GitHub
+    attaches no file from a link, so the owner still adds the document.
+    """
+    device = next(
+        (
+            device
+            for device in dr.async_entries_for_config_entry(
+                dr.async_get(hass), entry.entry_id
+            )
+            if device.via_device_id is None and device.model
+        ),
+        None,
+    )
+    if device is None:
+        return DIAGNOSIS_FORM_URL
+    title = ", ".join(filter(None, (device.model, device.sw_version)))
+    return f"{DIAGNOSIS_FORM_URL}&title={quote(f'[Diagnosis] {title}', safe='')}"
+
+
+@callback
 def async_offer_text(
     hass: HomeAssistant,
     entry: SungrowConfigEntry,
@@ -204,15 +230,25 @@ def async_offer_text(
     said = texts("notice_link", link=link, time=lapses.strftime("%H:%M"))
     if never_expires:
         said = f"{said} {texts('notice_never_expires')}"
-    return f"{summary}\n\n{said}\n\n{texts('notice_send', url=DIAGNOSIS_ISSUE_URL)}"
+    send = texts("notice_send", url=diagnosis_form_url(hass, entry))
+    return f"{summary}\n\n{said}\n\n{send}"
 
 
-def lapsed_text(texts: Texts, summary: str, *, never_expires: bool = True) -> str:
+@callback
+def lapsed_text(
+    hass: HomeAssistant,
+    entry: SungrowConfigEntry,
+    texts: Texts,
+    summary: str,
+    *,
+    never_expires: bool = True,
+) -> str:
     """Return the notification once its link has lapsed: the summary stays."""
     said = texts("notice_expired")
     if never_expires:
         said = f"{said} {texts('notice_never_expires')}"
-    return f"{summary}\n\n{said}\n\n{texts('notice_send', url=DIAGNOSIS_ISSUE_URL)}"
+    send = texts("notice_send", url=diagnosis_form_url(hass, entry))
+    return f"{summary}\n\n{said}\n\n{send}"
 
 
 @callback

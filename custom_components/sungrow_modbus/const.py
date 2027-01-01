@@ -564,10 +564,11 @@ Still opens a Modbus connection -- so it still spends one of the very few
 sessions a Sungrow grants, which is cheaper than a full entry and not free.
 """
 
-#: Where a contributed reading goes: the one pinned diagnosis issue, so every
-#: diagnosis is a comment in one place rather than an issue of its own.
-DIAGNOSIS_ISSUE_URL = (
-    "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786"
+#: Where a contributed reading goes: the issue form, which gives each
+#: installation an issue of its own. `download.diagnosis_form_url` adds the title.
+DIAGNOSIS_FORM_URL = (
+    "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant"
+    "/issues/new?template=diagnosis.yml"
 )
 
 #: Where every page of `doc/` that the integration links to is read; the

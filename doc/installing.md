@@ -165,8 +165,8 @@ proxy question and the other-inverter question are answered, in the Diagnosis
 view or under **Configure**. Each has an answer for every house, *not sure*
 included.
 
-Send the document to
-[the diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786).
+Send the document in
+[a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=diagnosis.yml).
 For a bug, see [troubleshooting](integration_help.md#troubleshooting) first,
 then open an issue with **Download diagnostics** (serial and address removed)
 and the version the Marketplace shows.

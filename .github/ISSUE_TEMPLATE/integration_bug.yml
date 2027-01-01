@@ -10,8 +10,8 @@ body:
         file below, so there is nothing to type in about them.
 
         Update the integration first if an update is offered. Nothing broken,
-        only a diagnosis to share? Attach it to
-        [the diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786)
+        only a diagnosis to share? Send it in
+        [a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=diagnosis.yml)
         instead.
 
   - type: textarea
