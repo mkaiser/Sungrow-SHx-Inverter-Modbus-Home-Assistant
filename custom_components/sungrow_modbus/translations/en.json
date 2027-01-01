@@ -2912,6 +2912,27 @@
     },
     "recorder_silent_at_claim": {
       "message": "{title}: the recorder has not answered yet, and without it the legacy YAML package's history cannot be found. Home Assistant tries again shortly."
+    },
+    "dashboard_device_not_loaded": {
+      "message": "This is not a loaded Sungrow Modbus device. Check the integration page for a setup error."
+    },
+    "settings_during_diagnosis": {
+      "message": "A diagnosis is running and has read these settings already. Save them when it has finished."
+    },
+    "setting_not_valid": {
+      "message": "This is not a value for {setting}."
+    },
+    "no_interactive_steps": {
+      "message": "This device has no interactive diagnosis steps."
+    },
+    "interactive_step_running": {
+      "message": "An interactive diagnosis step is running. End it first."
+    },
+    "interactive_step_during_diagnosis": {
+      "message": "A diagnosis is running, and its writes would be taken for yours. Start the step when it has finished."
+    },
+    "interactive_step_during_write": {
+      "message": "A test is writing to this device, and its writes would be taken for yours. Start the step when it has finished."
     }
   }
 }

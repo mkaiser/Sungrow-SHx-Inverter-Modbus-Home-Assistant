@@ -773,7 +773,10 @@ automation the owner made from one, can edit and can delete.
   it through its options or Home Assistant's *Take control*; a copy taken over
   is told of a newer layout by a revision it carries. The diagnosis's results
   come over a websocket command, administrators only (`websocket.py`)
-  ([dashboard.md](dashboard.md)). What the build settled:
+  ([dashboard.md](dashboard.md)); a command's refusal carries a key of
+  `strings.json`'s exceptions beside its English message, which the cards'
+  `errorText` (`frontend/shared.js`) shows in the reader's language, as it
+  does a refused action's. What the build settled:
   - **Families.** An inverter is a device with a `sungrow_modbus` entity and
     no `via_device_id`; its family is every device whose `via_device_id`
     leads to it. A wallbox entry of its own is its own family, but beside a

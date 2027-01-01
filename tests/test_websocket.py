@@ -200,6 +200,35 @@ async def test_another_device_is_not_found(
     await _setup(hass, sungrow_unit)
     answer = await _ask(await hass_ws_client(hass), "no such device")
     assert answer["error"]["code"] == "not_found"
+    _assert_translated(answer, "dashboard_device_not_loaded")
+
+
+def _assert_translated(
+    answer: dict[str, Any], key: str, placeholders: dict[str, str] | None = None
+) -> None:
+    """Check the fields the card's `errorText` shows a refusal in its language by."""
+    assert not answer["success"]
+    error = answer["error"]
+    assert error["translation_domain"] == DOMAIN
+    assert error["translation_key"] == key
+    assert error["translation_placeholders"] == placeholders
+
+
+async def test_a_device_without_steps_says_so_translated(
+    hass: HomeAssistant, hass_ws_client: Any, sungrow_unit: MockModbusUnit
+) -> None:
+    entry = await _setup(hass, sungrow_unit)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {
+            "type": "sungrow_modbus/interactive_diagnosis/start",
+            "device_id": _device(hass, entry.entry_id),
+            "step": "any",
+        }
+    )
+    answer = await client.receive_json()
+    assert answer["error"]["code"] == "not_found"
+    _assert_translated(answer, "no_interactive_steps")
 
 
 async def _settings(
@@ -290,10 +319,12 @@ async def test_settings_refuse_what_is_not_theirs(
     ):
         answer = await _settings(client, device, part, **values)
         assert answer["error"]["code"] == "invalid_format", values
+        _assert_translated(answer, "setting_not_valid", {"setting": next(iter(values))})
     runner = entry.runtime_data.diagnosis
     runner.state = replace(runner.state, running=True)
     answer = await _settings(client, device, "answers", reporter="me")
     assert answer["error"]["code"] == "not_allowed"
+    _assert_translated(answer, "settings_during_diagnosis")
     assert not entry.options
 
 

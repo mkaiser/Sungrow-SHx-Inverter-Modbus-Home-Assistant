@@ -17,7 +17,9 @@ step's watched registers every 10 s for up to 10 minutes
 
 - **Read only**: no leave, no snapshot, no restore. Refused while a diagnosis
   runs or a test holds the entry's writes, since their writes would read as
-  the owner's change; it never pauses polling.
+  the owner's change; each refusal is a key of `strings.json`'s exceptions
+  (`REFUSALS`), which the card shows in the reader's language. It never
+  pauses polling.
 - **One read per register space**: a step's watches in input and holding registers are two reads a tick
   (`Step.spans`). A refused read leaves out only its own fields, never as None, and the run names them
   (`refused_fields`, section schema 2); a timeout in either makes the tick a gap.

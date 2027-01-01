@@ -2912,6 +2912,27 @@
     },
     "recorder_silent_at_claim": {
       "message": "{title}: Der Recorder hat noch nicht geantwortet, und ohne ihn lässt sich der Verlauf des alten YAML-Pakets nicht finden. Home Assistant versucht es gleich erneut."
+    },
+    "dashboard_device_not_loaded": {
+      "message": "Das ist kein geladenes Sungrow-Modbus-Gerät. Prüfe die Integrationsseite auf einen Einrichtungsfehler."
+    },
+    "settings_during_diagnosis": {
+      "message": "Eine Diagnose läuft und hat diese Einstellungen schon gelesen. Speichere sie, wenn sie beendet ist."
+    },
+    "setting_not_valid": {
+      "message": "Das ist kein Wert für {setting}."
+    },
+    "no_interactive_steps": {
+      "message": "Dieses Gerät hat keine Schritte der interaktiven Diagnose."
+    },
+    "interactive_step_running": {
+      "message": "Ein Schritt der interaktiven Diagnose läuft. Beende ihn zuerst."
+    },
+    "interactive_step_during_diagnosis": {
+      "message": "Eine Diagnose läuft, und ihre Schreibzugriffe würden für deine gehalten. Starte den Schritt, wenn sie beendet ist."
+    },
+    "interactive_step_during_write": {
+      "message": "Ein Test schreibt gerade auf dieses Gerät, und seine Schreibzugriffe würden für deine gehalten. Starte den Schritt, wenn er beendet ist."
     }
   }
 }

@@ -9,8 +9,10 @@ would cost more than the extra read.
 
 **Refused** while a diagnosis runs or anything holds the entry's writes
 (`write_owners`): a capability test's writes would be read as the owner's
-change. A tick is skipped while polling is paused, which a diagnosis or
-recording dump does to have the link alone.
+change. A refusal is one of `REFUSALS`, a key of `strings.json`'s exceptions,
+which the dashboard shows in the reader's language. A tick is skipped while
+polling is paused, which a diagnosis or recording dump does to have the link
+alone.
 
 **A timeout or a lost link is a gap, an exception response is `refused`**
 (`.wiki/wiki/concepts/failed-read-is-not-refusal.md`); after a gap the next
@@ -34,6 +36,7 @@ from typing import Any
 from modbus_connection import ModbusError, ModbusExceptionError
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -52,8 +55,19 @@ STORE_VERSION = 1
 MAX_RUNS = 50
 
 
-class Refused(Exception):
-    """A step cannot start now; the message says why, in English."""
+#: Why a step cannot start now, each a key of `strings.json`'s exceptions.
+STEP_RUNNING = "interactive_step_running"
+DIAGNOSIS_RUNNING = "interactive_step_during_diagnosis"
+WRITING = "interactive_step_during_write"
+REFUSALS = frozenset({STEP_RUNNING, DIAGNOSIS_RUNNING, WRITING})
+
+
+class Refused(HomeAssistantError):
+    """A step cannot start now; `translation_key`, one of `REFUSALS`, says why."""
+
+    def __init__(self, key: str) -> None:
+        """Carry the key, which the websocket command passes on to the card."""
+        super().__init__(translation_domain=DOMAIN, translation_key=key)
 
 
 def signal(entry_id: str) -> str:
@@ -169,12 +183,12 @@ class InteractiveDiagnosisRunner:
     def _refusal(self) -> str | None:
         runtime = self.entry.runtime_data
         if self.run is not None:
-            return "An interactive diagnosis step is running"
+            return STEP_RUNNING
         diagnosis = getattr(runtime, "diagnosis", None)
         if diagnosis is not None and diagnosis.state.running:
-            return "A diagnosis is running"
+            return DIAGNOSIS_RUNNING
         if getattr(runtime, "write_owners", None):
-            return "A test is writing to this device"
+            return WRITING
         return None
 
     def async_start(self, step_id: str, values: dict[str, Any]) -> None:

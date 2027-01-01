@@ -12,7 +12,7 @@ Waiting (see [Waiting](#waiting)): On-demand 2, Go 2, Dependency 9, Upstream-rel
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (10)
+### Agent (9)
 
 Ready, and an agent can do it (actor label).
 
@@ -22,14 +22,13 @@ Ready, and an agent can do it (actor label).
 | [T-357 (WiNet-S2 forced-charging read)](tasks/t-357%20-%20WiNet-S2-forced-charging-read.md) | medium | agent | Next |  | Find out why forced_charging_raw reads 0 alone and 85 in a block through an MG6RL's WiNet-S2 (#786, anon-985102, both extended runs), so the forced-charging schedule was never written; put the finding on the WiNet-S page and decide which read the map trusts. |
 | [T-367 (Stop asks every test)](tasks/t-367%20-%20Stop-asks-every-test.md) | medium | agent | Next |  | Decide whether Home Assistant's stop asks the SG's, the iHomeManager's and both wallbox tests to end, as it asks the inverter's, so their shielded restore runs while the link is still up. |
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
-| [T-365 (Dashboard refusals translated)](tasks/t-365%20-%20Dashboard-refusals-translated.md) | low | agent | Next |  | Decide how the dashboard's websocket refusals reach a German profile in German; today they arrive in English. |
 | [T-369 (Battery word family)](tasks/t-369%20-%20Battery-word-family.md) | low | agent | Next |  | A diagnosis's battery word (`document_label.battery_word`) names a Sungrow pack from register 5639's capacity alone, while the power limit, the battery device's name and `doc/firmware_support.md` look only in the family the battery's firmware string (13280) names (`battery.power.family_of`). |
 | [T-371 (Discharge need at rating)](tasks/t-371%20-%20Discharge-need-at-rating.md) | low | agent | Next |  | Make auto repeat's need for the forced discharge wait for room under the inverter's rating, as the check itself does since T-332 (Discharge at full PV). effects._no_room_for skips a forced discharge where PV plus the command exceeds inverter_rated_output (5001). ledger.NEEDS['forced discharge'] (_dischargeable) asks only for charge in the battery, so at full PV on a battery above 30 % auto repeat starts a run for a check that run skips at once; a skip is no try, so it repeats at the 30- and 60-minute spacing through every sunny hour. ledger.NEEDS' docstring says the needs are taken from the checks' guards so that a run started for a check does not refuse it at once. - ledger.Live has no rating: add one, filled in custom_components/sungrow_modbus/continuous.py (live) from inverter_rated_output, None where unread. - The need: PV + FORCED_EFFECT_W (or the command under the house's cap) within the rating, where both read; the words in NEEDS and their German in labels.NEEDS_DE change with it. - Test in tests/test_capability_ledger.py: a house at 9.5 kW PV on a 10 kW rating is not due for the forced discharge; at 3 kW it is. |
 | [T-372 (Ctrl+C at a prompt)](tasks/t-372%20-%20CtrlC-at-a-prompt.md) | low | agent | Next |  | Make Ctrl+C at a terminal question of the diagnosis scripts stop there, as it did before probe.run. |
 | [T-374 (Store failure label)](tasks/t-374%20-%20Store-failure-label.md) | low | agent | Next |  | Report a snapshot store failure as itself, not as a lost link, when the capability test's engine catches it. |
 | [T-376 (Dead KeyError catch)](tasks/t-376%20-%20Dead-KeyError-catch.md) | low | agent | Future |  | Drop KeyError from the two except clauses in src/sungrow_modbus/document_sections.py (_published_fields and the battery pack section), which every library device's field() can only raise as AttributeError. |
 
-### Maintainer (42)
+### Maintainer (43)
 
 Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands, an account or hardware (Hands), or a person does it.
 
@@ -67,6 +66,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-336 (InfluxDB copy fills gaps)](tasks/t-336%20-%20InfluxDB-copy-fills-gaps.md) | low | Verify | Next |  | hands: the #836 owner runs the dry run and the copy on their InfluxDB 1.x and the gaps fill |
 | [T-362 (Clock test confirmation)](tasks/t-362%20-%20Clock-test-confirmation.md) | low | Verify | Next |  | hands: andreas870 runs 1.1.0's clock test and posts its diagnosis in #833 |
 | [T-363 (Legacy ids confirmation)](tasks/t-363%20-%20Legacy-ids-confirmation.md) | low | Verify | Next |  | hands: housemaister adds an entry on 1.1.0 with an area and reports the ids (#834) |
+| [T-365 (Dashboard refusals translated)](tasks/t-365%20-%20Dashboard-refusals-translated.md) | low | Verify | Next |  | hands: a refusal seen in the dashboard with a German profile |
 | [T-056 (Energy dashboard help)](tasks/t-056%20-%20Energy-dashboard-help.md) | low | Hands | Future |  | hands: one house without a meter |
 | [T-029 (Meter phase reads)](tasks/t-029%20-%20Meter-phase-reads.md) | low | Hands | Future |  | hands: a diagnosis from an affected owner |
 | [T-033 (SG MPPT counts)](tasks/t-033%20-%20SG-MPPT-counts.md) | low | Hands | Future |  | hands: a daylight diagnosis or a recording of any other SG (devices-wanted, row 9) |
@@ -130,7 +130,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-362 (Clock test confirmation)](tasks/t-362%20-%20Clock-test-confirmation.md) | Verify |  |  |  | 2026-12-31 | integration, person, firmware | Close #833 (andreas870: the inverter's clock as a sensor, SH10RT on LAN and SG10RT through a WiNet-S) once the reporter has run 1.1.0's clock test. |  | hands: andreas870 runs 1.1.0's clock test and posts its diagnosis in #833 |
 | [T-363 (Legacy ids confirmation)](tasks/t-363%20-%20Legacy-ids-confirmation.md) | Verify |  |  |  | 2026-12-31 | migration, person, legacy-ids | Close #834 (housemaister: Keep the old IDs did not apply on a fresh v1.0.10 install with an area set on the Name and assign screen) once the reporter confirms on 1.1.0. |  | hands: housemaister adds an entry on 1.1.0 with an area and reports the ids (#834) |
 | [T-364 (Slow start with sub-devices)](tasks/t-364%20-%20Slow-start-with-sub-devices.md) | Event |  |  |  | 2027-01-01 | integration, person | Discussion #828 (josch88): starting took about 5 s, and 31 s on 1.1.0. |  | event: josch88 reports the start time on 1.2.0b1 or later (#828) |
-| [T-365 (Dashboard refusals translated)](tasks/t-365%20-%20Dashboard-refusals-translated.md) | Ready |  |  |  | 2027-01-01 | integration, agent | Decide how the dashboard's websocket refusals reach a German profile in German; today they arrive in English. |  |  |
+| [T-365 (Dashboard refusals translated)](tasks/t-365%20-%20Dashboard-refusals-translated.md) | Verify |  |  | @build-t365 | 2027-01-01 | integration, agent | Decide how the dashboard's websocket refusals reach a German profile in German; today they arrive in English. |  | hands: a refusal seen in the dashboard with a German profile |
 | [T-366 (Busy answer in sweep)](tasks/t-366%20-%20Busy-answer-in-sweep.md) | Verify |  |  | @build-t366 | 2027-01-01 | integration, agent | Decide what the unit sweep makes of a busy answer (0x04 or 0x06, model.SETTLES_NOTHING), which today decides that a device is not at a unit. |  | event: a setup through a WiNet-S shared with other clients whose debug log shows a unit busy after its second ask (`units behind the endpoint: ... busy`), and the later look that finds its device |
 | [T-367 (Stop asks every test)](tasks/t-367%20-%20Stop-asks-every-test.md) | Ready |  |  |  | 2027-01-01 | capability-test, agent | Decide whether Home Assistant's stop asks the SG's, the iHomeManager's and both wallbox tests to end, as it asks the inverter's, so their shielded restore runs while the link is still up. |  |  |
 | [T-368 (Pin GitHub's actions)](tasks/t-368%20-%20Pin-GitHubs-actions.md) | Verify |  |  | @build-t368 | 2027-01-01 | release, agent | Decide whether GitHub's own actions are pinned to a commit in the release jobs that hold credentials, as the publishing actions are. |  | event: the next release run (release.yml) passes with the pinned actions |

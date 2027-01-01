@@ -716,6 +716,39 @@ def test_a_time_is_shown_in_the_server_s_zone_where_the_profile_asks() -> None:
     assert got == ["09:00", ""]
 
 
+def test_a_refusal_is_shown_in_the_reader_s_language() -> None:
+    """As a websocket command sends one: its key, domain and placeholders.
+
+    `errorText` looks the key up among the integration's exceptions in the
+    reader's language; an error without a key keeps its message.
+    """
+    german = json.loads((FRONTEND.parent / "translations" / "de.json").read_text())
+    got = _in_node(
+        f"const texts = {json.dumps(german['exceptions'])};"
+        "const localize = (path, values) => {"
+        " let said = texts[path.split('.')[3]]?.message ?? '';"
+        " for (const [k, v] of Object.entries(values ?? {}))"
+        " said = said.replace(`{${k}}`, v);"
+        " return said; };"
+        "const hass = { locale: { language: 'de' },"
+        " loadBackendTranslation: async () => localize };"
+        "const refusal = (key, placeholders = null) => ({ code: 'not_allowed',"
+        " message: key, translation_domain: 'sungrow_modbus',"
+        " translation_key: key, translation_placeholders: placeholders });"
+        "console.log(JSON.stringify(["
+        " await m.errorText(hass, refusal('interactive_step_running')),"
+        " await m.errorText(hass,"
+        " refusal('setting_not_valid', { setting: 'reporter' })),"
+        " await m.errorText(hass, { code: 'not_found', message: 'plain' })]));",
+        "shared.js",
+    )
+    assert got == [
+        german["exceptions"]["interactive_step_running"]["message"],
+        "Das ist kein Wert für reporter.",
+        "plain",
+    ]
+
+
 def test_a_mode_is_offered_only_where_its_entities_are() -> None:
     battery = {"ems_mode": "a", "command": "b", "power": "c", "discharge_limit": "d"}
     feed_in = {"feed_in_limit": "e", "feed_in_switch": "f"}

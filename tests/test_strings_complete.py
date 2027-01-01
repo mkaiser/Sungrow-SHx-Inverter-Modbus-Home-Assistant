@@ -242,3 +242,39 @@ def test_no_flow_text_repeats_another():
                     )
     repeated = [paths for paths in copies.values() if len(paths) > 1]
     assert not repeated, f"write the copies as [%key:...%] references: {repeated}"
+
+
+def _exception_keys() -> set[str]:
+    """Every key an error of this integration is raised or sent with.
+
+    An error names its text by `translation_domain` and `translation_key`, as
+    a service's refusal and the dashboard's websocket refusals do; the
+    interactive diagnosis names its refusals by constant (`REFUSALS`).
+    """
+    from custom_components.sungrow_modbus.interactive_diagnosis import REFUSALS
+
+    return set(REFUSALS) | {
+        kw.value.value
+        for path in INTEGRATION.glob("*.py")
+        for node in ast.walk(ast.parse(path.read_text()))
+        if isinstance(node, ast.Call)
+        and any(kw.arg == "translation_domain" for kw in node.keywords)
+        for kw in node.keywords
+        if kw.arg == "translation_key" and isinstance(kw.value, ast.Constant)
+    }
+
+
+@pytest.mark.parametrize(
+    "name", ["strings.json", "translations/en.json", "translations/de.json"]
+)
+def test_every_error_has_a_message_in_each_language(name: str) -> None:
+    """A key without its text reaches the card, or the action's caller, as a slug.
+
+    The dashboard's cards show a refusal by its key in the reader's language
+    (`errorText` in `frontend/shared.js`), so each key needs its German too.
+    """
+    exceptions = json.loads((INTEGRATION / name).read_text()).get("exceptions", {})
+    keys = _exception_keys()
+    assert {"dashboard_device_not_loaded", "interactive_step_running"} <= keys
+    missing = sorted(key for key in keys if not exceptions.get(key, {}).get("message"))
+    assert not missing, f"{name}: errors with no message: {missing}"

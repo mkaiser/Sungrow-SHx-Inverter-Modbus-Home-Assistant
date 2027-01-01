@@ -5,6 +5,10 @@ which as attributes the state machine would push to every browser on every
 change and the recorder would have to be told to leave out; the settings are
 the entry's options; which inverters form a cluster is the owner's answer,
 and a device's registry entry has no room for it.
+
+A refusal carries a key of `strings.json`'s exceptions beside its English
+message, which the cards' `errorText` (`frontend/shared.js`) shows in the
+reader's language, as it does a refused action's.
 """
 
 from __future__ import annotations
@@ -16,6 +20,7 @@ import probatio
 from homeassistant.components import websocket_api
 from homeassistant.const import ATTR_DEVICE_ID, CONF_HOST
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from sungrow_modbus.capability_test import results
@@ -53,6 +58,34 @@ def _entry_of(hass: HomeAssistant, device_id: str) -> SungrowConfigEntry | None:
     if entry is None or entry.domain != DOMAIN or not hasattr(entry, "runtime_data"):
         return None
     return entry
+
+
+def _refuse(
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    code: str,
+    err: HomeAssistantError,
+) -> None:
+    """Send a refusal with its translation key, domain and placeholders.
+
+    The fields Home Assistant sends for an error raised in a handler; sent
+    rather than raised, because a raised one loses its code and is logged as
+    an error, which a refusal is not.
+    """
+    connection.send_error(
+        msg["id"],
+        code,
+        str(err),
+        translation_key=err.translation_key,
+        translation_domain=err.translation_domain,
+        translation_placeholders=err.translation_placeholders,
+    )
+
+
+def _not_loaded() -> HomeAssistantError:
+    return HomeAssistantError(
+        translation_domain=DOMAIN, translation_key="dashboard_device_not_loaded"
+    )
 
 
 def _without(value: Any, host: str) -> Any:
@@ -96,9 +129,7 @@ def ws_results(
     """
     entry = _entry_of(hass, msg[ATTR_DEVICE_ID])
     if entry is None:
-        connection.send_error(
-            msg["id"], websocket_api.ERR_NOT_FOUND, "No loaded Sungrow Modbus device"
-        )
+        _refuse(connection, msg, websocket_api.ERR_NOT_FOUND, _not_loaded())
         return
     runner = entry.runtime_data.diagnosis
     view: dict[str, Any] = results.view(runner.tests)
@@ -138,9 +169,7 @@ def ws_settings(
 ) -> None:
     """Send the diagnosis's options of a device's entry."""
     if (entry := _entry_of(hass, msg[ATTR_DEVICE_ID])) is None:
-        connection.send_error(
-            msg["id"], websocket_api.ERR_NOT_FOUND, "No loaded Sungrow Modbus device"
-        )
+        _refuse(connection, msg, websocket_api.ERR_NOT_FOUND, _not_loaded())
         return
     connection.send_result(msg["id"], diagnosis_settings.view(hass, entry))
 
@@ -164,20 +193,30 @@ def ws_save_settings(
 ) -> None:
     """Save options of the diagnosis. Not during a run, which has read them."""
     if (entry := _entry_of(hass, msg[ATTR_DEVICE_ID])) is None:
-        connection.send_error(
-            msg["id"], websocket_api.ERR_NOT_FOUND, "No loaded Sungrow Modbus device"
-        )
+        _refuse(connection, msg, websocket_api.ERR_NOT_FOUND, _not_loaded())
         return
     if entry.runtime_data.diagnosis.state.running:
-        connection.send_error(
-            msg["id"], websocket_api.ERR_NOT_ALLOWED, "A diagnosis is running"
+        _refuse(
+            connection,
+            msg,
+            websocket_api.ERR_NOT_ALLOWED,
+            HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="settings_during_diagnosis"
+            ),
         )
         return
     try:
         options = diagnosis_settings.changed(entry, msg["part"], msg["values"])
     except ValueError as err:
-        connection.send_error(
-            msg["id"], websocket_api.ERR_INVALID_FORMAT, f"Not a value for {err}"
+        _refuse(
+            connection,
+            msg,
+            websocket_api.ERR_INVALID_FORMAT,
+            HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="setting_not_valid",
+                translation_placeholders={"setting": str(err)},
+            ),
         )
         return
     hass.config_entries.async_update_entry(entry, options=options)
@@ -254,9 +293,7 @@ def _steps_of(
 ) -> tuple[SungrowConfigEntry | None, Any]:
     """Return the entry and its interactive diagnosis step runner, or send not found."""
     if (entry := _entry_of(hass, msg[ATTR_DEVICE_ID])) is None:
-        connection.send_error(
-            msg["id"], websocket_api.ERR_NOT_FOUND, "No loaded Sungrow Modbus device"
-        )
+        _refuse(connection, msg, websocket_api.ERR_NOT_FOUND, _not_loaded())
         return None, None
     return entry, entry.runtime_data.interactive_diagnosis
 
@@ -318,18 +355,23 @@ def ws_interactive_diagnosis_start(
     if entry is None:
         return
     if runner is None:
-        connection.send_error(
-            msg["id"],
+        _refuse(
+            connection,
+            msg,
             websocket_api.ERR_NOT_FOUND,
-            "This device has no interactive diagnosis steps",
+            HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="no_interactive_steps"
+            ),
         )
         return
     try:
         runner.async_start(msg["step"], msg["values"])
     except interactive_diagnosis.Refused as err:
-        connection.send_error(msg["id"], websocket_api.ERR_NOT_ALLOWED, str(err))
+        _refuse(connection, msg, websocket_api.ERR_NOT_ALLOWED, err)
         return
     except (TypeError, ValueError) as err:
+        # English: the card's fields check each value first (required, the
+        # minimum and maximum), so only a caller other than the card gets here.
         connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, str(err))
         return
     connection.send_result(msg["id"], runner.view())

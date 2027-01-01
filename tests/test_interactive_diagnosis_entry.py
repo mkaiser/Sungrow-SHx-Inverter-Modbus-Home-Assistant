@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Iterator
+from dataclasses import replace
 from itertools import chain, repeat
 from typing import Any
 
@@ -64,8 +65,9 @@ async def test_an_sg_runs_keeps_and_hands_over_its_export_limit_step(
     runner.async_start(STEP, {"limit_kw": 5})
     await _settle()
     assert runner.view()["running"]["samples"][0]["values"]["export_limit_raw"] == 0
-    with pytest.raises(interactive_diagnosis.Refused, match="running"):
+    with pytest.raises(interactive_diagnosis.Refused) as refused:
         runner.async_start(STEP, {"limit_kw": 5})
+    assert refused.value.translation_key == interactive_diagnosis.STEP_RUNNING
 
     runner.async_end("done")
     await _settle()
@@ -136,9 +138,17 @@ async def test_a_refused_space_leaves_the_other_read(
 
 async def test_a_step_waits_for_a_diagnosis(hass: HomeAssistant) -> None:
     entry = await setup_sg(hass)
+    runner = entry.runtime_data.interactive_diagnosis
+    diagnosis = entry.runtime_data.diagnosis
+    diagnosis.state = replace(diagnosis.state, running=True)
+    with pytest.raises(interactive_diagnosis.Refused) as refused:
+        runner.async_start(STEP, {"limit_kw": 5})
+    assert refused.value.translation_key == interactive_diagnosis.DIAGNOSIS_RUNNING
+    diagnosis.state = replace(diagnosis.state, running=False)
     entry.runtime_data.write_owners.append(object())
-    with pytest.raises(interactive_diagnosis.Refused, match="writing"):
-        entry.runtime_data.interactive_diagnosis.async_start(STEP, {"limit_kw": 5})
+    with pytest.raises(interactive_diagnosis.Refused) as refused:
+        runner.async_start(STEP, {"limit_kw": 5})
+    assert refused.value.translation_key == interactive_diagnosis.WRITING
 
 
 async def test_unload_keeps_a_running_step_as_restart(
@@ -213,6 +223,18 @@ async def test_the_commands_list_start_follow_and_end_a_step(
     )
     assert started["success"]
     assert started["result"]["running"]["id"] == STEP
+
+    # A refusal carries its key, which the card shows in the reader's language.
+    again = await _send(
+        client,
+        type="sungrow_modbus/interactive_diagnosis/start",
+        device_id=device_id,
+        step=STEP,
+        values={"limit_kw": 5},
+    )
+    assert again["error"]["code"] == "not_allowed"
+    assert again["error"]["translation_domain"] == "sungrow_modbus"
+    assert again["error"]["translation_key"] == interactive_diagnosis.STEP_RUNNING
 
     ended = await _send(
         client,

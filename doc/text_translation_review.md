@@ -1,6 +1,6 @@
 # The texts, for review
 
-**681 texts**: everything in `strings.json` that is not an entity name, by its
+**688 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -4342,7 +4342,7 @@ and bold are kept.
 > **DE** Welcher Wechselrichter gestoppt werden soll.
 
 
-## Error messages (41)
+## Error messages (48)
 
 ### `exceptions.device_not_found.message`
 
@@ -4589,3 +4589,45 @@ and bold are kept.
 > **EN** {title}: the recorder has not answered yet, and without it the legacy YAML package's history cannot be found. Home Assistant tries again shortly.
 
 > **DE** {title}: Der Recorder hat noch nicht geantwortet, und ohne ihn lässt sich der Verlauf des alten YAML-Pakets nicht finden. Home Assistant versucht es gleich erneut.
+
+### `exceptions.dashboard_device_not_loaded.message`
+
+> **EN** This is not a loaded Sungrow Modbus device. Check the integration page for a setup error.
+
+> **DE** Das ist kein geladenes Sungrow-Modbus-Gerät. Prüfe die Integrationsseite auf einen Einrichtungsfehler.
+
+### `exceptions.settings_during_diagnosis.message`
+
+> **EN** A diagnosis is running and has read these settings already. Save them when it has finished.
+
+> **DE** Eine Diagnose läuft und hat diese Einstellungen schon gelesen. Speichere sie, wenn sie beendet ist.
+
+### `exceptions.setting_not_valid.message`
+
+> **EN** This is not a value for {setting}.
+
+> **DE** Das ist kein Wert für {setting}.
+
+### `exceptions.no_interactive_steps.message`
+
+> **EN** This device has no interactive diagnosis steps.
+
+> **DE** Dieses Gerät hat keine Schritte der interaktiven Diagnose.
+
+### `exceptions.interactive_step_running.message`
+
+> **EN** An interactive diagnosis step is running. End it first.
+
+> **DE** Ein Schritt der interaktiven Diagnose läuft. Beende ihn zuerst.
+
+### `exceptions.interactive_step_during_diagnosis.message`
+
+> **EN** A diagnosis is running, and its writes would be taken for yours. Start the step when it has finished.
+
+> **DE** Eine Diagnose läuft, und ihre Schreibzugriffe würden für deine gehalten. Starte den Schritt, wenn sie beendet ist.
+
+### `exceptions.interactive_step_during_write.message`
+
+> **EN** A test is writing to this device, and its writes would be taken for yours. Start the step when it has finished.
+
+> **DE** Ein Test schreibt gerade auf dieses Gerät, und seine Schreibzugriffe würden für deine gehalten. Starte den Schritt, wenn er beendet ist.
