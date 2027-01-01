@@ -34,10 +34,9 @@ from .capability_run_helpers import (
     EXPORT_LIMIT_ADDRESS,
     EXPORT_MODE_ADDRESS,
     charge_probe,
-    preflighted,
     states_firmware,
 )
-from .conftest import FakeClock
+from .conftest import FakeClock, preflighted_run as preflighted
 
 EMS_ADDRESS = 13049
 

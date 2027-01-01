@@ -532,8 +532,6 @@ async def test_an_export_cap_the_inverter_will_not_set_low_enough_is_not_tried(
     before anything is written -- and before a battery is discharged to make
     an export the cap would still sit above.
     """
-    from sungrow_modbus.capability_test import MODE_ON
-
     inverter = SungrowInverter(full_unit)
     await inverter.async_update()
     run = runner(full_unit, enable_export_limit=True)
@@ -826,7 +824,7 @@ def test_what_the_stated_cap_gives_up_is_named_precisely() -> None:
 
 def test_the_threshold_leaves_room_for_the_cap_to_bind() -> None:
     """The floor is what the cap needs under it, not what a decade needed."""
-    from sungrow_modbus.capability_test import MIN_EXPORT_W, export_cap
+    from sungrow_modbus.capability_test import export_cap
 
     assert MIN_EXPORT_W > FORCED_EFFECT_W + EFFECT_FLOOR_W
     # At exactly the threshold the cap still bites by more than the floor.

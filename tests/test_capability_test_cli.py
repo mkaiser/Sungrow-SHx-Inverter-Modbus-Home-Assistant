@@ -538,8 +538,6 @@ async def test_a_dry_run_does_not_claim_its_checks_ran(cli, wired, tmp_path) -> 
     Measured: a dry run against a real inverter printed "every planned check
     ran and every readback matched (exit 0)" over a table of "not run" rows.
     """
-    import json
-
     from sungrow_modbus import capability_test
 
     assert cli.DRY_RUN_MEANS == capability_test.DRY_RUN_MEANS
@@ -670,8 +668,6 @@ def test_the_diagnosis_interrupted_reads_the_capability_test_s_snapshot(
     monkeypatch, tmp_path, state: str, code: int
 ) -> None:
     """Leave given at the prompt is not on `args`; the snapshot file decides."""
-    import sys
-
     monkeypatch.syspath_prepend(str(SCRIPT.parent))
     spec = importlib.util.spec_from_file_location(
         "sungrow_diagnosis", SCRIPT.parent / "sungrow_diagnosis.py"
@@ -718,7 +714,6 @@ async def test_a_wallbox_probe_tells_a_lost_read_from_a_refusal(
     from modbus_connection import (
         IllegalFunctionError,
         ModbusConnectionError,
-        ModbusTimeoutError,
         ServerDeviceBusyError,
     )
 

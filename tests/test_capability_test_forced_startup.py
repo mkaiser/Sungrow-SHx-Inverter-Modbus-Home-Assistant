@@ -118,6 +118,8 @@ async def test_a_word_the_register_takes_is_put_back_as_found(
     (restored,) = _run_result[1].restores
     assert restored.restored
     assert "refused by the register" not in str(restored.detail)
+    address = field_address(FORCED_STARTUP.field).address
+    assert asleep.holding[address] == FORCED_STARTUP_OFF
 
 
 async def test_a_wake_of_eleven_minutes_is_waited_for(asleep: MockModbusUnit) -> None:
@@ -269,8 +271,6 @@ async def test_a_register_the_run_never_changed_is_left_holding_its_zero(
     asleep: MockModbusUnit,
 ) -> None:
     """A refused 0xAA leaves the factory 0, and 0x55 would be a needless write."""
-    from modbus_connection import IllegalDataValueError
-
     address = field_address(FORCED_STARTUP.field).address
 
     asleep.fail_write(address, IllegalDataValueError(message="refused"))

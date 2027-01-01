@@ -112,11 +112,3 @@ def states_firmware(unit: MockModbusUnit, name: str = REFERENCE_FIRMWARE) -> Non
     """
     for offset, word in enumerate(encode_string(name, 15)):
         unit.input[13249 + offset] = word
-
-
-async def preflighted(unit: MockModbusUnit) -> CapabilityTest:
-    inverter = SungrowInverter(unit)
-    await inverter.async_update()
-    run = CapabilityTest(inverter, clock=FakeClock())
-    await run._preflight()
-    return run

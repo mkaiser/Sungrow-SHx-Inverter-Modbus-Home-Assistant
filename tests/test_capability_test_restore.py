@@ -39,11 +39,15 @@ from .capability_run_helpers import (
     EXPORT_MODE_ADDRESS,
     charge_probe,
     firmware,
-    preflighted,
     same,
     states_firmware,
 )
-from .conftest import SH10RT_HOLDING_REGISTERS, SH10RT_INPUT_REGISTERS, FakeClock
+from .conftest import (
+    SH10RT_HOLDING_REGISTERS,
+    SH10RT_INPUT_REGISTERS,
+    FakeClock,
+    preflighted_run as preflighted,
+)
 
 # -- the restore is the part that is never optional --------------------------
 
@@ -181,10 +185,6 @@ async def test_the_run_writes_the_export_limit_at_the_factor_the_device_states(
     the watts the probe chose, and leg B checks the register rather than the
     run's arithmetic.
     """
-    from modbus_connection.mock import MockModbusConnection
-
-    from .conftest import SH10RT_HOLDING_REGISTERS, SH10RT_INPUT_REGISTERS
-
     unit = MockModbusConnection().for_unit(1)
     unit.input = dict(SH10RT_INPUT_REGISTERS)
     unit.holding = dict(SH10RT_HOLDING_REGISTERS)
@@ -352,10 +352,6 @@ async def test_a_simulator_is_written_one_to_one_and_reports_no_finding() -> Non
     arithmetic back as a wrong slope and exited 4 -- a finding from a device
     that can produce none.
     """
-    from modbus_connection.mock import MockModbusConnection
-
-    from .conftest import SH10RT_HOLDING_REGISTERS, SH10RT_INPUT_REGISTERS
-
     unit = MockModbusConnection().for_unit(1)
     unit.input = dict(SH10RT_INPUT_REGISTERS)
     unit.holding = dict(SH10RT_HOLDING_REGISTERS)

@@ -1188,8 +1188,6 @@ async def test_auto_repeat_stops_watching_the_readings_after_three_days(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """Some readings' checks need what a house may never give: three days, then off."""
-    from datetime import timedelta
-
     from custom_components.sungrow_modbus.continuous import OBSERVE_LIMIT
 
     entry = await setup_capability_entry(hass, ready_unit)

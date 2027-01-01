@@ -28,11 +28,10 @@ from .capability_run_helpers import (
     EXPORT_LIMIT_ADDRESS,
     EXPORT_MODE_ADDRESS,
     firmware,
-    preflighted,
     runner,
     same,
 )
-from .conftest import FakeClock, encode_string
+from .conftest import FakeClock, encode_string, preflighted_run as preflighted
 
 
 async def test_a_whole_run_writes_checks_and_puts_everything_back(

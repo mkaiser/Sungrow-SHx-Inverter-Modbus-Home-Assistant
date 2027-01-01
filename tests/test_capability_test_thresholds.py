@@ -10,6 +10,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any
 
+from modbus_connection import ModbusTimeoutError
 from modbus_connection.mock import MockModbusUnit
 import pytest
 
@@ -193,7 +194,7 @@ async def test_a_feed_in_ratio_that_did_not_read_is_recorded_as_none(
     _script(run, [0.0] * 40, export=3000.0)
 
     async def lost() -> None:
-        raise TimeoutError("no answer")
+        raise ModbusTimeoutError("no answer")
 
     async def bracket(_check: str, *_args: Any, **_kwargs: Any) -> Any:
         apply = _args[3]

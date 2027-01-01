@@ -13,7 +13,11 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from modbus_connection import IllegalDataAddressError, ServerDeviceFailureError
+from modbus_connection import (
+    IllegalDataAddressError,
+    ModbusTimeoutError,
+    ServerDeviceFailureError,
+)
 from modbus_connection.mock import MockModbusUnit
 import pytest
 
@@ -417,7 +421,7 @@ async def test_a_dropped_window_write_names_its_register_and_exception(
     discharges: MockModbusUnit,
 ) -> None:
     before = {a: discharges.holding[a] for a in (*WEEKDAY, *WEEKEND)}
-    discharges.fail_write(WEEKDAY[2], TimeoutError("no answer in 3 s"))
+    discharges.fail_write(WEEKDAY[2], ModbusTimeoutError("no answer in 3 s"))
     run = await _run(discharges, discharge_window=True)
 
     [result] = await run._discharge_window_effect()
@@ -425,7 +429,7 @@ async def test_a_dropped_window_write_names_its_register_and_exception(
     restored = await run.async_restore()
 
     assert "weekday_discharge_end_1_hour (register 33153)" in str(result.detail)
-    assert "TimeoutError: no answer in 3 s" in str(result.detail)
+    assert "ModbusTimeoutError: no answer in 3 s" in str(result.detail)
     assert all(row.restored for row in restored)
     assert {a: discharges.holding[a] for a in (*WEEKDAY, *WEEKEND)} == before
 
