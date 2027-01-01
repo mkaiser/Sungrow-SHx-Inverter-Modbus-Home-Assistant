@@ -229,8 +229,11 @@ def on_a_simulator(entry: Any) -> bool:
     return simulated.why(entry.unique_id, entry.data.get(CONF_HOST)) is not None
 
 
-#: Read when a run starts and by nothing at setup.
-RUN_OPTIONS = frozenset({*_SAID, *_ALLOWED, *_SG_ALLOWED, *_IHM_ALLOWED})
+#: Read when a run starts and by nothing at setup: the wallbox's leave and cap
+#: too, which an inverter entry with a wallbox behind its dongle holds.
+RUN_OPTIONS = frozenset(
+    {*_SAID, *_ALLOWED, *_SG_ALLOWED, *_IHM_ALLOWED, *_WALLBOX_ALLOWED}
+)
 
 #: What an extended test is refused without.
 _REQUIRED = frozenset(key for key, _ in testimony.REQUIRED)

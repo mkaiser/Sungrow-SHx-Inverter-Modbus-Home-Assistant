@@ -392,7 +392,7 @@ class DiagnosisStartButton(DiagnosisEntity, ButtonEntity):
     the entry's options say it may -- limits export and restarts the
     inverter. Every one of those is put back and read back before the run
     reports success, and anything that could not be put back becomes a repair
-    on the next start rather than a line in a log.
+    at once, and again at the next start, rather than a line in a log.
 
     What protects it is therefore not a dialog but the guard list in
     `sungrow_modbus.capability_test`, which refuses the run outright when the

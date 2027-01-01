@@ -13,6 +13,7 @@ owner's answer (on until they turn it off), it never runs behind a button
 somebody is waiting on, and the serial number does not come out in it.
 """
 
+from modbus_connection import IllegalDataAddressError
 from modbus_connection.mock import MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -179,6 +180,36 @@ async def test_the_progress_bar_knows_the_dump_is_coming(
     assert any(
         "the block a WiNet-S does not forward" in step for _fraction, step in seen
     )
+
+
+async def test_the_read_comparison_does_not_run_the_bar_past_its_end(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Through a module every holding word is read again, alone, uncounted.
+
+    How many depends on what the dump answered, so the comparison cannot be
+    counted up front; counted as it goes, its five hundred reads ran the bar
+    to several hundred percent.
+    """
+    # 6100 refused with an exception, as a WiNet-S refuses it.
+    sungrow_unit.fail_read(
+        6099, IllegalDataAddressError(message="exception 0x02"), register_type="input"
+    )
+    entry = await _setup(hass, sungrow_unit, {CONF_DIAGNOSIS_DUMP: True})
+
+    seen: list[tuple[float, str]] = []
+    document = await async_build(
+        hass,
+        entry,
+        on_progress=lambda fraction, step: seen.append((fraction, step)),
+        allow_dump=True,
+    )
+
+    assert document["read_framing"]["compared"] > 0
+    assert any("one at a time" in step for _fraction, step in seen)
+    fractions = [fraction for fraction, _step in seen]
+    assert fractions == sorted(fractions)
+    assert fractions[-1] == pytest.approx(1.0)
 
 
 async def test_the_summary_says_the_sweep_happened(

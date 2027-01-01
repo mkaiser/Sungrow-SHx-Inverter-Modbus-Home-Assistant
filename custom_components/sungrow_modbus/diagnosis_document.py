@@ -49,10 +49,10 @@ drift apart on what a probe is called or what a serial becomes.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Iterable, Mapping
 import json
 import logging
-from typing import Any
+from typing import Any, Protocol
 
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
@@ -93,8 +93,16 @@ from .texts import Texts
 
 _LOGGER = logging.getLogger(__name__)
 
-Step = Callable[[str], None]
-"""What each read of a diagnosis reports: the label the step sensor shows."""
+
+class Step(Protocol):
+    """What each read of a diagnosis reports: the label the step sensor shows.
+
+    `counted` is False for a read `planned_steps` could not count up front,
+    which moves the label and not the bar.
+    """
+
+    def __call__(self, label: str, counted: bool = True) -> None:
+        """Report one read."""
 
 
 def summarise(texts: Texts, document: dict[str, Any]) -> str:
@@ -477,11 +485,13 @@ async def _async_read_framing(
     """Read the dump's holding words alone, through the module, as a step.
 
     `read_framing.wanted` decides it runs; the step sensor counts the words.
+    The bar does not: how many there are is known only once the dump has
+    answered, after `planned_steps` set its total.
     """
     holding = (collected.register_dump or {}).get("holding") or {}
 
     def on_word(done: int, total: int) -> None:
-        step(f"reading settings one at a time ({done} of {total})")
+        step(f"reading settings one at a time ({done} of {total})", counted=False)
 
     return await read_framing.async_compare(
         device.async_read_words, holding, on_progress=on_word

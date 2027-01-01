@@ -93,6 +93,25 @@ async def test_the_switch_is_offered_only_with_a_wallbox_behind_the_dongle(
     assert {"key": CONF_CAPABILITY_TEST_WALLBOX, "experimental": True} in off
 
 
+async def test_saving_the_wallbox_leave_does_not_reload(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Read when a run starts, as every allowed test is: no reload for it.
+
+    A reload would end a collection between two runs, and the dashboard saves
+    the leave and the cap on this entry as it saves the inverter's tests.
+    """
+    _units, entry = await _inverter(hass, sungrow_unit)
+    runtime = entry.runtime_data
+
+    options = diagnosis_settings.changed(entry, diagnosis_settings.TESTS, LEAVE)
+    hass.config_entries.async_update_entry(entry, options=options)
+    await hass.async_block_till_done()
+
+    assert wbt.consented(entry)
+    assert entry.runtime_data is runtime
+
+
 async def test_no_switch_without_a_wallbox(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
