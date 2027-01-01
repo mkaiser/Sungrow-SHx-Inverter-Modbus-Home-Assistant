@@ -4,10 +4,10 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2027-01-01T16:27:13Z'
+updated_date: '2027-01-01T18:54:45Z'
 field_updated_at:
   assignee: '2027-01-01T16:27:13.030Z'
-  content: '2027-01-01T16:27:13.031Z'
+  content: '2027-01-01T18:54:45.382Z'
 due_date: '2027-01-02'
 labels:
   - diagnosis
@@ -204,4 +204,6 @@ for 13080 writable (T-200 (Writable EMS heartbeat)). Before, 2026-12-14 07:23: K
 2027-01-01 16:59 CET: to ingest from #786 (Anderas00001, 2027-01-01 14:29 UTC): an SH8.0RT-20 with an SBR096, anon-733159, signed anonymous, 1.1.0's schema 35, extended test, several checks skipped or inconclusive; the owner says LAN, the document says through a WiNet-S. Downloaded to .testdata/sh80rt-anon/.
 
 2027-01-01 17:27 CET: #786's SH8.0RT-20 (anon-733159) ingested, claim released. New: T-379 (Sparse WiNet-S live values).
+
+2027-01-01 19:54 CET: to ingest from #786 (Anderas00001, 2027-01-01 18:41 UTC): the second document of the SH8.0RT-20, anon-733159, signed anonymous, still on 1.1.0. Extended test: the clock moved 59 s and ran on, forced startup left standby after 198 s and ran after 286 s, EMS modes 2 to 4 and four write paths taken, two upper bounds could not tell through the dongle; no battery granted, as in the first. Downloaded to .testdata/sh80rt-anon-2/.
 <!-- SECTION:NOTES:END -->

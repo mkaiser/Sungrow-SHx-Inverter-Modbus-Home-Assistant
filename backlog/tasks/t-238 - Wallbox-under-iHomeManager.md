@@ -4,10 +4,10 @@ title: Wallbox under iHomeManager
 status: Verify
 assignee: []
 created_date: '2026-12-21T16:15:11Z'
-updated_date: '2026-12-22T15:55:34Z'
+updated_date: '2027-01-01T18:54:44Z'
 field_updated_at:
   status: '2026-12-21T19:15:53.681Z'
-  content: '2026-12-22T15:55:34.024Z'
+  content: '2027-01-01T18:54:44.913Z'
 labels:
   - wallbox
   - agent
@@ -22,7 +22,7 @@ workflow_history:
     from: Ready
     status: Verify
 requires:
-  - "event: a release with it runs in a house with an iHomeManager and a wallbox entry"
+  - "event: a car charges in a house with an iHomeManager and a loaded wallbox entry, and the management attribute names the two powers"
 ---
 
 ## Description
@@ -66,4 +66,6 @@ Open: whether 8552 reads 0 with a registered wallbox that is offline; no diagnos
 2026-12-22 16:37 CET: step 3 committed in 12b4450 (make check green, 13925 passed), not pushed. Next: push when asked, release, a charge seen in a house with an iHomeManager and a wallbox entry.
 
 2026-12-22 16:55 CET: step 3 and its help text released in 1.0.1. Next: a charge seen in a house with an iHomeManager and a wallbox entry.
+
+2027-01-01 19:54 CET: #816's house (WS) has an iHomeManager and the wallbox entry, on a release with step 3, but its owner sent no reading of the management attribute, and is asked to leave the entry off while charging, T-378 (Wallbox entry disturbs iHomeManager). The need now names what has to be seen.
 <!-- SECTION:NOTES:END -->

@@ -4,9 +4,9 @@ title: GitHub news check
 status: Recurring
 assignee: []
 created_date: '2026-12-29T07:17:53Z'
-updated_date: '2027-01-01T15:59:43Z'
+updated_date: '2027-01-01T18:54:46Z'
 field_updated_at:
-  content: '2027-01-01T15:59:43.396Z'
+  content: '2027-01-01T18:54:46.281Z'
 labels:
   - tooling
   - agent
@@ -52,4 +52,6 @@ Last checked **2027-01-01 15:55 UTC**.
 2027-01-01 13:00 CET: one new diagnosis on #786 (bigz2012, SH10RS with two SBR224, the second stack at unit 3, for T-347 (Second battery pack)), handed to T-061 (Ingest new diagnoses) with the two MG6RL files; discussion #794: nejc002 answered AlleSchonWeg on evcc beside the integration. No new issue, no pull request. #837 and #838 are decided and wait for the maintainer's reply.
 
 2027-01-01 16:59 CET: before 1.2.0b2, 12:00 to 15:55 UTC: #816 (s-wolfgang): Eco Charging regulated wrongly until the wallbox entry was disabled, filed as T-378 (Wallbox entry disturbs iHomeManager), reply drafted. #786 (Anderas00001): one diagnosis, for T-061 (Ingest new diagnoses). No report that a fix did not hold, no new issue, no pull request.
+
+2027-01-01 19:54 CET: 15:55 to 18:53 UTC, at the housekeeping after 1.2.0b2: one comment, a second diagnosis from Anderas00001 on #786, for T-061 (Ingest new diagnoses). No new issue, pull request or discussion, no report on 1.2.0b2 yet; all 14 open issues have a task. The drafts in tmp/replies.md are not posted yet.
 <!-- SECTION:NOTES:END -->
