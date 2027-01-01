@@ -43,6 +43,8 @@ diagnosis reads it with the [SBR](device-sbr-battery.md)'s map, so its component
   (13280, `SBHBCU-S_...`) names the family and 5639 the size, and the two together settle the 25.34 kWh of
   [bleughb](installation-bleughb.md)'s, which lies between an SBH250 and an SBR256
   ([the reading](../sources/sh10rs-b000v002p057-1p-bleughb-anon-921005-battery-sungrow-winet-wlan-summary.md)).
+  A diagnosis's file name goes by the same pair from schema 37; bleughb's, older, keeps `battery-sungrow`
+  (`device-diagnosis/reference.md`, *The battery word*).
   The BMS current gave 2023 W for a cold SBH200 that discharged 10687 W
   ([Mike Grant](../sources/sh15t-b000v000p067-3p-mike-grant-anon-880830-battery-sbh200-winet-lan-5-summary.md)).
 - **The inverter may still refuse a limit over what the BMS allows now**, as P041 does

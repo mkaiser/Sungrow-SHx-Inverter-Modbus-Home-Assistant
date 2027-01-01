@@ -4279,3 +4279,6 @@ T-365 (Dashboard refusals translated): the websocket commands' refusals (no load
 
 ## [2027-01-01] update | The caps are measured again for the narrower decade window
 T-370 (Cap decade revisions): both export power limit checks at revision 5, the site import limit at 4 (`src/sungrow_modbus/capability_test/coverage.py`), since the decade window they share is the command's 25 %, no longer 35 %; a site import limit control its own run unlocked is read-only until a run at 4 confirms it. Page: [the capability test](concepts/capability-test.md).
+
+## [2027-01-01] update | A diagnosis's file name names a pack by its family from schema 37
+T-369 (Battery word family): `document_label.battery_word` looks for the model in the family 13280 names (`family_of`), as the power limit does; `diagnosis_document.SCHEMA` is 37, and older files keep the capacity-only word (`tests/test_document_filenames.py`), so bleughb's and WS's SBH250 stay `battery-sungrow`. Pages: [SBR battery](entities/device-sbr-battery.md), [SBH battery](entities/device-sbh-battery.md).

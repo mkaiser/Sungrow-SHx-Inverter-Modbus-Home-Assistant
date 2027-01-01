@@ -1858,3 +1858,39 @@ def test_a_meter_probe_that_answered_zero_names_no_meter(
     # The poll's reading is not asked where the probe answered.
     document["readings"]["values"]["meter_phase_a_voltage"] = 235.9
     assert ("-meter-" in label_for(document)) is named
+
+
+def _pack_with_firmware(capacity: int, battery_firmware: str | None) -> dict:
+    """Return a Sungrow pack at unit 200 with 5639 and 13280 (`firmware.battery`)."""
+    probed = _probed("present", "present")
+    raw = {
+        "registers": {
+            "battery voltage": [3200],
+            "battery level": [500],
+            "battery capacity (5639)": [capacity],
+        }
+    }
+    document = _document_for(probed, DIRECT, "", raw)
+    document["firmware"] = {
+        **(document.get("firmware") or {}),
+        "battery": battery_firmware,
+    }
+    return document
+
+
+def test_the_family_13280_names_decides_an_sbh_between_two_models() -> None:
+    # bleughb's SBH: 25.34 kWh is inside SBH250's and SBR256's tolerance, so
+    # the capacity alone names neither; SBHBCU-S at 13280 names the SBH250.
+    document = _pack_with_firmware(2534, "SBHBCU-S_22011.04.07")
+    assert battery_word(document) == "battery-sbh250"
+    document["firmware"]["battery"] = None
+    assert battery_word(document) == "battery-sungrow"
+
+
+def test_two_sbrs_summing_to_an_sbh_capacity_are_not_named_an_sbh() -> None:
+    # An SBR160 beside an SBR192: 5639 sums them to 35.2 kWh, inside an
+    # SBH350's tolerance. 13280 says SBR, and no single SBR is 35.2.
+    document = _pack_with_firmware(3520, "SBRBCU-S_22011.01.30")
+    assert battery_word(document) == "battery-sungrow"
+    document["firmware"]["battery"] = None
+    assert battery_word(document) == "battery-sbh350"

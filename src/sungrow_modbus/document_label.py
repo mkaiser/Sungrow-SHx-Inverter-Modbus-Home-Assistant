@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from .addresses import declared_field
-from .battery import model_for_capacity
+from .battery import family_of, model_for_capacity
 from .const import model_for
 from .diagnosis_document import WALLBOX_DOCUMENT
 from .document_privacy import STAND_IN_PREFIX, filename_part
@@ -102,6 +102,14 @@ def battery_word(document: dict[str, Any]) -> str:
     at unit 200 looks the same -- peter-sm's SBR160 was once published as
     third-party from a document whose pack units were never asked. The make
     is the owner's answer (`user_inputs`).
+
+    The model is named in the family the battery's firmware string names
+    (`family_of`, register 13280, `firmware.battery`), as the power limit and
+    the battery device's name are: an SBR160 beside an SBR192 reads 35.2 kWh,
+    inside an SBH350's tolerance, and bleughb's SBH reads 25.34 kWh, between
+    SBH250 and SBR256. Where 13280 did not read, by the capacity alone. A
+    document before schema 37 was named by the capacity alone and keeps its
+    name (`tests/test_document_filenames.py`).
     """
     probe_states = {
         label: entry.get("state")
@@ -115,7 +123,8 @@ def battery_word(document: dict[str, Any]) -> str:
         if values:
             # Decoded by the field that declares it, not by a copy of its scale.
             capacity = declared_field("battery_capacity_high_precision")
-            model = model_for_capacity(values[0] * capacity.scale)
+            family = family_of((document.get("firmware") or {}).get("battery"))
+            model = model_for_capacity(values[0] * capacity.scale, family)
             if model is not None:
                 return f"battery-{model.name.lower()}"
         return "battery-sungrow"

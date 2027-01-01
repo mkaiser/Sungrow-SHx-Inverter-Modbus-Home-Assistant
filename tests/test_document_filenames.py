@@ -63,17 +63,34 @@ def _derives(document: dict, stem: str) -> bool:
 
     Before 30 a sibling probe could not say `refused`, so silence at unit 200
     on a cable was named a third-party pack (`battery-unknown` today), and a
-    measured module was named `winet` (`module` today).
+    measured module was named `winet` (`module` today). Before 37 a pack was
+    named by its capacity alone.
     """
-    label = label_for(document)
-    names = [label]
-    if int(document.get("schema") or 0) < RULES_OF_30:
-        names.append(label.replace("-battery-unknown", "-battery-thirdparty", 1))
-        if label.endswith("-module"):
-            names.append(label.removesuffix("-module") + "-winet")
-    if int(document.get("schema") or 0) < METER_RULE_OF_34:
+    schema = int(document.get("schema") or 0)
+    names = [label_for(document)]
+    if schema < FAMILY_RULE_OF_37:
+        names.append(_by_capacity_alone(document))
+    if schema < RULES_OF_30:
+        for label in list(names):
+            names.append(label.replace("-battery-unknown", "-battery-thirdparty", 1))
+            if label.endswith("-module"):
+                names.append(label.removesuffix("-module") + "-winet")
+    if schema < METER_RULE_OF_34:
         names += [_with_meter(name) for name in list(names)]
     return any(stem == name or stem.startswith(f"{name}-") for name in names)
+
+
+#: The schema from which a pack is named in the family its firmware string
+#: (13280) names, not by its capacity alone (`device-diagnosis/reference.md`,
+#: *The battery word*). Two documents before it say `battery-sungrow` where
+#: the family names an SBH250, and a committed document is never renamed.
+FAMILY_RULE_OF_37 = 37
+
+
+def _by_capacity_alone(document: dict) -> str:
+    """Return the name `document` derived when a pack's family was not asked."""
+    firmware = dict(document.get("firmware") or {}, battery=None)
+    return label_for({**document, "firmware": firmware})
 
 
 #: The schema from which a meter probe that answered 0 names no meter. Two
@@ -101,6 +118,22 @@ def test_a_meter_named_from_a_zero_does_not_name_a_new_document() -> None:
     assert _derives(document, path.stem)
 
     document["schema"] = METER_RULE_OF_34
+    assert not _derives(document, path.stem)
+
+
+def test_a_name_by_capacity_alone_does_not_name_a_new_document() -> None:
+    """The allowance is for the past only: from 37 the family names the pack.
+
+    bleughb's SBH reads 25.34 kWh, inside both SBH250's and SBR256's
+    tolerance, so by capacity alone it was `battery-sungrow`.
+    """
+    path = next(p for p in INVERTER_DOCUMENTS if "-bleughb-" in p.name)
+    assert "-battery-sungrow-" in path.name
+    document = json.loads(path.read_text(encoding="utf-8"))
+    assert "-battery-sbh250-" in label_for(document)
+    assert _derives(document, path.stem)
+
+    document["schema"] = FAMILY_RULE_OF_37
     assert not _derives(document, path.stem)
 
 

@@ -47,7 +47,8 @@ Which family to look in is the battery's firmware string's word, register 13280:
 `SBHBCU-S_...`, read on a cable and through a dongle alike (`family_of`, `battery/power.py`). It keeps
 two SBRs whose sum is an SBH's capacity from being taken for one -- an SBR160 beside an SBR192 reads 35.2 kWh,
 within an SBH350's tolerance -- in the power limit, the battery device's name (`SungrowBattery.model`) and `doc/firmware_support.md`'s
-pack columns; a diagnosis's file name still goes by the capacity alone (T-369 (Battery word family)). An [SBH](device-sbh-battery.md) is
+pack columns, and, from diagnosis schema 37, a diagnosis's file name (`document_label.battery_word`; older files keep the
+capacity-only word, `device-diagnosis/reference.md`, *The battery word*). An [SBH](device-sbh-battery.md) is
 granted only with it.
 
 **An SBR064 on an SH-RT is the exception**: Sungrow's manual Ver22 ([summary](../sources/sbr064-256-user-manual-ver22-summary.md)) allows it 20 A there, not the 30 A every

@@ -45,7 +45,7 @@ from .document_transport import measured_connection
 #: and the minor part of `LIBRARY_VERSION` (`kept_firmware.py`): a minor
 #: release starts them again anyway, so a raise costs a house its kept results
 #: only in a patch, which then should be a minor release (the release skill).
-SCHEMA = 36
+SCHEMA = 37
 
 
 def _library_version() -> str:

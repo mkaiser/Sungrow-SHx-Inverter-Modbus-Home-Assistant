@@ -765,6 +765,13 @@ whose shape a reader must tell apart:
 - **36** admits **`read_framing`** (*Read framing*), through a module only; its
   absence is not evidence. Raising the number also starts every house's kept
   results again.
+- **37** names a Sungrow pack **in the family its battery firmware string names**
+  (13280, `firmware.battery`: `SBRBCU-S_...` or `SBHBCU-S_...`), where before 37 the
+  filename went by register 5639's capacity alone (*The battery word*). The document's
+  shape is unchanged; the number tells a reader which rule named the file. Two
+  documents named `battery-sungrow` before it would be `battery-sbh250` now, and keep
+  their names; `tests/test_document_filenames.py` allows the capacity-only word below
+  37 only. Raising the number also starts every house's kept results again.
 - **A meter probe that answered 0** names no meter in a document's filename
   (`document_label._has_meter`). The two documents named `-meter-` from such a
   0 were written at 23 and keep their names; `tests/test_document_filenames.py`
@@ -895,8 +902,8 @@ field.
 
 | Word | What was seen | What it means |
 | --- | --- | --- |
-| `battery-sbr096` / `battery-sbh200` / … | the module block answered at unit 200 **or** at unit 2, and the capacity matches one model | a Sungrow pack, and which **model** |
-| `battery-sungrow` | the module block answered, capacity unreadable or unmatched | certainly Sungrow, model unclear |
+| `battery-sbr096` / `battery-sbh200` / … | the module block answered at unit 200 **or** at unit 2, and the capacity matches one model of the family the battery firmware names | a Sungrow pack, and which **model** |
+| `battery-sungrow` | the module block answered, capacity unreadable or matching no single model of that family | certainly Sungrow, model unclear |
 | `battery-thirdparty` | battery registers answered, and **every pack unit refused** the module block (a slave inverter at unit 2 counts as a refusal there) | not a Sungrow pack |
 | `battery-unknown` | battery registers answered, and a pack unit **got no answer** or was not asked | cannot be told either way |
 | `battery-none` | battery registers reported the unavailable sentinel, **or all answered zero** | no battery attached — the zero case is a cluster slave, whose battery belongs to the master |
@@ -911,6 +918,20 @@ exactly one model. Register 5639 is the source; the module arrays corroborate
 it only on a direct connection, since through a WiNet-S just 10740-10751 are
 forwarded. Address 10744 is not capacity: two SBR096 read 96 and 98 there
 while 5639 said 960 on both.
+
+**The model is looked for in the family the battery's firmware names**, register
+13280 (`firmware.battery`, `battery.power.family_of`): `SBRBCU-S_...` is an SBR,
+`SBHBCU-S_...` an SBH, read on a cable and through a dongle alike. The power
+limit, the battery device's name and `doc/firmware_support.md` go by the same
+word. 5639 sums the packs of a house, so a sum of two SBRs can land on an SBH's
+capacity: an SBR160 beside an SBR192 reads 35.2 kWh, inside an SBH350's
+tolerance, and is `battery-sungrow`. An SBH at 25.34 kWh, inside both SBH250's
+and SBR256's tolerance, is `battery-sbh250`. Where 13280 did not read, the
+capacity alone decides. From schema 37: a document before it was named by the
+capacity alone and keeps its name, so bleughb's and WS's SBH250 are
+`battery-sungrow`. The diagnosis scripts run on the pinned wheel
+(*The header is the whole install*), so they name by family from the release
+that carries schema 37.
 
 **Unit 2 counts as well as unit 200.** A WiNet-S forwards the pack to unit 2
 — the specification says only "the battery communication address will be the

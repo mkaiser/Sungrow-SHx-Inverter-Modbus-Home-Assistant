@@ -1,12 +1,15 @@
 ---
 id: T-369
 title: Battery word family
-status: Ready
-assignee: []
+status: WIP
+assignee:
+  - '@build-t369'
 created_date: '2027-01-01T03:31:59Z'
-updated_date: '2027-01-01T08:59:30Z'
+updated_date: '2027-01-01T10:11:51Z'
 field_updated_at:
-  content: '2027-01-01T08:59:30.378Z'
+  status: '2027-01-01T09:40:19.170Z'
+  assignee: '2027-01-01T09:40:19.170Z'
+  content: '2027-01-01T10:11:51.499Z'
 labels:
   - diagnosis
   - agent
@@ -17,6 +20,9 @@ ordinal: 218000
 workflow_history:
   - at: '2027-01-01T03:32:01Z'
     status: Ready
+  - at: '2027-01-01T09:40:19Z'
+    from: Ready
+    status: WIP
 ---
 
 ## Description
@@ -37,4 +43,6 @@ Found in the code review of Other devices (2027-01-01).
 
 <!-- SECTION:NOTES:BEGIN -->
 2027-01-01 09:59 CET: maintainer's decision: option 1. battery_word names the pack by the family 13280 names from the next diagnosis_document.SCHEMA; tests/test_document_filenames.py allows the capacity-only word for documents before it (like RULES_OF_30 and METER_RULE_OF_34); committed documents keep their names; reference.md (The battery word) says so; make gen for devices-wanted's coverage.
+
+2027-01-01 11:13 CET: built. document_label.battery_word names the model in the family 13280 names (family_of); diagnosis_document.SCHEMA 36 -> 37; schema_releases.py 36 last 1.2.0b1 (the tags today), 37 first 1.2.0b2 (if v1.2.0b2 is tagged on db45879 without this, 36 ends at 1.2.0b2 and 37 starts at the next version); tests/test_document_filenames.py allows the capacity-only word below 37 (FAMILY_RULE_OF_37); tests for SBH250 at 25.34 kWh and no SBH350 for 35.2 kWh on SBR, each failing reverted; reference.md (The battery word, schema 37); make gen: devices-wanted lists SBH250 as seen; SBR and SBH wiki pages. make test 16596 passed, mypy clean; make check stopped at ruff format on another builder's uncommitted wallbox_capability_test.py.
 <!-- SECTION:NOTES:END -->
