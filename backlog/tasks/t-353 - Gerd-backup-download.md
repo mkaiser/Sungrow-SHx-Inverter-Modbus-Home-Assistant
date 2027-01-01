@@ -4,9 +4,9 @@ title: Gerd backup download
 status: Ready
 assignee: []
 created_date: '2026-12-30T22:32:45Z'
-updated_date: '2026-12-31T16:48:44Z'
+updated_date: '2027-01-01T01:22:16Z'
 field_updated_at:
-  content: '2026-12-31T16:48:44.451Z'
+  content: '2027-01-01T01:22:16.007Z'
 labels:
   - migration
   - agent-live
@@ -64,4 +64,26 @@ Download gerd's full Home Assistant backup (full-2026-12-31, slug 2d131a3c, 6.87
 2026-12-31 16:48 CET (save): running, 15/263 chunks, about 7.3 min each; ETA now 2027-01-02 about 00:00 CET. One failed try so far (chunk 6). Resume and uncommitted as in the 15:00 note.
 
 2026-12-31 17:48 CET (save): running, 24/263 chunks, about 7.5 min each; ETA now 2027-01-02 about 05:30 CET. Resume and uncommitted as in the 15:00 note.
+
+2026-12-31 18:18 CET (save): fetch.sh running, 28/263 chunks. Resume as in the 15:00 note. Uncommitted: this note.
+
+2026-12-31 18:48 CET (save): running, 32/263 chunks, about 7.6 min each; ETA now 2027-01-02 about 12:00 CET. Resume as in the 15:00 note. Uncommitted: these notes.
+
+2026-12-31 21:48 CET (save): running, 55/263 chunks, about 7.5 min each. ETA corrected: 2027-01-01 about 23:30 CET (the 16:48 and 17:48 notes' ETAs of 2027-01-02 were miscomputed). Resume as in the 15:00 note. Uncommitted: these notes.
+
+2026-12-31 22:20 CET: paused on the maintainer's go by the GitHub activity check session for a read-only diagnosis at bar12 (T-360 (Read framing section)): fetch.sh's parent SIGSTOPped, tunnel switched to bar12 for 10-20 min, then back to gerd and SIGCONT. The hourly job neither restarts fetch.sh nor runs vpn.sh until that session says resumed.
+
+2026-12-31 22:34 CET: resumed. The other session's bar12 diagnosis is done, the tunnel is back on sg-gerd, fetch.sh (pid 46136) continues with chunk 61 since 22:34 CET; chunk 60 finished at 22:23 before the switch. The hourly job runs as before.
+
+2026-12-31 22:48 CET (save): running after the bar12 pause, 63/263 chunks, about 6.5 min each, ETA 2027-01-01 about 20:30 CET. Resume as in the 15:00 note. Uncommitted: the notes since 18:18.
+
+2026-12-31 23:48 CET (save): running, 69/263 chunks. Chunk 69 failed once at 23:29 (Pi not responding) and its retry ran at about 10 KB/s instead of 60. Resume as in the 15:00 note. Uncommitted: the notes since 18:18.
+
+2027-01-01 01:48 CET (save): running, 74/263 chunks, but slow since about 00:10 CET: chunks 71 and 72 took 27 and 36 min (before: 6-7), about 12 KB/s; no failures since chunk 69's retry. The GitHub activity check session reads gerd's inverter through the Pi's proxy for about 5 min from 01:50 CET (T-360 (Read framing section)), not touching the tunnel or fetch.sh. Resume as in the 15:00 note. Uncommitted: the notes since 18:18.
+
+2027-01-01 02:16 CET: PAUSED on the maintainer's go, for about 15 min, so the GitHub activity check session can read gerd's inverter (T-360 (Read framing section)). The Pi took 6-8 s to accept connections; it was idle (load 0.24), so the router-to-Pi link, full with the download, is the likely cause. fetch.sh killed (parent, the chunk's child and its ssh), 77/263 kept, 0077.tmp removed. The hourly job must not restart it until the maintainer says resume. Resume: cd /home/vscode/gerd-backup && FILE=2d131a3c.tar PAR=1 setsid nohup /home/vscode/gerd-backup-tools/fetch.sh >>fetch.log 2>&1 </dev/null &. Tunnel sg-gerd stays up.
+
+2027-01-01 02:21 CET (save): still paused, 77/263. The GitHub activity check session reads gerd until about 02:35 CET, then takes sg-gerd down for a few minutes to read the maintainer's inverter and brings it back; the maintainer asked it to send 'resume'. Start nothing on the tunnel before that. Wiki: gerd-link-saturation-2027-01-01 (raw note, source page, installation gerd, index, log), uncommitted with these notes.
+
+2027-01-01 02:22 CET: resumed on the other session's 'resume' (its reading done, sg-gerd back up): PAR=1 fetch.sh restarted, from chunk 77. The hourly job runs as before.
 <!-- SECTION:NOTES:END -->
