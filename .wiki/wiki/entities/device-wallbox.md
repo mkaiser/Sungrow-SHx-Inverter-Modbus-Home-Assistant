@@ -352,9 +352,11 @@ not always 3.
 
 At [Josch](installation-josch.md), unit **3** behind a WiNet-S, read 2027-01-01 while it charged at 10561 W
 ([the diagnosis](../sources/sh60rt-v112-b001v000p023-3p-josch-anon-120547-battery-sbr096-winet-lan-summary.md)). The nominal voltage, the 16 A, 21272, 21273, the type code and the start mode
-(1, charging or idle) are the first one's, so they are the model's. **Its firmware text is longer than the map reads**: the app
-shows `AC011K-AE-25_V1.7.186`, twenty-one characters, and `version_string` asks for twenty
-(`src/sungrow_modbus/wallbox/registers.py`); T-383 (Cut wallbox version). So the first one's `V1.7.18` may be cut as well.
+(1, charging or idle) are the first one's, so they are the model's. **Its firmware text is longer than an AC22E-01's**: the app
+shows `AC011K-AE-25_V1.7.186`, twenty-one characters, where the diagnosis, reading ten registers, has `V1.7.18`; the first one's
+may be cut as well. The field is fifteen registers, 21226-21240: over TLS 21241 is the next start that answers
+(`doc/wallbox_registers.md`). `version_string` reads all fifteen now (`src/sungrow_modbus/wallbox/registers.py`), not yet seen on
+an AC011E-01; T-383 (Cut wallbox version).
 21313 read 233 and 250 in the first two minutes of the session and 0 before it.
 
 ## Two versions of the AC011E-01

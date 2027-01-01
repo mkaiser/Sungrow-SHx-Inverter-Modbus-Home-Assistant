@@ -18,11 +18,26 @@ evcc is open source. Its Home Assistant charger needs no sponsor token.
 
 ## Connect evcc to Home Assistant
 
-In evcc, **Configuration → Add additional meter → Home Assistant**. Pick your
+You need no extra meter in the house: evcc calls every source of a reading a
+meter, and here the source is Home Assistant.
+
+In evcc's **Configuration**, two buttons matter for the inverter. What evcc asks
+for at its first start, grid, solar and battery, are these same three.
+
+| Button | Add | Entities |
+| --- | --- | --- |
+| **Add grid meter** | once | the grid lines below |
+| **Add solar or battery** | once for the solar, once for the battery | the pv and the battery lines below |
+
+*Add additional meter* is for single consumers, not for these. In each, choose
+**Home Assistant** under *Generic integrations* as the manufacturer, never *Sungrow*. Pick your
 instance, or enter its address. Authorise it: Home Assistant opens for you to log
 in, and evcc keeps the token. If evcc runs as a Home Assistant app, pick
-`http://supervisor/core`; it is already authorised. Do this once before using the
-YAML below; the same fields can also be filled in evcc's user interface.
+`http://supervisor/core`; it is already authorised. Then fill in the fields of the
+YAML below, or use the YAML itself, not both.
+
+evcc also asks for a charging point. That is your wallbox: one the inverter manages
+goes in [as below](#the-wallbox), any other make with evcc's own template for it.
 
 `<device>` is your inverter's name as Home Assistant writes it in ids, such as
 `sh10rt`, and `<wallbox>` the wallbox's. Check each id in **Developer tools →

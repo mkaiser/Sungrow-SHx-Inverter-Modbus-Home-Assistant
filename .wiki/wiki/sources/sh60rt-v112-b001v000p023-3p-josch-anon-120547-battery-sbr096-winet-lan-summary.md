@@ -53,7 +53,7 @@ Beside [the first](sh10rt-v112-b001v000p023-3p-anonymous-anon-140762-battery-unk
 
 - **The same on both**, so the model's: 230 V, 16.0 A, 4140 W, 11040 W, type code `0x20DA`, the start mode 1, and the version text
   `AC011K-AE-25_V1.7.18`.
-- **The version text is cut**: the owner's app shows `AC011K-AE-25_V1.7.186`. The map asks for ten registers (21226-21235), twenty
+- **The version text is cut**: the owner's app shows `AC011K-AE-25_V1.7.186`. Library 1.1.0 asks for ten registers (21226-21235), twenty
   characters, and the text fills them all. The dump's next band starts at 21236 and read 0 there, but a read that starts
   inside a string gets zeros for its rest (`src/sungrow_modbus/dump.py`), so that 0 settles nothing. T-383 (Cut wallbox version).
 - Charging at 10561 W: 15.3 to 15.5 A a phase, the setting (holding 21203) 15.8 A, the pilot 6.34 V, 21316 at 1 (0 on the idle one).

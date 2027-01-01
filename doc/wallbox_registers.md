@@ -85,7 +85,7 @@ skipped), in **protocol** addresses:
 Every mapped field starts on one, so the list is also **the wallbox's own
 field layout**, undecoded registers included. The integration polls in
 reads that each begin on a field, so the same components serve both paths
-(protocol addresses): identity input 21215 x20, ratings input 21261 x12,
+(protocol addresses): identity input 21215 x25, ratings input 21261 x12,
 live input 21299 x23, settings holding 21202 x10 and 21231 x1, app settings
 holding 21297 x16. The live read runs on every fast poll; the other four
 every 30th, five minutes on the default ten-second interval. Only the
@@ -151,7 +151,7 @@ and its echo, holding 21312, and what start mode 3 means.
 | 21216-21220 | ASCII | — | Model string, spelled out | `AC22E-01` | two sources |
 | 21224 | u16 | — | Device type code: `0x3F80` AC22E-01, `0x20DA` AC011E-01, `0x20ED` AC007-00 | `0x3F80` | two sources |
 | 21225 | u16 | — | Phase count in use. **Follows the phase mode**, not the wiring: 1 in single-phase mode, 3 in three-phase mode, on the same three-phase installation | 1 / 3 | two sources |
-| 21226-21235 | ASCII | — | Firmware version string. Whole only when read in one request starting at 21226; a read that starts inside it gets zeros for the rest | `LE-01.1E1.001.901.25` | measured here |
+| 21226-21240 | ASCII | — | Firmware version string; on an AC011E-01 longer than twenty characters (`AC011K-AE-25_V1.7.186` by its app). Whole only when read in one request starting at 21226; a read that starts inside it gets zeros for the rest | `LE-01.1E1.001.901.25` | measured here |
 | 21262 | u16 | 1 V | Nominal voltage | 230 | three sources |
 | 21263 | u16 | 0.1 A | Rated current — 32.0 A, which is what a 22 kW three-phase unit draws. The AC011E project reads this address as a work mode and marks it UNVERIFIED; an enum would not be 320, so either the models differ or that mark is optimistic. It held 320 across a change of both phase mode and start mode, which a work mode would not. **Follows the app's power limit** (holding 21313): 160 at 11 kW, 320 at 22 kW | 320 / 160 | measured here, and the app |
 | 21268 | u16 | — | Remote control status. **0 while the charger is disabled** in the app (holding 21211), 1 enabled | 1 / 0 | named elsewhere, and the app |

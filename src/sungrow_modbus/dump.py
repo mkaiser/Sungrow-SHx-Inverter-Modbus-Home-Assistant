@@ -113,7 +113,7 @@ DUMP_MASKED: tuple[tuple[str, int, int], ...] = (("input", reg(4990), 10),)
 #: answers 21201-21248 and scattered addresses up to 21328. Another model may
 #: differ; a band that reads nothing costs one refused block and says so.
 #:
-#: The first band is cut at the firmware string (input 21226, ten registers)
+#: The first band is cut at the firmware string (input 21226, fifteen registers)
 #: so that it is read whole, in a request of its own. The wallbox answers a
 #: read that starts inside a string with zeros for the rest of it: a 32-word
 #: block ending at 21231 cut `LE-01.1E1.001.901.25` to `LE-01.1E1.001.`,
@@ -121,8 +121,8 @@ DUMP_MASKED: tuple[tuple[str, int, int], ...] = (("input", reg(4990), 10),)
 #: `tests/test_wallbox_registers.py` holds every string field to one block.
 WALLBOX_BANDS: tuple[tuple[str, int, int, str], ...] = (
     ("input", reg(21201), 25, "identity, model, type code, phases"),
-    ("input", reg(21226), 10, "the firmware string, read whole"),
-    ("input", reg(21236), 45, "ratings"),
+    ("input", reg(21226), 15, "the firmware string, read whole"),
+    ("input", reg(21241), 40, "ratings"),
     ("input", reg(21297), 44, "the live measurements: state, power, energy"),
     ("holding", reg(21201), 50, "settings, as far as they answer"),
     ("holding", reg(21298), 32, "the scattered upper settings"),

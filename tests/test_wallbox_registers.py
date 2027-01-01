@@ -370,3 +370,18 @@ def test_a_connected_vehicle_is_read_from_the_pilot(
 ) -> None:
     """The pilot decides; the status only when it is charging."""
     assert WallboxLive.vehicle_connected.fget(_Live(pilot, status)) is expected
+
+
+def test_a_firmware_text_past_twenty_characters_is_read_whole() -> None:
+    """An AC011E-01's app shows 21 characters where ten registers gave 20 (#828)."""
+    from sungrow_modbus.wallbox.registers import COMPONENTS
+
+    field = next(
+        component.declared_fields["version_string"]
+        for component in COMPONENTS.values()
+        if "version_string" in component.declared_fields
+    )
+    assert field.count * 2 > len("AC011K-AE-25_V1.7.186")
+    # Nothing of the next data point is read into it.
+    following = min(a for a in TLS_READ_STARTS["input"] if a > field.address)
+    assert field.address + field.count == following

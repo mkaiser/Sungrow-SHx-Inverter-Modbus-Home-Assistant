@@ -209,6 +209,20 @@ def test_a_daily_import_stuck_at_zero_overnight_is_named() -> None:
     assert row["verdict"] == OFF_BY
     assert "daily_imported_energy stood at 0 kWh" in row["detail"]
     assert "total_imported_energy rose" in row["detail"]
+    # #832: the entity was right by then, and the failing check read as a bug.
+    assert "daily_imported_energy is shown counted from the total" in row["detail"]
+
+
+def test_a_stuck_counter_nothing_stands_in_for_is_not_called_handled() -> None:
+    """Only import and export are counted from their totals."""
+
+    def stick(_at: datetime, values: Values) -> None:
+        values["daily_battery_charge"] = 0.0
+
+    row = _run(stick)["daily counters keep up with the totals"]
+    assert row["verdict"] == OFF_BY
+    assert "daily_battery_charge stood at 0 kWh" in row["detail"]
+    assert "counted from the total" not in row["detail"]
 
 
 def test_the_pair_checks_alone_do_not_see_a_stuck_daily_counter() -> None:

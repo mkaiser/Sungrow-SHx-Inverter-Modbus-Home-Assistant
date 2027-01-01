@@ -137,8 +137,12 @@ class WallboxIdentity(Component):
     Not the same question as `phase_mode`, which is how many it is *using*.
     """
 
-    version_string = string(reg(21226), 10)
+    version_string = string(reg(21226), 15)
     """Firmware as text. Read `LE-01.1E1.001.901.25`. Measured here.
+
+    Fifteen registers: over TLS the next data point starts at 21241
+    (`doc/wallbox_registers.md`). An AC011E-01's text is longer than the
+    twenty characters of an AC22E-01's, `AC011K-AE-25_V1.7.186` by its app.
 
     Whole only when read in one request starting at 21226: the wallbox
     answers a read that starts inside a string with zeros for the rest of it,

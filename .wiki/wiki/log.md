@@ -4330,3 +4330,6 @@ T-061 (Ingest new diagnoses). [The second reading](sources/sh80rt-20-3p-anonymou
 
 ## [2027-01-01] ingested | A car follows the inverter on P023, through a WiNet-S
 T-061 (Ingest new diagnoses). [Josch's SH6.0RT-V112 with an AC011E-01](sources/sh60rt-v112-b001v000p023-3p-josch-anon-120547-battery-sbr096-winet-lan-summary.md), from discussion #828: the managed wallbox test passed from the inverter's own entry, so P023 joins P022 in `EV_CHARGER_CONTROL`; the window stays on P022. The second AC011E-01 shows which values are the model's, and that the version text is cut at twenty characters, T-383 (Cut wallbox version). Pages: [Josch](entities/installation-josch.md), [wallbox](entities/device-wallbox.md), [P023](entities/firmware-sapphire-h-b001-v000-p023.md), [WiNet-S](entities/device-winet-s.md), [33539](entities/register-33539.md), [13080](entities/register-13080.md), [32998](entities/register-32998.md), [SH-RT](entities/device-sh-rt.md), [which unit](queries/which-unit-does-a-winet-s-give-a-wallbox.md).
+
+## [2027-01-01] changed | A wallbox's firmware text is read over fifteen registers
+T-383 (Cut wallbox version): the next data point starts at 21241, by the starts measured over TLS, so 21226-21240 is one field; an AC011E-01's text passes twenty characters (#828). Not yet seen on an AC011E-01. Page: [wallbox](entities/device-wallbox.md).

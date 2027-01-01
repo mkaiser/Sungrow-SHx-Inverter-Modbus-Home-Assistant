@@ -4,9 +4,9 @@ title: GitHub news check
 status: Recurring
 assignee: []
 created_date: '2026-12-29T07:17:53Z'
-updated_date: '2027-01-01T21:32:20Z'
+updated_date: '2027-01-01T21:42:35Z'
 field_updated_at:
-  content: '2027-01-01T21:32:20.866Z'
+  content: '2027-01-01T21:42:35.868Z'
 labels:
   - tooling
   - agent
@@ -58,4 +58,6 @@ Last checked **2027-01-01 21:28 UTC**.
 2027-01-01 22:12 CET (save): seen outside a full check, not looked into yet: #843 (elektrinis, 2027-01-01 20:29 UTC; a warm inverter, about 100 W from the grid at night, the run/stop option gone since the YAML package, no diagnostics attached) and the same person's comment in #444 asking how to shut the inverter down. #843 has no task yet. The maintainer was advised to release 1.2.0 in three to five days, after a good report from a WiNet-S house, with a 1.2.0b3 carrying the new send link first; no decision yet.
 
 2027-01-01 22:32 CET: every thread behind the drafts in tmp/replies.md read again and the drafts revised on the maintainer's word, each with its task. New: #794 (AlleSchonWeg, evcc's first start, T-385 (Evcc guide first start)), #843 (elektrinis, T-384 (Night draw reads zero)) with #444, and #840's points nobody had answered. Corrected: #832's draft said the self-test would pass again; it reads the inverter's own counter and will not, T-386 (Handled counter still fails).
+
+2027-01-01 22:42 CET (save): the revised drafts in tmp/replies.md (gitignored; #794, #816, #826, #828, #831, #832, #836 to #843, #444, wlcrs/tmodbus) wait for the maintainer to post. Open with the maintainer: T-384 (Night draw reads zero), unknown instead of 0, recommended yes; whether T-383 (Cut wallbox version) goes into the next beta; the release itself.
 <!-- SECTION:NOTES:END -->

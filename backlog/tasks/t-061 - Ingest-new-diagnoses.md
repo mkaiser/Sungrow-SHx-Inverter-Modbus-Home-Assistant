@@ -4,10 +4,10 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2027-01-01T21:32:21Z'
+updated_date: '2027-01-01T21:42:35Z'
 field_updated_at:
   assignee: '2027-01-01T19:17:52.295Z'
-  content: '2027-01-01T21:32:21.323Z'
+  content: '2027-01-01T21:42:35.405Z'
 due_date: '2027-01-02'
 labels:
   - diagnosis
@@ -219,4 +219,6 @@ for 13080 writable (T-200 (Writable EMS heartbeat)). Before, 2026-12-14 07:23: K
 2027-01-01 20:42 CET (save): committed a76d09f (ingest) and 0277dac (T-209 (Groma retest) archived), not pushed; the maintainer was asked. Also asked, no answer yet: move the collection of diagnoses from #786 to one issue per installation. Measured: 188 comments, 56 contributors, 106 comments with 154 files, half of the contributors came back, 17 never named in a reply. Proposal: an issue form with the label diagnosis (a returning owner comments in their own issue); the dashboard's send link opens it with model and firmware in the title (const.DIAGNOSIS_ISSUE_URL) and is less prominent where worth_sending says known; #786 stays as landing page, open while released versions link to it, locked a month or two after the release; an issue is closed once ingested and answered. Touches: .github/ISSUE_TEMPLATE, diagnosis-issue.md, scripts/helpers/diagnosis_issue_body.py, the docs that link #786, the skills ingest-diagnoses, run-diagnosis and check-github (every open issue has a task), AGENTS.md. On a yes: file a task of its own.
 
 2027-01-01 22:32 CET: josch88's document from discussion #828 ingested as Josch's SH6.0RT-V112 (P023, WiNet-S, AC011E-01): the managed wallbox test passed, P023 joins EV_CHARGER_CONTROL; filed T-383 (Cut wallbox version). It was missed by the two commands, which read issues only; a third now reads the discussions.
+
+2027-01-01 22:42 CET (save): josch88's document is committed as cff6d49 (gate green, 17146 passed), not pushed; the push was asked, not answered, and would take the other session's 8cb749d along. It rewrites #786's list. Nothing uncommitted from this but these notes.
 <!-- SECTION:NOTES:END -->

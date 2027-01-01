@@ -1,9 +1,13 @@
 ---
 id: T-383
 title: Cut wallbox version
-status: Ready
+status: Verify
 assignee: []
 created_date: '2027-01-01T21:24:48Z'
+updated_date: '2027-01-01T22:00:41Z'
+field_updated_at:
+  status: '2027-01-01T22:00:41.814Z'
+  content: '2027-01-01T22:00:41.814Z'
 labels:
   - wallbox
   - agent
@@ -14,6 +18,11 @@ ordinal: 223000
 workflow_history:
   - at: '2027-01-01T21:24:48Z'
     status: Ready
+  - at: '2027-01-01T22:00:41Z'
+    from: Ready
+    status: Verify
+requires:
+  - "event: an AC011E-01 read on a release with it shows its firmware text whole (#828)"
 ---
 
 ## Description
@@ -23,3 +32,9 @@ Read the wallbox's firmware text whole: version_string (src/sungrow_modbus/wallb
 
 The next known field starts at 21241 (a second version text on the AC22E-01, doc/wallbox_registers.md), so fifteen registers are free for it. Over TLS a read of 18 from 21226 already answers (dump.WALLBOX_TLS_BANDS); on the AC22E-01 21236-21240 read 0, so its text stays as it is. To change: the field's length, the dongle's dump bands (21226 x15, then 21241 x40, so the text is read in one request), the register's rows in doc/wallbox_registers.md and the wiki's wallbox page. Whether the sixth digit is at 21236 is shown only by a reading through josch's dongle on a release that has it. Source: .wiki/wiki/sources/sh60rt-v112-b001v000p023-3p-josch-anon-120547-battery-sbr096-winet-lan-summary.md.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2027-01-01 23:00 CET: built: the field is fifteen registers (21226-21240), because 21241 is the next start that answers over TLS (doc/wallbox_registers.md); version_string, WALLBOX_BANDS, the guide's rows and a test. Left: an AC011E-01's text whole on a release with it.
+<!-- SECTION:NOTES:END -->

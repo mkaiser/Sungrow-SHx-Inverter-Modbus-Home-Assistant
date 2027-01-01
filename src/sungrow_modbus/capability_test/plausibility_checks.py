@@ -12,6 +12,7 @@ from datetime import datetime
 from typing import Any
 
 from ..hybrid_inverter.derived import RUNNING_STATES
+from ..hybrid_inverter.grid_day import GRID_COUNTERS
 from .verdicts import (
     DECADES,
     INCONCLUSIVE,
@@ -369,6 +370,10 @@ class DailyKeepsUp(Check):
     base; the daily counter moving is a pass, the lifetime one rising
     `STUCK_KWH` past it with the daily one unmoved is a failure, and a gap,
     a missing value or the daily counter's midnight fall starts it again.
+
+    It judges the registers, so it stays failed where the value shown is right:
+    the day's import and export are counted from the total once their register
+    falls behind (`hybrid_inverter.grid_day`), and the detail says so.
     """
 
     pairs: tuple[tuple[str, str], ...] = ()
@@ -411,7 +416,17 @@ class DailyKeepsUp(Check):
     def verdict(self) -> tuple[str | None, str]:
         """Name a stuck counter; match once enough moves came without one."""
         if self.failures:
-            return OFF_BY, "; ".join(self.failures)
+            detail = "; ".join(self.failures)
+            if handled := [
+                name
+                for name in GRID_COUNTERS
+                if any(line.startswith(f"{name} ") for line in self.failures)
+            ]:
+                detail += (
+                    f". This is the inverter's own counter: {' and '.join(handled)}"
+                    " is shown counted from the total once it falls behind"
+                )
+            return OFF_BY, detail
         if self.passes < self.minimum:
             return None, f"{self.passes} of {self.minimum} moves"
         return MATCH, f"{self.passes} moves, none stuck"

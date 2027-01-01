@@ -1,22 +1,24 @@
 ---
 id: T-384
 title: Night draw reads zero
-status: Decision
+status: Event
 assignee: []
 created_date: '2027-01-01T21:31:55Z'
-updated_date: '2027-01-01T21:33:14Z'
+updated_date: '2027-01-01T22:00:41Z'
 field_updated_at:
-  content: '2027-01-01T21:33:14.390Z'
+  content: '2027-01-01T22:00:41.331Z'
 labels:
   - integration
   - person
-milestone: m-1
+milestone: m-4
 dependencies: []
 priority: medium
 ordinal: 224000
 workflow_history:
   - at: '2027-01-01T21:31:56Z'
     status: Decision
+requires:
+  - "event: elektrinis (#843) reports whether stopping the inverter takes the 100 W away"
 ---
 
 ## Description
@@ -28,3 +30,9 @@ elektrinis reads 0 W there at night while the grid delivers about 100 W more tha
 Options: (a) unknown while PV, battery and AC output are all about 0 (recommended: no reading is better than a wrong one; the 15-minute mean and the energy integral skip it, so the energy counter only stops rising); (b) keep the 0 and say in the entity's help and doc/integration_help.md that it does not see the night; (c) keep.
 Also from #843: the YAML package's run/stop is the actions sungrow_modbus.stop_inverter and start_inverter now (doc/migration.md); the owner did not find them. Waits besides on the owner's answer whether stopping the inverter takes the 100 W away; the model is not known.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2027-01-01 23:00 CET: the maintainer defers it. Taken up again when elektrinis (#843) says whether stopping the inverter takes the 100 W away.
+<!-- SECTION:NOTES:END -->

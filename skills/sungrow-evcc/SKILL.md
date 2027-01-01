@@ -78,7 +78,9 @@ Two inverters as master and slave: the grid meter is the master's; each inverter
 
 ## 4. The meters, first
 
-The guide's *The meters*, with the real ids and without the three `mode…` lines. Restart evcc and compare the grid, PV,
+The guide's *The meters*, with the real ids and without the three `mode…` lines. In evcc's user interface that is
+*Add grid meter* and, twice, *Add solar or battery*, each with *Home Assistant* as the manufacturer; not *Add additional meter*.
+No extra hardware is needed. Either the interface or the YAML, not both. Restart evcc and compare the grid, PV,
 battery and SoC values with Home Assistant's, the signs too. Go on only when they agree.
 
 ## 5. The wallbox
