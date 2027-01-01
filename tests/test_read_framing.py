@@ -70,7 +70,8 @@ async def test_a_word_read_alone_differently_is_named_by_register() -> None:
     # The difference is read again, block and single word both: the block
     # holding 33208 is 33206-33210.
     assert (reg(33206), 5) in dongle.calls
-    assert dongle.calls.count((reg(33208), 1)) == 2
+    assert dongle.calls.count((reg(33208), 1)) == 1 + read_framing.CONFIRMATIONS
+    assert dongle.calls.count((reg(33206), 5)) == read_framing.CONFIRMATIONS
 
 
 async def test_agreeing_words_cost_one_read_each() -> None:
@@ -92,6 +93,28 @@ async def test_a_setting_changed_between_the_reads_is_moved() -> None:
     assert section["moved"] == [
         {"register": 33208, "block": 107, "block_again": 85, "alone": 85}
     ]
+
+
+@pytest.mark.parametrize(
+    "reads",
+    [
+        [1326, 1325, 1326, 1326, 1325],  # gerd's 5038, and the next block moved on
+        [1326, 1325, 1327, 1325, 1326],  # the single reads disagree
+    ],
+)
+async def test_a_measurement_that_moves_is_no_difference(reads: list[int]) -> None:
+    """Alone, block, alone, block, alone, after a dump that read 1325."""
+    answers = iter(reads)
+
+    async def read(_space: str, address: int, count: int) -> list[int]:
+        word = next(answers)
+        return [word if a == reg(33208) else 0 for a in range(address, address + count)]
+
+    section = await read_framing.async_compare(
+        read, {str(reg(33208)): 1325}, block=BLOCK, bands=BANDS
+    )
+    assert section["differs"] == []
+    assert [entry["register"] for entry in section["moved"]] == [33208]
 
 
 @pytest.mark.parametrize(

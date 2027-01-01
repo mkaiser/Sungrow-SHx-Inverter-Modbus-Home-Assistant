@@ -4,10 +4,10 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-31T15:07:17Z'
+updated_date: '2027-01-01T08:12:04Z'
 field_updated_at:
   assignee: '2026-12-31T15:07:17.825Z'
-  content: '2026-12-31T15:06:06.273Z'
+  content: '2027-01-01T08:12:04.860Z'
 due_date: '2027-01-01'
 labels:
   - diagnosis
@@ -196,4 +196,8 @@ for 13080 writable (T-200 (Writable EMS heartbeat)). Before, 2026-12-14 07:23: K
 2026-12-29 08:57 CET: the two readings of 07:45 UTC are ingested in the worktree and not committed; how to commit them is in T-321 (K family silent block)'s last note. Reply drafts for both owners are in tmp/replies.md, not posted.
 
 2026-12-30 21:36 CET: waiting for the next run: #786 DaveR2408 SH15T P073 (16:34 UTC) and Rittek7 SH8.0RT-V112 (17:15 UTC; outcome 5 from the restart only: Standby at night at the 20 % floor, every setting restored; reply draft in tmp/replies.md).
+
+2026-12-31 16:24 CET (save): MG6RL (three documents) and agrow74's SH5K-30 ingested and committed (gate green), not pushed; the push rewrites the diagnosis issue's wanted list, waiting on the maintainer. Reply drafts for agrow74 and AndreSteynPersonal in tmp/replies.md. Next run: #841, #842 and the #816 attachment. Uncommitted: this note.
+
+2027-01-01 09:12 CET: to ingest from #786 (2027-01-01): two MG6RL on 1.2.0b1, master anon-985102 and a new slave anon-618028 without a battery, each on its own WiNet-S2, schema 36; and the owner's finding that 33214 follows the app's battery schedule (80, 75, 70, 95) while 33208 stays 85.
 <!-- SECTION:NOTES:END -->

@@ -12,10 +12,11 @@ way to read it.
 
 So a diagnosis taken through a module reads every holding word that answered
 in its dump once more, alone, and publishes where the two differ. Holding
-only: those are the settings a restore writes back, they do not move between
-two reads, and there are about 490 of them. A difference is read again --
-the block and the single register both -- before it is called one, so a
-setting the house changed in between is `moved`, not `differs`. Read only.
+only: those are the settings a restore writes back, nearly all of them stand
+still, and there are about 490 of them. A difference is read again --
+the block and the single register both, `CONFIRMATIONS` times -- before it is
+called one, so a word that changed in between is `moved`, not `differs`. Read
+only.
 
 Which of two answers is the inverter's needs a cable beside the dongle; this
 says only that there are two. And it says so for the moment it ran: the
@@ -39,9 +40,16 @@ from .model import Silent
 SCHEMA = 1
 
 #: Seconds the comparison may take. 487 single reads took 84 s through a
-#: WiNet-S over a VPN (bar12, 2026-12-31); twice that ends a slow link
-#: without claiming coverage it did not have (`not_reached`).
-BUDGET = 180.0
+#: WiNet-S over a VPN (bar12, 2026-12-31) and about 185 s through gerd's behind
+#: a proxy (2027-01-01), where 180 s ended 13 words early, two of his eight
+#: differences among them. A slower link still ends here, and the section says
+#: what it did not cover (`not_reached`).
+BUDGET = 300.0
+
+#: How often a difference is read again, block and single word, before it is
+#: called one. Once was not enough: 5038, a measurement among the settings, read
+#: 1325, 1326, 1325, 1326 at gerd and passed for a dongle's stale copy.
+CONFIRMATIONS = 2
 
 #: Called with (words compared, words to compare).
 Progress = Callable[[int, int], None]
@@ -108,7 +116,7 @@ async def async_compare(
     """
     targets = sorted(int(key) for key, word in holding.items() if word is not None)
     differs: list[dict[str, int]] = []
-    moved: list[dict[str, int | None]] = []
+    moved: list[dict[str, int]] = []
     lost: list[int] = []
     started = time.perf_counter()
     reached = 0
@@ -129,27 +137,22 @@ async def async_compare(
         if alone == block_word:
             continue
         span = _block_of(address, bands, block)
-        again = await _async_word(read, span[0], span[1], address) if span else None
-        alone_again = await _async_word(read, address, 1, address)
-        if again is None or alone_again is None:
-            lost.append(register_number(address))
-        elif again == block_word and alone_again != block_word:
-            differs.append(
-                {
-                    "register": register_number(address),
-                    "block": block_word,
-                    "alone": alone_again,
-                }
-            )
+        entry: dict[str, int] = {
+            "register": register_number(address),
+            "block": block_word,
+            "alone": alone,
+        }
+        for _ in range(CONFIRMATIONS):
+            again = await _async_word(read, *span, address) if span else None
+            alone_again = await _async_word(read, address, 1, address)
+            if again is None or alone_again is None:
+                lost.append(register_number(address))
+                break
+            if (again, alone_again) != (block_word, alone):
+                moved.append({**entry, "block_again": again, "alone": alone_again})
+                break
         else:
-            moved.append(
-                {
-                    "register": register_number(address),
-                    "block": block_word,
-                    "block_again": again,
-                    "alone": alone_again,
-                }
-            )
+            differs.append(entry)
     return {
         "schema": SCHEMA,
         "compared": reached,

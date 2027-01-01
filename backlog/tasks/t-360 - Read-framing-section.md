@@ -5,9 +5,9 @@ status: WIP
 assignee:
   - '@session-read-framing'
 created_date: '2026-12-31T17:07:21Z'
-updated_date: '2027-01-01T01:22:29Z'
+updated_date: '2027-01-01T08:12:05Z'
 field_updated_at:
-  content: '2027-01-01T01:22:29.334Z'
+  content: '2027-01-01T08:12:05.512Z'
 labels:
   - diagnosis
   - agent
@@ -48,4 +48,10 @@ Add a read-only read_framing section to every diagnosis taken through a communic
 2027-01-01 02:02 CET: correction to the note before: gerd's Pi is not overloaded. T-353 (Gerd backup download)'s session read it at 02:01: load 0.24, 95 % idle. Most likely the thin link between the router and the Pi (about 60 KB/s) is kept full by the download; a pause would show it. Waiting for the maintainer's answer on a 15-minute pause.
 
 2027-01-01 02:22 CET: 1.2.0b1 is published (pre-release on GitHub and PyPI, pin-check clean). The comparison ran at gerd with the cable beside the WiNet-S, and at the maintainer's inverter on its LAN port, read only, in a pause of T-353 (Gerd backup download). Over a cable none of 487 differ at either; through gerd's WiNet-S the same eight as on 2026-12-19 read 0 alone and the cable holds the block's word at each. Two faults of the section: the 180 s budget ended after 474 of 487 (two of the eight were in the rest), and 5038, a value that moves, was called differs. Proposed for the next beta: a 300 s budget, and the block read once more after the second single read. Still wanted: a WiNet-S2.
+
+2027-01-01 02:42 CET (save): the findings are committed (88d365c, which also took another session's wiki lines along; their files followed in 4d5f2aa, wiki tests green), not pushed. The two fixes to the comparison (300 s budget, one more block read) wait for the maintainer's yes; the replies for the 1.2.0b1 testers are ready in tmp/replies.md for the maintainer to post.
+
+2027-01-01 03:12 CET (save): 1.2.0b1's progress bar runs far past 100 % while the comparison reads through a WiNet-S (597 % in a test; display only). Fixed in 0dfb566 by another session's code review, not pushed. Proposed to the maintainer: a 1.2.0b2 with it, the 300 s budget and one more block read; waiting for the yes.
+
+2027-01-01 09:12 CET: the two fixes are written: a 300 s budget, and a difference is read again twice (block and single) before it is called one; gerd's 5038 readings are a test. 1.2.0b2 is set and built with them and the code review's commits; the gate runs. First WiNet-S2 results are in (T-357 (WiNet-S2 forced-charging read)).
 <!-- SECTION:NOTES:END -->

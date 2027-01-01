@@ -4,10 +4,10 @@ title: K family silent block
 status: Verify
 assignee: []
 created_date: '2026-12-28T07:12:13Z'
-updated_date: '2026-12-30T16:20:31Z'
+updated_date: '2027-01-01T08:12:06Z'
 field_updated_at:
   status: '2026-12-29T07:43:19.201Z'
-  content: '2026-12-30T16:20:31.717Z'
+  content: '2027-01-01T08:12:06.222Z'
 labels:
   - inverter
   - agent
@@ -56,4 +56,6 @@ Options to weigh: the 5720 block in a component of its own (as 13200 is), gated 
 2026-12-29 09:50 CET: pushed (5327321), GitHub's checks green; not released, 1.0.12 is without it.
 
 2026-12-30 17:25 CET: a second K model, Wayne's SH5K-V13 on LCD_SH5K-V13_V40 (sh5k-v13-1p-wayne-anon-159613-battery-none-direct-lan.json), read on 1.0.12 behind a Modbus proxy: 5720, 13200 and 13250-13280 time out as on the SH5K-30, so its version 1 joins ABSENT_ON_FIRMWARE; 109 of 262 values None, the owner's zeros, which the fix in 1.0.13b1 covers. Open: holding 33047, 33149, 33151, 33179 and 33207 timed out too, but behind a proxy one silence can take the next reads with it, so not yet evidence of absence; a reading on 1.0.13 settles it.
+
+2027-01-01 09:12 CET: electric-node (#786, 1.1.0, SH5K-V13 without a battery) still gets the silent-blocks repair after every reload: fast_holding (33047), forced_charging (33207), discharge_weekday (33151) and discharge_weekend (33179) time out, all battery settings. The Home tab works again. Options: do not ask these blocks where there is no battery, or do not raise the repair for them.
 <!-- SECTION:NOTES:END -->

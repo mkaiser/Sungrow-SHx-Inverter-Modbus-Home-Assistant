@@ -305,8 +305,9 @@ the two differ. A WiNet-S answers a read that starts on a register it tracks
 with its own copy; the block goes through to the inverter (wiki: dongle read
 framing). Register numbers, not protocol addresses:
 
-- `differs`: the block read the same word twice, and the single read another
-  twice (`block`, `alone`).
+- `differs`: the block read the same word every time, and the single read
+  another one every time (`block`, `alone`): three reads each, two in 1.2.0b1,
+  where a measurement that moves could pass for a difference.
 - `moved`: the word changed between the reads, so nothing is said of it.
 - `lost`: no word came back, a timeout or a refusal.
 - `compared` of `of`; `not_reached` when the budget (`read_framing.BUDGET`)
