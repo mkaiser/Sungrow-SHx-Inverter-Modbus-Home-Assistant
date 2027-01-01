@@ -91,6 +91,13 @@ def test_an_outdated_revision_unlocks_nothing() -> None:
     assert unlock.confirmed_here(_folded(run)) == frozenset()
 
 
+def test_an_import_limit_confirmed_in_the_wide_decade_window_unlocks_nothing() -> None:
+    """T-370 (Cap decade revisions): revision 3 judged with the 0.35 window."""
+    run = _run(CONFIRMED)
+    run["block"]["revisions"][SITE] = 3
+    assert unlock.confirmed_here(_folded(run)) == frozenset()
+
+
 def test_nothing_kept_unlocks_nothing() -> None:
     assert unlock.watched(None) == {}
     assert unlock.findings(None) == 0

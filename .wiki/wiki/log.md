@@ -4273,3 +4273,6 @@ T-373 (Legacy rows test): `tests/test_legacy_entities.py` holds each hand-writte
 
 ## [2027-01-01] update | The tree carries no long stand-in, and the hooks refuse one
 T-375 (Long stand-ins in tree): the last real long stand-ins replaced with synthetic ones; `scripts/dev/check_privacy.py` refuses `anon-` and seven or more digits outside `SYNTHETIC_STAND_INS`, and a push counts only what each commit adds to a file, without long stand-ins, which history keeps ([serial anonymization](concepts/serial-anonymization.md)).
+
+## [2027-01-01] update | The caps are measured again for the narrower decade window
+T-370 (Cap decade revisions): both export power limit checks at revision 5, the site import limit at 4 (`src/sungrow_modbus/capability_test/coverage.py`), since the decade window they share is the command's 25 %, no longer 35 %; a site import limit control its own run unlocked is read-only until a run at 4 confirms it. Page: [the capability test](concepts/capability-test.md).

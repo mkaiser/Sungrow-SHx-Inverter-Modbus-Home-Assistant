@@ -627,6 +627,27 @@ def test_a_bound_clamped_under_the_old_rule_is_asked_again() -> None:
     assert folded["summary"][check]["outdated"]
 
 
+@pytest.mark.parametrize(
+    ("check", "before"),
+    [(EXPORT_PV, 4), (EXPORT_DISCHARGE, 4), ("site import limit", 3)],
+)
+def test_a_cap_judged_with_the_wide_decade_window_is_measured_again(
+    check: str, before: int
+) -> None:
+    """T-370 (Cap decade revisions): the caps share the narrowed decade window.
+
+    A run kept from before it could hold `EFFECT_SCALED` for a cap at 7 % of
+    itself, which the current logic calls a change to the wrong value; its
+    revision no longer counts, whatever it recorded.
+    """
+    for verdict in (CONFIRMED, EFFECT_SCALED):
+        kept = _block(effects=[_effect(check, verdict)])
+        kept["revisions"][check] = before
+        folded = ledger.fold([_run("2026-12-30T10:00Z", kept)])
+        assert check not in ledger.established(folded)
+        assert folded["summary"][check]["outdated"]
+
+
 def test_a_check_whose_logic_changed_is_measured_again(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

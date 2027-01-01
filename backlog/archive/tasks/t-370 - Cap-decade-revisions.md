@@ -1,12 +1,15 @@
 ---
 id: T-370
 title: Cap decade revisions
-status: Ready
-assignee: []
+status: WIP
+assignee:
+  - '@build-t370'
 created_date: '2027-01-01T03:57:48Z'
-updated_date: '2027-01-01T09:03:51Z'
+updated_date: '2027-01-01T09:50:00Z'
 field_updated_at:
-  content: '2027-01-01T09:03:51.979Z'
+  status: '2027-01-01T09:40:12.593Z'
+  assignee: '2027-01-01T09:40:12.593Z'
+  content: '2027-01-01T09:50:00.471Z'
 labels:
   - capability-test
   - agent
@@ -17,6 +20,9 @@ ordinal: 219000
 workflow_history:
   - at: '2027-01-01T03:57:49Z'
     status: Ready
+  - at: '2027-01-01T09:40:12Z'
+    from: Ready
+    status: WIP
 ---
 
 ## Description
@@ -36,4 +42,6 @@ Recommendation: B, unless a house reports a cap judged off by a decade.
 
 <!-- SECTION:NOTES:BEGIN -->
 2027-01-01 10:03 CET: maintainer's decision: option A. Raise 'export power limit' 4->5, 'export power limit under a discharge' 4->5 and 'site import limit' 3->4 in coverage.CHECK_REVISIONS, each with its reason (the decade window of T-332 (Discharge at full PV)); kept runs are measured again, and the site import limit control unlocked by a device's own run is read-only until a run at the new revision confirms it. Say so in the release notes; a test that a run at the old revision no longer counts.
+
+2027-01-01 10:50 CET: built option A. coverage.CHECK_REVISIONS: 'export power limit' 5, 'export power limit under a discharge' 5, 'site import limit' 4, each with its reason (the decade window of T-332 (Discharge at full PV)). Tests: tests/test_capability_ledger.py (a run kept at 4/4/3 is outdated and not established, whether it held CONFIRMED or EFFECT_SCALED) and tests/test_capability_unlock.py (a site import limit CONFIRMED at revision 3 unlocks nothing); both fail with the numbers reverted. make gen changes no generated file: firmware_support.md's site import limit column comes from CONFIRMED_ON_FIRMWARE, not from revisions. Wiki: capability-test.md. FOR THE RELEASE NOTE: owners whose own capability test unlocked the site import limit control (32998) will find it read-only again after the update, until auto repeat or a new extended test confirms it at the new revision; kept runs of the export power limit (both checks) and the site import limit are measured once more, so auto repeat runs them again and the dashboard counts them as not run yet until then.
 <!-- SECTION:NOTES:END -->

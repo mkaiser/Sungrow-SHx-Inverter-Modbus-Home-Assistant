@@ -187,9 +187,14 @@ CHECK_REVISIONS: dict[str, int] = {
     # ten on a firmware that stores the word as handed, and judged a cap a
     # tenth of the one it meant (125 W for 1250 W, measured).
     # 3, as the charge ceiling's 3.
-    EXPORT_PV: 4,
+    # 5: the decade window (`BracketSteps.DECADE_TOLERANCE`, which a cap
+    # shares through `_decade`) narrowed from 0.35 to 0.25, so a cap measured
+    # at 6.5-7.5 % or 12.5-13.5 % of itself (or 650-750 %, 1250-1350 %) read
+    # as `EFFECT_SCALED`, a finding that outranks every later match. Now
+    # "changed, but not to the value commanded".
+    EXPORT_PV: 5,
     # Split off `EXPORT_PV`, with its number (`ledger.run_revision`).
-    EXPORT_DISCHARGE: 4,
+    EXPORT_DISCHARGE: 5,
     # Each one up, as the charge ceiling's 3. The site import limit also
     # judged a cap under a forced charge that had not taken. The charge
     # window's 2: a battery already charging, with no room left to start
@@ -197,7 +202,9 @@ CHECK_REVISIONS: dict[str, int] = {
     "PV generation cut": 3,
     "forced-charging window": 4,
     "discharge windows away from now": 4,
-    "site import limit": 3,
+    # 4, as the export power limit's 5. A control its own run unlocked
+    # (`unlock.py`) stays read-only until a run at 4 confirms it again.
+    "site import limit": 4,
     "EMS heartbeat": 2,
     # 2: a 0xAA write that was lost, or a wake watched
     # through lost reads, read `NO_EFFECT` -- established, so never asked

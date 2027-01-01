@@ -473,6 +473,10 @@ a battery already within the tolerance of the command that stays there is not me
 an MG6RL charging 537 W from PV held 537 W under a 700 W forced charge, which landing had taken for obedience
 (`src/sungrow_modbus/capability_test/effects_bracket.py`, `tests/test_capability_test_judging.py`).
 The landing rule took the charge to 8 and the discharge to 9, the wait for the charge took the ceiling to 5.
+The decade window around a command is its own 25 % (`DECADE_TOLERANCE`), no longer 35 %, and the caps share it: both
+export limits went to 5 and the site import limit to 4, so a cap kept as a decade off at 7 % or 13 % of itself is
+measured again, and a site import limit control its own run unlocked stays read-only until a run at 4 confirms it
+(`src/sungrow_modbus/capability_test/unlock.py`).
 The forced discharge went to 3 on 2026-12-10, for the backup reserve above. On 2026-12-21 the charge went to 3 and the discharge to 4, then to 4
 and 5 for the running state. Since 3 and 4
 the window opens once the battery is at the command, or after `FORCED_START_WAIT` (60 s), and `NO_EFFECT` is said only when 13050 and 13051
