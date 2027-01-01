@@ -26,8 +26,18 @@ not hold belongs in this release or in its note.
    wheel and runs `scripts/release/check_pinned_library.py --wheel` on it by
    name (`dist/` keeps older wheels, so a glob there is not one path).
 3. Commit `Release X.Y.Z: ...` naming any issue it fixes; `git tag -a vX.Y.Z`
-   with a release note for users (the tag message is published as is). Where
-   `git diff <previous tag> -- doc/entity_ids.md` changes a row, the note lists
+   with a release note for users (the tag message is published as is), in
+   three parts:
+   - *What changes for you*: new, better, fixed, on a very high level, in an
+     owner's words, without task numbers or register numbers.
+   - *Details*: what each done task changed, grouped by area, each line ending
+     in its `T-### (Brief)` and issue `#n`; a beta after the first marks what
+     is new in it.
+   - *Compatibility*: backwards (ids, history, settings, kept results, controls
+     an owner's own test unlocked, the minimum Home Assistant) and forwards
+     (what a later version will change); left out where there is nothing to say.
+
+   Where `git diff <previous tag> -- doc/entity_ids.md` changes a row, the note lists
    each under *Renamed entities*, old and new, and says that an existing
    install keeps its ids: only a fresh one gets the new. InfluxDB and Grafana
    users read it there. Every note ends with the line *"Power and energy flow

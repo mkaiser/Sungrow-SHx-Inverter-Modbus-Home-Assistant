@@ -5,9 +5,9 @@ status: WIP
 assignee:
   - '@session-read-framing'
 created_date: '2026-12-31T17:07:21Z'
-updated_date: '2027-01-01T08:12:05Z'
+updated_date: '2027-01-01T12:44:35Z'
 field_updated_at:
-  content: '2027-01-01T08:12:05.512Z'
+  content: '2027-01-01T12:44:35.920Z'
 labels:
   - diagnosis
   - agent
@@ -54,4 +54,14 @@ Add a read-only read_framing section to every diagnosis taken through a communic
 2027-01-01 03:12 CET (save): 1.2.0b1's progress bar runs far past 100 % while the comparison reads through a WiNet-S (597 % in a test; display only). Fixed in 0dfb566 by another session's code review, not pushed. Proposed to the maintainer: a 1.2.0b2 with it, the 300 s budget and one more block read; waiting for the yes.
 
 2027-01-01 09:12 CET: the two fixes are written: a 300 s budget, and a difference is read again twice (block and single) before it is called one; gerd's 5038 readings are a test. 1.2.0b2 is set and built with them and the code review's commits; the gate runs. First WiNet-S2 results are in (T-357 (WiNet-S2 forced-charging read)).
+
+2027-01-01 09:19 CET (save): 1.2.0b2 is committed (ccff2b9 the fixes, db45879 the version; gate green with 16404 passed, hassfest clean, wheel built), not tagged and not pushed: 27 commits, most of them the code review round's, wait for the maintainer's go. Release note in tmp/note-1.2.0b2.txt, replies in tmp/replies.md. Next, on the go: tag v1.2.0b2, push with the tag, send the run's link for the pypi approval, then make pin-check.
+
+2027-01-01 12:43 CET (save): main at 93fe127 passes the gate (16598 passed) and hassfest as 1.2.0b2; 38 commits unpushed, no tag. Asked the maintainer: wait for another session's uncommitted T-357 (WiNet-S2 forced-charging read), T-371 (Discharge need at rating), T-372 (Ctrl+C at a prompt) and T-374 (Store failure label), or tag now. The release note is rewritten in the maintainer's three parts (tmp/note-1.2.0b2.txt), and the format is in the release skill's step 3, uncommitted: the hook's format check fails on the worktree while that session edits. If we wait: add the four tasks to the note, then gate, build and hassfest again.
+
+2027-01-01 13:15 CET: the first two documents carrying read_framing from an owner are ingested (MG6RL master and slave, T-061 (Ingest new diagnoses)). Uncommitted: nothing of this task.
+
+2027-01-01 13:36 CET: the release is on hold until the outstanding work is done, by the maintainer's word; then they are asked before any tag or push. In since: T-357 (WiNet-S2 forced-charging read), T-371 (Discharge need at rating), T-372 (Ctrl+C at a prompt), T-374 (Store failure label), T-347 (Second battery pack); T-321 (K family silent block), T-376 (Dead KeyError catch) and T-377 (HA store swallows failure) wait for the gate (/tmp/gate7.log). Release note and drafts name them all.
+
+2027-01-01 13:44 CET: all outstanding work is committed (T-321 (K family silent block) and T-377 (HA store swallows failure) last); the gate, the build and hassfest run on the committed tree (/tmp/gate8.log, /tmp/build8.log, /tmp/hassfest8.log). Then ask the maintainer.
 <!-- SECTION:NOTES:END -->
