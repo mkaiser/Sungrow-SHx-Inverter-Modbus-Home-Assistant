@@ -81,7 +81,7 @@ NUMBER_DESCRIPTIONS: tuple[SungrowNumberDescription, ...] = (
     ),
     SungrowNumberDescription(
         key="battery_max_charge_power",
-        component="fast_holding",
+        component="battery_power_limits",
         field="battery_max_charge_power",
         translation_key="battery_max_charge_power",
         legacy_name="Battery max charge power",
@@ -99,7 +99,7 @@ NUMBER_DESCRIPTIONS: tuple[SungrowNumberDescription, ...] = (
     ),
     SungrowNumberDescription(
         key="battery_max_discharge_power",
-        component="fast_holding",
+        component="battery_power_limits",
         field="battery_max_discharge_power",
         translation_key="battery_max_discharge_power",
         legacy_name="Battery max discharge power",
@@ -154,7 +154,7 @@ NUMBER_DESCRIPTIONS: tuple[SungrowNumberDescription, ...] = (
     ),
     SungrowNumberDescription(
         key="battery_charging_start_power",
-        component="fast_holding",
+        component="battery_start_power",
         field="battery_charging_start_power",
         translation_key="battery_charging_start_power",
         legacy_name="Battery charging start power",
@@ -171,7 +171,7 @@ NUMBER_DESCRIPTIONS: tuple[SungrowNumberDescription, ...] = (
     ),
     SungrowNumberDescription(
         key="battery_discharging_start_power",
-        component="fast_holding",
+        component="battery_start_power",
         field="battery_discharging_start_power",
         translation_key="battery_discharging_start_power",
         legacy_name="Battery discharging start power",

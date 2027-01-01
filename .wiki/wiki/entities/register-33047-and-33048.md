@@ -9,7 +9,8 @@ created: '2026-11-29'
 
 Holding registers 33047 and 33048 (protocol 33046 and 33047), the most the battery may charge and discharge at,
 10 W per count: the integration's `battery_max_charge_power` and `battery_max_discharge_power`
-(`src/sungrow_modbus/hybrid_inverter/registers.py`, `InverterFastHolding`).
+(`src/sungrow_modbus/hybrid_inverter/registers.py`, `InverterBatteryPowerLimits`). An SH5K-V13 without a
+battery never answers them ([SH-K](device-sh-k.md)), so they are a component of their own.
 
 ## Whether the battery's ceiling is enforced depends on the firmware
 

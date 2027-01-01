@@ -18,6 +18,7 @@ import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
+from sungrow_modbus import Capability
 
 from .const import DOCS_URL, DOMAIN
 
@@ -26,6 +27,18 @@ _LOGGER = logging.getLogger(__name__)
 #: One issue per config entry: one entry is one inverter.
 ISSUE_PREFIX = "silent_blocks"
 
+#: The blocks that hold battery settings alone. An inverter without a battery
+#: may never answer them (two SH5K-V13, #786), and its owner misses nothing.
+BATTERY_ONLY = frozenset(
+    {
+        "battery_power_limits",
+        "battery_start_power",
+        "discharge_weekday",
+        "discharge_weekend",
+        "forced_charging",
+    }
+)
+
 #: How to run the diagnosis, step by step, from the Sungrow dashboard.
 DIAGNOSIS_URL = f"{DOCS_URL}dashboard_diagnosis.md"
 
@@ -33,6 +46,17 @@ DIAGNOSIS_URL = f"{DOCS_URL}dashboard_diagnosis.md"
 def issue_id(entry: ConfigEntry) -> str:
     """Return the issue id for one entry's silent blocks."""
     return f"{ISSUE_PREFIX}_{entry.entry_id}"
+
+
+def worth_reporting(
+    silent: frozenset[str], capabilities: frozenset[Capability]
+) -> frozenset[str]:
+    """Return the silent blocks an owner should hear of.
+
+    Without a battery the battery's own are left out; still given up, and
+    still in the diagnosis.
+    """
+    return silent if Capability.BATTERY in capabilities else silent - BATTERY_ONLY
 
 
 @callback

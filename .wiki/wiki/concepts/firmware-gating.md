@@ -21,7 +21,7 @@ The firmware decides what is read at all and what may be written, so it is
 - A firmware not measured yet learns the same while polling: a block that never answered and got nothing (timeout or
   a lost connection) three polls in a row, the inverter answering right after each, is not asked again until the entry
   reloads (`RefusalMemory.silent_components`), and a Repairs issue asks the owner for a diagnosis
-  (`custom_components/sungrow_modbus/silent_blocks.py`). The table stays the fast path: a gated block costs nothing
+  (`custom_components/sungrow_modbus/silent_blocks.py`), but not over the battery's settings where there is no battery. The table stays the fast path: a gated block costs nothing
   even once. Four firmwares were each found by a user first (95.01, 51.05, 71.21, 51.04).
 - `CONFIRMED_ON_FIRMWARE` comes from a [capability test](capability-test.md) that
   **watched a write work**, never from a register merely answering.

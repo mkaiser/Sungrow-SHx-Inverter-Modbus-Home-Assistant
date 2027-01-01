@@ -230,7 +230,7 @@ def test_the_banker_rounding_edge_is_real_and_is_why(
     """Assert the rounding rather than spending an inverter minute on it."""
     inverter = SungrowInverter(sungrow_unit)
     field = (
-        inverter.component("fast_holding")
+        inverter.component("battery_power_limits")
         .resolved_fields["battery_max_charge_power"]
         .field
     )

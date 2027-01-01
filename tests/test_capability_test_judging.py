@@ -77,7 +77,9 @@ async def test_a_library_whose_factor_is_wrong_is_caught_and_blamed(
     because the specification column refused to be derived from the map.
     """
     inverter = SungrowInverter(sungrow_unit)
-    field = inverter.component("fast_holding").resolved_fields[CHARGE_POWER].field
+    field = (
+        inverter.component("battery_power_limits").resolved_fields[CHARGE_POWER].field
+    )
     monkeypatch.setattr(field, "scale", 1.0)
     run = runner(sungrow_unit)
 

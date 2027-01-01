@@ -396,7 +396,7 @@ async def test_a_k_family_inverter_keeps_its_battery(unit: MockModbusUnit) -> No
 
 def test_a_battery_limit_of_all_ones_is_no_limit() -> None:
     """The same machine answers 0xFFFF at all five: not 655 kW, nor 65535 A."""
-    holding = registers.InverterFastHolding.declared_fields
+    holding = registers.InverterBatteryPowerLimits.declared_fields
     slowest = registers.InverterSlowestInput.declared_fields
     for field in (
         holding["battery_max_charge_power"],

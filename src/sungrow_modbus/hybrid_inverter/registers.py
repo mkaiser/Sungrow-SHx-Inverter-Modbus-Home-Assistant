@@ -418,7 +418,7 @@ class InverterFaults(Component):
 
 
 class InverterFastHolding(Component):
-    """21 holding fields, polled every 10s."""
+    """17 holding fields, polled every 10s."""
 
     register_space = "holding"
 
@@ -516,6 +516,18 @@ class InverterFastHolding(Component):
         reg(13100), signed=False, unit="%", writable=True
     )
     """Battery reserved SoC for backup."""
+
+
+class InverterBatteryPowerLimits(Component):
+    """2 holding fields, polled every 10s.
+
+    The battery's maximum charge and discharge power. Apart from the other
+    settings because an SH5K-V13 without a battery never answers them, which
+    took the EMS mode and the feed-in limit with them (`layout.ISOLATE`).
+    """
+
+    register_space = "holding"
+
     battery_max_charge_power = gauge(
         reg(33047),
         10,
@@ -544,6 +556,17 @@ class InverterFastHolding(Component):
     its BDC rated power (5628) reads 0 (#705); a wallbox managing the battery
     can overwrite it (#654).
     """
+
+
+class InverterBatteryStartPower(Component):
+    """2 holding fields, polled every 10s.
+
+    The power the battery starts to charge and to discharge at, apart from the
+    other settings for the reason `InverterBatteryPowerLimits` gives.
+    """
+
+    register_space = "holding"
+
     battery_charging_start_power = gauge(
         reg(33149), 10, signed=False, nan=65535, unit="W", writable=True
     )
@@ -1156,6 +1179,8 @@ COMPONENTS: dict[str, type[Component]] = {
     "meter_channel_2": InverterMeterChannel2,
     "faults": InverterFaults,
     "fast_holding": InverterFastHolding,
+    "battery_power_limits": InverterBatteryPowerLimits,
+    "battery_start_power": InverterBatteryStartPower,
     "apl_shutdown_at_zero": InverterAplShutdownAtZero,
     "medium_input": InverterMediumInput,
     "energy_input": InverterEnergyInput,
@@ -1190,6 +1215,8 @@ TIER_COMPONENTS: dict[str, tuple[str, ...]] = {
         "meter_channel_2",
         "faults",
         "fast_holding",
+        "battery_power_limits",
+        "battery_start_power",
         "apl_shutdown_at_zero",
     ),
     "medium": (

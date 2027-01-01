@@ -82,11 +82,12 @@ from __future__ import annotations
 #:   narrowing budget ran out rather than that the range is minimal — the
 #:   register named would be a guess out of up to fifteen;
 #: * a read that only ever *timed out*, with no exception code and no closed
-#:   connection. Every entry below but the last rests on something firmer: an exception
-#:   0x02, a deterministic hangup, or a padded frame. A bare timeout cannot tell a
-#:   silent inverter from a lost answer, and the same four blocks that timed
-#:   out over a VPN on 2026-09-09 had closed the connection deterministically
-#:   on a LAN two days earlier — same machines, different sentence. Re-measure
+#:   connection. Every entry below but the last two rests on something firmer:
+#:   an exception 0x02, a deterministic hangup, or a padded frame. A bare
+#:   timeout cannot tell a silent inverter from a lost answer, and the same four
+#:   blocks that timed out over a VPN on 2026-09-09 had closed the connection
+#:   deterministically on a LAN two days earlier — same machines, different
+#:   sentence. Re-measure
 #:   from a link that fails fast before adding anything.
 ISOLATE: dict[str, str] = {
     # Frame padded to 15 registers on SH10RT firmware ARM_SAPPHIRE-H_V11_V01_B,
@@ -133,7 +134,7 @@ ISOLATE: dict[str, str] = {
     # firmware refusing them rather than the registers being absent.
     "battery_power": "battery_power",
     "apl_shutdown_at_zero_raw": "apl_shutdown_at_zero",
-    # The one entry that rests on a timeout, by the maintainer's decision on a
+    # Rests on a timeout, by the maintainer's decision on a
     # second reading: ScotchlineHome's SH5K-30 (0x0D0C) over its own LAN port,
     # 2026-12-28 and 2026-12-29. 5720 for 27 timed out 3 of 3 rounds both days,
     # the second with the other client switched off and every neighbour
@@ -162,6 +163,16 @@ ISOLATE: dict[str, str] = {
         ),
         "backup_and_meter_phases",
     ),
+    # Two SH5K-V13 on LCD_SH5K-V13_V40, neither with a battery: Wayne's timed
+    # out on 33047 and 33149 in 3 of 3 rounds (2026-12-30, behind a Modbus
+    # proxy), and electric-node's gave up `fast_holding` after every reload on
+    # 1.1.0 (#786, 2027-01-01), EMS mode and feed-in limit included. An
+    # SH5K-30 with a battery answers both. Each already a read of its own, so
+    # it costs nobody else a request; two groups, 102 registers apart.
+    "battery_max_charge_power": "battery_power_limits",
+    "battery_max_discharge_power": "battery_power_limits",
+    "battery_charging_start_power": "battery_start_power",
+    "battery_discharging_start_power": "battery_start_power",
 }
 
 #: Field name to the register count that actually reads, where the YAML's

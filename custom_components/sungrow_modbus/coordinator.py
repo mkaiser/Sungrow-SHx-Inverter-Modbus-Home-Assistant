@@ -382,7 +382,9 @@ class SungrowDataUpdateCoordinator(InverterCoordinator[SungrowInverter]):
             self.hass,
             self.config_entry,
             self.device.firmware,
-            self.device.silent_components,
+            silent_blocks.worth_reporting(
+                self.device.silent_components, self.device.capabilities()
+            ),
         )
         self._async_recheck_capabilities()
 

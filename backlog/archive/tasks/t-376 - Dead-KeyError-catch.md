@@ -1,12 +1,13 @@
 ---
 id: T-376
 title: Dead KeyError catch
-status: Ready
+status: Done
 assignee: []
 created_date: '2027-01-01T06:11:31Z'
-updated_date: '2027-01-01T11:54:06Z'
+updated_date: '2027-01-01T12:35:29Z'
 field_updated_at:
-  content: '2027-01-01T11:54:06.129Z'
+  content: '2027-01-01T12:35:29.189Z'
+  status: '2027-01-01T12:35:29.189Z'
 labels:
   - diagnosis
   - agent
@@ -17,6 +18,9 @@ ordinal: 225000
 workflow_history:
   - at: '2027-01-01T06:11:35Z'
     status: Ready
+  - at: '2027-01-01T12:35:29Z'
+    from: Ready
+    status: Done
 ---
 
 ## Description
@@ -31,4 +35,6 @@ Found by the tests review (tests 2/4): the only KeyError came from a test fake i
 
 <!-- SECTION:NOTES:BEGIN -->
 2027-01-01 12:54 CET: housekeeping: moved to Next, startable now and small; low priority stays.
+
+2027-01-01 13:35 CET: done: AttributeError alone in both clauses; tests/test_diagnosis_api.py green.
 <!-- SECTION:NOTES:END -->

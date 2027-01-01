@@ -4304,5 +4304,8 @@ T-347 (Second battery pack): each stack the sweep finds gets a coordinator and a
 ## [2027-01-01] update | A snapshot store that fails is reported as itself
 T-374 (Store failure label): the inverter engine's saves raise \`SnapshotNotSaved\` from whatever the caller's store raised, so a full disk ends the run with exit 1 and \`snapshot_not_saved\`, not as a lost link; Home Assistant's Store swallows a \`WriteError\` (T-377 (HA store swallows failure)). Page: [the restore](concepts/capability-test-restore.md).
 
+## [2027-01-01] update | An SH5K-V13 without a battery keeps its other settings
+T-321 (K family silent block): a second SH5K-V13 on V40 gives up the battery's settings after every reload (#786, its owner's log), and the whole fast settings group went with them. 33047-33048 and 33149-33150 are components of their own, and without a battery the battery's silent blocks raise no repair. Simulated only. Pages: [SH-K](entities/device-sh-k.md), [33047 and 33048](entities/register-33047-and-33048.md), [firmware gating](concepts/firmware-gating.md).
+
 ## [2027-01-01] update | In Home Assistant a snapshot is read back before the first write
 T-377 (HA store swallows failure): core's Store logs a full disk and returns, so the capability tests wrote on with no snapshot on the disk; the three drivers now read it back and raise. Page: [the restore](concepts/capability-test-restore.md).

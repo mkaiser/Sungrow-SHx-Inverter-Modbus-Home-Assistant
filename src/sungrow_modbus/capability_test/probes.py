@@ -122,7 +122,7 @@ PROBES: tuple[Probe, ...] = (
     # slip. Confirmed on hardware, which read `[20, 10]` as 200 W and 100 W.
     Probe(
         field="battery_max_charge_power",
-        component="fast_holding",
+        component="battery_power_limits",
         spec_register=33047,
         spec_units_per_count=10,
         unit="W",
@@ -134,7 +134,7 @@ PROBES: tuple[Probe, ...] = (
     # Spec reg 33048, U16, 0.01 kW per count.
     Probe(
         field="battery_max_discharge_power",
-        component="fast_holding",
+        component="battery_power_limits",
         spec_register=33048,
         spec_units_per_count=10,
         unit="W",
@@ -190,7 +190,7 @@ PROBES: tuple[Probe, ...] = (
     # threshold left high by a failed restore cannot stop a charge starting.
     Probe(
         field="battery_charging_start_power",
-        component="fast_holding",
+        component="battery_start_power",
         spec_register=33149,
         spec_units_per_count=10,
         unit="W",
@@ -202,7 +202,7 @@ PROBES: tuple[Probe, ...] = (
     ),
     Probe(
         field="battery_discharging_start_power",
-        component="fast_holding",
+        component="battery_start_power",
         spec_register=33150,
         spec_units_per_count=10,
         unit="W",

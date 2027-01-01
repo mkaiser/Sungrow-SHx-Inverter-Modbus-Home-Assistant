@@ -104,7 +104,7 @@ def _published_fields(device: FieldSource) -> dict[str, object]:
             continue
         try:
             values[name] = device.field(name)
-        except (AttributeError, KeyError):
+        except AttributeError:
             continue
     return values
 
@@ -158,7 +158,7 @@ def firmware_section(device: FieldSource) -> dict[str, str | None]:
     for name, field in FIRMWARE_FIELDS.items():
         try:
             value = device.field(field)
-        except (AttributeError, KeyError):
+        except AttributeError:
             value = None
         values[name] = None if value is None else str(value)
     return values

@@ -32,6 +32,12 @@ On that one machine:
 - **So 5720 to 5746 is read as a component of its own**: inside the fast input component its silence emptied the
   trackers, the phase and battery voltage too, and without battery voltage no battery was granted
   (`tests/test_k_family.py`). Not yet seen working on a K.
+- **An SH5K-V13 without a battery never answers the battery's settings**: 33047, 33149, 33151, 33179 and 33207 timed out
+  at Wayne's, and electric-node's on the same version gave up the four components holding them after every reload on
+  1.1.0 (its owner's log, #786). Whether the firmware or the missing battery is the reason is open: the SH5K-30 with a
+  battery answers 33047. So the version is not gated for them; 33047-33048 and 33149-33150 are components of their own
+  (`layout.py`), which leaves the EMS mode and the feed-in limit read, and without a battery nobody is asked for a
+  diagnosis over them (`custom_components/sungrow_modbus/silent_blocks.py`, `tests/test_k_family.py`).
 - **The battery reads through 13023 to 13025** (level, health, temperature) and the probe of 13020; 5083, 5084 and
   5639 read 0xFFFF, and so do 33047, 33048, 5628, 5635 and 5636, which decode as no value; 13087 and 31213 read 0xFFFF as a raw code.
 - **13050 to 13052 answer**, and EMS modes 2, 3 and 4 were taken, as were backup mode and load control with their own
