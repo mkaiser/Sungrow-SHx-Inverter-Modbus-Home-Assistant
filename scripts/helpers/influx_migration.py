@@ -43,8 +43,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from influx_copy import Pair, pairs_from_download
 
-REPO = Path(__file__).resolve().parents[2]
-
 
 def pairs(device: str, area: str = "") -> list[Pair]:
     """Return the change of every entity the YAML package had.

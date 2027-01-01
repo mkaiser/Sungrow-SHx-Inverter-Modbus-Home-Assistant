@@ -63,10 +63,10 @@ def agreed(values: list[tuple[Reading, str]]) -> str:
     )
 
 
-def tally(verdicts: list[str]) -> str:
+def tally(found: list[str]) -> str:
     """Return a count per effect verdict, `✓ 3, ? 1`, best first."""
     counts = dict.fromkeys(EFFECT_MARKS.values(), 0)
-    for verdict in verdicts:
+    for verdict in found:
         if verdict in EFFECT_MARKS:
             counts[EFFECT_MARKS[verdict]] += 1
     return ", ".join(f"{mark} {n}" for mark, n in counts.items() if n)

@@ -25,15 +25,19 @@ from sungrow_modbus.document_privacy import shortened
 
 
 def shorten(path: Path) -> Path:
-    """Cut the stand-ins in one file's text and name; return where it is now."""
+    """Cut the stand-ins in one file's text and name; return where it is now.
+
+    A file whose short name is taken is refused before anything is written, so
+    it is left as it arrived rather than cut in its text and not in its name.
+    """
+    target = path.with_name(shortened(path.name))
+    if target != path and target.exists():
+        raise FileExistsError(f"{target} is there already")
     text = path.read_text(encoding="utf-8")
     cut = shortened(text)
     if cut != text:
         path.write_text(cut, encoding="utf-8")
-    target = path.with_name(shortened(path.name))
     if target != path:
-        if target.exists():
-            raise FileExistsError(f"{target} is there already")
         path.rename(target)
     return target
 

@@ -195,10 +195,31 @@ def _short_firmware(version: str) -> str:
 
 def _reports() -> list[tuple[str, dict]]:
     """Return (label, document) for every committed diagnosis."""
+    return _read(DOCUMENTS)
+
+
+def _read(folder: Path) -> list[tuple[str, dict]]:
+    """Return (label, document) for every diagnosis in `folder`."""
     return [
         (path.stem, json.loads(path.read_text(encoding="utf-8")))
-        for path in sorted(DOCUMENTS.glob("*.json"))
+        for path in sorted(folder.glob("*.json"))
     ]
+
+
+def _tested_codes(reports: list[tuple[str, dict]]) -> set[int]:
+    """Return the device type codes these diagnoses read."""
+    return {
+        int(code, 16)
+        for _, document in reports
+        if (
+            code := str((document.get("device") or {}).get("device_type_code", ""))
+        ).startswith("0x")
+    }
+
+
+def _sg_reports() -> list[tuple[str, dict]]:
+    """Return (label, document) for every committed SG diagnosis."""
+    return _read(SG_DOCUMENTS)
 
 
 #: The SG blocks a user asks about, the column each becomes, and the fields
@@ -210,14 +231,6 @@ SG_COLUMNS: tuple[tuple[str, str, str], ...] = (
     ("Precise totals", "sg_precision", ""),
     ("Power limitation (read)", "sg_power_limit", ""),
 )
-
-
-def _sg_reports() -> list[tuple[str, dict]]:
-    """Return (label, document) for every committed SG diagnosis."""
-    return [
-        (path.stem, json.loads(path.read_text(encoding="utf-8")))
-        for path in sorted(SG_DOCUMENTS.glob("*.json"))
-    ]
 
 
 def _sg_mark(document: dict, component: str, prefix: str) -> str:
@@ -332,11 +345,7 @@ def _sg_lines() -> list[str]:
             lines.append("| " + " | ".join(row) + " |")
         lines.append("")
 
-    tested = {
-        int(str(d.get("device", {}).get("device_type_code", "0x0")), 16)
-        for _, d in reports
-        if str(d.get("device", {}).get("device_type_code", "")).startswith("0x")
-    }
+    tested = _tested_codes(reports)
     lines += [
         "Every SG model the source names, and whether anybody has tested one:",
         "",
@@ -760,11 +769,7 @@ def render() -> str:
         "finding, not a reason to hide it.",
         "",
     ]
-    tested_codes = {
-        int(str(d.get("device", {}).get("device_type_code", "0x0")), 16)
-        for _, d in reports
-        if str(d.get("device", {}).get("device_type_code", "")).startswith("0x")
-    }
+    tested_codes = _tested_codes(reports)
     lines.append("| Code | Model | Family | Tested | Known absent |")
     lines.append("| --- | --- | --- | --- | --- |")
     for code in sorted(DEVICE_TYPES):

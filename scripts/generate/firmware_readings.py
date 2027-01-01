@@ -166,7 +166,7 @@ def version_1(document: Mapping[str, Any]) -> str:
     """
     try:
         value = decode(document.get("register_dump") or {}, "sungrow_version_1")
-    except (NotRead, KeyError):
+    except NotRead:
         value = None
     if not value:
         value = ((document.get("readings") or {}).get("values") or {}).get(
@@ -224,10 +224,10 @@ def behind_logger(document: dict) -> bool:
     """Return whether the module in the path is a Logger, by the owner's answer.
 
     Nothing read says it: a WiNet-S and a Logger refuse the same probe
-    (`MEASURED_TRANSPORT_WORDS`).
+    (`MEASURED_TRANSPORT_WORDS`). The answer stands only where the measurement
+    does not contradict it (`route_of`), so a Logger said is a module found.
     """
-    said = str((document.get("user_inputs") or {}).get("transport") or "")
-    return said == "logger" and bool(_dongle(document))
+    return route_of(document).said == "logger"
 
 
 def _parts(

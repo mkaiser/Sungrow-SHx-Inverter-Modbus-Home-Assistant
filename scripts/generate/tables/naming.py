@@ -1400,8 +1400,11 @@ GERMAN_TEXTS: dict[str, str] = json.loads(
 )
 
 
-#: A text of `strings.json` that names another (`descriptions.REFERENCE`).
-REFERENCE_TEXT = re.compile(r"^\[%key:component::sungrow_modbus::.+%\]$")
+#: A text of `strings.json` that names another of this integration's, as
+#: hassfest asks a config or options flow string that repeats another to be
+#: written; the group is the path of the text it names
+#: (`descriptions.resolve_references`).
+REFERENCE = re.compile(r"^\[%key:component::sungrow_modbus::(.+)%\]$")
 
 
 def text_leaves(document: dict[str, object]) -> dict[str, str]:
@@ -1417,7 +1420,7 @@ def text_leaves(document: dict[str, object]) -> dict[str, str]:
         if isinstance(node, dict):
             for key, value in node.items():
                 walk(value, [*path, key])
-        elif not REFERENCE_TEXT.match(str(node)):
+        elif not REFERENCE.match(str(node)):
             # A reference (`[%key:...%]`) is the text it names, not a text of
             # its own: its German is that text's German.
             found[".".join(path)] = str(node)

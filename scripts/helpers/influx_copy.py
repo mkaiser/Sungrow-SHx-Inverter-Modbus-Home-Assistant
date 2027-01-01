@@ -182,7 +182,7 @@ class Plan:
     measurement: str
     #: Copy points strictly older than this, in nanoseconds since the epoch.
     cutoff_ns: int
-    #: Points (rows) of the old series before the cut-off.
+    #: Points (rows) of the old series before the cut-off and in the gaps.
     to_copy: int
     #: The new series' first point, or None when it has none yet.
     new_first_ns: int | None
@@ -196,15 +196,6 @@ class Plan:
     #: point and the old one does: a gap of a day or more, edge to edge.
     #: `to_copy` counts their points too.
     gaps: tuple[tuple[int, int], ...] = ()
-
-    def windows(self) -> list[tuple[int | None, int]]:
-        """Return every window the copy fills: before the cut-off, then the gaps."""
-        return [(None, self.cutoff_ns), *self.gaps]
-
-    @property
-    def end_ns(self) -> int:
-        """Return where the last window ends."""
-        return max([self.cutoff_ns, *(stop for _, stop in self.gaps)])
 
     @property
     def into(self) -> str:
@@ -701,11 +692,18 @@ class V1:
         before the first window. `max_heap_mb` waits before a window while
         the server's heap and write caches (`heap_mb`) are above it.
         `sources`, per plan, the old measurements landing where its
-        copies do (by default those of the plans given). Each plan fills its
-        windows (`Plan.windows`): before its cut-off, then its gaps. Return
-        the points found under the new id in them, per plan in the order given.
+        copies do (by default those of the plans given). Each plan fills the
+        window before its cut-off, then the gaps of every plan of its pair
+        landing where it does: an old measurement without a gap of its own (the
+        old unit's, all before the new series) still counts the other's copies
+        there, so the last plan's count is the whole of theirs. Return the
+        points found under the new id in those windows, per plan in the order
+        given.
         """
         given = sources or [()] * len(plans)
+        gaps: dict[tuple[Pair, str], set[tuple[int, int]]] = {}
+        for plan in plans:
+            gaps.setdefault((plan.pair, plan.into), set()).update(plan.gaps)
         prepared = []
         for plan, own in zip(plans, given, strict=True):
             alike = own or tuple(
@@ -721,24 +719,28 @@ class V1:
                     **self.field_kinds(plan.into),
                 }
                 first = since
-            prepared.append((plan, alike, kinds, first))
+            windows: list[tuple[int | None, int]] = [
+                (None, plan.cutoff_ns),
+                *sorted(gaps[(plan.pair, plan.into)]),
+            ]
+            prepared.append((plan, alike, kinds, first, windows))
         found = [0] * len(plans)
-        firsts = [first for *_, first in prepared if first is not None]
+        firsts = [first for _, _, _, first, _ in prepared if first is not None]
         if not firsts:
             return found
         step = int(chunk.total_seconds()) * 1_000_000_000
         start = min(firsts) // step * step
-        end = max(plan.end_ns for plan in plans)
+        end = max(stop for *_, windows in prepared for _, stop in windows)
         while start < end:
             stop = start + step
             while max_heap_mb and (heap := self.heap_mb()) > max_heap_mb:
                 report(f"  waiting: the server holds {heap:.0f} MB")
                 time.sleep(max(pause, 30))
             written = copied = 0
-            for index, (plan, alike, kinds, first) in enumerate(prepared):
+            for index, (plan, alike, kinds, first, windows) in enumerate(prepared):
                 if first is None or first >= stop:
                     continue
-                for window_start, window_stop in plan.windows():
+                for window_start, window_stop in windows:
                     low = start if window_start is None else max(start, window_start)
                     high = min(stop, window_stop)
                     if low >= high:

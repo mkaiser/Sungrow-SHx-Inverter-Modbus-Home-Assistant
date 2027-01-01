@@ -822,3 +822,29 @@ def test_a_copy_with_gaps_is_complete_for_the_delete() -> None:
     (statement,) = delete_statements(client, [plan])
     assert statement.startswith("DELETE WHERE")
     assert iso(plan.cutoff_ns) in statement
+
+
+def test_a_changed_unit_with_a_gap_is_counted_whole_by_its_last_plan() -> None:
+    """The old unit's plan has no gap of its own, the new unit's has one.
+
+    `main` checks each pair's copy by its last plan landing in one
+    measurement. Counted over its own windows only, the old unit's plan missed
+    the gap the other filled and reported a complete copy as a mismatch.
+    """
+    influx = FakeInflux()
+    pair = PAIR._replace(old="phase_a_current", new="garage_sh10rt_phase_a_current")
+    for day in range(5):
+        influx.add("V", "phase_a_current", day * DAY, value=1.0)
+    for day in range(5, 21):
+        influx.add("A", "phase_a_current", day * DAY, value=1.5)
+    for day in [*range(7, 10), *range(14, 21)]:
+        influx.add("A", pair.new, day * DAY + S, value=2.0)
+    client = V1("http://influx", "ha", influx)
+    by_unit = {plan.measurement: plan for plan in client.plan(pair)}
+    assert by_unit["A"].gaps
+    assert by_unit["V"].gaps == ()
+    plans = [by_unit["A"], by_unit["V"]]
+
+    found = client.copy_all(plans, timedelta(days=7), lambda _: None)
+
+    assert found[-1] == sum(plan.to_copy for plan in plans) == 5 + 3 + 5

@@ -246,9 +246,8 @@ def _named_entities() -> tuple[tuple[Device, str, str], ...]:
 
     From the tuples the generator names them from (`descriptions.names`), so
     one added there cannot be missing here: the inverter entry's diagnosis,
-    route and control entities and the wallbox's charging window, the Site's
-    diagnosis, and the SG entry's
-    Start and Stop.
+    route, control and clock entities and the wallbox's charging window, the
+    Site's diagnosis, and the SG entry's Start, Stop and clock sensors.
     """
     from custom_components.sungrow_modbus.button import ENTRY_BUTTONS
     from custom_components.sungrow_modbus.diagnosis_entities import DIAGNOSIS_ENTITIES

@@ -21,6 +21,7 @@ from pathlib import Path
 import re
 import sys
 
+import pytest
 import yaml
 
 INTEGRATION = (
@@ -75,6 +76,22 @@ def test_english_is_exactly_strings():
     from descriptions import resolve_references
 
     assert resolve_references(_strings()) == _english()
+
+
+@pytest.mark.parametrize(
+    "target", ["config::step::user::missing", "config::step::user::title::deeper"]
+)
+def test_a_reference_to_no_text_names_itself(target: str) -> None:
+    """A mistyped reference stops the generator with its path, not a traceback."""
+    sys.path.insert(0, str(INTEGRATION.parents[1] / "scripts" / "generate"))
+    from descriptions import resolve_references
+
+    document = {
+        "config": {"step": {"user": {"title": "Set up"}}},
+        "options": {"title": f"[%key:component::sungrow_modbus::{target}%]"},
+    }
+    with pytest.raises(SystemExit, match=target):
+        resolve_references(document)
 
 
 def test_every_form_step_has_a_title_and_field_labels():

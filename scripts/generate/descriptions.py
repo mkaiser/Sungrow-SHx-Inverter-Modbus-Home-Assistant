@@ -36,7 +36,6 @@ import ast
 from collections.abc import Callable
 import json
 from pathlib import Path
-import re
 import subprocess
 import sys
 from typing import Any, NamedTuple
@@ -55,6 +54,7 @@ from naming import (
     GERMAN,
     GERMAN_TEXTS,
     LEGACY_ONLY,
+    REFERENCE,
     modern_name,
 )
 from writes import BUTTONS, NUMBERS, SELECTS, SWITCHES, TIMES, WINDOW_ENDS
@@ -1006,9 +1006,10 @@ def render_buttons() -> str:
 # --------------------------------------------------------------------------
 # strings: every entity's name
 #
-# English is the source language, so `en.json` is a copy rather than a
-# translation. `de.json` is generated too, from the decided German in
-# `tables/naming.py` (`GERMAN` for names, `GERMAN_TEXTS` for everything else).
+# English is the source language, so `en.json` is `strings.json` with its
+# references resolved rather than a translation. `de.json` is generated too,
+# from the decided German in `tables/naming.py` (`GERMAN` for names,
+# `GERMAN_TEXTS` for everything else).
 
 STRINGS = COMPONENT / "strings.json"
 TRANSLATION = COMPONENT / "translations" / "en.json"
@@ -1140,11 +1141,6 @@ def render_strings() -> str:
     return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
 
 
-#: A text that names another of this integration's texts, as hassfest asks a
-#: config or options flow string that repeats another to be written.
-REFERENCE = re.compile(r"^\[%key:component::sungrow_modbus::(.+)%\]$")
-
-
 def resolve_references(document: dict[str, Any]) -> dict[str, Any]:
     """Return `document` with every reference to its own texts replaced by the text.
 
@@ -1157,7 +1153,7 @@ def resolve_references(document: dict[str, Any]) -> dict[str, Any]:
     def lookup(path: str) -> str:
         node: Any = document
         for part in path.split("::"):
-            node = node[part]
+            node = node.get(part) if isinstance(node, dict) else None
         if not isinstance(node, str) or REFERENCE.match(node):
             raise SystemExit(f"Reference to {path} names no text")
         return node
@@ -1275,7 +1271,7 @@ SHIPPED_NAMES: dict[tuple[str, str], tuple[str, ...]] = {{
 class Target(NamedTuple):
     """One artefact: where it goes, how it is made, and what to call it."""
 
-    outputs: tuple[Path, ...]
+    output: Path
     render: Callable[[], str]
     #: Python modules go through ruff; `strings.json` does not.
     python: bool
@@ -1285,42 +1281,42 @@ class Target(NamedTuple):
 
 TARGETS: dict[str, Target] = {
     "derived": Target(
-        (COMPONENT / "derived_descriptions.py",),
+        COMPONENT / "derived_descriptions.py",
         render_derived,
         True,
         "sungrow_modbus.hybrid_inverter.derived",
     ),
     "numbers": Target(
-        (COMPONENT / "number_descriptions.py",), render_numbers, True, "the write table"
+        COMPONENT / "number_descriptions.py", render_numbers, True, "the write table"
     ),
     "switches": Target(
-        (COMPONENT / "switch_descriptions.py",),
+        COMPONENT / "switch_descriptions.py",
         render_switches,
         True,
         "the write table",
     ),
     "selects": Target(
-        (COMPONENT / "select_descriptions.py",),
+        COMPONENT / "select_descriptions.py",
         render_selects,
         True,
         "the write table",
     ),
     "times": Target(
-        (COMPONENT / "time_descriptions.py",), render_times, True, "the write table"
+        COMPONENT / "time_descriptions.py", render_times, True, "the write table"
     ),
     "buttons": Target(
-        (COMPONENT / "button_descriptions.py",),
+        COMPONENT / "button_descriptions.py",
         render_buttons,
         True,
         "the write table",
     ),
     # Last: it reads what the six above write, and the three after it read it.
-    "strings": Target((STRINGS,), render_strings, False, "the descriptions"),
+    "strings": Target(STRINGS, render_strings, False, "the descriptions"),
     "english": Target(
-        (TRANSLATION,), render_english, False, "strings.json, references resolved"
+        TRANSLATION, render_english, False, "strings.json, references resolved"
     ),
-    "german": Target((GERMAN_TRANSLATION,), render_german, False, "the German tables"),
-    "shipped": Target((SHIPPED,), render_shipped, True, "every name shipped so far"),
+    "german": Target(GERMAN_TRANSLATION, render_german, False, "the German tables"),
+    "shipped": Target(SHIPPED, render_shipped, True, "every name shipped so far"),
 }
 
 
@@ -1329,18 +1325,16 @@ def _run(name: str, check: bool) -> bool:
     target = TARGETS[name]
     rendered = target.render()
     if target.python:
-        rendered = _formatted(rendered, target.outputs[0].name)
-    shown = ", ".join(str(path.relative_to(REPO)) for path in target.outputs)
+        rendered = _formatted(rendered, target.output.name)
+    shown = str(target.output.relative_to(REPO))
 
     if check:
-        stale = [
-            path
-            for path in target.outputs
-            if not path.exists() or path.read_text(encoding="utf-8") != rendered
-        ]
-        if stale:
+        if (
+            not target.output.exists()
+            or target.output.read_text(encoding="utf-8") != rendered
+        ):
             print(
-                f"{', '.join(str(p.relative_to(REPO)) for p in stale)} is stale.\n"
+                f"{shown} is stale.\n"
                 f"Run scripts/generate/descriptions.py {name} and commit the result.",
                 file=sys.stderr,
             )
@@ -1348,9 +1342,7 @@ def _run(name: str, check: bool) -> bool:
         print(f"{shown} matches {target.source}")
         return True
 
-    for path in target.outputs:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(rendered, encoding="utf-8")
+    target.output.write_text(rendered, encoding="utf-8")
     print(f"Wrote {shown}")
     return True
 
