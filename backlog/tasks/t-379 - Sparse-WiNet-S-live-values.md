@@ -1,20 +1,21 @@
 ---
 id: T-379
 title: Sparse WiNet-S live values
-status: WIP
-assignee:
-  - '@github-news'
+status: Verify
+assignee: []
 created_date: '2027-01-01T16:25:56Z'
-updated_date: '2027-01-01T16:59:52Z'
+updated_date: '2027-01-01T17:30:27Z'
 field_updated_at:
-  status: '2027-01-01T16:38:59.823Z'
-  assignee: '2027-01-01T16:38:59.823Z'
-  content: '2027-01-01T16:59:52.526Z'
+  status: '2027-01-01T17:30:27.474Z'
+  assignee: '2027-01-01T17:30:27.474Z'
+  content: '2027-01-01T17:30:27.474Z'
 labels:
   - inverter
   - agent
   - firmware
 milestone: m-0
+requires:
+  - "event: the SH8.0RT-20's owner runs 1.2.0b2 (#786)"
 dependencies: []
 priority: high
 ordinal: 219000
@@ -24,6 +25,9 @@ workflow_history:
   - at: '2027-01-01T16:38:59Z'
     from: Ready
     status: WIP
+  - at: '2027-01-01T17:30:27Z'
+    from: WIP
+    status: Verify
 ---
 
 ## Description
@@ -51,4 +55,8 @@ Done when that house's words give live values and a battery in a test; seen at t
 2027-01-01 17:48 CET: committed as d72f215; the gate, the build and hassfest run on it. Next: all three green, then tag v1.2.0b2 from tmp/note-1.2.0b2.txt, push with main (the maintainer's yes of 17:38), notify for the pypi approval.
 
 2027-01-01 17:59 CET: the gate on d72f215 was stopped unfinished because T-378 (Wallbox entry disturbs iHomeManager) goes into 1.2.0b2 too; the build and hassfest had passed. It runs anew on both.
+
+2027-01-01 18:12 CET: 1.2.0b2 is tagged at 6b4fb52 and pushed with main (gate 17072 passed, build and hassfest green); release run 53170884608 builds and then waits for the maintainer's pypi approval. Next: once published, to Verify on the owner's word (#786).
+
+2027-01-01 18:30 CET: 1.2.0b2 is published as a pre-release (release run 53170884608, pin-check green). Left: the owner of the SH8.0RT-20 on 1.2.0b2 (#786).
 <!-- SECTION:NOTES:END -->

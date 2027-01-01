@@ -4,12 +4,12 @@ title: Wallbox entry disturbs iHomeManager
 status: Hands
 assignee: []
 created_date: '2027-01-01T15:59:26Z'
-updated_date: '2027-01-01T16:59:52Z'
+updated_date: '2027-01-01T17:29:55Z'
 field_updated_at:
   status: '2027-01-01T16:27:33.597Z'
   assignee: '2027-01-01T16:27:33.597Z'
   labels: '2027-01-01T16:00:06.168Z'
-  content: '2027-01-01T16:59:52.075Z'
+  content: '2027-01-01T17:29:55.074Z'
 labels:
   - wallbox
   - agent
@@ -54,4 +54,8 @@ Steps:
 2027-01-01 17:48 CET: investigated further, no code changed. A wallbox serving one client, the newer putting the older out, fits both of the owner's symptoms too; our entry reopens its session 10 s after a loss, for as long as it runs. Step 3's poll once a minute is withdrawn: by evcc's account the wallbox drops a client after 60 s of silence and applies its fallback current. Proposed for 1.2.0b3, asked of the maintainer, not answered yet: a growing wait after a lost session (10 s, 30 s, 1 min, 5 min); a warning where an iHomeManager entry reports a charger, and the known limitation; then the count at gerd's (read only, no car, after T-353 (Gerd backup download), with gerd's yes), which decides whether the entry connects at all beside an iHomeManager. That one's own entry already shows the charger's status and power.
 
 2027-01-01 17:59 CET: the maintainer follows the recommendation, and wants it in 1.2.0b2. Built: the wait after a lost link (next poll, 30 s, 1 min, 5 min, started again only after 30 good polls), one read instead of one per block when the link is gone, a step of its own before a wallbox is added beside an iHomeManager that reports a charger, a repair while it runs (an ignored one stays ignored, a disabled entry takes it down), and the known limitation. Left: the count at gerd's, read only, no car, after T-353 (Gerd backup download) and with gerd's yes, which the maintainer gets; then whether the entry connects at all beside an iHomeManager; and the #816 owner's word on 1.2.0b2.
+
+2027-01-01 18:12 CET: committed as 6b4fb52, in 1.2.0b2 (release run 53170884608, not published yet). Next as above: the count at gerd's, and the #816 owner's word.
+
+2027-01-01 18:29 CET: 1.2.0b2 with it is published.
 <!-- SECTION:NOTES:END -->

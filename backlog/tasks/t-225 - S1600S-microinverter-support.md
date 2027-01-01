@@ -4,11 +4,11 @@ title: S1600S microinverter support
 status: Hands
 assignee: []
 created_date: '2026-12-20T19:21:34Z'
-updated_date: '2027-01-01T16:46:20Z'
+updated_date: '2027-01-01T17:29:55Z'
 field_updated_at:
   status: '2027-01-01T13:39:40.706Z'
   assignee: '2027-01-01T13:39:40.706Z'
-  content: '2027-01-01T16:46:20.365Z'
+  content: '2027-01-01T17:29:55.537Z'
 labels:
   - integration
   - agent
@@ -140,4 +140,6 @@ The owner's SG8.0RT: supported already, a diagnosis of it is wanted.
 2027-01-01 17:12 CET (save): 1.2.0b2, which carries the readings, is pushed; its release run waits for the build and the approval, see T-368 (Pin GitHub's actions). The reply for #841 in tmp/replies.md is to post once it is out. Uncommitted: this note.
 
 2027-01-01 17:46 CET: the first 1.2.0b2 run was cancelled unpublished for T-379 (Sparse WiNet-S live values); 1.2.0b2 is tagged again after it.
+
+2027-01-01 18:29 CET: 1.2.0b2 is published as a pre-release; the owners can try it.
 <!-- SECTION:NOTES:END -->

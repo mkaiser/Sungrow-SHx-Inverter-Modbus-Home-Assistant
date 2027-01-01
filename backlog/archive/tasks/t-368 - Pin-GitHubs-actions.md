@@ -1,15 +1,15 @@
 ---
 id: T-368
 title: Pin GitHub's actions
-status: Verify
+status: Done
 assignee:
   - '@build-t368'
 created_date: '2027-01-01T03:16:27Z'
-updated_date: '2027-01-01T16:46:20Z'
+updated_date: '2027-01-01T17:29:54Z'
 field_updated_at:
-  status: '2027-01-01T09:06:45.161Z'
+  status: '2027-01-01T17:29:54.616Z'
   assignee: '2027-01-01T09:06:45.161Z'
-  content: '2027-01-01T16:46:20.809Z'
+  content: '2027-01-01T17:29:54.616Z'
 labels:
   - release
   - agent
@@ -23,6 +23,9 @@ workflow_history:
   - at: '2027-01-01T09:06:45Z'
     from: Ready
     status: WIP
+  - at: '2027-01-01T17:29:54Z'
+    from: Verify
+    status: Done
 requires:
   - "event: the next release run (release.yml) passes with the pinned actions"
 ---
@@ -52,4 +55,8 @@ Recommendation: 2; 3 if Renovate's pull requests are welcome for actions. Deploy
 2027-01-01 17:12 CET (save): v1.2.0b2 is tagged and pushed on the maintainer's go (main at 27c19c1; gate 17014 passed, build and hassfest clean). Release run 53164029352 is the proof this task waits for; it stops at the pypi approval, which is the maintainer's (send the link and a push notification when it waits). Then: gh release view v1.2.0b2 --json isPrerelease, make pin-check, the State line in tmp/replies.md, tell the gerd download session it is released. The local branch backup/before-squash-2027-01-01 may go once the release is out. Uncommitted: this note.
 
 2027-01-01 17:46 CET: run 53164029352 was cancelled before it published, so it proves the build only; the proof is the next run of release.yml.
+
+2027-01-01 18:12 CET: the run that proves it is 53170884608 (1.2.0b2).
+
+2027-01-01 18:29 CET: release run 53170884608 published 1.2.0b2 with every pinned action, all three jobs green. Proven; archived.
 <!-- SECTION:NOTES:END -->
