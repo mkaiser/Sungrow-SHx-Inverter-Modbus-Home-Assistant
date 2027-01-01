@@ -7,7 +7,9 @@ entry reloads. So one this entry has had before is
 asked for again, and the entry reloads once it answers.
 
 Only one it has had before, by the device registry: every other unit costs a
-timeout, and an inverter without an SBR drops the connection on one. Less and
+timeout, and an inverter without an SBR drops the connection on one. Or one
+that may be at a unit setup left busy (0x04 or 0x06 after its one more ask,
+`sweep.Found.unsettled`): that unit answered, and settled nothing. Less and
 less often, too, because a device can be gone for good, as after moving from
 the dongle to the cable.
 """
@@ -55,23 +57,33 @@ _LOOKS: HassKey[dict[str, int]] = HassKey(f"{DOMAIN}_subdevice_looks")
 
 @callback
 def async_setup(
-    hass: HomeAssistant, entry: SungrowConfigEntry, route: str | None = None
+    hass: HomeAssistant,
+    entry: SungrowConfigEntry,
+    route: str | None = None,
+    unsettled: tuple[str, ...] = (),
 ) -> None:
-    """Look again later where this setup missed a device the entry has had."""
-    if not missing(hass, entry):
+    """Look again later where this setup missed a device the entry has had.
+
+    `unsettled` are the sweep's kinds a unit it left busy may hold, looked
+    for as if the entry had had them.
+    """
+    if not missing(hass, entry, unsettled):
         hass.data.setdefault(_LOOKS, {}).pop(entry.entry_id, None)
         return
-    retry = _Retry(hass, entry, route)
+    retry = _Retry(hass, entry, route, unsettled)
     entry.async_on_unload(retry.async_cancel)
     retry.async_schedule()
 
 
 @callback
-def missing(hass: HomeAssistant, entry: SungrowConfigEntry) -> tuple[str, ...]:
+def missing(
+    hass: HomeAssistant, entry: SungrowConfigEntry, unsettled: tuple[str, ...] = ()
+) -> tuple[str, ...]:
     """Return the kinds this entry has a device for and did not find at setup.
 
-    Asked anew before every look, so a device its owner deleted or disabled is
-    not looked for. A wallbox read by an entry of its own is not missing.
+    And those of `unsettled` (the sweep's kinds) it did not find. Asked anew
+    before every look, so a device its owner deleted or disabled is not looked
+    for. A wallbox read by an entry of its own is not missing.
     """
     runtime = entry.runtime_data
     kinds = []
@@ -82,7 +94,7 @@ def missing(hass: HomeAssistant, entry: SungrowConfigEntry) -> tuple[str, ...]:
     if runtime.energybridge is None:
         kinds.append(SungrowEnergyBridgeCoordinator.kind)
     had = known(hass, entry, str(runtime.inverter_coordinator.device.serial_number))
-    return tuple(kind for kind in kinds if kind in had)
+    return tuple(kind for kind in kinds if kind in had or SWEEP_KIND[kind] in unsettled)
 
 
 async def async_answers(
@@ -122,12 +134,17 @@ class _Retry:
     """One entry's next look, until it finds one of them or the entry unloads."""
 
     def __init__(
-        self, hass: HomeAssistant, entry: SungrowConfigEntry, route: str | None
+        self,
+        hass: HomeAssistant,
+        entry: SungrowConfigEntry,
+        route: str | None,
+        unsettled: tuple[str, ...],
     ) -> None:
         """Hold the entry; nothing is asked before `async_schedule`'s time."""
         self.hass = hass
         self.entry = entry
         self._route = route
+        self._unsettled = unsettled
         self._cancel: CALLBACK_TYPE | None = None
         self._units: dict[int, ModbusUnit] = {}
 
@@ -175,7 +192,7 @@ class _Retry:
 
     async def _async_look(self) -> None:
         """Ask for each missing device, one at a time; reload on the first."""
-        if not (kinds := missing(self.hass, self.entry)):
+        if not (kinds := missing(self.hass, self.entry, self._unsettled)):
             return
         # A silent unit can cost the questions after it (`sungrow_modbus.prober`),
         # so each look starts with another kind as well.

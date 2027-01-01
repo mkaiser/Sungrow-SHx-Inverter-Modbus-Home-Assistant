@@ -16,6 +16,12 @@ kinds' registers there (bigz2012 and KuzonCode, P073), so asking a unit that
 answered for every kind costs a refusal each. Unit 200 is asked last there,
 where no pack answered nearer.
 
+**A busy answer settles nothing** (0x04 or 0x06, `model.SETTLES_NOTHING`): the
+prober asks it once more, and a unit busy still is `busy` in `Found.units`. It
+is not a unit that answered, so the sweep does not walk on past it, and not a
+silent one, so nothing keeps it; a kind whose question it left open is looked
+for again while the entry runs (`Found.unsettled`).
+
 **Over the cable** (or where 6100 could not say) the units are fixed by kind:
 packs from 200, a pack or a slave inverter at 2, a wallbox at 3 or 248, a
 bridge at 3. A further pack is asked at 201 on only where 200 was one (the
@@ -24,14 +30,15 @@ WiNet-S2's own record at bigz2012 places the second pack there).
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from modbus_connection import ModbusError
 
 from .battery import probe_units as pack_probe
 from .energybridge import UNIT as BRIDGE_CABLE_UNIT, async_probe as bridge_probe
+from .model import SETTLES_NOTHING
 from .wallbox import (
     UNITS as WALLBOX_UNITS,
     probe as wallbox_probe,
@@ -45,6 +52,12 @@ PACK = "pack"
 WALLBOX = "wallbox"
 ENERGYBRIDGE = "energybridge"
 KINDS: tuple[str, ...] = (PACK, WALLBOX, ENERGYBRIDGE)
+
+#: What `Found.units` says of a unit no kind was found at: it gave words or a
+#: refusal, a read of it ended busy, or it gave nothing.
+ANSWERED = "answered"
+BUSY = "busy"
+SILENT = "silent"
 
 #: Behind a module, always asked: where a pack, a wallbox and a bridge have
 #: been measured or reported.
@@ -79,7 +92,9 @@ class Found:
     wallbox: int | None = None
     energybridge: int | None = None
     units: dict[int, str] = field(default_factory=dict)
-    """Each unit asked, in order: a kind, `answered` (nothing known), or `silent`."""
+    """Each unit asked, in order: a kind, `answered`, `busy` or `silent`."""
+    open: frozenset[str] = frozenset()
+    """The kinds a probe of which ended busy at some unit."""
 
     @property
     def pack(self) -> int | None:
@@ -91,6 +106,13 @@ class Found:
         if kind == PACK:
             return self.pack
         return self.wallbox if kind == WALLBOX else self.energybridge
+
+    @property
+    def unsettled(self) -> tuple[str, ...]:
+        """The kinds not found whose probe a busy answer left open, to ask again."""
+        return tuple(
+            kind for kind in KINDS if kind in self.open and self.unit_of(kind) is None
+        )
 
     def with_more(self, more: Found) -> Found:
         """Add what a second sweep found of the kinds this one did not."""
@@ -106,6 +128,7 @@ class Found:
                     if self.units.get(unit) not in KINDS
                 },
             },
+            self.open | more.open,
         )
 
     def describe(self) -> str:
@@ -124,24 +147,44 @@ class _Sweep:
         self.wallbox: int | None = None
         self.energybridge: int | None = None
         self.units: dict[int, str] = {}
+        self.open: set[str] = set()
+
+    def asking(self, kind: str) -> Callable[[int], Any]:
+        """Hand out the prober's units for one kind's probe, noting a busy end."""
+
+        def unit_for(unit_id: int) -> _Watched:
+            return _Watched(self.prober(unit_id), lambda: self.open.add(kind))
+
+        return unit_for
 
     def said(self, unit: int, kind: str | None) -> None:
-        """Note what a unit said, by kind or by whether it answered at all."""
+        """Note what a unit said, by kind or by whether it answered at all.
+
+        Busy before answered: a question it left open outweighs the others.
+        """
         if kind is not None:
             self.units[unit] = kind
         elif unit not in self.units:
-            answered = self.prober.has_answered(unit)
-            self.units[unit] = "answered" if answered else "silent"
+            self.units[unit] = (
+                BUSY
+                if unit in self.prober.busy
+                else ANSWERED
+                if self.prober.has_answered(unit)
+                else SILENT
+            )
 
     def silent(self, unit: int) -> bool:
-        """Whether a unit was asked and gave nothing: kept silent, or lost."""
+        """Whether a unit was asked and gave nothing: kept silent, or lost.
+
+        A busy one is asked for the other kinds: that costs no second pause.
+        """
         return unit in self.prober.silent
 
     async def pack(self, unit: int) -> bool:
         """Ask a unit for a pack; a slave inverter or a lost read is none."""
         if PACK not in self.kinds:
             return False
-        if await pack_probe(self.prober, (unit,)) != unit:
+        if await pack_probe(self.asking(PACK), (unit,)) != unit:
             return False
         self.packs.append(unit)
         self.said(unit, PACK)
@@ -152,7 +195,7 @@ class _Sweep:
         if WALLBOX not in self.kinds or self.wallbox is not None:
             return False
         try:
-            found = await wallbox_probe(self.prober(unit))
+            found = await wallbox_probe(self.asking(WALLBOX)(unit))
         except (ModbusError, TimeoutError, OSError):
             return False
         if found:
@@ -165,7 +208,7 @@ class _Sweep:
         if ENERGYBRIDGE not in self.kinds or self.energybridge is not None:
             return False
         try:
-            found = await bridge_probe(self.prober(unit))
+            found = await bridge_probe(self.asking(ENERGYBRIDGE)(unit))
         except (ModbusError, TimeoutError, OSError):
             return False
         if found:
@@ -174,7 +217,32 @@ class _Sweep:
         return found
 
     def result(self) -> Found:
-        return Found(tuple(self.packs), self.wallbox, self.energybridge, self.units)
+        """Return what was found, and each busy unit no step named."""
+        for unit in sorted(self.prober.busy - set(self.units)):
+            self.said(unit, None)
+        return Found(
+            tuple(self.packs),
+            self.wallbox,
+            self.energybridge,
+            self.units,
+            frozenset(self.open),
+        )
+
+
+class _Watched:
+    """A prober's unit that notes a read of it that ended busy."""
+
+    def __init__(self, unit: Any, note: Callable[[], None]) -> None:
+        self._unit = unit
+        self._note = note
+
+    async def read_input_registers(self, address: int, count: int) -> list[int]:
+        """Read, as the prober's unit does; note a busy end, and raise it."""
+        try:
+            return list(await self._unit.read_input_registers(address, count))
+        except SETTLES_NOTHING:
+            self._note()
+            raise
 
 
 async def async_sweep(
@@ -240,7 +308,7 @@ async def _over_cable(sweep: _Sweep) -> None:
             sweep.said(DONGLE_UNITS[0], None)
     if WALLBOX in sweep.kinds:
         units = tuple(u for u in WALLBOX_UNITS if u != WALLBOX_ADAPTER_UNIT)
-        found = await wallbox_probe_units(sweep.prober, units)
+        found = await wallbox_probe_units(sweep.asking(WALLBOX), units)
         if found is not None:
             sweep.wallbox = found
             sweep.said(found, WALLBOX)

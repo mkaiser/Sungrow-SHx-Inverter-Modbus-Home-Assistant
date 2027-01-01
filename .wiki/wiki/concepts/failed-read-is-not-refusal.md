@@ -104,5 +104,7 @@ them as no pack without naming a refusal, and the EnergyBridge's and the
 wallbox's raise on them instead of reading "nothing here"
 (`src/sungrow_modbus/battery/discovery.py`,
 `src/sungrow_modbus/energybridge/device.py`, `src/sungrow_modbus/wallbox/discovery.py`,
-`tests/test_energybridge.py`, `tests/test_wallbox_discovery.py`).
+`tests/test_energybridge.py`, `tests/test_wallbox_discovery.py`). Setup's prober
+asks such a read once more, and a unit busy still is asked again later
+([identify by what answers](identify-by-what-answers.md)).
 

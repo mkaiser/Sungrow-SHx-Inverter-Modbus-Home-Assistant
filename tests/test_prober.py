@@ -13,6 +13,8 @@ from modbus_connection import (
     IllegalDataAddressError,
     ModbusConnectionError,
     ModbusTimeoutError,
+    ServerDeviceBusyError,
+    ServerDeviceFailureError,
 )
 from modbus_connection.mock import MockModbusUnit
 import pytest
@@ -21,7 +23,7 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.sungrow_modbus.const import DOMAIN
 from homeassistant.core import HomeAssistant
 from sungrow_modbus.addresses import DIRECT_ONLY_PROBE
-from sungrow_modbus.battery import PACK_UNITS, PACK_VOLTAGE, probe_units
+from sungrow_modbus.battery import INVERTER_TYPE, PACK_UNITS, PACK_VOLTAGE, probe_units
 from sungrow_modbus.device import LINK_BACK_ASKS
 from sungrow_modbus.prober import Prober
 from sungrow_modbus.sweep import async_sweep
@@ -209,6 +211,137 @@ async def test_a_unit_that_answered_before_is_not_asked_twice() -> None:
     with pytest.raises((ModbusTimeoutError, ModbusConnectionError)):
         await unit.read_input_registers(PACK_VOLTAGE.address, 1)
     assert link.asked.count(200) == 2
+
+
+class Busy(Held):
+    """The same link, where some units answer busy to their first questions.
+
+    What a WiNet-S shared with other clients does: 0x04 (`ServerDeviceFailureError`)
+    to about half of the reads it answers alone at gerd's, or 0x06.
+    """
+
+    def __init__(
+        self,
+        units: dict[int, dict[int, int]],
+        busy: dict[int, int],
+        error: type[Exception] = ServerDeviceFailureError,
+    ) -> None:
+        """Answer these units; each in `busy` answers busy that many times first."""
+        super().__init__(units)
+        self.busy = dict(busy)
+        self.error = error
+
+    def __call__(self, unit_id: int) -> Held._Unit:
+        """Return one unit."""
+        unit = super().__call__(unit_id)
+        link, read = self, unit.read_input_registers
+
+        async def read_input_registers(address: int, count: int) -> list[int]:
+            if link.busy.get(unit_id, 0) > 0:
+                link.busy[unit_id] -= 1
+                link.asked.append(unit_id)
+                raise link.error(message="busy")
+            return await read(address, count)
+
+        unit.read_input_registers = read_input_registers  # type: ignore[method-assign]
+        return unit
+
+
+@pytest.mark.parametrize("error", [ServerDeviceFailureError, ServerDeviceBusyError])
+async def test_a_busy_answer_is_asked_once_more_after_the_link_and_the_pause(
+    monkeypatch: pytest.MonkeyPatch, error: type[Exception]
+) -> None:
+    """0x04 and 0x06 say "ask me later", so the prober asks later."""
+    from sungrow_modbus import prober as prober_module
+
+    monkeypatch.setattr(prober_module, "RETRY_PAUSE", 7.5)
+    slept: list[float] = []
+
+    async def sleep(seconds: float) -> None:
+        slept.append(seconds)
+
+    monkeypatch.setattr(prober_module.asyncio, "sleep", sleep)
+    link = Busy({1: INVERTER, 2: PACK}, {2: 1}, error)
+    prober = Prober(link, 1)
+
+    assert await prober(2).read_input_registers(PACK_VOLTAGE.address, 1) == [1944]
+    assert slept == [7.5]
+    first, second = (i for i, unit in enumerate(link.asked) if unit == 2)
+    assert 1 in link.asked[first:second]
+    assert prober.has_answered(2)
+    assert 2 not in prober.busy
+
+
+async def test_a_unit_busy_twice_is_busy_neither_there_nor_silent() -> None:
+    """Never recorded as not there, and no reason to walk on past it either."""
+    link = Busy({1: INVERTER, 2: PACK}, {2: 2})
+    prober = Prober(link, 1)
+
+    with pytest.raises(ServerDeviceFailureError):
+        await prober(2).read_input_registers(PACK_VOLTAGE.address, 1)
+    assert link.asked.count(2) == 2
+    assert prober.busy == {2}
+    assert not prober.has_answered(2)
+    assert 2 not in prober.silent
+
+
+async def test_a_busy_unit_costs_one_pause_and_no_more() -> None:
+    """Each probe after the first asks it once: a busy WiNet-S is asked, not held."""
+    link = Busy({1: INVERTER}, {3: 5})
+    prober = Prober(link, 1)
+
+    for _ in range(3):
+        with pytest.raises(ServerDeviceFailureError):
+            await prober(3).read_input_registers(PACK_VOLTAGE.address, 1)
+    assert link.asked.count(3) == 4
+    assert link.asked.count(1) == 1
+
+
+async def test_busy_then_no_answer_is_busy_not_silent() -> None:
+    """It answered, if only busy: a silent unit is kept and never asked again."""
+    link = Busy({1: INVERTER}, {3: 1})
+    prober = Prober(link, 1)
+
+    with pytest.raises((ModbusTimeoutError, ModbusConnectionError)):
+        await prober(3).read_input_registers(PACK_VOLTAGE.address, 1)
+    assert prober.busy == {3}
+    assert 3 not in prober.silent
+
+
+async def test_a_pack_whose_type_code_is_answered_busy_is_found_on_the_second_ask() -> (
+    None
+):
+    """The voltage answered, the type code 0x04: no pack was the answer before."""
+    pack = {PACK_VOLTAGE.address: 1944}
+    link = Busy({1: INVERTER, 2: pack}, {})
+    prober = Prober(link, 1)
+    unit = prober(2)
+    assert await unit.read_input_registers(PACK_VOLTAGE.address, 1) == [1944]
+
+    link.busy[2] = 1
+    with pytest.raises(IllegalDataAddressError):
+        await unit.read_input_registers(INVERTER_TYPE.address, 1)
+    assert 2 not in prober.busy
+
+    # Through the pack's own probe, the type code alone answered busy once.
+    link = Busy({1: INVERTER, 2: pack}, {})
+    original = link.__call__
+    seen: set[int] = set()
+
+    def busy_type_code_once(unit_id: int) -> Held._Unit:
+        unit = original(unit_id)
+        read = unit.read_input_registers
+
+        async def read_input_registers(address: int, count: int) -> list[int]:
+            if unit_id == 2 and address == INVERTER_TYPE.address and 2 not in seen:
+                seen.add(2)
+                raise ServerDeviceFailureError(message="busy")
+            return await read(address, count)
+
+        unit.read_input_registers = read_input_registers  # type: ignore[method-assign]
+        return unit
+
+    assert await probe_units(Prober(busy_type_code_once, 1), (2,)) == 2
 
 
 async def test_setup_reads_the_route_before_any_silent_unit(

@@ -12,7 +12,7 @@ Waiting (see [Waiting](#waiting)): On-demand 2, Go 2, Dependency 9, Upstream-rel
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (12)
+### Agent (11)
 
 Ready, and an agent can do it (actor label).
 
@@ -20,7 +20,6 @@ Ready, and an agent can do it (actor label).
 |---|---|---|---|---|---|
 | [T-353 (Gerd backup download)](tasks/t-353%20-%20Gerd-backup-download.md) | medium | agent-live | Next |  | Download gerd's full Home Assistant backup (full-2026-12-31, slug 2d131a3c, 6.87 GB, unencrypted, HA 2026.12.4, all folders and add-ons) to this container over his WireGuard tunnel in 25 MiB chunks, join it and verify its sha256 against the Pi's. |
 | [T-357 (WiNet-S2 forced-charging read)](tasks/t-357%20-%20WiNet-S2-forced-charging-read.md) | medium | agent | Next |  | Find out why forced_charging_raw reads 0 alone and 85 in a block through an MG6RL's WiNet-S2 (#786, anon-985102, both extended runs), so the forced-charging schedule was never written; put the finding on the WiNet-S page and decide which read the map trusts. |
-| [T-366 (Busy answer in sweep)](tasks/t-366%20-%20Busy-answer-in-sweep.md) | medium | agent | Next |  | Decide what the unit sweep makes of a busy answer (0x04 or 0x06, model.SETTLES_NOTHING), which today decides that a device is not at a unit. |
 | [T-367 (Stop asks every test)](tasks/t-367%20-%20Stop-asks-every-test.md) | medium | agent | Next |  | Decide whether Home Assistant's stop asks the SG's, the iHomeManager's and both wallbox tests to end, as it asks the inverter's, so their shielded restore runs while the link is still up. |
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
 | [T-365 (Dashboard refusals translated)](tasks/t-365%20-%20Dashboard-refusals-translated.md) | low | agent | Next |  | Decide how the dashboard's websocket refusals reach a German profile in German; today they arrive in English. |
@@ -133,7 +132,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-363 (Legacy ids confirmation)](tasks/t-363%20-%20Legacy-ids-confirmation.md) | Verify |  |  |  | 2026-12-31 | migration, person, legacy-ids | Close #834 (housemaister: Keep the old IDs did not apply on a fresh v1.0.10 install with an area set on the Name and assign screen) once the reporter confirms on 1.1.0. |  | hands: housemaister adds an entry on 1.1.0 with an area and reports the ids (#834) |
 | [T-364 (Slow start with sub-devices)](tasks/t-364%20-%20Slow-start-with-sub-devices.md) | Event |  |  |  | 2027-01-01 | integration, person | Discussion #828 (josch88): starting took about 5 s, and 31 s on 1.1.0. |  | event: josch88 reports the start time on 1.2.0b1 or later (#828) |
 | [T-365 (Dashboard refusals translated)](tasks/t-365%20-%20Dashboard-refusals-translated.md) | Ready |  |  |  | 2027-01-01 | integration, agent | Decide how the dashboard's websocket refusals reach a German profile in German; today they arrive in English. |  |  |
-| [T-366 (Busy answer in sweep)](tasks/t-366%20-%20Busy-answer-in-sweep.md) | Ready |  |  |  | 2027-01-01 | integration, agent | Decide what the unit sweep makes of a busy answer (0x04 or 0x06, model.SETTLES_NOTHING), which today decides that a device is not at a unit. |  |  |
+| [T-366 (Busy answer in sweep)](tasks/t-366%20-%20Busy-answer-in-sweep.md) | Verify |  |  | @build-t366 | 2027-01-01 | integration, agent | Decide what the unit sweep makes of a busy answer (0x04 or 0x06, model.SETTLES_NOTHING), which today decides that a device is not at a unit. |  | event: a setup through a WiNet-S shared with other clients whose debug log shows a unit busy after its second ask (`units behind the endpoint: ... busy`), and the later look that finds its device |
 | [T-367 (Stop asks every test)](tasks/t-367%20-%20Stop-asks-every-test.md) | Ready |  |  |  | 2027-01-01 | capability-test, agent | Decide whether Home Assistant's stop asks the SG's, the iHomeManager's and both wallbox tests to end, as it asks the inverter's, so their shielded restore runs while the link is still up. |  |  |
 | [T-368 (Pin GitHub's actions)](tasks/t-368%20-%20Pin-GitHubs-actions.md) | Verify |  |  | @build-t368 | 2027-01-01 | release, agent | Decide whether GitHub's own actions are pinned to a commit in the release jobs that hold credentials, as the publishing actions are. |  | event: the next release run (release.yml) passes with the pinned actions |
 | [T-369 (Battery word family)](tasks/t-369%20-%20Battery-word-family.md) | Ready |  |  |  | 2027-01-01 | diagnosis, agent | A diagnosis's battery word (`document_label.battery_word`) names a Sungrow pack from register 5639's capacity alone, while the power limit, the battery device's name and `doc/firmware_support.md` look only in the family the battery's firmware string (13280) names (`battery.power.family_of`). |  |  |

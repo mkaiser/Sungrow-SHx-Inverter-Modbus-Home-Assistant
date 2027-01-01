@@ -77,7 +77,10 @@ async def probe_units(
             # Refused: a battery rather than an inverter. A pack behind a
             # WiNet-S answers this read with an exception response, measured
             # at four houses. A lost answer says neither, and a pack's grant
-            # moves write bounds, so a slave must not get one by it.
+            # moves write bounds, so a slave must not get one by it. Nor does
+            # a busy one (`SETTLES_NOTHING`): no pack this time, and a
+            # `Prober` has asked it twice and marks the unit busy, which the
+            # integration asks again later (`sweep.Found.unsettled`).
             if isinstance(error, ModbusExceptionError) and not isinstance(
                 error, SETTLES_NOTHING
             ):

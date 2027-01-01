@@ -7,7 +7,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from freezegun.api import FrozenDateTimeFactory
-from modbus_connection import ModbusTimeoutError
+from modbus_connection import ModbusTimeoutError, ServerDeviceFailureError
 from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
@@ -33,6 +33,7 @@ class House:
         """Serve the inverter alone."""
         self.inverter = inverter
         self.there: dict[int, MockModbusUnit] = {}
+        self.busy: set[int] = set()
         self.asked: list[int] = []
 
     def get(self, _hass, _entry, _params, unit_id: int) -> MockModbusUnit:
@@ -56,13 +57,15 @@ class House:
 
 
 class _View:
-    """A unit that times out while nobody is there."""
+    """A unit that times out while nobody is there, and answers 0x04 while busy."""
 
     def __init__(self, house: House, unit_id: int) -> None:
         self.house, self.unit_id = house, unit_id
 
     async def read_input_registers(self, address: int, count: int) -> list[int]:
         self.house.asked.append(self.unit_id)
+        if self.unit_id in self.house.busy:
+            raise ServerDeviceFailureError(message="busy")
         if (unit := self.house.there.get(self.unit_id)) is None:
             raise ModbusTimeoutError("nobody there")
         return await unit.read_input_registers(address, count)
@@ -142,6 +145,23 @@ async def test_one_never_known_is_never_asked_again(
     await _later(hass, freezer, 400)
 
     assert house.asked == []
+
+
+async def test_one_never_known_at_a_unit_left_busy_is_asked_again(
+    hass: HomeAssistant, house: House, freezer: FrozenDateTimeFactory
+) -> None:
+    """T-366 (Busy answer in sweep): 0x04 twice at 3 settled nothing; asked later."""
+    house.add("wallbox")
+    house.busy.add(UNITS["wallbox"])
+    entry = await _entry(hass)
+    assert entry.runtime_data.wallbox is None
+    assert "wallbox" in subdevice_retry.missing(hass, entry, ("wallbox",))
+
+    house.busy.clear()
+    await _later(hass, freezer, 10)
+
+    assert entry.runtime_data.wallbox is not None
+    assert entry.runtime_data.wallbox.device.unit_id == UNITS["wallbox"]
 
 
 async def test_a_device_gone_for_good_is_asked_less_and_less(

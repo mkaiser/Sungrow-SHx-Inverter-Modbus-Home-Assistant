@@ -49,6 +49,14 @@ One the entry has had before and that missed its setup is asked for again, less 
 reloads when it answers (`custom_components/sungrow_modbus/subdevice_retry.py`). One never seen is not: each unit
 nobody answers on costs a timeout, and an inverter without an SBR drops the connection on one.
 
+**A busy answer names nothing.** 0x04 or 0x06 from a unit ([a busy dongle](failed-read-is-not-refusal.md)) is asked once
+more, after the inverter answers and the backoff's first step (`src/sungrow_modbus/prober.py`), also where the unit
+answered before: a pack whose device type code came back busy would be no pack. A unit busy still is `busy` in the
+sweep's record: not an answer, so the sweep does not walk on past 4 on it; not silence, so it is never kept. A kind its
+probe left open there is looked for again as if the entry had had it (`Found.unsettled`, `tests/test_sweep.py`,
+`tests/test_prober.py`, `tests/test_subdevice_retry.py`). Not seen at a house: read from the code against simulated
+links.
+
 ## One entry, one endpoint
 
 One config entry is **one inverter, reached through one Modbus endpoint**

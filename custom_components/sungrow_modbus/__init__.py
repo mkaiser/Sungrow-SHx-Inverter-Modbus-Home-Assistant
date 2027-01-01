@@ -496,7 +496,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         return True
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    subdevice_retry.async_setup(hass, entry, route)
+    subdevice_retry.async_setup(hass, entry, route, found.unsettled)
     if (counters := coordinators.get("energy_input")) is not None:
         grid_day.async_keep(hass, entry, inverter, counters)
     _async_tell_managed_wallbox(hass, entry)

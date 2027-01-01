@@ -192,6 +192,17 @@ link for about 20 s after a unit nobody answers on (wiki: contention). Behind a
 module the pack is asked for at unit 2 first and 200 last, elsewhere at 200 first.
 The sweep's findings, unit by unit, are logged at debug level.
 
+**A busy answer decides nothing at setup either** (0x04 or 0x06,
+`model.SETTLES_NOTHING`; a WiNet-S shared with other clients sends it to about
+half of the reads it answers alone). The prober asks it once more, after the
+inverter answers and `prober.RETRY_PAUSE`, whether or not the unit answered
+something else before: a pack whose device type code came back busy is
+otherwise no pack. A unit still busy is `busy` in `Found.units`: not a unit
+that answered, so the sweep behind a module does not walk on past it, and not
+a silent one, so it is never kept. The kinds whose probe it left open
+(`Found.unsettled`) are looked for again as if the entry had had them. Each
+unit costs at most one pause, busy or lost, and a unit that answers costs none.
+
 **A device that setup missed** is looked for again while the entry runs only if
 the entry has had it before, because each look costs sessions on an
 inverter that grants very few (wiki: contention). Where the device registry has
@@ -199,7 +210,8 @@ a pack, wallbox or EnergyBridge this setup did not find, `subdevice_retry.py`
 asks for it after 10 minutes, then after twice as long each time up to 6 hours,
 over the entry's own link and never while a run holds it. The entry reloads once
 the device answers a full read, not only its probe. One its owner deleted or
-disabled, or a wallbox read by its own entry, is not looked for.
+disabled, or a wallbox read by its own entry, is not looked for. A kind setup's
+sweep left unsettled by a busy unit is looked for the same way, had or not.
 
 **One lost read at setup decides nothing for good.** What a sub-device's first
 read decides is rechecked after each poll, and the entry reloads when the device

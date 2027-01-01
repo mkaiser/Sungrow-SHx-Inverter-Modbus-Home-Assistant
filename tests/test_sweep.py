@@ -19,6 +19,7 @@ from homeassistant.core import HomeAssistant
 from sungrow_modbus.addresses import METER_DEVICE_CODE
 from sungrow_modbus.prober import Prober
 from sungrow_modbus.sweep import (
+    BUSY,
     ENERGYBRIDGE,
     LAST_DONGLE_UNIT,
     PACK,
@@ -34,6 +35,7 @@ from .test_prober import (
     INVERTER,
     PACK as PACK_VOLTAGE_WORDS,
     WALLBOX as WALLBOX_NAME,
+    Busy,
     Held,
 )
 from .test_subdevice_retry import House
@@ -120,6 +122,48 @@ async def test_a_look_for_one_kind_asks_for_that_kind_alone(kind, unit) -> None:
     assert found.unit_of(kind) == unit
     for other in {PACK, WALLBOX, ENERGYBRIDGE} - {kind}:
         assert found.unit_of(other) is None
+
+
+async def test_a_unit_answering_only_busy_is_not_walked_past() -> None:
+    """T-366 (Busy answer in sweep): 4 busy says nothing of 5, so 5 is not asked."""
+    link = Busy({1: INVERTER, 2: PACK_VOLTAGE_WORDS, 3: {}, 4: BRIDGE}, {4: 99})
+    prober = Prober(link, 1)
+    found = await async_sweep(prober, module=True)
+
+    assert found.units[4] == BUSY
+    assert 5 not in link.asked
+    assert 4 not in prober.silent
+    # A pack at 2, nothing found at 4: the wallbox and the bridge stay open.
+    assert found.unsettled == (WALLBOX, ENERGYBRIDGE)
+
+
+async def test_a_busy_unit_found_on_its_second_ask_is_named() -> None:
+    """The bridge at 4 answered 0x04 once: asked again, it is the bridge."""
+    link = Busy({1: INVERTER, 2: PACK_VOLTAGE_WORDS, 3: {}, 4: BRIDGE}, {4: 1})
+    found = await async_sweep(Prober(link, 1), module=True)
+
+    assert found.energybridge == 4
+    assert found.unsettled == ()
+
+
+async def test_a_pack_busy_at_2_is_no_pack_and_asked_again_later() -> None:
+    """Still busy after the second ask: the unit is busy; no bridge is ever at 2."""
+    link = Busy({1: INVERTER, 2: PACK_VOLTAGE_WORDS}, {2: 99})
+    found = await async_sweep(Prober(link, 1), module=True)
+
+    assert found.pack is None
+    assert found.units[2] == BUSY
+    assert found.unsettled == (PACK, WALLBOX)
+
+
+async def test_over_the_cable_a_busy_wallbox_unit_is_kept_busy() -> None:
+    """The cable's wallbox units are named only where found; a busy one is named too."""
+    link = Busy({1: INVERTER, 3: WALLBOX_NAME}, {3: 99})
+    found = await async_sweep(Prober(link, 1), module=False, kinds=(WALLBOX,))
+
+    assert found.wallbox is None
+    assert found.units[3] == BUSY
+    assert found.unsettled == (WALLBOX,)
 
 
 @pytest.fixture
