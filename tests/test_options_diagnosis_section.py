@@ -37,6 +37,7 @@ from sungrow_modbus.diagnosis_document import OTHER_INVERTER_YES
 from sungrow_modbus.document_transport import PROXY_CLAIMS, TRANSPORT_CLAIMS
 
 from .conftest import SERIAL
+from .flow_helpers import options_submission
 
 
 @pytest.mark.parametrize(
@@ -102,14 +103,9 @@ async def test_an_sg_page_describes_an_sg(hass: HomeAssistant) -> None:
 
 
 def _page(diagnosis: dict[str, Any], polling: dict[str, int]) -> dict[str, Any]:
-    return {
-        SECTION_POLLING: polling,
-        SECTION_PERMISSIONS: {},
-        SECTION_EXTERNAL: {},
-        SECTION_ADVANCED: {},
-        SECTION_DIAGNOSIS: diagnosis,
-        SECTION_CAPABILITY_TEST: {},
-    }
+    return options_submission(
+        **{SECTION_POLLING: polling, SECTION_DIAGNOSIS: diagnosis}
+    )
 
 
 POLLING = {"realtime": 5, "fast": 10, "medium": 60, "slowest": 600}

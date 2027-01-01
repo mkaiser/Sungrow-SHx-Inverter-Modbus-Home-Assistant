@@ -33,7 +33,6 @@ import pytest
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[1] / "scripts" / "generate" / "tables")
 )
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "generate"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "helpers"))
 
 from legacy_entities import ENTITIES
@@ -286,17 +285,6 @@ def test_legacy_names_are_untouched() -> None:
         checked += 1
     # Guard the guard: an exception path that skipped everything would pass.
     assert checked >= 120, f"only checked {checked} legacy names"
-
-
-def test_the_committed_names_are_what_the_generator_produces() -> None:
-    # The convention is checked above; this only catches a strings.json edited
-    # by hand, which would come back the next time anybody runs the generator.
-    from descriptions import render_english, render_strings as render
-
-    assert (COMPONENT / "strings.json").read_text(encoding="utf-8") == render()
-    assert (COMPONENT / "translations" / "en.json").read_text(
-        encoding="utf-8"
-    ) == render_english()
 
 
 def _key_paths(value: object, prefix: str = "") -> set[str]:

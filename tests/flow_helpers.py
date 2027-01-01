@@ -14,7 +14,17 @@ from modbus_connection import ModbusConnectionError, ModbusTimeoutError
 from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.const import CONF_NETWORK, CONF_UNIT_ID, DOMAIN
+from custom_components.sungrow_modbus.const import (
+    CONF_NETWORK,
+    CONF_UNIT_ID,
+    DOMAIN,
+    SECTION_ADVANCED,
+    SECTION_CAPABILITY_TEST,
+    SECTION_DIAGNOSIS,
+    SECTION_EXTERNAL,
+    SECTION_PERMISSIONS,
+    SECTION_POLLING,
+)
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
@@ -230,3 +240,21 @@ class TemporaryUnit:
     async def __aexit__(self, *args: object) -> None:
         """Close nothing: the unit is the test's."""
         return
+
+
+def options_submission(**fields: Any) -> dict[str, Any]:
+    """Build a full options page submission: every section, then `fields`.
+
+    The options page is one form of sections, and the frontend submits all of
+    them; a field inside a section falls back to the default the form was
+    built with. `fields` replaces whole sections, or adds a top-level field.
+    """
+    return {
+        SECTION_POLLING: {},
+        SECTION_PERMISSIONS: {},
+        SECTION_EXTERNAL: {},
+        SECTION_ADVANCED: {},
+        SECTION_DIAGNOSIS: {},
+        SECTION_CAPABILITY_TEST: {},
+        **fields,
+    }

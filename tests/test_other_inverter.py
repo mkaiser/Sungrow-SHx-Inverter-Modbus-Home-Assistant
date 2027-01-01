@@ -31,12 +31,7 @@ from custom_components.sungrow_modbus.const import (
     CONF_UNIT_ID,
     DOMAIN,
     MODE_DIAGNOSTICS,
-    SECTION_ADVANCED,
-    SECTION_CAPABILITY_TEST,
     SECTION_DIAGNOSIS,
-    SECTION_EXTERNAL,
-    SECTION_PERMISSIONS,
-    SECTION_POLLING,
 )
 from custom_components.sungrow_modbus.diagnosis_document import async_build, summarise
 from homeassistant.const import CONF_HOST, CONF_PORT
@@ -45,19 +40,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from sungrow_modbus.diagnosis_document import OTHER_INVERTER_CLAIMS, OTHER_INVERTER_YES
 
 from .conftest import SERIAL, english_texts
-
-
-def _options(**sections: dict) -> dict:
-    payload: dict = {
-        SECTION_POLLING: {},
-        SECTION_PERMISSIONS: {},
-        SECTION_EXTERNAL: {},
-        SECTION_ADVANCED: {},
-        SECTION_DIAGNOSIS: {},
-        SECTION_CAPABILITY_TEST: {},
-    }
-    payload.update(sections)
-    return payload
+from .flow_helpers import options_submission
 
 
 async def _entry(
@@ -105,7 +88,7 @@ async def test_the_options_page_asks_the_follow_up_too(
     ):
         result = await hass.config_entries.options.async_configure(
             result["flow_id"],
-            _options(
+            options_submission(
                 **{
                     SECTION_DIAGNOSIS: {
                         CONF_DIAGNOSIS_OTHER_INVERTER: OTHER_INVERTER_YES,
@@ -150,7 +133,7 @@ async def test_an_answer_already_given_is_not_asked_for_again(
     ):
         result = await hass.config_entries.options.async_configure(
             result["flow_id"],
-            _options(
+            options_submission(
                 **{
                     SECTION_DIAGNOSIS: {
                         CONF_DIAGNOSIS_OTHER_INVERTER: OTHER_INVERTER_YES

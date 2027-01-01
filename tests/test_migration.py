@@ -382,7 +382,10 @@ async def test_every_legacy_id_matches_the_generated_map() -> None:
 
     mapped = {entity["entity_id"] for entity in ENTITIES}
     former = {f"{p}.{slugify(yaml.name)}" for (p, _), yaml in FORMER_YAML.items()}
-    assert legacy_entity_ids() - former <= mapped
+    derived = legacy_entity_ids()
+    # A subset check passes on nothing: an empty derivation must fail it.
+    assert LEGACY_ID in derived
+    assert derived - former <= mapped
 
 
 # -- the claim that matters: history really continues ----------------------

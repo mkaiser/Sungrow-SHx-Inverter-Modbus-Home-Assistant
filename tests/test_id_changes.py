@@ -30,11 +30,6 @@ from custom_components.sungrow_modbus.const import (
     DOMAIN,
     ENTITY_IDS_MIGRATE,
     ENTITY_IDS_NEW,
-    SECTION_ADVANCED,
-    SECTION_CAPABILITY_TEST,
-    SECTION_DIAGNOSIS,
-    SECTION_EXTERNAL,
-    SECTION_PERMISSIONS,
     SECTION_POLLING,
 )
 from custom_components.sungrow_modbus.diagnostics import (
@@ -59,10 +54,11 @@ from .conftest import SERIAL
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "helpers"))
 from influx_copy import Pair, pairs_from_download
 
-from .flow_helpers import ENTRY_DATA
+from .flow_helpers import ENTRY_DATA, options_submission
 
 LEGACY_ID = "sensor.total_pv_generation"
 MODERN_ID = "sensor.sh10rt_total_pv_generation"
+POLLING = {"realtime": 5, "fast": 10, "medium": 60, "slowest": 600}
 
 
 @pytest.fixture
@@ -108,22 +104,11 @@ async def _yaml_history(hass: HomeAssistant) -> None:
     await async_wait_recording_done(hass)
 
 
-def _submission(entity_ids: str) -> dict[str, Any]:
-    return {
-        CONF_ENTITY_IDS: entity_ids,
-        SECTION_POLLING: {"realtime": 5, "fast": 10, "medium": 60, "slowest": 600},
-        SECTION_PERMISSIONS: {},
-        SECTION_EXTERNAL: {},
-        SECTION_ADVANCED: {},
-        SECTION_DIAGNOSIS: {},
-        SECTION_CAPABILITY_TEST: {},
-    }
-
-
 async def _switch(hass: HomeAssistant, entry: MockConfigEntry, entity_ids: str) -> None:
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], _submission(entity_ids)
+        result["flow_id"],
+        options_submission(**{CONF_ENTITY_IDS: entity_ids, SECTION_POLLING: POLLING}),
     )
     await hass.config_entries.options.async_configure(result["flow_id"], {})
     await hass.async_block_till_done()

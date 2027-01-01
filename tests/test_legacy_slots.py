@@ -80,25 +80,51 @@ def _register(
     ).entity_id
 
 
+def _yaml_state(serial: str) -> str:
+    """Return the state the YAML package's serial sensor really has.
+
+    The sensor is `data_type: string` with `count: 10`, so 20 bytes, and
+    core's modbus integration decodes them untrimmed: a serial shorter than
+    20 characters arrives with trailing NULs (issue #811).
+    """
+    return serial.ljust(20, "\x00")
+
+
 def _register_slots(
-    hass: HomeAssistant, registry: er.EntityRegistry, layout: dict[str, str]
+    hass: HomeAssistant,
+    registry: er.EntityRegistry,
+    layout: dict[str, str],
+    *,
+    padded: bool = False,
 ) -> dict[str, str]:
-    """Register each slot's serial sensor and lifetime counter, serials live."""
+    """Register each slot's serial sensor and lifetime counter, serials live.
+
+    `padded` gives the serial sensor the NUL-padded state the package's own
+    sensor has; the plain serial is what a trimming template would show.
+    """
     ids = {}
     for suffix, serial in layout.items():
         ids[suffix] = _register(
             registry, "sg_inverter_serial", "sungrow_inverter_serial", suffix
         )
-        hass.states.async_set(ids[suffix], serial)
+        hass.states.async_set(ids[suffix], _yaml_state(serial) if padded else serial)
         _register(registry, "sg_total_pv_generation", "total_pv_generation", suffix)
     return ids
 
 
+#: The serial sensor's state as a trimmed string, and as core reports it.
+PADDED = pytest.mark.parametrize("padded", [False, True], ids=["trimmed", "nul-padded"])
+
+
+@PADDED
 @pytest.mark.parametrize("layout", LAYOUTS.values(), ids=LAYOUTS)
 async def test_each_serial_finds_its_own_slot_while_the_package_runs(
-    hass: HomeAssistant, entity_registry: er.EntityRegistry, layout: dict[str, str]
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    layout: dict[str, str],
+    padded: bool,
 ) -> None:
-    _register_slots(hass, entity_registry, layout)
+    _register_slots(hass, entity_registry, layout, padded=padded)
 
     for suffix, serial in layout.items():
         assert await async_resolve_legacy_slot(hass, serial) == suffix
@@ -124,15 +150,21 @@ async def test_an_unavailable_serial_sensor_is_undetermined(
     assert await async_resolve_legacy_slot(hass, SERIAL) == "_inv_1"
 
 
+@PADDED
 @pytest.mark.parametrize("layout", LAYOUTS.values(), ids=LAYOUTS)
 async def test_a_removed_package_is_found_in_the_recorder(
     hass: HomeAssistant,
     recorder: None,
     entity_registry: er.EntityRegistry,
     layout: dict[str, str],
+    padded: bool,
 ) -> None:
-    """The order the guide gives: the package gone, its rows still there."""
-    ids = _register_slots(hass, entity_registry, layout)
+    """The order the guide gives: the package gone, its rows still there.
+
+    Padded, it is also the guide's remedy for #811: the package back for one
+    restart, then removed.
+    """
+    ids = _register_slots(hass, entity_registry, layout, padded=padded)
     await hass.async_block_till_done()
     await async_wait_recording_done(hass)
     for entity_id in ids.values():
@@ -287,57 +319,3 @@ async def test_the_plain_slot_is_one_inverter_s(
     assert async_plain_slot_taken(hass) is taken
     # Its own entry is no rival.
     assert async_plain_slot_taken(hass, entry.entry_id) is False
-
-
-def _yaml_state(serial: str) -> str:
-    """Return the state the YAML package's serial sensor really has.
-
-    The sensor is `data_type: string` with `count: 10`, so 20 bytes, and
-    core's modbus integration decodes them untrimmed: a serial shorter than
-    20 characters arrives with trailing NULs (issue #811).
-    """
-    return serial.ljust(20, "\x00")
-
-
-def _register_padded_slots(
-    hass: HomeAssistant, registry: er.EntityRegistry, layout: dict[str, str]
-) -> dict[str, str]:
-    """Register each slot as `_register_slots` does, serials NUL-padded."""
-    ids = {}
-    for suffix, serial in layout.items():
-        ids[suffix] = _register(
-            registry, "sg_inverter_serial", "sungrow_inverter_serial", suffix
-        )
-        hass.states.async_set(ids[suffix], _yaml_state(serial))
-        _register(registry, "sg_total_pv_generation", "total_pv_generation", suffix)
-    return ids
-
-
-@pytest.mark.parametrize("layout", LAYOUTS.values(), ids=LAYOUTS)
-async def test_a_nul_padded_serial_finds_its_slot_while_the_package_runs(
-    hass: HomeAssistant, entity_registry: er.EntityRegistry, layout: dict[str, str]
-) -> None:
-    """The live state of the package's own sensor, as core reports it."""
-    _register_padded_slots(hass, entity_registry, layout)
-
-    for suffix, serial in layout.items():
-        assert await async_resolve_legacy_slot(hass, serial) == suffix
-
-
-@pytest.mark.parametrize("layout", LAYOUTS.values(), ids=LAYOUTS)
-async def test_a_nul_padded_serial_is_found_in_the_recorder(
-    hass: HomeAssistant,
-    recorder: None,
-    entity_registry: er.EntityRegistry,
-    layout: dict[str, str],
-) -> None:
-    """The guide's remedy: the package back for one restart, then removed."""
-    ids = _register_padded_slots(hass, entity_registry, layout)
-    await hass.async_block_till_done()
-    await async_wait_recording_done(hass)
-    for entity_id in ids.values():
-        hass.states.async_remove(entity_id)
-    await async_wait_recording_done(hass)
-
-    for suffix, serial in layout.items():
-        assert await async_resolve_legacy_slot(hass, serial) == suffix

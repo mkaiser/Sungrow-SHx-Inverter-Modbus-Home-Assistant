@@ -40,15 +40,8 @@ from custom_components.sungrow_modbus.const import (
     CONF_MODE,
     CONF_REPORTER,
     CONF_UNIT_ID,
-    DOMAIN,
     MODE_DEVICES,
     MODE_DIAGNOSTICS,
-    SECTION_ADVANCED,
-    SECTION_CAPABILITY_TEST,
-    SECTION_DIAGNOSIS,
-    SECTION_EXTERNAL,
-    SECTION_PERMISSIONS,
-    SECTION_POLLING,
 )
 from custom_components.sungrow_modbus.diagnosis_document import (
     _async_probe_words,
@@ -70,7 +63,7 @@ from sungrow_modbus import (
 )
 
 from .conftest import SERIAL
-from .flow_helpers import setup_inverter_entry
+from .flow_helpers import options_submission, setup_inverter_entry
 
 HOST = "192.168.178.35"
 ENTRY_DATA = {CONF_HOST: HOST, CONF_PORT: 502, CONF_UNIT_ID: 1}
@@ -575,23 +568,6 @@ async def test_the_sections_a_reader_needs_are_all_present(
 # -- the diagnostics-only entry ------------------------------------------------
 
 
-async def test_the_flow_opens_on_the_wiring(
-    hass: HomeAssistant, sungrow_unit: MockModbusUnit
-) -> None:
-    """It does not ask what the entry is for: there is only one answer.
-
-    Kept here, where the diagnostics entry is tested, because this is the
-    file that would notice that question coming back -- `tests/
-    test_one_setup_path.py` owns the rest of that story.
-    """
-    result = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": "user"}
-    )
-
-    assert result["type"] is FlowResultType.MENU
-    assert set(result["menu_options"]) == {"search", "manual"}
-
-
 async def test_a_diagnostics_entry_creates_no_entities(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
@@ -636,20 +612,6 @@ async def test_a_diagnostics_entry_still_produces_a_document(
 # measured so nobody answers a question the integration answered itself.
 
 
-def _options(**sections: dict) -> dict:
-    """Build a full options submission, overriding one section at a time."""
-    payload: dict = {
-        SECTION_POLLING: {},
-        SECTION_PERMISSIONS: {},
-        SECTION_EXTERNAL: {},
-        SECTION_ADVANCED: {},
-        SECTION_DIAGNOSIS: {},
-        SECTION_CAPABILITY_TEST: {},
-    }
-    payload.update(sections)
-    return payload
-
-
 async def test_the_options_page_records_the_testimony(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
@@ -665,7 +627,7 @@ async def test_the_options_page_records_the_testimony(
         return_value=sungrow_unit,
     ):
         result = await hass.config_entries.options.async_configure(
-            result["flow_id"], _options(diagnosis=ANSWERS)
+            result["flow_id"], options_submission(diagnosis=ANSWERS)
         )
         await hass.async_block_till_done()
 
@@ -696,7 +658,7 @@ async def test_saving_the_page_does_not_read_the_inverter(
         ) as run,
     ):
         await hass.config_entries.options.async_configure(
-            result["flow_id"], _options(diagnosis=ANSWERS)
+            result["flow_id"], options_submission(diagnosis=ANSWERS)
         )
         await hass.async_block_till_done()
 
@@ -824,7 +786,7 @@ async def test_a_diagnostics_entry_is_offered_a_way_to_become_a_full_one(
         return_value=sungrow_unit,
     ):
         await hass.config_entries.options.async_configure(
-            result["flow_id"], _options(**{CONF_ADD_DEVICES: True})
+            result["flow_id"], options_submission(**{CONF_ADD_DEVICES: True})
         )
         await hass.async_block_till_done()
 
@@ -861,7 +823,7 @@ async def test_promotion_with_an_undetermined_slot_explains_and_claims_nothing(
         return_value=sungrow_unit,
     ):
         result = await hass.config_entries.options.async_configure(
-            result["flow_id"], _options(**{CONF_ADD_DEVICES: True})
+            result["flow_id"], options_submission(**{CONF_ADD_DEVICES: True})
         )
         assert result["step_id"] == "slot_unknown"
         await hass.config_entries.options.async_configure(result["flow_id"], {})
@@ -892,7 +854,7 @@ async def test_promotion_keeps_what_was_typed_beside_the_checkbox(
     ):
         await hass.config_entries.options.async_configure(
             result["flow_id"],
-            _options(diagnosis=ANSWERS, **{CONF_ADD_DEVICES: True}),
+            options_submission(diagnosis=ANSWERS, **{CONF_ADD_DEVICES: True}),
         )
         await hass.async_block_till_done()
 

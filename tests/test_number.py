@@ -108,18 +108,6 @@ async def test_a_whole_percent_register_is_written_unscaled(
     assert sungrow_unit.holding[13099] == 30
 
 
-async def test_the_new_value_is_visible_without_waiting_for_the_next_poll(
-    hass: HomeAssistant, entry: MockConfigEntry
-) -> None:
-    """The whole reason the YAML's readback automations are deleted, not ported."""
-    assert float(hass.states.get(MIN_SOC).state) == 10.0
-
-    await _set(hass, MIN_SOC, 25)
-
-    # No time has passed and no poll has fired; the entity refreshed itself.
-    assert float(hass.states.get(MIN_SOC).state) == 25.0
-
-
 async def test_a_value_the_inverter_clamps_is_shown_as_clamped(
     hass: HomeAssistant, entry: MockConfigEntry, sungrow_unit: MockModbusUnit
 ) -> None:
@@ -177,14 +165,16 @@ async def test_the_settings_are_configuration_not_measurements(
 async def test_a_second_change_inside_the_debounce_window_is_still_shown(
     hass: HomeAssistant, entry: MockConfigEntry
 ) -> None:
-    """Same reason as the switches: the debouncer's cooldown is ten seconds.
+    """The new value shows without waiting for the next poll, every time.
 
-    A setting changed twice in quick succession would otherwise show its
-    previous value for up to ten seconds -- the readback problem the YAML
-    package needed a whole extra action to work around.
+    The whole reason the YAML's readback automations are deleted, not ported.
+    Same reason as the switches for the repeats: the debouncer's cooldown is
+    ten seconds, so a setting changed twice in quick succession would
+    otherwise show its previous value for up to ten seconds.
     """
     for value in (20, 30, 15):
         await _set(hass, MIN_SOC, value)
+        # No time has passed and no poll has fired; the entity refreshed itself.
         assert float(hass.states.get(MIN_SOC).state) == float(value)
 
 

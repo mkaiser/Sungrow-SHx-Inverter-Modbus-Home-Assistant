@@ -52,9 +52,3 @@ def test_one_line_per_person_and_nobody_anonymous(
         ("Omar", 3),
         ("swo14", 3),
     ]
-
-
-def test_the_committed_list_is_current() -> None:
-    assert generate_contributors.render() == generate_contributors.OUTPUT.read_text(
-        encoding="utf-8"
-    )

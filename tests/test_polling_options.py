@@ -35,27 +35,17 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from sungrow_modbus import COMPONENTS, DEFAULT_INTERVALS, TIER_COMPONENTS
 
-from .flow_helpers import setup_inverter_entry
+from .flow_helpers import options_submission, setup_inverter_entry
 
 
 def _submission(**sections: dict) -> dict:
     """Build a full options submission, overriding one section at a time.
 
-    The options page is one form of sections now, and every section key is
-    required -- the frontend always submits all of them. Fields *inside* a
-    section may be left out, because each carries a default, which is what
-    keeps these tests about the thing they are testing.
+    Fields *inside* a section may be left out, because each carries a
+    default, which is what keeps these tests about the thing they are testing.
     """
-    payload: dict = {
-        SECTION_POLLING: {"realtime": 5, "fast": 30, "medium": 60, "slowest": 600},
-        SECTION_PERMISSIONS: {},
-        SECTION_EXTERNAL: {},
-        SECTION_ADVANCED: {},
-        SECTION_DIAGNOSIS: {},
-        SECTION_CAPABILITY_TEST: {},
-    }
-    payload.update(sections)
-    return payload
+    polling = {"realtime": 5, "fast": 30, "medium": 60, "slowest": 600}
+    return options_submission(**({SECTION_POLLING: polling} | sections))
 
 
 async def _setup(

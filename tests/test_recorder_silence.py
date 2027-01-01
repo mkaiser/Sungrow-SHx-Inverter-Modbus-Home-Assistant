@@ -42,7 +42,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 
 from .conftest import SERIAL
-from .flow_helpers import ENTRY_DATA
+from .flow_helpers import ENTRY_DATA, options_submission
 
 LEGACY_ID = "sensor.total_pv_generation"
 MODERN_ID = "sensor.sh10rt_total_pv_generation"
@@ -204,8 +204,6 @@ async def test_the_options_flow_refuses_the_switch_and_changes_nothing(
     hass: HomeAssistant, recorder: None
 ) -> None:
     """Silent from the start, the slot cannot be told either: the page says so."""
-    from .test_id_changes import _submission
-
     await _yaml_history(hass)
     entry = _entry(hass, ENTITY_IDS_NEW)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -214,7 +212,8 @@ async def test_the_options_flow_refuses_the_switch_and_changes_nothing(
     result = await hass.config_entries.options.async_init(entry.entry_id)
     with patch(SILENT, return_value=None):
         result = await hass.config_entries.options.async_configure(
-            result["flow_id"], _submission(ENTITY_IDS_MIGRATE)
+            result["flow_id"],
+            options_submission(**{CONF_ENTITY_IDS: ENTITY_IDS_MIGRATE}),
         )
 
     assert result["type"] is FlowResultType.FORM
@@ -227,8 +226,6 @@ async def test_the_options_flow_ends_where_the_plan_got_no_answer(
     hass: HomeAssistant, recorder: None
 ) -> None:
     """Silent only once the slot is known: no plan, no page of counts, no change."""
-    from .test_id_changes import _submission
-
     await _yaml_history(hass)
     entry = _entry(hass, ENTITY_IDS_NEW)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -240,7 +237,8 @@ async def test_the_options_flow_ends_where_the_plan_got_no_answer(
         side_effect=RecorderSilentError("no answer"),
     ):
         result = await hass.config_entries.options.async_configure(
-            result["flow_id"], _submission(ENTITY_IDS_MIGRATE)
+            result["flow_id"],
+            options_submission(**{CONF_ENTITY_IDS: ENTITY_IDS_MIGRATE}),
         )
 
     assert result["type"] is FlowResultType.ABORT

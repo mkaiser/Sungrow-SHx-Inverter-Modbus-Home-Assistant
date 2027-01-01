@@ -27,12 +27,7 @@ from custom_components.sungrow_modbus.const import (
     CONF_EXTERNAL_SOURCES,
     CONF_METER_CHANNEL_2,
     DOMAIN,
-    SECTION_ADVANCED,
-    SECTION_CAPABILITY_TEST,
-    SECTION_DIAGNOSIS,
     SECTION_EXTERNAL,
-    SECTION_PERMISSIONS,
-    SECTION_POLLING,
 )
 from custom_components.sungrow_modbus.external import combined, external_power
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
@@ -42,7 +37,7 @@ from homeassistant.helpers import entity_registry as er
 from sungrow_modbus.addresses import reg
 
 from .conftest import SERIAL
-from .flow_helpers import setup_inverter_entry
+from .flow_helpers import options_submission, setup_inverter_entry
 
 FOREIGN = "sensor.fronius_power"
 SECOND = "sensor.microinverter_power"
@@ -232,25 +227,6 @@ async def test_the_attributes_keep_one_shape_when_everything_answers(
 # -- the options flow ----------------------------------------------------------
 
 
-def _options(**sections: dict) -> dict:
-    """Build a full options submission, overriding one section at a time.
-
-    The options page is one form of sections, and the frontend submits all of
-    them; fields inside a section fall back to the defaults the form was
-    built with.
-    """
-    payload: dict = {
-        SECTION_POLLING: {},
-        SECTION_PERMISSIONS: {},
-        SECTION_EXTERNAL: {},
-        SECTION_ADVANCED: {},
-        SECTION_DIAGNOSIS: {},
-        SECTION_CAPABILITY_TEST: {},
-    }
-    payload.update(sections)
-    return payload
-
-
 async def test_the_options_flow_records_the_sources_and_creates_the_entities(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
@@ -270,7 +246,7 @@ async def test_the_options_flow_records_the_sources_and_creates_the_entities(
     ):
         result = await hass.config_entries.options.async_configure(
             result["flow_id"],
-            _options(external={CONF_EXTERNAL_SOURCES: [FOREIGN]}),
+            options_submission(external={CONF_EXTERNAL_SOURCES: [FOREIGN]}),
         )
         await hass.async_block_till_done()
 
@@ -294,7 +270,7 @@ async def test_emptying_the_list_removes_the_correction(
     ):
         await hass.config_entries.options.async_configure(
             result["flow_id"],
-            _options(external={CONF_EXTERNAL_SOURCES: []}),
+            options_submission(external={CONF_EXTERNAL_SOURCES: []}),
         )
         await hass.async_block_till_done()
 
@@ -493,7 +469,7 @@ async def test_the_answer_is_recorded_and_builds_the_correction(
     ):
         await hass.config_entries.options.async_configure(
             result["flow_id"],
-            _options(external={CONF_METER_CHANNEL_2: CHANNEL_2_GENERATOR}),
+            options_submission(external={CONF_METER_CHANNEL_2: CHANNEL_2_GENERATOR}),
         )
         await hass.async_block_till_done()
 
