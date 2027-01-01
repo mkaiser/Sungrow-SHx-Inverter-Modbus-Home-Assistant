@@ -24,6 +24,7 @@ from sungrow_modbus.capability_test import (
     Snapshot,
     ledger,
 )
+from sungrow_modbus.capability_test.base import SnapshotNotSaved
 from sungrow_modbus.capability_test.probes import (
     FORCED_STARTUP,
     FORCED_STARTUP_OFF,
@@ -1071,7 +1072,7 @@ async def test_a_write_the_store_stopped_marks_nothing_as_changed(
     before = (list(run.snapshot.touched), list(run.snapshot.moved))
     failing[0] = True
 
-    with pytest.raises(OSError, match="store is full"):
+    with pytest.raises(SnapshotNotSaved, match="store is full"):
         await run._touch("a_field", 1)
 
     assert (run.snapshot.touched, run.snapshot.moved) == before

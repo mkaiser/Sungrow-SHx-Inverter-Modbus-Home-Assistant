@@ -57,6 +57,42 @@ def refused(err: BaseException) -> bool:
     )
 
 
+class SnapshotNotSaved(Exception):
+    """The caller's snapshot store failed; the link had nothing to do with it.
+
+    Raised from whatever the store raised, and told apart by where it came
+    from, not by its type: a full disk raises `OSError`, and so do a lost
+    connection and a timeout, which the engine reports as a lost link. Not an
+    `OSError` itself, so no check's `except OSError` around a write takes it
+    for a dropped write and goes on writing without a snapshot.
+
+    The message carries no path: it goes into the published block, and a path
+    can name the person whose home directory it is in. The log has it
+    (`__cause__`).
+    """
+
+
+def _said(err: Exception) -> str:
+    """Return an error's type and text, an `OSError`'s without its file names."""
+    if isinstance(err, OSError) and err.strerror:
+        return f"{type(err).__name__}: {err.strerror}"
+    return f"{type(err).__name__}: {err}"
+
+
+def _reporting(
+    store: Callable[[Snapshot], Awaitable[None]],
+) -> Callable[[Snapshot], Awaitable[None]]:
+    """Wrap the caller's store so that its failure raises `SnapshotNotSaved`."""
+
+    async def save(snapshot: Snapshot) -> None:
+        try:
+            await store(snapshot)
+        except Exception as err:  # the caller's store, whatever it raises
+            raise SnapshotNotSaved(_said(err)) from err
+
+    return save
+
+
 class CapabilityTestBase:
     """What every phase of a run shares: its state, clock, reads and writes."""
 
@@ -89,7 +125,9 @@ class CapabilityTestBase:
         self._progress = on_progress
         self._on_wait = on_wait
         self._last_tick = 0.0
-        self._on_snapshot = on_snapshot
+        #: Every save goes through this, so the store's failure reaches the
+        #: engine as `SnapshotNotSaved` wherever it happened.
+        self._on_snapshot = None if on_snapshot is None else _reporting(on_snapshot)
         self._sungrow_pack = sungrow_pack
         self.snapshot = Snapshot(taken_at=0.0)
         self.capabilities: frozenset[Capability] = frozenset()

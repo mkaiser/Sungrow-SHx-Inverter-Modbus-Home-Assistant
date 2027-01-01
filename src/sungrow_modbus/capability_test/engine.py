@@ -9,6 +9,7 @@ from modbus_connection import ModbusError
 
 from ..document_privacy import without_targets
 from ..shield import shielded
+from .base import SnapshotNotSaved
 from .coverage import CHECK_REVISIONS
 from .probes import PROBES, bounded_probes
 from .records import (
@@ -59,6 +60,22 @@ class CapabilityTest(WritePathSteps):
             self._worst(guard.code)
             self.conditions["refused"] = str(guard)
             _LOGGER.warning("capability test refused to run: %s", guard)
+        except SnapshotNotSaved as err:
+            # The store, not the link: reported as a lost link, a full disk
+            # sent its owner to debug the network. Exit 1 still; only what
+            # is left changed is exit 5, and the restore below decides that.
+            self._worst(1)
+            self.conditions["snapshot_not_saved"] = str(err)
+            # The cause names the file, which the published block does not.
+            _LOGGER.warning(
+                "capability test stopped: the snapshot could not be saved: %s",
+                err.__cause__ or err,
+                exc_info=err,
+            )
+            self._note(
+                f"the checks stopped: the snapshot could not be saved ({err}), "
+                "and no check writes without one"
+            )
         except (ModbusError, TimeoutError, OSError) as err:
             self._worst(1)
             self.conditions["failed"] = f"{type(err).__name__}: {err}"
@@ -74,6 +91,11 @@ class CapabilityTest(WritePathSteps):
         elif self.stopped:
             self.conditions["stopped"] = True
             self._note("no restart: the run was stopped by the owner")
+        elif "snapshot_not_saved" in self.conditions and self.options.restart:
+            self._note(
+                "no restart: the snapshot could not be saved, and an inverter "
+                "is not stopped without one"
+            )
         elif "failed" in self.conditions and self.options.restart:
             # The stop word would go out over the link that has just failed
             # the run, and an inverter stopped over a link that drops again

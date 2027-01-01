@@ -4297,3 +4297,6 @@ T-061 (Ingest new diagnoses). [bigz2012](sources/sh10rs-b000v002p073-1p-bigz2012
 
 ## [2027-01-01] update | A dongle's lone 0 against its block: the block's word is restored
 T-357 (WiNet-S2 forced-charging read): through a link the transport check names a dongle, a control that reads 0 alone while the dump's block and its neighbours agree on another word takes that word into the snapshot (`from_block`, `conditions.words_from_block`), and the restore confirms it by both blocks, never alone; every other disagreement stays two answers. Pages: [the restore](concepts/capability-test-restore.md), [the capability test](concepts/capability-test.md), [WiNet-S](entities/device-winet-s.md).
+
+## [2027-01-01] update | A snapshot store that fails is reported as itself
+T-374 (Store failure label): the inverter engine's saves raise \`SnapshotNotSaved\` from whatever the caller's store raised, so a full disk ends the run with exit 1 and \`snapshot_not_saved\`, not as a lost link; Home Assistant's Store swallows a \`WriteError\` (T-377 (HA store swallows failure)). Page: [the restore](concepts/capability-test-restore.md).

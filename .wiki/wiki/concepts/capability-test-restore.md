@@ -236,6 +236,14 @@ exist so that a house is never left changed without anyone knowing.
   and refuses that way (`Table.own_failure_answer` in `capability_test/documented.py`,
   `tests/test_documented_capability_test.py`). Whether a WiNet-S caches an SG's 5006 to 5008 is unmeasured: that
   engine's readbacks are trusted as read.
+- **A snapshot that cannot be saved is reported as itself, not as a lost link.** Every save goes through a
+  wrapper that turns whatever the caller's store raised into `SnapshotNotSaved` (`capability_test/base.py`),
+  so a full disk is told from a dropped link by where it came from, not by its type: both raise `OSError`, and
+  a full disk read as "the run ended on a lost link". The checks stop, the restore runs, the run exits 1 with
+  `snapshot_not_saved` in its conditions and no restart; the block names the error without its path, the log
+  with it. A save that fails before the first write means no write
+  (`tests/test_capability_test_store_failure.py`). In Home Assistant a full disk never gets this far: core's
+  `Store` logs a `WriteError` and returns, so the run writes on without a snapshot on disk (T-377 (HA store swallows failure)).
 - **A run that ended on a lost link is not followed by the restart check.** The stop word would go out over the
   link that has just failed the run, and an inverter stopped over a link that drops again stays stopped until it
   returns (`src/sungrow_modbus/capability_test/engine.py`, `tests/test_capability_test_restart.py`).
