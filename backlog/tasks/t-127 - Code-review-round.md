@@ -4,11 +4,11 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2027-01-01T05:53:50Z'
+updated_date: '2027-01-01T06:40:54Z'
 field_updated_at:
   assignee: '2026-12-27T13:43:42.945Z'
-  content: '2027-01-01T05:53:50.082Z'
-due_date: '2027-01-10'
+  content: '2027-01-01T06:40:54.460Z'
+due_date: '2027-01-15'
 labels:
   - tooling
   - agent
@@ -239,4 +239,8 @@ Method: a scan for such patterns, coverage of the tests' own lines, and mutants 
 2027-01-01 06:48 CET (save): batch 3: diagnosis scripts 369501f, T-372 (Ctrl+C at a prompt) filed; CT judging 2cce5fb, T-370 (Cap decade revisions) and T-371 (Discharge need at rating) filed; CT running b7f9bab + e7ec61a (restore kept a stop marked through a cancellation). Integration entities still running. To file at batch close: a snapshot store OSError is reported as a lost link (exit 1, 'no restart: the run ended on a lost link'); the restore still runs. Then dates, commit, batch 4. Uncommitted: this note.
 
 2027-01-01 06:53 CET: batch 3 done, nothing pushed. CT judging 2cce5fb (two readings checks to revision 2, lost 13088 read), T-370 (Cap decade revisions), T-371 (Discharge need at rating). Integration entities 378ad89 (owner writes locked per entry, documented auto repeat capped, stale channel 2 unknown), T-373 (Legacy rows test). Diagnosis scripts 369501f (damaged snapshot exits 5, managed test snapshot first), T-372 (Ctrl+C at a prompt). CT running b7f9bab + e7ec61a (a stop stays marked through a cancellation; a failed touch save still reports), T-374 (Store failure label) filed from its note. Tests green in each (16394-16400 passed); make check red only on others' uncommitted files at the time. Next: batch 4, the Tests unit in four slices.
+
+2027-01-01 07:18 CET (save): batch 4 running, the Tests unit in four slices by file name (cut after test_config_flow_offers.py, test_export_scale.py, test_recorder_migration.py; gate logs /tmp/review-tests{1,2,3,4}-gate.log). After it: the Tests row's Last executed, a note here, one commit. Uncommitted: this note.
+
+2027-01-01 07:40 CET: batch 4 done; all 13 units reviewed on 2027-01-01, nothing pushed. Tests 1/4 ee69f8c (real ModbusTimeoutError in fakes, a restore test checks the value), 2/4 2e1110d (the discovery wall-clock test counts concurrent waits instead), T-376 (Dead KeyError catch); 3/4 8511423 (one options_submission helper, the legacy-id test can no longer pass on an empty list, four duplicates deleted), make check green 16402 passed; 4/4 e2690ee (a real long stand-in in tests/test_shorten_stand_ins.py replaced, an mDNS fake no longer leaks), T-375 (Long stand-ins in tree) high: the stand-in came in with unpushed fcc966c, so the maintainer decides on rewriting local history before the next push. Tasks filed over the round: T-365 (Dashboard refusals translated), T-366 (Busy answer in sweep), T-367 (Stop asks every test), T-368 (Pin GitHub's actions), T-369 (Battery word family), T-370 (Cap decade revisions), T-371 (Discharge need at rating), T-372 (Ctrl+C at a prompt), T-373 (Legacy rows test), T-374 (Store failure label), T-375 (Long stand-ins in tree), T-376 (Dead KeyError catch). Next round due 2027-01-15.
 <!-- SECTION:NOTES:END -->
