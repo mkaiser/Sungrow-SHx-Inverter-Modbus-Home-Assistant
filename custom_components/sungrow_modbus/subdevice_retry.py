@@ -1,8 +1,9 @@
 """Look again for a battery pack, wallbox or EnergyBridge setup did not find.
 
-Each is probed once, at setup (`entry_subdevices.py`), and one that missed that
-probe -- a busy dongle, an outage, an EnergyBridge while the house islands --
-stays unavailable until the entry reloads. So one this entry has had before is
+Each is looked for once, at setup, by the unit sweep
+(`entry_subdevices.async_find`), and one that missed it -- a busy dongle, an
+outage, an EnergyBridge while the house islands -- stays unavailable until the
+entry reloads. So one this entry has had before is
 asked for again, and the entry reloads once it answers.
 
 Only one it has had before, by the device registry: every other unit costs a

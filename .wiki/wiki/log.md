@@ -4245,3 +4245,6 @@ Through gerd's WiNet-S the same eight words as on 2026-12-19 read 0 alone; the c
 over a cable no single read differs at either house. The 180 s budget ended 13 words early. Pages:
 [the source](sources/dongle-read-framing-2027-01-01-summary.md), [WiNet-S](entities/device-winet-s.md),
 [gerd](entities/installation-gerd.md), [mkaiser](entities/installation-mkaiser.md).
+
+## [2027-01-01] lint | Contention names the public link-back wait
+Code review (integration setup): the poll's wait for the inverter after a lost block is `SungrowInverter.async_link_back`, no longer private. Pages: [contention](concepts/contention.md).

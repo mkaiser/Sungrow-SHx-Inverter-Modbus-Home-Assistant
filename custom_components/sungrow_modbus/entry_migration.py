@@ -5,11 +5,14 @@ the options that configure them, the permission for the capability test,
 the diagnosis entities' unique ids and the store holding an unfinished
 capability test's snapshot. Nothing here reads or writes the inverter.
 
-Minor version 3 drops what an inverter entry no longer has: the
+Minor version 3 drops an inverter entry's old wallbox options: the
 `wallbox_host` option, which read a wallbox's own address from inside the
-inverter's entry, and the wallbox test's leave and cap, since only a wallbox
-entry of its own writes to a wallbox. A wallbox with an address of its own
-is added through the search instead; no history is carried over (the YAML
+inverter's entry, and the wallbox test's leave and cap, which were given for a
+test that wrote the wallbox's own registers through the dongle. An inverter
+entry that reads a wallbox behind its dongle asks both again, for the managed
+test, which writes only the inverter (`diagnosis_settings.tests_dongle_wallbox`);
+the migration runs once, so that answer stays. A wallbox with an address of
+its own is added through the search instead; no history is carried over (the YAML
 package never had a wallbox). The sub-device the option made goes with it.
 
 Minor version 4 drops the question where another inverter is connected

@@ -566,15 +566,14 @@ def async_claim_needs_history(
     registry has no entry of the YAML package's for it: only the recorder can
     say whether its legacy id carries history. An installation whose entities
     are all registered is never claimed for again, so its setup does not wait
-    on a recorder that will not answer. The conditions are
-    `async_claim_legacy_ids`'s own.
+    on a recorder that will not answer. Which entities count is
+    `async_claim_legacy_ids`'s own test (`_unclaimed`).
     """
     suffix = stored_legacy_slot(entry)
     if suffix is None:
         return False
     registry = er.async_get(hass)
     legacy = async_legacy_entities(hass, suffix)
-    runtime = getattr(entry, "runtime_data", None)
     for platform, description in DESCRIPTIONS:
         if (platform, description.key) in legacy:
             continue
@@ -583,21 +582,33 @@ def async_claim_needs_history(
             continue
         if legacy_entity_id(platform, description, suffix) is None:
             continue
-        if (
-            description.requires is not None
-            and description.requires not in capabilities
-        ):
-            continue
-        if runtime is not None and not runtime.serves(description):
-            continue
-        if (
-            registry.async_get_entity_id(
-                platform, DOMAIN, f"{serial}_{description.key}"
-            )
-            is None
-        ):
+        if _unclaimed(registry, entry, serial, capabilities, platform, description):
             return True
     return False
+
+
+@callback
+def _unclaimed(
+    registry: er.EntityRegistry,
+    entry: ConfigEntry,
+    serial: str,
+    capabilities: frozenset[Capability],
+    platform: str,
+    description: SungrowEntityDescription,
+) -> bool:
+    """Whether setup will create this entity and has not registered it yet.
+
+    The same answer the platforms give: a 3P3L inverter's phase voltages and
+    powers, a tier set to never, are never created. One registered already, by
+    an earlier run of this entry, is never claimed again.
+    """
+    if description.requires is not None and description.requires not in capabilities:
+        return False
+    runtime = getattr(entry, "runtime_data", None)
+    if runtime is not None and not runtime.serves(description):
+        return False
+    unique_id = f"{serial}_{description.key}"
+    return registry.async_get_entity_id(platform, DOMAIN, unique_id) is None
 
 
 async def _async_query_history(
@@ -716,23 +727,12 @@ def async_claim_legacy_ids(
             wanted = legacy_entity_id(platform, description, suffix)
             if wanted is not None and _async_free(hass, registry, wanted):
                 legacy_id = wanted
-        if legacy_id is None:
-            continue
-        if (
-            description.requires is not None
-            and description.requires not in capabilities
+        if legacy_id is None or not _unclaimed(
+            registry, entry, serial, capabilities, platform, description
         ):
-            continue
-        # The same answer the platforms give: a 3P3L inverter's phase
-        # voltages and powers, a tier set to never, are never created.
-        runtime = getattr(entry, "runtime_data", None)
-        if runtime is not None and not runtime.serves(description):
             continue
 
         unique_id = f"{serial}_{description.key}"
-        if registry.async_get_entity_id(platform, DOMAIN, unique_id) is not None:
-            # Already registered, from an earlier run of this entry.
-            continue
         yaml = registry.async_get(legacy_id)
         if not _async_release(hass, registry, legacy_id):
             continue

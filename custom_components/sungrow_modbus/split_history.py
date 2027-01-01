@@ -175,11 +175,14 @@ def _async_candidates(
         )
         if now is None or (held := registry.async_get(now)) is None:
             continue
-        been = {now, f"{platform}.{held.suggested_object_id}"} | {
+        been = {now} | {
             change["old"]
             for change in changes
             if change.get("key") == description.key and change["why"] != WHY_SPLIT
         }
+        if held.suggested_object_id is not None:
+            # The id the claim gave it, which a rename since has left.
+            been.add(f"{platform}.{held.suggested_object_id}")
         found += [
             (description.key, plain, now)
             for plain in plain_ids
