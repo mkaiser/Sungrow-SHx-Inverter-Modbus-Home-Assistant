@@ -1,12 +1,13 @@
 ---
 id: T-364
 title: Slow start with sub-devices
-status: Event
+status: Verify
 assignee: []
 created_date: '2026-12-31T22:52:19Z'
-updated_date: '2027-01-01T01:12:35Z'
+updated_date: '2027-01-01T15:59:26Z'
 field_updated_at:
   content: '2027-01-01T01:12:35.885Z'
+  status: '2027-01-01T15:59:26.243Z'
 labels:
   - integration
   - person
@@ -17,6 +18,9 @@ ordinal: 213000
 workflow_history:
   - at: '2026-12-31T22:52:20Z'
     status: Event
+  - at: '2027-01-01T15:59:26Z'
+    from: Event
+    status: Verify
 requires:
   - 'event: josch88 reports the start time on 1.2.0b1 or later (#828)'
 ---

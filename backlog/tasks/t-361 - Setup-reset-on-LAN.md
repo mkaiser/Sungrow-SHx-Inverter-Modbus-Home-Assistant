@@ -1,13 +1,13 @@
 ---
 id: T-361
 title: Setup reset on LAN
-status: WIP
+status: Verify
 assignee: []
 created_date: '2026-12-31T17:12:07Z'
-updated_date: '2027-01-01T12:12:28Z'
+updated_date: '2027-01-01T15:59:25Z'
 field_updated_at:
-  status: '2026-12-31T21:52:17.151Z'
-  content: '2027-01-01T12:12:28.225Z'
+  status: '2027-01-01T15:59:25.792Z'
+  content: '2027-01-01T15:59:25.792Z'
 labels:
   - integration
   - agent
@@ -21,6 +21,11 @@ workflow_history:
   - at: '2026-12-31T21:52:17Z'
     from: Ready
     status: WIP
+  - at: '2027-01-01T15:59:25Z'
+    from: WIP
+    status: Verify
+requires:
+  - "event: #842's owner sets the inverter up by its address on 1.2.0b1 or later"
 ---
 
 ## Description
@@ -47,4 +52,6 @@ Let setup ride out an inverter that resets the session on its first input-regist
 2027-01-01 CET (code review, library core; read, no change): the terminal diagnosis identifies through src/sungrow_modbus/discovery.async_identify (probe.identify, diagnosis_finding.py), which reads 4990+10 (the serial, not the 4951+51 identity block) once per unit on one connection; a ModbusConnectionError at unit 1 is noted and the loop goes on to units 2-5, then the microinverter and unit 247, and ends 'no serial at unit 1, 2, 3, 4, 5 (ModbusConnectionError)'. So a house that resets the session on the first read also fails the LAN-address diagnosis the #842 reply asks for, with nothing asked again at unit 1 after a pause. If that reply comes back empty-handed, the same ride-out (ask unit 1 again after dump.CONTENTION_BACKOFF[:2] on a ModbusConnectionError, where the port still opens) belongs in async_identify; the script's PEP 723 pin means it reaches contributors only with a library release.
 
 2027-01-01 13:15 CET: #842's document ingested (sh10rt-20-3p-anonymous-anon-357466): version 1 01011.51.05, 2216 drops through the WiNet-S, 27 of 40 blocks dropping then answering, the identity block 4952-5002 answering every round.
+
+2027-01-01 16:59 CET: the setup fix is released since 1.2.0b1, so this waits on #842's owner. Left open: the terminal diagnosis does not ask unit 1 again after a dropped session (discovery.async_identify); build it if the owner's LAN diagnosis comes back empty.
 <!-- SECTION:NOTES:END -->

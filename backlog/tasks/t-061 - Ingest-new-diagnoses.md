@@ -4,10 +4,10 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2027-01-01T08:12:04Z'
+updated_date: '2027-01-01T15:59:43Z'
 field_updated_at:
   assignee: '2026-12-31T15:07:17.825Z'
-  content: '2027-01-01T08:12:04.860Z'
+  content: '2027-01-01T15:59:43.849Z'
 due_date: '2027-01-02'
 labels:
   - diagnosis
@@ -200,4 +200,6 @@ for 13080 writable (T-200 (Writable EMS heartbeat)). Before, 2026-12-14 07:23: K
 2026-12-31 16:24 CET (save): MG6RL (three documents) and agrow74's SH5K-30 ingested and committed (gate green), not pushed; the push rewrites the diagnosis issue's wanted list, waiting on the maintainer. Reply drafts for agrow74 and AndreSteynPersonal in tmp/replies.md. Next run: #841, #842 and the #816 attachment. Uncommitted: this note.
 
 2027-01-01 09:12 CET: to ingest from #786 (2027-01-01): two MG6RL on 1.2.0b1, master anon-985102 and a new slave anon-618028 without a battery, each on its own WiNet-S2, schema 36; and the owner's finding that 33214 follows the app's battery schedule (80, 75, 70, 95) while 33208 stays 85.
+
+2027-01-01 16:59 CET: to ingest from #786 (Anderas00001, 2027-01-01 14:29 UTC): an SH8.0RT-20 with an SBR096, anon-733159, signed anonymous, 1.1.0's schema 35, extended test, several checks skipped or inconclusive; the owner says LAN, the document says through a WiNet-S. Downloaded to .testdata/sh80rt-anon/.
 <!-- SECTION:NOTES:END -->

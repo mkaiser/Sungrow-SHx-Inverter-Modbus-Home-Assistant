@@ -4,11 +4,11 @@ title: S1600S microinverter support
 status: Hands
 assignee: []
 created_date: '2026-12-20T19:21:34Z'
-updated_date: '2027-01-01T13:39:40Z'
+updated_date: '2027-01-01T13:42:34Z'
 field_updated_at:
   status: '2027-01-01T13:39:40.706Z'
   assignee: '2027-01-01T13:39:40.706Z'
-  content: '2027-01-01T13:39:40.707Z'
+  content: '2027-01-01T13:42:34.696Z'
 labels:
   - integration
   - agent
@@ -26,7 +26,7 @@ workflow_history:
     from: WIP
     status: Hands
 requires:
-  - "hands: an S1600S owner's diagnosis, then an extended test in daylight"
+  - "hands: an S1600S owner's look at the readings on 1.2.0b2 or later, then an extended test in daylight"
 ---
 
 ## Description
@@ -131,7 +131,9 @@ The owner's SG8.0RT: supported already, a diagnosis of it is wanted.
 
 2027-01-01 14:28 CET: step 2 built, read only, uncommitted while the gate runs. Library: the owner's map in micro_inverter/registers.py and SungrowMicroInverter (fast: output, inputs, input_power; medium: total, input_yield, power_limit; slowest: identity, rating); the model decides the PV inputs. Integration: own_device.py (the iHomeManager's coordinator and sensor, now shared; ihomemanager.py gone), micro_inverter_descriptions.py, names in English and German, a dashboard tab Microinverter (layout revision 25), the firmware on the device page; its diagnosis decodes the map beside the raw words, its recording samples the polled values. Tests on the five documents' own words: tests/test_micro_inverter_entities.py. In a Site's or a hybrid's PV power it counts only where its owner names its Active power as another generation source (doc/integration_help.md); unavailable at night, and the corrected sensors with it. Not proven: no entry has polled a real unit. Open: step 3 (the limit's write test, with leave), (c) rejections vs no_answer, (d) the 30339 shift; the #841 draft asks the owner to try 1.2.0b2.
 
-2027-01-01 14:30 CET: running: make check, log /tmp/t316/gate2.log (read its own last line, 'make check exit N'). Uncommitted, this task's: src/sungrow_modbus/micro_inverter/, custom_components/sungrow_modbus/ (own_device.py and micro_inverter_descriptions.py new, ihomemanager.py deleted), scripts/generate/, scripts/helpers/review_names.py, tests/, README.md, doc/, device-diagnosis/*.md, .wiki/ (device-s1600s, index, log). Uncommitted, of T-316 (Stop during a run): tests/test_pv_generation_cut.py, which asks how long the PV cut's check waited instead of how often the clock slept; 57dfc9a is committed with that test red, so it goes in first, in a commit of its own. T-316 (Stop during a run), T-332 (Discharge at full PV) and T-344 (SG iHM allowed tests) are archived, uncommitted. t-353 is another session's: leave it out. Next: on green commit both, then make build and make hassfest, then ask the maintainer about 1.2.0b2: no tag and no push before that.
+2027-01-01 14:30 CET: running: make check, log /tmp/t316/gate2.log (read its own last line, 'make check exit N'). Uncommitted, this task's: src/sungrow_modbus/micro_inverter/, custom_components/sungrow_modbus/ (own_device.py and micro_inverter_descriptions.py new, ihomemanager.py deleted), scripts/generate/, scripts/helpers/review_names.py, tests/, README.md, doc/, device-diagnosis/*.md, .wiki/ (device-s1600s, index, log). Uncommitted, of T-316 (Stop during a run): tests/test_pv_generation_cut.py, which asks how long the PV cut's check waited instead of how often the clock slept; it goes in first, with the commit of that task. T-316 (Stop during a run), T-332 (Discharge at full PV) and T-344 (SG iHM allowed tests) are archived, uncommitted. t-353 is another session's: leave it out. Next: on green commit both, then make build and make hassfest, then ask the maintainer about 1.2.0b2: no tag and no push before that.
 
 2027-01-01 14:39 CET: step 2 committed; make check (17004 passed), make build and make hassfest all exit 0. Waits on hands: an owner runs 1.2.0b2 on a real unit (values against the app, the return in the morning), then step 3 with their leave.
+
+2027-01-01 14:42 CET: nothing running. 1.2.0b2 is ready and waits on the maintainer's go, asked at 14:40: no tag, no push before it (commits ahead, note in tmp/note-1.2.0b2.txt, reply drafts in tmp/replies.md). After the go: the release skill. Left from T-316 (Stop during a run): the dev instance's continuous mode (config-real) was on and is off since the test, the maintainer told; the host route to the SH10RT is removed. Uncommitted: this note and backlog/SUMMARY.md; t-353 is another session's.
 <!-- SECTION:NOTES:END -->

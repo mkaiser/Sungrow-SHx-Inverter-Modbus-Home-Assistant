@@ -5,9 +5,9 @@ status: WIP
 assignee:
   - '@session-read-framing'
 created_date: '2026-12-31T17:07:21Z'
-updated_date: '2027-01-01T12:44:35Z'
+updated_date: '2027-01-01T15:59:23Z'
 field_updated_at:
-  content: '2027-01-01T12:44:35.920Z'
+  content: '2027-01-01T15:59:23.386Z'
 labels:
   - diagnosis
   - agent
@@ -64,4 +64,6 @@ Add a read-only read_framing section to every diagnosis taken through a communic
 2027-01-01 13:36 CET: the release is on hold until the outstanding work is done, by the maintainer's word; then they are asked before any tag or push. In since: T-357 (WiNet-S2 forced-charging read), T-371 (Discharge need at rating), T-372 (Ctrl+C at a prompt), T-374 (Store failure label), T-347 (Second battery pack); T-321 (K family silent block), T-376 (Dead KeyError catch) and T-377 (HA store swallows failure) wait for the gate (/tmp/gate7.log). Release note and drafts name them all.
 
 2027-01-01 13:44 CET: all outstanding work is committed (T-321 (K family silent block) and T-377 (HA store swallows failure) last); the gate, the build and hassfest run on the committed tree (/tmp/gate8.log, /tmp/build8.log, /tmp/hassfest8.log). Then ask the maintainer.
+
+2027-01-01 16:59 CET: done. The section ran at bar12, at gerd with the cable beside the WiNet-S, over the maintainer's cable, and in two owners' documents through a WiNet-S2; its result settled T-357 (WiNet-S2 forced-charging read).
 <!-- SECTION:NOTES:END -->
