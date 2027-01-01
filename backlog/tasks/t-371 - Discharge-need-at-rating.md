@@ -4,6 +4,9 @@ title: Discharge need at rating
 status: Ready
 assignee: []
 created_date: '2027-01-01T03:58:27Z'
+updated_date: '2027-01-01T11:26:22Z'
+field_updated_at:
+  content: '2027-01-01T11:26:22.074Z'
 labels:
   - capability-test
   - agent
@@ -26,3 +29,9 @@ effects._no_room_for skips a forced discharge where PV plus the command exceeds 
 - The need: PV + FORCED_EFFECT_W (or the command under the house's cap) within the rating, where both read; the words in NEEDS and their German in labels.NEEDS_DE change with it.
 - Test in tests/test_capability_ledger.py: a house at 9.5 kW PV on a 10 kW rating is not due for the forced discharge; at 3 kW it is.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2027-01-01 12:26 CET: maintainer's decision: build as described, with one change: the room rule (PV plus the discharge within inverter_rated_output) becomes one function that effects._no_room_for and ledger.NEEDS' forced-discharge need both call, so the check and auto repeat cannot drift apart again. Live gets the rating (None where unread: no change to the need). To build later.
+<!-- SECTION:NOTES:END -->

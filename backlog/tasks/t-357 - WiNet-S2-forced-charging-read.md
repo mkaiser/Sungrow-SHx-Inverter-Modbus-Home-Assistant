@@ -4,9 +4,9 @@ title: WiNet-S2 forced-charging read
 status: Ready
 assignee: []
 created_date: '2026-12-31T13:41:52Z'
-updated_date: '2027-01-01T08:12:03Z'
+updated_date: '2027-01-01T11:24:20Z'
 field_updated_at:
-  content: '2027-01-01T08:12:03.508Z'
+  content: '2027-01-01T11:24:20.652Z'
 labels:
   - diagnosis
   - agent
@@ -37,4 +37,6 @@ Find out why forced_charging_raw reads 0 alone and 85 in a block through an MG6R
 2027-01-01 02:22 CET: at gerd the block's word was the cable's at every differing register (2027-01-01, WiNet-S), as on 2026-12-19. A WiNet-S2 is still unmeasured.
 
 2027-01-01 09:12 CET: the first WiNet-S2 readings with the comparison (#786, 2027-01-01, 1.2.0b1, AndreSteynPersonal's two MG6RL, a dongle each, 487 of 487): 33208 reads 85 in a block and 0 alone on both; eight more differ on both (31216, 31227, 33031, 33032, 33146, 33541, 33542, 33545), 31221 and 33050 on the slave alone, every one 0 alone. So an S2 behaves as the WiNet-S, where the cable held the block's word at every difference (gerd, 2027-01-01). No cable exists on an MG. The maintainer's decision is ripe: may the test take the block's word, when block and neighbours agree, as the value to restore? Documents to ingest (T-061 (Ingest new diagnoses)).
+
+2027-01-01 12:24 CET: maintainer's decision: take the block's word in the measured case only. Where the connection is a dongle (WiNet-S or S2, by transport detection), the block's word and the neighbours' read agree and the lone read is 0, preflight takes the block's word as the value to restore; the restore writes it and confirms it by a block read-back; the run records which read it took. Any other disagreement (a non-zero lone read, block and neighbours apart, a cable) keeps TWO_ANSWERS and skips, as now. Evidence: the cable held the block's word at every difference at gerd and bar12 (WiNet-S); the S2 pattern matches (#786, 2027-01-01). The restore is a hard constraint: tests must show a restore writes the block's word, and that every other disagreement still skips. To build later.
 <!-- SECTION:NOTES:END -->
