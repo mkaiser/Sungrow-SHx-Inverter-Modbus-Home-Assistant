@@ -230,10 +230,9 @@ async def test_it_never_changes_the_register_and_is_never_wrong(
     ("multiplies", "wraps"), [(True, False), (True, True), (False, False)]
 )
 async def test_a_wanted_limit_is_the_only_other_thing_it_ever_sets(
-    monkeypatch: pytest.MonkeyPatch, multiplies, wraps, stale
+    multiplies, wraps, stale
 ) -> None:
     """The same grid with a limit to set: never wrong, and never a third value."""
-    monkeypatch.setattr("sungrow_modbus.hybrid_inverter.export_scale.ASK_PAUSE", 0)
     expected = MULTIPLIER if multiplies else 1
     answered = 0
     for held, target, (minimum, maximum) in itertools.product(HELD, HELD, BOUNDS):

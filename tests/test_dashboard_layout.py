@@ -209,7 +209,7 @@ def test_a_module_too_old_for_the_layout_says_so() -> None:
 
 
 def test_the_strategy_is_listed_before_any_card_is_imported() -> None:
-    """A card file that fails to load must not unlist the dashboard (T-097)."""
+    """A card file that fails to load must not unlist the dashboard."""
     script = (COMPONENT / "frontend" / "sungrow-modbus.js").read_text(encoding="utf-8")
     listed = script.index("window.customStrategies.push")
     first_card = script.index('await load("')

@@ -478,8 +478,9 @@ class _Device:
         return frozenset(self._fields) | {"broken"}
 
     def field(self, name: str) -> object:
+        # What a real device raises for a name it does not hold.
         if name == "broken":
-            raise KeyError(name)
+            raise AttributeError(name)
         return self._fields[name]
 
 

@@ -194,15 +194,15 @@ async def test_a_limit_set_from_zero_is_asked_with_itself(
     lands: int,
     factor: int | None,
 ) -> None:
-    """A house held at 0 W has no word that changes nothing (T-230)."""
+    """A house held at 0 W has no word that changes nothing.
+
+    T-230 (Export scale at zero).
+    """
     entry = await _setup(hass, sungrow_unit, held=0, minimum=0, maximum=15000, mode=ON)
-    with (
-        patch.object(
-            type(sungrow_unit),
-            "write_register",
-            side_effect=_firmware(sungrow_unit, multiplies=multiplies),
-        ),
-        patch("sungrow_modbus.hybrid_inverter.export_scale.ASK_PAUSE", 0),
+    with patch.object(
+        type(sungrow_unit),
+        "write_register",
+        side_effect=_firmware(sungrow_unit, multiplies=multiplies),
     ):
         await _set(hass, asked)
         await hass.async_block_till_done()

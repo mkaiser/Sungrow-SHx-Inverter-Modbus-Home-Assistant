@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import socket
-import time
+import types
 from typing import Any, ClassVar
 from unittest.mock import patch
 
@@ -163,17 +163,18 @@ def _returns(value):
 
 def _fake_zeroconf(
     heard: dict[str, list[str]], answer_after: float | None
-) -> tuple[dict[str, Any], list[object], list[bool]]:
+) -> tuple[dict[str, Any], list[object], list[bool], types.SimpleNamespace]:
     """Stand-ins for `zeroconf`: browsers that hear ``heard``, by service type.
 
     ``answer_after`` is how long an instance takes to answer; None is never,
-    which costs the caller its whole timeout.
+    which costs the caller its whole timeout. The last item counts the
+    resolve requests waiting at once (`waiting`) and the most that ever did
+    (`peak`).
     """
-    import types
-
     added = object()
     browsers: list[object] = []
     closed: list[bool] = []
+    requests = types.SimpleNamespace(waiting=0, peak=0)
 
     class Browser:
         def __init__(self, zc: object, type_: object, handlers: list[Any]) -> None:
@@ -203,11 +204,16 @@ def _fake_zeroconf(
             self.name = name
 
         async def async_request(self, zc: object, timeout: float) -> bool:
-            if answer_after is None:
-                await asyncio.sleep(timeout / 1000)
-                return False
-            await asyncio.sleep(answer_after)
-            return True
+            requests.waiting += 1
+            requests.peak = max(requests.peak, requests.waiting)
+            try:
+                if answer_after is None:
+                    await asyncio.sleep(timeout / 1000)
+                    return False
+                await asyncio.sleep(answer_after)
+                return True
+            finally:
+                requests.waiting -= 1
 
         def parsed_addresses(self) -> list[str]:
             return ["192.168.1.20"]
@@ -225,7 +231,7 @@ def _fake_zeroconf(
     zeroconf_asyncio.AsyncServiceBrowser = Browser  # type: ignore[attr-defined]
     zeroconf_asyncio.AsyncServiceInfo = Info  # type: ignore[attr-defined]
     modules = {"zeroconf": zeroconf, "zeroconf.asyncio": zeroconf_asyncio}
-    return modules, browsers, closed
+    return modules, browsers, closed, requests
 
 
 async def test_an_mdns_browse_cancelled_midway_closes_what_it_opened() -> None:
@@ -236,7 +242,7 @@ async def test_an_mdns_browse_cancelled_midway_closes_what_it_opened() -> None:
     """
     from sungrow_modbus.network_names import async_mdns_services
 
-    modules, browsers, closed = _fake_zeroconf({}, None)
+    modules, browsers, closed, _ = _fake_zeroconf({}, None)
     with patch.dict("sys.modules", modules):
         task = asyncio.create_task(async_mdns_services(10))
         await asyncio.sleep(0)
@@ -251,7 +257,9 @@ async def test_services_nobody_answers_for_cost_one_wait_together() -> None:
     """Forty advertised instances that never resolve cost one timeout, not forty.
 
     Measured with five such instances on the threaded browser: 13 s for a
-    2 s browse, and zeroconf's `EventLoopBlocked` at the end of it.
+    2 s browse, and zeroconf's `EventLoopBlocked` at the end of it. Counted
+    rather than timed: all forty waiting at once is one wait, and a count
+    does not flake on a loaded machine the way a wall-clock bound does.
     """
     from sungrow_modbus import network_names
 
@@ -260,16 +268,15 @@ async def test_services_nobody_answers_for_cost_one_wait_together() -> None:
         "_services._dns-sd._udp.local.": [service],
         service: [f"ghost-{index}.{service}" for index in range(40)],
     }
-    modules, browsers, closed = _fake_zeroconf(heard, None)
+    modules, browsers, closed, requests = _fake_zeroconf(heard, None)
     with (
         patch.dict("sys.modules", modules),
-        patch.object(network_names, "RESOLVE_MS", 200),
+        patch.object(network_names, "RESOLVE_MS", 50),
     ):
-        started = time.monotonic()
         found = await network_names.async_mdns_services(0.01)
-        took = time.monotonic() - started
     assert found == {}
-    assert took < 1.0, took
+    assert requests.peak == 40
+    assert requests.waiting == 0
     assert closed == [True]
     assert all(browser.cancelled for browser in browsers)  # type: ignore[attr-defined]
 
@@ -281,7 +288,7 @@ async def test_an_mdns_browse_lists_what_answered() -> None:
     service = "_http._tcp.local."
     name = f"box.{service}"
     heard = {"_services._dns-sd._udp.local.": [service], service: [name]}
-    modules, _, _ = _fake_zeroconf(heard, 0.0)
+    modules, _, _, _ = _fake_zeroconf(heard, 0.0)
     with patch.dict("sys.modules", modules):
         found = await async_mdns_services(0.01)
     assert found == {
