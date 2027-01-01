@@ -31,6 +31,7 @@ from sungrow_modbus.capability_test.documented import (
     REFUSED,
     SKIPPED,
     STOPPED_BEFORE,
+    STOPPED_DURING,
     Check,
     Control,
     DocumentedCapabilityTest,
@@ -774,6 +775,29 @@ async def test_a_stop_ends_the_run_at_its_next_check_with_everything_back(
     assert outcome.not_restored == ()
     assert device.holding == before
     assert {address for address, _words in device.writes} == {5006, 5007}
+
+
+async def test_a_stop_during_a_watch_ends_it_and_judges_nothing(device, clock) -> None:
+    """Home Assistant's stop gives 20 s, less than one watch: no verdict, no try."""
+    run = _run(device, clock)
+    before = dict(device.holding)
+    asked: list[float] = []
+
+    def stop_in_the_watch() -> None:
+        if not asked and device.holding[5006] == 0xAA and run._run.steps:
+            asked.append(clock.now)
+            run.request_stop()
+
+    clock.on_sleep = stop_in_the_watch
+
+    outcome = await run.async_run()
+
+    assert asked, "the limit's watch was reached"
+    assert clock.now - asked[0] < 10
+    (row,) = [step for step in outcome.steps if step.name == "limit_effect"]
+    assert (row.verdict, row.detail, row.tried) == (SKIPPED, STOPPED_DURING, False)
+    assert outcome.not_restored == ()
+    assert device.holding == before
 
 
 async def test_a_stop_asked_before_the_run_writes_nothing(device, clock) -> None:

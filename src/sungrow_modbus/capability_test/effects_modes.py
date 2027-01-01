@@ -30,7 +30,16 @@ from .thresholds import (
     SETTLE,
     SOC_CHARGE_CEILING,
 )
-from .verdicts import CONFIRMED, INCONCLUSIVE, NO_EFFECT, REFUSED, SKIPPED, mad, median
+from .verdicts import (
+    CONFIRMED,
+    INCONCLUSIVE,
+    NO_EFFECT,
+    REFUSED,
+    SKIPPED,
+    STOPPED,
+    mad,
+    median,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -84,18 +93,22 @@ class ModeSteps(BracketSteps):
             seen.append(self.clock.monotonic() - written)
             return is_starting(word) or is_running(word)
 
-        starting, _word, _ = await self._await_state(FORCED_STARTUP_WAKE, woke)
+        starting, _word, _ = await self._await_state(
+            FORCED_STARTUP_WAKE, woke, check=True
+        )
         # One deadline for the whole wake: an inverter that never left standby
         # has already had it, and is not given a second one to reach Running.
         running, during = None, None
         if starting is not None:
             running, during, _ = await self._await_state(
-                FORCED_STARTUP_WAKE - starting, is_running
+                FORCED_STARTUP_WAKE - starting, is_running, check=True
             )
         if starting is not None:
             detail.append(f"left standby after {starting:.0f} s")
         if running is None:
             await self._write(FORCED_STARTUP, FORCED_STARTUP_OFF)
+            if self.stopped:
+                return [self._state_result(before, None, None, None, SKIPPED, STOPPED)]
             # Still in standby is an answer only if the state was read to the
             # end of the wait: a wake watched through lost reads saw nothing
             # either way, and one read before they began saw only its start.
@@ -135,8 +148,12 @@ class ModeSteps(BracketSteps):
                 )
             ]
         asleep, after, _ = await self._await_state(
-            FORCED_STARTUP_SLEEP, lambda word: word in RUNNING_STATES_STOPPED
+            FORCED_STARTUP_SLEEP,
+            lambda word: word in RUNNING_STATES_STOPPED,
+            check=True,
         )
+        if asleep is None and self.stopped:
+            return [self._state_result(before, during, None, awake, SKIPPED, STOPPED)]
         if asleep is None:
             detail.append(f"still awake {FORCED_STARTUP_SLEEP:.0f} s after 0x55")
             verdict = INCONCLUSIVE
@@ -249,6 +266,8 @@ class ModeSteps(BracketSteps):
         if self.options.dry_run:
             return [self._heartbeat_result(SKIPPED, "dry run: nothing was written", [])]
         before = await self._window(self._charging)
+        if self.stopped:
+            return []
         if not before:
             self._worst(3)
             return [
@@ -301,6 +320,8 @@ class ModeSteps(BracketSteps):
         last = 0.0
         # Two samples under the line end it, so one odd reading does not.
         while len(after) < 2 and last < EMS_HEARTBEAT_WATCH_S:
+            if self.stopped:
+                return self._heartbeat_result(SKIPPED, STOPPED, before)
             sample = await self._sample()
             last = self.clock.monotonic() - started
             value = self._charging(sample)
@@ -310,7 +331,7 @@ class ModeSteps(BracketSteps):
                 after = []
             elif value is not None and held is not None:
                 after.append((last, value))
-            await self.clock.sleep(SAMPLE_INTERVAL)
+            await self._wait(SAMPLE_INTERVAL)
         verdict, detail = await self._heartbeat_verdict(
             held, [at for at, _ in after], last
         )

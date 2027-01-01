@@ -40,6 +40,9 @@ WINDOW_MIN_SAMPLES = 3
 so a window read through contention may hold one or two: a median of those
 is one read's word, and a "during" that thin cannot say nothing moved."""
 
+STOP_POLL = 1.0
+"""Longest a check's wait goes on after the run was asked to stop."""
+
 SETTLE = 8.0
 """Seconds discarded after a write, before the window that measures it."""
 

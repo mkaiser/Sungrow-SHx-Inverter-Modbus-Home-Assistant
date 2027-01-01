@@ -200,8 +200,9 @@ async def async_test_owns_writes(
     **And Home Assistant's stop waits for it**, as long as core lets it: a
     shutdown job asks the run to end (`stop`) and waits for the hold to be
     let go. Every run passes one: the inverter's and the documented engine's
-    end at their next check, a wallbox run's cancels its own task, whose
-    restore is shielded. A repair passes none: it is a restore already.
+    end the watch under way and every check after it, a wallbox run's cancels
+    its own task, whose restore is shielded. A repair passes none: it is a
+    restore already.
     Shutdown jobs run before background tasks are cancelled and before core
     closes the connections, and core gives them
     `STOPPING_STAGE_SHUTDOWN_TIMEOUT` (20 s) together. A restore

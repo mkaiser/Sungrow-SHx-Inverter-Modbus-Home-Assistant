@@ -37,6 +37,7 @@ from .thresholds import (
     PV_CUT_BUDGET,
     READBACK_BUDGET,
     SNAPSHOT_PAUSE,
+    STOP_POLL,
     WAIT_TICK,
     WINDOW_BUDGET,
 )
@@ -242,10 +243,27 @@ class CapabilityTestBase:
         """Ask the run to end at its next check, then put everything back.
 
         Every phase counts as out of time from here on, so each check left
-        is recorded rather than run, and no restart is started. The restore
-        never consults a deadline, so it runs in full as always.
+        is recorded rather than run, and no restart is started. The check
+        under way ends its watch (`_wait`, `_window`) and puts its controls
+        back. The restore never consults a deadline, so it runs in full as
+        always.
         """
         self._stopped = True
+
+    async def _wait(self, seconds: float) -> None:
+        """Wait inside a check, or until the run is asked to stop.
+
+        Home Assistant's stop leaves a run 20 s to put everything back, and a
+        forced charge alone is watched for longer: waited out in full, the link
+        closed on a house still charging
+        (`.wiki/raw/mkaiser-ha-stop-mid-run-2027-01-01.md`). A wait cut short is
+        no measurement: `_window` reads nothing once the run is stopped.
+        Never used by the restore.
+        """
+        while seconds > 0 and not self._stopped:
+            step = min(seconds, STOP_POLL)
+            await self.clock.sleep(step)
+            seconds -= step
 
     @property
     def stopped(self) -> bool:

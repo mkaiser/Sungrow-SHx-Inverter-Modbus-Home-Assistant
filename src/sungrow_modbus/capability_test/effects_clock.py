@@ -9,7 +9,7 @@ from .clock_steps import CLOCK_OFFSET
 from .effects_bracket import BracketSteps
 from .records import EffectResult
 from .thresholds import CLOCK_SHIFT_S, CLOCK_TOLERANCE_S, CLOCK_WATCH_S
-from .verdicts import CONFIRMED, INCONCLUSIVE, NO_EFFECT, REFUSED, SKIPPED
+from .verdicts import CONFIRMED, INCONCLUSIVE, NO_EFFECT, REFUSED, SKIPPED, STOPPED
 
 #: The check's name, as the ledger, the unlock and the coverage know it.
 CHECK = "inverter clock"
@@ -57,13 +57,17 @@ class ClockEffect(BracketSteps):
         shifts: list[float] = []
         if failure is None:
             for wait in (self.WRITE_SETTLE, CLOCK_WATCH_S):
-                await self.clock.sleep(wait)
+                await self._wait(wait)
+                if self.stopped:
+                    break
                 now = await self._clock_offset()
                 if now is not None:
                     shifts.append(now - original)
         # At once, whatever came of the write: a lost or refused one may have
         # landed. The run's own restore follows, and tries again if this failed.
         await self._restore_clock(self.snapshot)
+        if self.stopped and failure is None and len(shifts) < 2:
+            return [_result(SKIPPED, STOPPED)]
         verdict, detail = self._clock_verdict(failure, shifts)
         if verdict == INCONCLUSIVE:
             self._worst(3)

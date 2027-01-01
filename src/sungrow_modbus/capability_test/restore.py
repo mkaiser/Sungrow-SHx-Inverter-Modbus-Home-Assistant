@@ -634,20 +634,30 @@ class RestoreSteps(ClockSteps):
         return None if value is None else int(value)
 
     async def _await_state(
-        self, deadline: float, wanted: Callable[[int], bool]
+        self, deadline: float, wanted: Callable[[int], bool], *, check: bool = False
     ) -> tuple[float | None, int | None, int]:
-        """Poll the running state until it satisfies `wanted`, or time runs out."""
+        """Poll the running state until it satisfies `wanted`, or time runs out.
+
+        `check`: the wait is a check's watch, so it ends when the run is asked
+        to stop. The restart's own wait does not: its inverter is stopped, and
+        Home Assistant's stop starts it in a job of its own.
+        """
         started = self.clock.monotonic()
         refused = 0
         self._tick(start=True)
         while self.clock.monotonic() - started < deadline:
+            if check and self.stopped:
+                break
             self._tick()
             word = await self._running_word()
             if word is None:
                 refused += 1
             elif wanted(word):
                 return self.clock.monotonic() - started, word, refused
-            await self.clock.sleep(RESTART_POLL)
+            if check:
+                await self._wait(RESTART_POLL)
+            else:
+                await self.clock.sleep(RESTART_POLL)
         return None, None, refused
 
     async def async_ensure_running(self) -> bool:

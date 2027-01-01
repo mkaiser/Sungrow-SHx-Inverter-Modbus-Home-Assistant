@@ -49,6 +49,7 @@ from .verdicts import (
     SCALED,
     SIGN_INVERTED,
     SKIPPED,
+    STOPPED,
     classify_ratio,
     mad,
     median,
@@ -85,19 +86,24 @@ class BracketSteps(ReadbackSteps):
     ) -> list[float]:
         """Collect one window of samples, or nothing where too few were read.
 
+        Nothing either once the run is asked to stop: what it cut short is no
+        measurement.
+
         A value that is None is no sample, and a lost read gives None
         (`_sample`). Under `WINDOW_MIN_SAMPLES` the window did not read: its
         callers ask only whether it is empty.
         """
         values: list[float] = []
         deadline = self.clock.monotonic() + WINDOW
-        while self.clock.monotonic() < deadline:
+        while self.clock.monotonic() < deadline and not self.stopped:
             sample = await self._sample()
             value = observable(sample)
             if value is not None:
                 values.append(float(value))
-            await self.clock.sleep(SAMPLE_INTERVAL)
-        return values if len(values) >= WINDOW_MIN_SAMPLES else []
+            await self._wait(SAMPLE_INTERVAL)
+        if self.stopped or len(values) < WINDOW_MIN_SAMPLES:
+            return []
+        return values
 
     def _decade(self, observed: float, commanded: float) -> float | None:
         """Return the decade `observed` sits at relative to `commanded`, if any."""
@@ -172,6 +178,8 @@ class BracketSteps(ReadbackSteps):
 
         before = await self._window(observable)
         if not before:
+            if self.stopped:
+                return blank._replace(verdict=SKIPPED, detail=STOPPED)
             return blank._replace(detail="nothing answered before the write")
         before_mid, before_mad = median(before), mad(before)
 
@@ -222,7 +230,7 @@ class BracketSteps(ReadbackSteps):
                 verdict=REFUSED if settled else INCONCLUSIVE,
             )
         try:
-            await self.clock.sleep(SETTLE if settle is None else settle)
+            await self._wait(SETTLE if settle is None else settle)
             if holds and commanded:
                 await self._await_power(observable, commanded)
             during = await self._window(observable)
@@ -231,13 +239,20 @@ class BracketSteps(ReadbackSteps):
             state = await self._running_word()
         finally:
             await undo()
-        await self.clock.sleep(recovery)
+        await self._wait(recovery)
         if resumes_within and during and abs(median(during)) <= STOPPED_W:
             await self._await_return(observable, before_mid, resumes_within)
         after = await self._window(observable)
 
         if not during or not after:
             self._worst(3)
+            if self.stopped:
+                return blank._replace(
+                    before=before_mid,
+                    before_mad=before_mad,
+                    verdict=SKIPPED,
+                    detail=STOPPED,
+                )
             return blank._replace(
                 before=before_mid,
                 before_mad=before_mad,
@@ -320,13 +335,13 @@ class BracketSteps(ReadbackSteps):
     ) -> None:
         """Wait until the battery is at the commanded power, or the wait is over."""
         deadline = self.clock.monotonic() + FORCED_START_WAIT
-        while self.clock.monotonic() < deadline:
+        while self.clock.monotonic() < deadline and not self.stopped:
             value = observable(await self._sample())
             if value is not None and math.isclose(
                 value, commanded, rel_tol=self.EFFECT_TOLERANCE
             ):
                 return
-            await self.clock.sleep(SAMPLE_INTERVAL)
+            await self._wait(SAMPLE_INTERVAL)
 
     async def _await_return(
         self,
@@ -337,11 +352,11 @@ class BracketSteps(ReadbackSteps):
         """Wait until what was stopped is back where it was, or the wait is over."""
         back = before - max(DRIFT_ABS_W, DRIFT_FRACTION * abs(before))
         deadline = self.clock.monotonic() + longest
-        while self.clock.monotonic() < deadline:
+        while self.clock.monotonic() < deadline and not self.stopped:
             value = observable(await self._sample())
             if value is not None and value >= back and value > STOPPED_W:
                 return
-            await self.clock.sleep(SAMPLE_INTERVAL)
+            await self._wait(SAMPLE_INTERVAL)
 
     def _verdict(
         self,

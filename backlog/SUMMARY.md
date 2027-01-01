@@ -6,7 +6,7 @@ extension. What to start next: [Start now](#start-now), `python3 backlog/tools/n
 
 Open tasks: 112. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): On-demand 2, Go 2, Dependency 9, Upstream-release 2, Event 6, Hands 25.
+Waiting (see [Waiting](#waiting)): On-demand 2, Go 1, Dependency 9, Upstream-release 2, Event 6, Hands 25.
 
 ## Start now
 
@@ -67,7 +67,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-064 (Start threshold maximum)](tasks/t-064%20-%20Start-threshold-maximum.md) | low | Hands | Future |  | hands: a watched hour at a house setting a threshold above the battery's maximum charging power |
 | [T-244 (iHomeManager connections per port)](tasks/t-244%20-%20iHomeManager-connections-per-port.md) | low | Verify | Future |  | hands: an iHomeManager owner's diagnosis with all three ports opened in the app and other clients stopped, ingested |
 | [T-255 (Global MPP scan rollout)](tasks/t-255%20-%20Global-MPP-scan-rollout.md) | low | Hands | Future |  | hands: an extended capability test in daylight on each firmware |
-| [T-316 (Stop during a run)](tasks/t-316%20-%20Stop-during-a-run.md) | low | Go | Future |  | go: a time slot at the maintainer's SH10RT with the dev instance |
+| [T-316 (Stop during a run)](tasks/t-316%20-%20Stop-during-a-run.md) | low | Done | Future |  | go: a time slot at the maintainer's SH10RT with the dev instance |
 | [T-319 (Ctrl+C on Windows)](tasks/t-319%20-%20CtrlC-on-Windows.md) | low | Hands | Future |  | hands: a Windows host with the diagnosis and a terminal |
 | [T-358 (MG6RL schedule map)](tasks/t-358%20-%20MG6RL-schedule-map.md) | low | Hands | Future |  | hands: Sungrow's Modbus document for the MG family |
 
@@ -233,7 +233,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 |---|---|---|---|---|---|---|---|---|---|
 | [T-045 (33213 link drop)](tasks/t-045%20-%2033213-link-drop.md) | Hands |  |  |  | 2026-11-30 | capability-test, agent | Find out whether writing 33213 drops the link at peter_sm's because of the register or the house ([the query](../.wiki/wiki/queries/does-writing-33213-drop-the-link-at-peter-sm.md)); no code changes before the run. |  | hands: one run at peter_sm's with --charge-window only, then a single write of 33213's held value |
 | [T-255 (Global MPP scan rollout)](tasks/t-255%20-%20Global-MPP-scan-rollout.md) | Hands |  |  |  | 2026-12-24 | capability-test, person | Add each firmware on which a capability test confirmed the global MPP scan to CONFIRMED_ON_FIRMWARE, so the button reaches every user there (#819). |  | hands: an extended capability test in daylight on each firmware |
-| [T-316 (Stop during a run)](tasks/t-316%20-%20Stop-during-a-run.md) | Go |  |  |  | 2026-12-27 | capability-test, agent-live | Watch a stop of Home Assistant during a capability test's part B on real hardware: what the restore gets done in the 20 s core gives shutdown jobs, and that the repair names the rest at the next start. |  | go: a time slot at the maintainer's SH10RT with the dev instance |
+| [T-316 (Stop during a run)](tasks/t-316%20-%20Stop-during-a-run.md) | Done |  |  |  | 2027-01-01 | capability-test, agent-live | Watch a stop of Home Assistant during a capability test's part B on real hardware: what the restore gets done in the 20 s core gives shutdown jobs, and that the repair names the rest at the next start. |  | go: a time slot at the maintainer's SH10RT with the dev instance |
 
 ### docs
 
@@ -283,10 +283,9 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-039 (Wallbox signed registers)](tasks/t-039%20-%20Wallbox-signed-registers.md), Future: on-demand: a wallbox seen charging negative or past 32.7 kW
 - [T-249 (Stand-in drift)](tasks/t-249%20-%20Stand-in-drift.md), Next: on-demand: another device whose stand-in changes between two readings
 
-### Go (2)
+### Go (1)
 
 - [T-052 (Preview users handover)](tasks/t-052%20-%20Preview-users-handover.md), Release: go: 2027-01-05, two weeks after the handover repair reached the mirror
-- [T-316 (Stop during a run)](tasks/t-316%20-%20Stop-during-a-run.md), Future: go: a time slot at the maintainer's SH10RT with the dev instance
 
 ### Dependency (9)
 

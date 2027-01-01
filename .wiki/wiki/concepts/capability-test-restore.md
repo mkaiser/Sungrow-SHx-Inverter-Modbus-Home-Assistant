@@ -34,15 +34,18 @@ exist so that a house is never left changed without anyone knowing.
   core closes every connection then, whoever holds it. A shutdown job asks
   **every** writing run to end and waits for it, and core gives shutdown jobs 20 s together
   (`STOPPING_STAGE_SHUTDOWN_TIMEOUT`): the inverter's run and the documented engine's (SG, iHomeManager)
-  end at their next check (`request_stop` in `capability_test/base.py` and `capability_test/documented.py`),
-  the check under way finishing and going back first; each wallbox run is cancelled, its own task, so its
+  end at once (`request_stop` in `capability_test/base.py` and `capability_test/documented.py`),
+  the check under way ending its watch without a verdict and going back first; each wallbox run is cancelled, its own task, so its
   shielded restore runs on the link still open (`_cancel_this_run` in
   `custom_components/sungrow_modbus/wallbox_capability_test.py`). A stopped inverter's start is sent in a
-  job of its own (`_arm_shutdown_guard`). What had not gone back by then -- a check's watch under way, a
-  wallbox's charge watched for a minute or two -- stays in the snapshot and becomes the repair at the next
+  job of its own (`_arm_shutdown_guard`). What had not gone back by then -- a wallbox's charge watched for
+  a minute or two, a link that drops in those seconds -- stays in the snapshot and becomes the repair at the next
   setup (`custom_components/sungrow_modbus/capability_test.py`, `tests/test_sg_capability_test.py`,
-  `tests/test_wallbox_capability_test_ha.py`, `tests/test_wallbox_managed_ha.py`). Read from core's
-  source; a stop during a run has not been watched on hardware. A failed snapshot
+  `tests/test_wallbox_capability_test_ha.py`, `tests/test_wallbox_managed_ha.py`). **Watched on hardware**
+  ([two stops](../sources/mkaiser-ha-stop-mid-run-2027-01-01-summary.md)): while the check's watch still ran on after
+  the stop, the 20 s passed with nothing put back and the battery stayed on a 1250 W forced charge until the
+  repair, which the next start raised and which took 4.6 s; with the watch ending on the stop, Home Assistant
+  was gone after 2.8 s with everything back. A failed snapshot
   save during the restore is logged and the restore goes on. **Seen on hardware**: *Diagnosis: stop* pressed
   60 s into part B, after six settings had been written and during the forced
   charge probe, put all seventeen back with zero mismatches in about 50 s,

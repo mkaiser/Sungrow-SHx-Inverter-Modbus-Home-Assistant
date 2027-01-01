@@ -488,13 +488,11 @@ async def test_the_capability_test_leave_reaches_the_runner(
 class _Clock:
     def __init__(self) -> None:
         self.now = 0.0
-        self.slept: list[float] = []
 
     def monotonic(self) -> float:
         return self.now
 
     async def sleep(self, seconds: float) -> None:
-        self.slept.append(seconds)
         self.now += seconds
 
 
@@ -535,6 +533,14 @@ async def test_a_cut_that_stops_pv_is_confirmed_and_put_back(
         )
     )
     _pv_script(run, [3000.0] * 11, [0.0] * 10, [3000.0] * 10)
+    waited: list[float] = []
+    wait = run._wait
+
+    async def note(seconds: float) -> None:
+        waited.append(seconds)
+        await wait(seconds)
+
+    run._wait = note  # type: ignore[method-assign]
 
     results = await run._pv_cut_effect()
 
@@ -543,8 +549,8 @@ async def test_a_cut_that_stops_pv_is_confirmed_and_put_back(
     assert sungrow_unit.holding[PV_CUT_ADDRESS] == 0x55
     # The ramp down is waited out before the window during, and the MPPT
     # search before the window after.
-    assert PV_CUT_SETTLE in run.clock.slept
-    assert PV_RECOVERY in run.clock.slept
+    assert PV_CUT_SETTLE in waited
+    assert PV_RECOVERY in waited
 
 
 @pytest.mark.parametrize(

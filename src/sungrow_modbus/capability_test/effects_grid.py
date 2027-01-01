@@ -129,7 +129,9 @@ class GridSteps(BracketSteps):
                 self._worst(3)
                 self._note(f"no import limit check: the forced charge {failure}")
                 return []
-            await self.clock.sleep(SETTLE)
+            await self._wait(SETTLE)
+            if self.stopped:
+                return []
             # The cap is sized on, and judged against, the import this charge
             # makes: a charge that did not take leaves the house's own import,
             # and a cap halfway down it would read as "nothing moved".
@@ -315,7 +317,7 @@ class GridSteps(BracketSteps):
             await self._unforce()
             self._note(f"could not make the house export: the discharge {failure}")
             return None
-        await self.clock.sleep(SETTLE)
+        await self._wait(SETTLE)
         # What the pack accepted, not what was asked for: a clamp is allowed
         # here, so the figure the report quotes has to be the real one.
         return self.accepted_forced_w if self.accepted_forced_w is not None else want
@@ -448,6 +450,9 @@ class GridSteps(BracketSteps):
             discharging = await self._force_export(sample)
             if discharging is None:
                 return []
+            if self.stopped:
+                await self._unforce()
+                return []
             exporting = self._exporting(await self._one_sample()) or 0.0
             if exporting < MIN_EXPORT_W:
                 await self._unforce()
@@ -509,7 +514,7 @@ class GridSteps(BracketSteps):
         finally:
             if discharging is not None:
                 await self._unforce()
-        if discharging is not None:
+        if discharging is not None and not self.stopped:
             note = f"{MADE_BY_DISCHARGING} {discharging:.0f} W"
             result = result._replace(
                 detail=f"{result.detail}; {note}" if result.detail else note

@@ -17,7 +17,15 @@ from .thresholds import (
     SCAN_SWEEP_V,
     SCAN_WATCH,
 )
-from .verdicts import CONFIRMED, INCONCLUSIVE, NO_EFFECT, REFUSED, SKIPPED, median
+from .verdicts import (
+    CONFIRMED,
+    INCONCLUSIVE,
+    NO_EFFECT,
+    REFUSED,
+    SKIPPED,
+    STOPPED,
+    median,
+)
 
 #: The check's name, as the ledger, the unlock and the coverage know it.
 CHECK = "global MPP scan"
@@ -72,6 +80,8 @@ class ScanSteps(BracketSteps):
         if self.options.dry_run:
             return [_result(SKIPPED, "dry run: nothing was written")]
         before = await self._tracker_window(SCAN_BEFORE)
+        if self.stopped:
+            return [_result(SKIPPED, STOPPED)]
         ranges = _ranges([voltages for _, voltages in before])
         if not ranges:
             self._worst(3)
@@ -92,6 +102,8 @@ class ScanSteps(BracketSteps):
                 )
             ]
         after = await self._tracker_window(SCAN_WATCH)
+        if self.stopped:
+            return [_result(SKIPPED, STOPPED)]
         result = self._scan_verdict(ranges, after)
         if result.verdict == INCONCLUSIVE:
             self._worst(3)
@@ -106,7 +118,7 @@ class ScanSteps(BracketSteps):
         """
         samples: list[Reading] = []
         started = self.clock.monotonic()
-        while self.clock.monotonic() - started < seconds:
+        while self.clock.monotonic() - started < seconds and not self.stopped:
             if await self._refresh(TRACKER_COMPONENT):
                 voltages = {
                     name: float(value)
@@ -115,7 +127,7 @@ class ScanSteps(BracketSteps):
                 }
                 if voltages:
                     samples.append((self.clock.monotonic() - started, voltages))
-            await self.clock.sleep(SCAN_SAMPLE)
+            await self._wait(SCAN_SAMPLE)
         return samples
 
     def _scan_verdict(

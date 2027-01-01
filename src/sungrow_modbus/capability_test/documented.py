@@ -34,7 +34,7 @@ there is one restore to get right, not three.
 * *A stop write that drops still sends the start.* Whether the stop landed is
   not known, so the device is treated as stopped until it is seen running.
 * *A stop ends the run at its next check* (`request_stop`), as the hybrid's
-  engine does: the check under way finishes and is put back, every check left
+  engine does: the check under way ends its watch and is put back, every check left
   is recorded as stopped, and the restore runs in full as always. Home
   Assistant's stop asks it (`write_owner.async_test_owns_writes`), so the
   restore runs while the link is still open.
@@ -94,6 +94,12 @@ DRY_RUN = "dry run: the plan resolved, and nothing was written"
 
 #: What a check left out because the run was asked to stop reports.
 STOPPED_BEFORE = "the run was asked to stop before this check"
+
+#: What the check under way reports when the run was asked to stop.
+STOPPED_DURING = "the run was asked to stop during this check"
+
+#: Longest a check's wait goes on after the run was asked to stop.
+STOP_POLL = 1.0
 
 #: One reading of the device: named values, whatever the table decodes.
 Sample = Mapping[str, Any]
@@ -371,9 +377,10 @@ class DocumentedCapabilityTest:
     def request_stop(self) -> None:
         """Ask the run to end at its next check, then put everything back.
 
-        The check under way runs to its end and puts its controls back; each
+        The check under way ends its watch and puts its controls back; each
         check after it is recorded as stopped rather than run. The restore
-        never asks, so it runs in full as always.
+        never asks, so it runs in full as always. Home Assistant's stop leaves
+        20 s for all of it, less than one watch takes.
         """
         self._stopped = True
 
@@ -608,6 +615,9 @@ class DocumentedCapabilityTest:
             )
             return
         before = await self.table.sample(self.port)
+        if self._stopped:
+            self._record(check.name, SKIPPED, STOPPED_BEFORE, tried=False)
+            return
         if (reason := check.gate(before)) is not None:
             self._record(check.name, INCONCLUSIVE, reason, tried=False)
             return
@@ -621,6 +631,8 @@ class DocumentedCapabilityTest:
             if not await self._apply(check, check.setup, before, values, prepared):
                 return
             before = (await self._watch(check.setup_settle))[-1]
+            if await self._ended_by_stop(check.name, everything):
+                return
             if (reason := check.ready(before)) is not None:
                 # Something was written, or the setup was already in place: a try.
                 self._record(check.name, INCONCLUSIVE, reason, tried=True)
@@ -650,6 +662,8 @@ class DocumentedCapabilityTest:
             await self._put_back(everything)
             return
         after = await self._watch(check.settle)
+        if await self._ended_by_stop(check.name, everything):
+            return
         if (moved := await self._moved_meanwhile(check.writes, values)) is not None:
             self._record(check.name, INCONCLUSIVE, moved)
             await self._put_back(everything)
@@ -670,9 +684,30 @@ class DocumentedCapabilityTest:
             doubt = check.released([before], lifted, values)
         finally:
             await self._put_back(everything)
+        if self._stopped:
+            self._record(check.name, SKIPPED, STOPPED_DURING, tried=False)
+            return
         if doubt is not None:
             found = Verdict(INCONCLUSIVE, f"{found.detail}; {doubt}")
         self._record(check.name, found.verdict, found.detail)
+
+    async def _ended_by_stop(self, name: str, controls: Sequence[Control]) -> bool:
+        """Whether the run was asked to stop: then put back, and judge nothing.
+
+        A watch cut short is no measurement and no try.
+        """
+        if not self._stopped:
+            return False
+        self._record(name, SKIPPED, STOPPED_DURING, tried=False)
+        await self._put_back(controls)
+        return True
+
+    async def _wait(self, seconds: float) -> None:
+        """Wait inside a check, or until the run is asked to stop."""
+        while seconds > 0 and not self._stopped:
+            step = min(seconds, STOP_POLL)
+            await self.clock.sleep(step)
+            seconds -= step
 
     async def _moved_meanwhile(
         self, writes: Sequence[Write], values: Mapping[str, int]
@@ -701,14 +736,19 @@ class DocumentedCapabilityTest:
         return None
 
     async def _watch(self, seconds: float) -> list[Sample]:
-        """Read the device for `seconds`, so the session never goes quiet."""
+        """Read the device for `seconds`, so the session never goes quiet.
+
+        Ends early once the run is asked to stop (`_ended_by_stop`).
+        """
         samples: list[Sample] = []
         end = self.clock.monotonic() + seconds
         while True:
             samples.append(await self.table.sample(self.port))
-            if self.clock.monotonic() >= end:
+            if self._stopped or self.clock.monotonic() >= end:
                 return samples
-            await self.clock.sleep(SAMPLE_INTERVAL)
+            await self._wait(SAMPLE_INTERVAL)
+            if self._stopped:
+                return samples
 
     async def _touch(self, control: Control) -> None:
         """Record that `control` is about to be written, and keep that first."""
