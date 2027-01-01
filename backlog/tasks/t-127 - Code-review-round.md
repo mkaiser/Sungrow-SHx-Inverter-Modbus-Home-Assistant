@@ -4,10 +4,10 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-27T14:24:01Z'
+updated_date: '2027-01-01T02:03:57Z'
 field_updated_at:
   assignee: '2026-12-27T13:43:42.945Z'
-  content: '2026-12-27T14:24:01.137Z'
+  content: '2027-01-01T02:03:57.864Z'
 due_date: '2027-01-10'
 labels:
   - tooling
@@ -223,4 +223,8 @@ Method: a scan for such patterns, coverage of the tests' own lines, and mutants 
 2026-12-27 14:43 CET: batches C and D gated green together (make check exit 0, 14707 passed, 1 skipped) and committed, one commit per unit, not pushed. Tests: test_recording_entry records into its own folder (the xdist collision of batch A's first gate); the wallbox fakes raise the real exception types; the two restore tests fail without a restore; 132 coded exceptions built properly; maps, pinned scripts and skills found by glob. Not covered: a wallbox answering 0x04 once to a stop or start has no test (the run ends with code 0 and no refused step). The complete review is done; next due two weeks on. The doc round follows under T-128 (Doc review round).
 
 2026-12-27 15:23 CET: pushed on the maintainer's word (main at f7c8cfa). What the review left open is collected in T-313 (Fable review follow-up), whose parts are the 37 tasks it filed; session closed.
+
+2027-01-01 02:48 CET (save): batch 1 on the maintainer's word (4 units in parallel subagents; make check serialised by flock /tmp/review-gate.lock): Integration: frontend done (383d38c, gate green, T-365 (Dashboard refusals translated) filed); Library core, Integration: setup and flows, Integration: diagnosis and capability test running (gate logs /tmp/review-{core,setup,diag}-gate.log). After all four: set their Last executed in backlog/recurring/review-code.md to 2027-01-01 and move due_date. Batches 2-4 as proposed: generators, dev/CI, other devices, hybrid map; CT judging, entities, scripts, CT running; tests. Uncommitted: this note.
+
+2027-01-01 03:03 CET: batch 1 done, all four gates green (make check exit 0, 16340-16344 passed, 1 skipped), nothing pushed. Integration: frontend 383d38c, T-365 (Dashboard refusals translated) filed. Integration: setup and flows a05bb26 (+ a T-361 (Setup reset on LAN) note, c964e22). Integration: diagnosis and capability test 0dfb566, T-367 (Stop asks every test) filed. Library core bb0ed81 (ARP read off the event loop), T-366 (Busy answer in sweep) filed; its T-361 (Setup reset on LAN) note sits uncommitted in that task file beside another session's edits. For the Tests unit: tests/test_discovery.py::test_services_nobody_answers_for_cost_one_wait_together asserts under 1.0 s wall-clock and failed twice under load. Partly read: the unchanged parts of coordinator.py, migration.py, config_flow_search.py, config_flow_entry.py (grepped). Next: batch 2 (generators and helpers, dev/release/CI, other devices, hybrid inverter map), then 3 and 4; due_date kept at 2027-01-10.
 <!-- SECTION:NOTES:END -->
