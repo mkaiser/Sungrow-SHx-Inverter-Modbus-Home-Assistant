@@ -113,6 +113,13 @@ CHECK_REVISIONS: dict[str, int] = {
     # 2026-11-25). A run now breaks every chain (`Plausibility.interrupt`),
     # and the failure the old feeding recorded has to go with it.
     "wallbox energy counters never fall": 2,
+    # 2: the part could stand 10 % above the whole, and ST's honest counters
+    # stand 17.0 % apart (`CONTAINMENT_MARGIN`, now 25 %): a failure the old
+    # margin recorded would stay red behind the wider one.
+    "lifetime battery counters contain each other": 2,
+    # 2: energy that trickled in at 100 % or out at the minimum level was
+    # integrated, and the next percent moved was judged against it.
+    "battery level follows its power": 2,
 }
 
 

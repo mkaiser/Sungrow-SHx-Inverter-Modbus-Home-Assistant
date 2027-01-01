@@ -178,3 +178,32 @@ async def test_the_feed_in_ratio_is_recorded_beside_the_export_limit(
     assert ratio["before_percent"] == 100.0
     assert ratio["during_percent"] == 30.0
     assert ratio["limit_w"] > 0
+
+
+async def test_a_feed_in_ratio_that_did_not_read_is_recorded_as_none(
+    house: MockModbusUnit,
+) -> None:
+    """A lost read of 13088 leaves the poll before in its component: no reading."""
+    house.holding[13086] = 0xAA  # feed-in limitation on
+    house.holding[13087] = 1000  # 13088: 100.0 %
+    house.input[5621] = 0  # export limit minimum
+    house.input[5622] = 1000  # export limit maximum, 10 W per count
+    run = await _run(house)
+    run.export_write_scale = 10  # what the readback leaves on B001
+    _script(run, [0.0] * 40, export=3000.0)
+
+    async def lost() -> None:
+        raise TimeoutError("no answer")
+
+    async def bracket(_check: str, *_args: Any, **_kwargs: Any) -> Any:
+        apply = _args[3]
+        house.holding[13087] = 300  # restated, but never read
+        run.inverter.component("fast_holding").async_update = lost  # type: ignore[method-assign]
+        assert await apply() is None
+        return SimpleNamespace(detail=None, _replace=lambda **kw: kw)
+
+    run._bracket = bracket  # type: ignore[method-assign]
+    await run._export_effect()
+    ratio = run.conditions["feed_in_ratio"]
+    assert ratio["before_percent"] == 100.0
+    assert ratio["during_percent"] is None

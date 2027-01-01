@@ -169,7 +169,8 @@ CHECK_REVISIONS: dict[str, int] = {
     # 4 and 5, as the forced charge's 3 and 4.
     # 6, as the forced charge's 5; 8 and 9, as its 7 and 8.
     "forced discharge": 9,
-    # 2, with the two below: a stop verdict compared the
+    # 2, with the discharge windows and the discharging start threshold
+    # below: a stop verdict compared the
     # absolute power, so a battery charging while a discharge was to stop (or
     # discharging while a charge was) read as power the inverter failed to
     # stop. `NO_EFFECT` counts as established, so the wrong answer would
@@ -190,7 +191,9 @@ CHECK_REVISIONS: dict[str, int] = {
     # Split off `EXPORT_PV`, with its number (`ledger.run_revision`).
     EXPORT_DISCHARGE: 4,
     # Each one up, as the charge ceiling's 3. The site import limit also
-    # judged a cap under a forced charge that had not taken.
+    # judged a cap under a forced charge that had not taken. The charge
+    # window's 2: a battery already charging, with no room left to start
+    # anything, read as `NO_EFFECT`. It is now not measured.
     "PV generation cut": 3,
     "forced-charging window": 4,
     "discharge windows away from now": 4,

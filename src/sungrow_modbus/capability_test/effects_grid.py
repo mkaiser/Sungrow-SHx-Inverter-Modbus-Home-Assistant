@@ -345,9 +345,13 @@ class GridSteps(BracketSteps):
         return False
 
     async def _feed_in_ratio(self) -> float | None:
-        """Read register 13088, the feed-in limitation ratio, now."""
+        """Read register 13088, the feed-in limitation ratio, now; None if lost.
+
+        `_now`, not `_value`: a lost read leaves the poll before in the
+        component, which recorded as "during" would be the ratio before.
+        """
         await self._refresh("fast_holding")
-        value = self._value("feed_in_limitation_ratio")
+        value = self._now("feed_in_limitation_ratio")
         return None if value is None else float(value)
 
     async def _export_effect(self) -> list[EffectResult]:

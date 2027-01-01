@@ -56,6 +56,11 @@ from .verdicts import (
 
 _LOGGER = logging.getLogger(__name__)
 
+#: The forced charge and discharge power, written before every forced command.
+FORCED_POWER = next(
+    row for row in PROBES if row.field == "battery_forced_charge_discharge_power"
+)
+
 
 class BracketSteps(ReadbackSteps):
     """Command the battery, watch the power, and say what the watching settles."""
@@ -599,11 +604,7 @@ class BracketSteps(ReadbackSteps):
         a mis-scaled power is caught while it is still only a number in a
         register -- rather than after the inverter has started acting on it.
         """
-        probe = next(
-            row
-            for row in PROBES
-            if row.field == "battery_forced_charge_discharge_power"
-        )
+        probe = FORCED_POWER
         failure = await self._write(probe, power)
         if failure is not None:
             return failure
@@ -652,14 +653,9 @@ class BracketSteps(ReadbackSteps):
         original = self.snapshot.values.get(EMS_MODE.field)
         if original is not None:
             await self._write(EMS_MODE, float(original))
-        probe = next(
-            row
-            for row in PROBES
-            if row.field == "battery_forced_charge_discharge_power"
-        )
-        power = self.snapshot.values.get(probe.field)
+        power = self.snapshot.values.get(FORCED_POWER.field)
         if power is not None:
-            await self._write(probe, float(power))
+            await self._write(FORCED_POWER, float(power))
 
     def _discharge_floor(self) -> float:
         """Return the owner's floor for a discharge (`discharge_floor`), in %."""
@@ -684,11 +680,7 @@ class BracketSteps(ReadbackSteps):
         a refusal, and `None` when the bounds cannot hold anything at all.
         """
         probe = next(
-            (
-                row
-                for row in self.plan
-                if row.field == "battery_forced_charge_discharge_power"
-            ),
+            (row for row in self.plan if row.field == FORCED_POWER.field),
             None,
         )
         if probe is None:
@@ -727,9 +719,7 @@ class BracketSteps(ReadbackSteps):
         if cap is None or float(cap) <= 0 or float(cap) >= power:
             return power
         cap = float(cap)
-        low, _high = self.snapshot.bounds.get(
-            "battery_forced_charge_discharge_power", [0.0, power]
-        )
+        low, _high = self.snapshot.bounds.get(FORCED_POWER.field, [0.0, power])
         if cap < max(EFFECT_FLOOR_W, float(low)):
             self._note(
                 f"no forced {direction} check: the house holds {field} at "

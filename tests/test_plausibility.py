@@ -847,6 +847,25 @@ def test_every_raised_revision_names_a_check_that_exists() -> None:
     assert set(plausibility.CHECK_REVISIONS) <= names
 
 
+@pytest.mark.parametrize(
+    "name",
+    ["lifetime battery counters contain each other", "battery level follows its power"],
+)
+def test_a_widened_readings_check_forgets_what_the_old_rule_failed(name: str) -> None:
+    """A failure kept from before the margin and the level's ends were fixed.
+
+    A readings check that has failed keeps failing, so the fix reaches a house
+    only through a raised revision (`CHECK_REVISIONS`).
+    """
+    state = Plausibility().as_dict()
+    state["checks"][name] = {
+        **state["checks"][name],
+        "failures": ["judged by the rule before the fix"],
+        "revision": 1,
+    }
+    assert _loaded(state)[name].failures == []  # type: ignore[attr-defined]
+
+
 def test_the_clock_fix_raised_the_midnight_checks_revision() -> None:
     """The fix is not finished until the houses that hit it forget it."""
     assert plausibility.revision_of(MIDNIGHT) > 1
