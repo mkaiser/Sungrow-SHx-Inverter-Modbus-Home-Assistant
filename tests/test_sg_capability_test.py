@@ -387,6 +387,87 @@ async def test_an_sg_entry_runs_its_extended_test_and_keeps_the_runs(hass) -> No
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
+async def test_home_assistant_s_stop_ends_an_sg_run_at_its_next_check(hass) -> None:
+    """Home Assistant stopping mid-run: the run ends at its next check, all back.
+
+    Core closes every connection once its shutdown jobs are done or 20 s have
+    passed, so the run's shutdown job asks it to end, and the restore runs on
+    the link still open (`documented_capability_test.async_run`). The check
+    under way, the readback, finishes; the effect check is left out, and no
+    try, so auto repeat asks for it again.
+    """
+    from unittest.mock import patch
+
+    from modbus_connection import IllegalDataAddressError
+    from pytest_homeassistant.common import MockConfigEntry
+
+    from custom_components.sungrow_modbus import documented_capability_test as dct
+    from custom_components.sungrow_modbus.const import DOMAIN, MODE_DIAGNOSTICS
+    from sungrow_modbus.capability_test.documented import STOPPED_BEFORE
+
+    from .capability_test_helpers import ANSWERED, async_run_shutdown_jobs
+    from .conftest import SERIAL
+    from .sg_helpers import ENTRY_DATA, SG_INPUT, sg_unit
+
+    unit = sg_unit(SG_INPUT)
+    holding = {5005: 0xCF, 5006: 0xAA, 5007: 1000}
+    unit.holding = dict(holding)
+
+    async def answer(address: int, count: int) -> list[int]:
+        if any(a not in unit.holding for a in range(address, address + count)):
+            raise IllegalDataAddressError(message="illegal data address")
+        return [unit.holding[a] for a in range(address, address + count)]
+
+    unit.read_holding_registers = answer  # type: ignore[method-assign]
+    real_write = unit.write_register
+    stopping: list[asyncio.Task[None]] = []
+
+    async def write(address: int, value: int) -> None:
+        await real_write(address, value)
+        if not stopping:
+            stopping.append(hass.async_create_task(async_run_shutdown_jobs(hass)))
+
+    unit.write_register = write  # type: ignore[method-assign]
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={**ENTRY_DATA, "mode": MODE_DIAGNOSTICS},
+        options=ANSWERED,
+        unique_id=SERIAL,
+        title="SG5.0RS",
+    )
+    entry.add_to_hass(hass)
+    with (
+        patch(
+            "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+            return_value=unit,
+        ),
+        patch("sungrow_modbus.capability_test.documented.RealClock", Clock),
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        runner = entry.runtime_data.diagnosis
+        assert runner.async_start(capability_test=True)
+        await runner._task
+        assert stopping
+        await stopping[0]
+
+    section = runner.state.document[dct.DOCUMENT_KEY]
+    run = section["runs"][-1]
+    steps = {s["check"]: s for s in run["steps"]}
+    assert steps["power_limitation_readback"]["verdict"] == MATCH
+    effect = steps["power_limitation_effect"]
+    assert (effect["verdict"], effect["detail"], effect["tried"]) == (
+        SKIPPED,
+        STOPPED_BEFORE,
+        False,
+    )
+    assert run["conditions"]["stopped"] is True
+    assert not section["left_changed"]
+    assert {a: unit.holding[a] for a in holding} == holding
+    assert await dct.async_leftover(hass, entry) is None
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
 def _sg_with_a_leftover(hass, refused: frozenset[int] = frozenset()):
     """Return an SG entry, not yet set up, whose last run left two settings changed.
 

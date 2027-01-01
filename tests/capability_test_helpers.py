@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 from unittest.mock import patch
 
@@ -62,3 +63,20 @@ async def setup_capability_entry(
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     return entry
+
+
+async def async_run_shutdown_jobs(hass: HomeAssistant, timeout: float = 10.0) -> None:
+    """Run Home Assistant's shutdown jobs and wait for them, as its stop does first.
+
+    Stage 1 of `HomeAssistant.async_stop`: every job at once, before core
+    closes a connection or cancels a background task, so the link is still
+    open while they run. Core gives them 20 s together; a test waits
+    `timeout` and fails on a job that would have run past it.
+    """
+    tasks = [
+        task
+        for job in list(hass._shutdown_jobs)
+        if (task := hass.async_run_hass_job(job.job, *job.args)) is not None
+    ]
+    if tasks:
+        await asyncio.wait_for(asyncio.gather(*tasks), timeout)

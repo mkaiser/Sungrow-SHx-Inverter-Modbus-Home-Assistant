@@ -226,6 +226,51 @@ async def test_a_wallbox_run_the_owner_stops_ends_stopped_with_everything_back(
 
 
 @pytest.mark.usefixtures("standalone")
+async def test_home_assistant_s_stop_cancels_a_wallbox_run_and_everything_goes_back(
+    hass: HomeAssistant,
+) -> None:
+    """Home Assistant stopping mid-run cancels the run; its restore goes first.
+
+    Core closes every connection once its shutdown jobs are done or 20 s have
+    passed. The run's shutdown job cancels the run's own task, whose restore
+    is shielded, so it runs on the link still open; before, the job waited
+    on a run nobody had asked to end, here for ever.
+    """
+    from .capability_test_helpers import async_run_shutdown_jobs
+
+    box = charging_wallbox(charging=True)
+    entry = await setup_wallbox_capability_entry(
+        hass,
+        box,
+        **{CONF_CAPABILITY_TEST_WALLBOX: True, CONF_WALLBOX_MAX_AMPS: 10},
+    )
+    original = dict(box.holding)
+    runner = entry.runtime_data.diagnosis
+    writing = asyncio.Event()
+    real_write = box.write_register
+
+    async def first_write_lands_and_hangs(address: int, value: int) -> Any:
+        if not writing.is_set():
+            await real_write(address, value)
+            writing.set()
+            await asyncio.Event().wait()
+        return await real_write(address, value)
+
+    with patch.object(box, "write_register", first_write_lands_and_hangs):
+        assert runner.async_start_wallbox()
+        await writing.wait()
+        assert {k: box.holding[k] for k in original} != original
+        await async_run_shutdown_jobs(hass)
+        assert runner._task is not None
+        assert runner._task.done()
+        assert runner._task.cancelled()
+        await hass.async_block_till_done()
+
+    assert {k: box.holding[k] for k in original} == original
+    assert await wbt.async_leftover(hass, entry) is None
+
+
+@pytest.mark.usefixtures("standalone")
 async def test_a_stopped_run_that_left_a_setting_changed_raises_the_repair_now(
     hass: HomeAssistant,
 ) -> None:

@@ -4282,3 +4282,6 @@ T-370 (Cap decade revisions): both export power limit checks at revision 5, the 
 
 ## [2027-01-01] update | A diagnosis's file name names a pack by its family from schema 37
 T-369 (Battery word family): `document_label.battery_word` looks for the model in the family 13280 names (`family_of`), as the power limit does; `diagnosis_document.SCHEMA` is 37, and older files keep the capacity-only word (`tests/test_document_filenames.py`), so bleughb's and WS's SBH250 stay `battery-sungrow`. Pages: [SBR battery](entities/device-sbr-battery.md), [SBH battery](entities/device-sbh-battery.md).
+
+## [2027-01-01] update | Home Assistant's stop asks every capability test to end
+T-367 (Stop asks every test): the documented engine (SG, iHomeManager) ends at its next check on Home Assistant's stop, and each wallbox run is cancelled so its shielded restore runs on the link still open; what outlasts core's 20 s for shutdown jobs stays a repair. Page: [the restore](concepts/capability-test-restore.md).

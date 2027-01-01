@@ -196,6 +196,48 @@ async def test_a_managed_run_the_owner_stops_keeps_no_snapshot_once_all_is_back(
     assert await wbt.async_leftover(hass, wallbox) is None
 
 
+async def test_home_assistant_s_stop_cancels_a_managed_run_and_the_block_goes_back(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Home Assistant stopping mid-run cancels it; the restore runs while core waits.
+
+    The run's shutdown job cancels the run's own task, whose restore is
+    shielded, so the inverter's EV charger block goes back on a link core
+    still keeps open; before, the job waited on a run nobody had asked to
+    end, here for ever.
+    """
+    from .capability_test_helpers import async_run_shutdown_jobs
+
+    units, wallbox, _inverter = await _both(
+        hass,
+        sungrow_unit,
+        **{CONF_CAPABILITY_TEST_WALLBOX: True, CONF_WALLBOX_MAX_AMPS: 10},
+    )
+    runner = wallbox.runtime_data.diagnosis
+    writing = asyncio.Event()
+    real_write = units.inverter.write_register
+
+    async def first_write_lands_and_hangs(address: int, value: int) -> Any:
+        if not writing.is_set():
+            await real_write(address, value)
+            writing.set()
+            await asyncio.Event().wait()
+        return await real_write(address, value)
+
+    with patch.object(units.inverter, "write_register", first_write_lands_and_hangs):
+        assert runner.async_start_wallbox()
+        await writing.wait()
+        assert [units.inverter.holding[ev.CHARGING + i] for i in range(11)] != BLOCK
+        await async_run_shutdown_jobs(hass)
+        assert runner._task is not None
+        assert runner._task.done()
+        assert runner._task.cancelled()
+        await hass.async_block_till_done()
+
+    assert [units.inverter.holding[ev.CHARGING + i] for i in range(11)] == BLOCK
+    assert await wbt.async_leftover(hass, wallbox) is None
+
+
 async def test_without_leave_nothing_is_written(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:

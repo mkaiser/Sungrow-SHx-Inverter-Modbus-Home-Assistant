@@ -32,11 +32,16 @@ exist so that a house is never left changed without anyone knowing.
   [gerd](../entities/installation-gerd.md)). Both now ask `links.link_of`
   (`tests/test_wallbox_entry.py`; not yet watched on a real wallbox). **Home Assistant's stop is the limit**:
   core closes every connection then, whoever holds it. A shutdown job asks
-  the run to end and waits for it, and core gives shutdown jobs 20 s together
-  (`STOPPING_STAGE_SHUTDOWN_TIMEOUT`); a stopped inverter's start is sent in a
-  job of its own (`_arm_shutdown_guard`). What had not gone back by then
-  stays in the snapshot and becomes the repair at the next setup
-  (`custom_components/sungrow_modbus/capability_test.py`). Read from core's
+  **every** writing run to end and waits for it, and core gives shutdown jobs 20 s together
+  (`STOPPING_STAGE_SHUTDOWN_TIMEOUT`): the inverter's run and the documented engine's (SG, iHomeManager)
+  end at their next check (`request_stop` in `capability_test/base.py` and `capability_test/documented.py`),
+  the check under way finishing and going back first; each wallbox run is cancelled, its own task, so its
+  shielded restore runs on the link still open (`_cancel_this_run` in
+  `custom_components/sungrow_modbus/wallbox_capability_test.py`). A stopped inverter's start is sent in a
+  job of its own (`_arm_shutdown_guard`). What had not gone back by then -- a check's watch under way, a
+  wallbox's charge watched for a minute or two -- stays in the snapshot and becomes the repair at the next
+  setup (`custom_components/sungrow_modbus/capability_test.py`, `tests/test_sg_capability_test.py`,
+  `tests/test_wallbox_capability_test_ha.py`, `tests/test_wallbox_managed_ha.py`). Read from core's
   source; a stop during a run has not been watched on hardware. A failed snapshot
   save during the restore is logged and the restore goes on. **Seen on hardware**: *Diagnosis: stop* pressed
   60 s into part B, after six settings had been written and during the forced

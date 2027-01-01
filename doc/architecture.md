@@ -115,8 +115,14 @@ effect. So a run holds its entry's controls from before the snapshot until
 the restore is checked (`async_test_owns_writes`, on both entries when a
 wallbox run writes an inverter's EV charger block), and `_async_write`, the
 feed-in limit and the start and stop actions refuse meanwhile, before a byte
-is sent. The refusals are asked again right before each write
-(`WritingEntity._async_send`, the one place an owner's write is sent and
+is sent. **Home Assistant's stop asks every run to end** through the same
+hold, in a shutdown job, while core still keeps the link open: the
+inverter's and the documented engine's (SG, iHomeManager) at their next
+check, each wallbox run by a cancel of its own task, whose restore is
+shielded. What does not go back within core's 20 s for shutdown jobs (a
+check's watch under way, a wallbox's charge watched for a minute or two)
+stays in the snapshot for the repair. The refusals are asked again right
+before each write (`WritingEntity._async_send`, the one place an owner's write is sent and
 recorded): the feed-in limit's scale probe and a read before a write are round
 trips in which a run can take the hold. A control that writes several
 registers stops at the first that fails, undoes and retries nothing, and reads

@@ -21,7 +21,10 @@ run, as `wallbox_capability_test.py` does for the wallbox:
 
 The run itself is part B of the diagnosis (`diagnosis.py` for an SG,
 `device_diagnosis.py` for an iHomeManager), under the entry's polling pause
-and with its controls held (`write_owner`).
+and with its controls held (`write_owner`). Home Assistant's stop asks it to
+end at its next check (`DocumentedCapabilityTest.request_stop`), so its restore
+runs before core closes the link; what does not fit in core's 20 s for
+shutdown jobs stays in the snapshot for the repair.
 """
 
 from __future__ import annotations
@@ -475,7 +478,19 @@ async def async_run(
         # disk after the write describes a house already changed.
         await store.async_save({**snapshot, "taken_at": dt_util.utcnow().isoformat()})
 
-    async with async_test_owns_writes([entry], entry.title):
+    test: documented.DocumentedCapabilityTest | None = None
+    stop_asked = False
+
+    def request_stop() -> None:
+        # Home Assistant is stopping: end at the next check, so the restore
+        # runs while core still keeps the link open. Kept when the run is not
+        # built yet, while a leftover goes back first.
+        nonlocal stop_asked
+        stop_asked = True
+        if test is not None:
+            test.request_stop()
+
+    async with async_test_owns_writes([entry], entry.title, stop=request_stop):
         leftover = await async_leftover(hass, entry)
         if leftover is not None:
             _LOGGER.warning(
@@ -500,6 +515,8 @@ async def async_run(
         test = documented.DocumentedCapabilityTest(
             port, kind.table, options, on_snapshot=keep, on_step=on_progress
         )
+        if stop_asked:
+            test.request_stop()
         _LOGGER.warning(
             "%s: running the %s capability test (%s). It writes the documented "
             "controls and puts each one back.",

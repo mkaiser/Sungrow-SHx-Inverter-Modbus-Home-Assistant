@@ -33,6 +33,11 @@ there is one restore to get right, not three.
   leave the fields after it unrestored.
 * *A stop write that drops still sends the start.* Whether the stop landed is
   not known, so the device is treated as stopped until it is seen running.
+* *A stop ends the run at its next check* (`request_stop`), as the hybrid's
+  engine does: the check under way finishes and is put back, every check left
+  is recorded as stopped, and the restore runs in full as always. Home
+  Assistant's stop asks it (`write_owner.async_test_owns_writes`), so the
+  restore runs while the link is still open.
 
 Nothing here talks to Home Assistant, opens a file or prints.
 """
@@ -86,6 +91,9 @@ SAMPLE_INTERVAL = 5.0
 
 #: What a run that wrote nothing reports.
 DRY_RUN = "dry run: the plan resolved, and nothing was written"
+
+#: What a check left out because the run was asked to stop reports.
+STOPPED_BEFORE = "the run was asked to stop before this check"
 
 #: One reading of the device: named values, whatever the table decodes.
 Sample = Mapping[str, Any]
@@ -356,8 +364,23 @@ class DocumentedCapabilityTest:
         self._run = _Run()
         #: Controls whose snapshot read came back an exception response.
         self._refused_reads: set[str] = set()
+        self._stopped = False
 
     # -- state ---------------------------------------------------------------
+
+    def request_stop(self) -> None:
+        """Ask the run to end at its next check, then put everything back.
+
+        The check under way runs to its end and puts its controls back; each
+        check after it is recorded as stopped rather than run. The restore
+        never asks, so it runs in full as always.
+        """
+        self._stopped = True
+
+    @property
+    def stopped(self) -> bool:
+        """Whether somebody asked this run to end early."""
+        return self._stopped
 
     @property
     def snapshot(self) -> dict[str, Any]:
@@ -438,6 +461,10 @@ class DocumentedCapabilityTest:
                             check.name, SKIPPED, "not consented to", counts=False
                         )
                         continue
+                    if self._stopped:
+                        # Not the device's answer, nor the moment's: no try.
+                        self._record(check.name, SKIPPED, STOPPED_BEFORE, tried=False)
+                        continue
                     await self._check(check)
         except Guard as guard:
             self._worst(guard.code)
@@ -452,6 +479,8 @@ class DocumentedCapabilityTest:
             self._run.conditions["guard"] = f"the device stopped answering: {err}"
         finally:
             await shielded(self._restore(), f"{self.table.device} capability test")
+        if self._stopped:
+            self._run.conditions["stopped"] = True
         return Outcome(
             self.code,
             tuple(self._run.steps),

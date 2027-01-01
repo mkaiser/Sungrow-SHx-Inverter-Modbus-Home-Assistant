@@ -30,6 +30,7 @@ from sungrow_modbus.capability_test.documented import (
     NO_EFFECT,
     REFUSED,
     SKIPPED,
+    STOPPED_BEFORE,
     Check,
     Control,
     DocumentedCapabilityTest,
@@ -747,3 +748,40 @@ async def test_a_link_lost_after_a_check_ran_is_not_nothing_ran(device, clock) -
     outcome = await run.async_run()
 
     assert outcome.code == 3
+
+
+async def test_a_stop_ends_the_run_at_its_next_check_with_everything_back(
+    device, clock
+) -> None:
+    """Home Assistant's stop: the check under way finishes, the rest are left out.
+
+    What the first check wrote goes back as always, and no check after it
+    writes; the ones left out are no try, so auto repeat asks for them again.
+    """
+    run = _run(device, clock)
+    before = dict(device.holding)
+    device.on_write = lambda _address, _words: run.request_stop()
+
+    outcome = await run.async_run()
+
+    verdicts = _verdicts(outcome)
+    assert verdicts["limit_readback"] == MATCH
+    left_out = [step for step in outcome.steps if step.name != "limit_readback"]
+    assert [step.name for step in left_out] == ["limit_effect", "start_stop", "ratio"]
+    assert all(step.verdict == SKIPPED and not step.tried for step in left_out)
+    assert all(step.detail == STOPPED_BEFORE for step in left_out)
+    assert outcome.conditions["stopped"] is True
+    assert outcome.not_restored == ()
+    assert device.holding == before
+    assert {address for address, _words in device.writes} == {5006, 5007}
+
+
+async def test_a_stop_asked_before_the_run_writes_nothing(device, clock) -> None:
+    run = _run(device, clock)
+    run.request_stop()
+
+    outcome = await run.async_run()
+
+    assert device.writes == []
+    assert outcome.conditions["stopped"] is True
+    assert set(_verdicts(outcome).values()) == {SKIPPED}

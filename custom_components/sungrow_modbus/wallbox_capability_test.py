@@ -578,6 +578,24 @@ def readings_of(device: Any) -> dict[str, float | None]:
 # -- the run ---------------------------------------------------------------------
 
 
+def _cancel_this_run() -> Callable[[], None]:
+    """Return a stop for Home Assistant's shutdown: cancel the task running this.
+
+    The wallbox tests have no check boundary to end at, and their restores are
+    shielded (`sungrow_modbus.shield`): a cancellation runs the restore first,
+    on a link core still keeps open while it waits for its shutdown jobs, then
+    passes on. A restore longer than core's 20 s for them -- a car's charge
+    watched for a minute or two -- loses the link and stays a repair.
+    """
+    task = asyncio.current_task()
+
+    def cancel() -> None:
+        if task is not None:
+            task.cancel()
+
+    return cancel
+
+
 class WallboxTestRunner:
     """Drives one entry's wallbox test, and guarantees the wallbox comes back."""
 
@@ -653,9 +671,6 @@ class WallboxTestRunner:
         await async_keep_leftover(self.hass, self.entry, leftover)
         await self._async_raise(leftover)
 
-    def request_stop(self) -> None:
-        """Not interruptible mid-step: a step ends in seconds and a restore follows."""
-
     async def async_run(
         self, on_progress: Callable[[str], None] | None = None
     ) -> dict[str, Any]:
@@ -674,7 +689,9 @@ class WallboxTestRunner:
             # has already been changed.
             await store.async_save(_snapshot_data(snapshot))
 
-        async with async_test_owns_writes([self.entry], self.entry.title):
+        async with async_test_owns_writes(
+            [self.entry], self.entry.title, stop=_cancel_this_run()
+        ):
             try:
                 await self._async_restore_leftover(port)
             except wct.Guard as guard:
@@ -756,7 +773,7 @@ class WallboxTestRunner:
         entries = _distinct(self.entry, inverter_entry)
         async with (
             inverter_entry.runtime_data.async_paused(),
-            async_test_owns_writes(entries, self.entry.title),
+            async_test_owns_writes(entries, self.entry.title, stop=_cancel_this_run()),
         ):
             try:
                 await self._async_restore_leftover(reader, port)
