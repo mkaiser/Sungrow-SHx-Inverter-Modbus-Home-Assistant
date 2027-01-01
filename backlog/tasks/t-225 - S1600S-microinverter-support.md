@@ -4,11 +4,11 @@ title: S1600S microinverter support
 status: Hands
 assignee: []
 created_date: '2026-12-20T19:21:34Z'
-updated_date: '2027-01-01T13:42:34Z'
+updated_date: '2027-01-01T16:12:35Z'
 field_updated_at:
   status: '2027-01-01T13:39:40.706Z'
   assignee: '2027-01-01T13:39:40.706Z'
-  content: '2027-01-01T13:42:34.696Z'
+  content: '2027-01-01T16:12:35.659Z'
 labels:
   - integration
   - agent
@@ -136,4 +136,6 @@ The owner's SG8.0RT: supported already, a diagnosis of it is wanted.
 2027-01-01 14:39 CET: step 2 committed; make check (17004 passed), make build and make hassfest all exit 0. Waits on hands: an owner runs 1.2.0b2 on a real unit (values against the app, the return in the morning), then step 3 with their leave.
 
 2027-01-01 14:42 CET: nothing running. 1.2.0b2 is ready and waits on the maintainer's go, asked at 14:40: no tag, no push before it (commits ahead, note in tmp/note-1.2.0b2.txt, reply drafts in tmp/replies.md). After the go: the release skill. Left from T-316 (Stop during a run): the dev instance's continuous mode (config-real) was on and is off since the test, the maintainer told; the host route to the SH10RT is removed. Uncommitted: this note and backlog/SUMMARY.md; t-353 is another session's.
+
+2027-01-01 17:12 CET (save): 1.2.0b2, which carries the readings, is pushed; its release run waits for the build and the approval, see T-368 (Pin GitHub's actions). The reply for #841 in tmp/replies.md is to post once it is out. Uncommitted: this note.
 <!-- SECTION:NOTES:END -->

@@ -4315,3 +4315,6 @@ T-316 (Stop during a run): at the maintainer's SH10RT a stop during the forced c
 
 ## [2027-01-01] update | A microinverter has readings
 T-225 (S1600S microinverter support): the owner's map, held by the five documents of two S1600S, is polled and shown, read only. Simulated from their words only: no entry has polled a real unit yet. Page: [S1600S](entities/device-s1600s.md).
+
+## [2027-01-01] ingested | An SH8.0RT-20 behind a WiNet-S that forwards little, and a wallbox beside an iHomeManager
+T-061 (Ingest new diagnoses). [The SH8.0RT-20](sources/sh80rt-20-3p-anonymous-anon-733159-battery-sungrow-direct-lan-summary.md), the first: its dongle refuses 5115, 5214, 5242 and 13200 with exception 0x00, so the integration's fast block fails as a whole and no battery is granted, T-379 (Sparse WiNet-S live values). T-378 (Wallbox entry disturbs iHomeManager): [the report of #816](sources/wallbox-beside-an-ihomemanager-2027-01-01-summary.md) and the open question [how many clients a wallbox serves](queries/how-many-clients-does-a-wallbox-serve.md). Pages: [WiNet-S](entities/device-winet-s.md), [wallbox](entities/device-wallbox.md), [iHomeManager](entities/device-ihomemanager.md), [WS](entities/installation-ws.md), [SH-RT](entities/device-sh-rt.md), [P023](entities/firmware-sapphire-h-b001-v000-p023.md), [a failed read](concepts/failed-read-is-not-refusal.md).

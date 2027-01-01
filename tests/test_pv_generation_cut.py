@@ -64,8 +64,10 @@ VERSION_ADDRESS = 2581
 INVERTER_FIRMWARE_ADDRESS = 13249
 METER_CHANNEL_2_ADDRESS = 13199
 
-#: The firmware strings committed diagnoses answer 0x55 on, at 13250.
+#: The firmware strings committed diagnoses answer 0x55 on, at 13250; or at 2582
+#: where a dongle refuses 13250 (95.14, which is P023 wherever both are read).
 ANSWERING = {
+    "SAPPHIRE-H_01011.95.14",
     "SAPPHIRE-H_B001.V000.P022",
     "SAPPHIRE-H_B001.V000.P023",
     "PEARL-H_B000.V000.P067",
@@ -271,7 +273,8 @@ def test_the_register_answers_by_firmware_in_every_committed_dump(
         _reads({"pv_generation_cut_raw": None if word in (None, 0xFFFF) else word})
     )
     inverter = (document.get("firmware") or {}).get("inverter")
-    assert (Capability.PV_GENERATION_CUT in found) == (inverter in ANSWERING), name
+    firmware = inverter or _version_1(document)
+    assert (Capability.PV_GENERATION_CUT in found) == (firmware in ANSWERING), name
 
 
 # -- the firmware read --------------------------------------------------------

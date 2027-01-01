@@ -18,6 +18,7 @@ In `modbus_connection`:
 | `ModbusExceptionError` and subclasses | an answer |
 | `ServerDeviceBusyError` (0x06) | an answer that settles nothing |
 | `ServerDeviceFailureError` (0x04) | the same, through a busy WiNet-S ([measured](../queries/does-a-busy-winet-s-refuse-with-0x04.md)); `model.SETTLES_NOTHING` holds both |
+| `ModbusExceptionError` with code 0x00 | an answer no document names; one WiNet-S gives it for every register it does not forward ([the reading](../sources/sh80rt-20-3p-anonymous-anon-733159-battery-sungrow-direct-lan-summary.md)) |
 | `ModbusConnectionError`, `ModbusTimeoutError`, `ModbusProtocolError` | not an answer |
 
 Consequences:

@@ -4,9 +4,12 @@ title: Wallbox entry disturbs iHomeManager
 status: Hands
 assignee: []
 created_date: '2027-01-01T15:59:26Z'
-updated_date: '2027-01-01T16:00:06Z'
+updated_date: '2027-01-01T16:27:33Z'
 field_updated_at:
+  status: '2027-01-01T16:27:33.597Z'
+  assignee: '2027-01-01T16:27:33.597Z'
   labels: '2027-01-01T16:00:06.168Z'
+  content: '2027-01-01T16:26:07.687Z'
 labels:
   - wallbox
   - agent
@@ -16,6 +19,12 @@ priority: high
 ordinal: 218000
 workflow_history:
   - at: '2027-01-01T15:59:27Z'
+    status: Ready
+  - at: '2027-01-01T16:20:58Z'
+    from: Hands
+    status: WIP
+  - at: '2027-01-01T16:27:33Z'
+    from: WIP
     status: Ready
 requires:
   - "hands: the #816 owner's debug log of the wallbox entry during Eco Charging"
@@ -28,10 +37,17 @@ Find out whether a wallbox entry of its own keeps an iHomeManager from regulatin
 
 #816 (s-wolfgang, 2026-12-31 and 2027-01-01; SH25T, SBH250, iHomeManager, AC22E-01 on the LAN): with the wallbox entry loaded, Eco Charging did not regulate the power as it should, the iHomeManager's commands reaching the wallbox only in part; it worked again once the owner disabled that entry. Commands by hand in the iSolarCloud app worked throughout. The day before, the wallbox's sensors had dropouts. The owner suspects the shared port 516. One report, no log, not measured here.
 
-What is known: the iHomeManager is a client of the wallbox on 516; the entry keeps one TLS session open there and polls it about every ten seconds; the port refuses connections opened in quick succession (.wiki/wiki/entities/device-wallbox.md). How many sessions the wallbox serves at once is not measured.
+What is known (wiki: queries/how-many-clients-does-a-wallbox-serve.md): the iHomeManager is a client of the wallbox on 516. Our entry keeps one session there, reads 23 registers every 10 s and writes nothing, so it cannot overwrite a command; it can only take a session or the wallbox's time. After a lost session it opens a new one at every poll, without a growing pause. Two clients read well beside each other at Maximo101's, three did not; this owner has a TLS tool of their own, which may have been the third. An evcc user calls the port not free beside an iHomeManager.
 
 Steps:
-1. Ask the owner for a debug log of the entry during Eco Charging, and whether the integration or anything else wrote to the wallbox then (their own TLS tool, register 21263 working mode).
-2. Decide with the maintainer what an entry does where an iHomeManager manages the wallbox (wallbox_manager.py knows): poll less often, close the session between polls, read the charger through the iHomeManager only, or a repair notice.
-3. Say so under Known limitations in doc/integration_help.md, and the finding on the wallbox's wiki page.
+1. The owner's answer: was their own tool connected, was the working mode still changed, and a debug log of the entry during Eco Charging with the tool closed.
+2. Count the sessions a wallbox serves and what one more does to the others, as bar12's WiNet-S was counted: read only, no car charging, at gerd's AC22E-01, with the maintainer's go and the owner's.
+3. Proposed for the code, the maintainer's decision: after a lost session wait longer each time before opening the next; and where an iHomeManager manages the wallbox (wallbox_manager.py knows), poll once a minute instead of every 10 s.
+4. Say so under Known limitations in doc/integration_help.md.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2027-01-01 17:25 CET: investigated from the code, the wiki and evcc's discussion #20739; nothing changed in the code. Our entry only reads, so either the number of sessions or the wallbox's time is the suspect, neither proven. Reply draft for #816 in tmp/replies.md asks the questions of step 1. Next: the owner's answer, the maintainer's word on steps 2 and 3.
+<!-- SECTION:NOTES:END -->

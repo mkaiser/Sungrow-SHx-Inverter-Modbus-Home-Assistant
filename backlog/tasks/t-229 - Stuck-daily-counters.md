@@ -5,12 +5,12 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-21T09:09:49Z'
-updated_date: '2026-12-29T14:26:40Z'
+updated_date: '2027-01-01T16:26:07Z'
 field_updated_at:
   status: '2026-12-24T12:46:52.947Z'
   assignee: '2026-12-24T12:28:20.936Z'
   labels: '2026-12-21T09:10:44.138Z'
-  content: '2026-12-29T14:26:40.123Z'
+  content: '2027-01-01T16:26:07.229Z'
 labels:
   - inverter
   - agent
@@ -71,4 +71,6 @@ Takes in T-072 (Daily import at night), the same registers: on an SH6.0RS the da
 2026-12-28 15:08 CET: released in 1.0.11. Left: musialczyk's answer in #832 whether the daily value still drops.
 
 2026-12-29 15:27 CET (save): musialczyk (#832) on 1.0.12: the daily import follows the total now. The daily export does not: 0 to 1.7 kWh overnight with the total standing, then still while the total rose 1.4 kWh. grid_day.py judges only a register that falls behind; replayed with synthetic values it takes over at 2.0 kWh of export. Goes on in T-335 (Daily register runs ahead).
+
+2027-01-01 17:25 CET (T-061 (Ingest new diagnoses)): the first SH-RT: an SH8.0RT-20 on 01011.95.14 through a WiNet-S that forwards little (anon-733159). 13036 stood at 8.0 kWh over two midnights while its total rose 1 kWh four times in a night, which grid_day.py covers; daily_direct_energy_consumption stood at 2.5 kWh as well, which nothing covers.
 <!-- SECTION:NOTES:END -->

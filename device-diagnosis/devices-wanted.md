@@ -73,11 +73,11 @@ inverter answers 0xFFFF -- so a third is no longer wanted on its own account.
 
 Generated from [`results/`](results/) by `scripts/generate/generate_devices_wanted.py`; edit that, not this.
 
-75 inverters, each counted once by its stand-in serial however many times it was read: 70 hybrids and 5 SG string inverters. Beside them 5 wallboxes read, 4 at their own address and 1 on an inverter's bus, and 6 iHomeManagers.
+76 inverters, each counted once by its stand-in serial however many times it was read: 71 hybrids and 5 SG string inverters. Beside them 5 wallboxes read, 4 at their own address and 1 on an inverter's bus, and 6 iHomeManagers.
 
 | Axis | Covered | Missing |
 | --- | --- | --- |
-| Hybrid inverter model | **17 of 61**: MG6RL, SH10RS, SH10RT, SH10RT-20, SH10RT-V112, SH10T, SH15T, SH20T, SH25T, SH5.0RT-V112, SH5K-30, SH5K-V13, SH6.0RS, SH6.0RT-20, SH6.0RT-V112, SH8.0RT, SH8.0RT-V112 | the other models |
+| Hybrid inverter model | **18 of 61**: MG6RL, SH10RS, SH10RT, SH10RT-20, SH10RT-V112, SH10T, SH15T, SH20T, SH25T, SH5.0RT-V112, SH5K-30, SH5K-V13, SH6.0RS, SH6.0RT-20, SH6.0RT-V112, SH8.0RT, SH8.0RT-20, SH8.0RT-V112 | the other models |
 | Product family | K, MG, RS, RT, T | CX, RL, TL |
 | SG string inverter model | **4 of 196**: SG10RT, SG15RT, SG15RT-P2, SG5.0RS | the other models |
 | Phase / output type | single phase, three phase 3P4L | three phase 3P3L |
@@ -87,7 +87,7 @@ Generated from [`results/`](results/) by `scripts/generate/generate_devices_want
 | Sungrow battery | SBH100, SBH150, SBH200, SBH250, SBH300, SBH400, SBR064, SBR096, SBR128, SBR160, SBR192, SBR224, SBR256 | SBH350 |
 | Third-party battery (as reported) | 6 inverters | other packs |
 | Transport | Logger, RS485, WiNet-S, WiNet-S or Logger, WiNet-S over WiFi, WiNet-S wired, direct LAN; 23 inverters through a Modbus proxy | any route not listed |
-| Capability test | 36 of 70 hybrid inverters | every other model and firmware |
+| Capability test | 37 of 71 hybrid inverters | every other model and firmware |
 | Wallbox | AC011E-01, AC22E-01 | AC007-00 |
 | iHomeManager | `SV930.001.00.P014`, `SV930.001.00.P020`, `SV930.001.00.P023` | any other firmware |
 | Sungrow Logger | the Logger itself unread; 2 inverters read through one | the Logger's own registers |

@@ -76,7 +76,8 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
 - **Port 516 is not an iHomeManager's**: it is a [WiNet-S](device-winet-s.md)'s
   or a [wallbox](device-wallbox.md)'s Modbus over TLS. An iHomeManager is a *client* there: it
   drives the wallbox over 516, so that wallbox is not free for another client at its own
-  address (reported in evcc's discussion #20739, [evcc cross-reference](../sources/cross-reference-evcc-summary.md)).
+  address (reported in evcc's discussion #20739, [evcc cross-reference](../sources/cross-reference-evcc-summary.md)). One owner's
+  Eco Charging failed beside this integration's wallbox entry ([the report](../sources/wallbox-beside-an-ihomemanager-2027-01-01-summary.md)).
 - **Where a unit contradicts the document** (both from the
   [evcc cross-reference](../sources/cross-reference-evcc-summary.md)):
   - **Holding 8028, feed-in limitation, reads 0x55 off and 0xAA on**, where V1.0.2 says 0 and 1.
