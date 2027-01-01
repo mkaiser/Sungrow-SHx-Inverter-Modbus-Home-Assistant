@@ -4,9 +4,9 @@ title: Gerd backup download
 status: Ready
 assignee: []
 created_date: '2026-12-30T22:32:45Z'
-updated_date: '2027-01-01T07:48:44Z'
+updated_date: '2027-01-01T09:48:53Z'
 field_updated_at:
-  content: '2027-01-01T07:48:44.640Z'
+  content: '2027-01-01T09:48:53.421Z'
 labels:
   - migration
   - agent-live
@@ -94,4 +94,6 @@ Download gerd's full Home Assistant backup (full-2026-12-31, slug 2d131a3c, 6.87
 2027-01-01 07:48 CET (save): running, 106/263 chunks, slow again since about 07:00 CET (14-17 min a chunk); ETA 2027-01-02 about 15:30 CET at 12 min. Chunk 103 took two tries. Resume as in the 15:00 note. Uncommitted: this note.
 
 2027-01-01 08:48 CET (save): running, 109/263 chunks, about 20 min a chunk this morning; ETA 2027-01-02 about 23:00 CET at 15 min. Chunk 108 failed once at 08:39 (ssh: message authentication code incorrect), retried. Resume as in the 15:00 note. Uncommitted: the notes since 07:48.
+
+2027-01-01 10:48 CET: 119/263 chunks at 10:41, about 9.5 min per chunk, all first try; ETA about 2027-01-02 09:30 CET. fetch.sh (PAR=1) running, log /home/vscode/gerd-backup/fetch.log; resume if stopped: cd /home/vscode/gerd-backup && FILE=2d131a3c.tar PAR=1 setsid nohup /home/vscode/gerd-backup-tools/fetch.sh >>fetch.log 2>&1 </dev/null &. At 263: join chunks/[0-9][0-9][0-9][0-9] into full-2026-12-31.tar, compare sha256 with pi.sha256; the maintainer then decides AC #1 and the tunnel. Nothing uncommitted from this session.
 <!-- SECTION:NOTES:END -->
