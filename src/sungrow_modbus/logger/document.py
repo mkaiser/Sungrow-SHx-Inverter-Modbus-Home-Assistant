@@ -12,7 +12,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from ..document_privacy import address_fields, filename_part
+from ..document_privacy import filename_part
 from ..ihomemanager.document import masked_text, readings as decoded
 from .registers import CODES, COMPONENTS, CONFIDENCE, MODELS, UNIT
 
@@ -52,16 +52,16 @@ def document(
     logger: Mapping[str, object],
 ) -> dict[str, object]:
     """Build the document for a Logger, from an already masked section."""
-    from ..diagnosis_document import LIBRARY_VERSION, SCHEMA
+    from ..diagnosis_document import device_document_head
 
     return {
-        "schema": SCHEMA,
-        "library_version": LIBRARY_VERSION,
-        "document": LOGGER_DOCUMENT,
-        "command_line": command_line,
-        "read_at": read_at,
-        "user_inputs": {key: value for key, value in user_inputs.items() if value},
-        **address_fields(host),
+        **device_document_head(
+            LOGGER_DOCUMENT,
+            command_line=command_line,
+            read_at=read_at,
+            user_inputs=user_inputs,
+            host=host,
+        ),
         "connection": dict(connection),
         "logger": dict(logger),
     }

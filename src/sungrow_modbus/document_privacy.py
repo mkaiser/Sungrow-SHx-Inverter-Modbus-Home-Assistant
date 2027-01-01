@@ -47,7 +47,16 @@ def stand_in(serial: str) -> str:
     """
     if not serial:
         return serial
-    digest = hashlib.sha256(serial.encode("ascii", "replace")).hexdigest()
+    return hashed_stand_in(serial.encode("ascii", "replace"))
+
+
+def hashed_stand_in(data: bytes) -> str:
+    """Return the stand-in for any bytes: `STAND_IN_DIGITS` digits of a hash.
+
+    Short on purpose: many values share one stand-in, where a full hash of a
+    short identifier could be searched back to it.
+    """
+    digest = hashlib.sha256(data).hexdigest()
     digits = "".join(str(int(character, 16) % 10) for character in digest)
     return f"{STAND_IN_PREFIX}{digits[:STAND_IN_DIGITS]}"
 

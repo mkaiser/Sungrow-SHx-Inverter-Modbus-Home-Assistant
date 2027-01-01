@@ -123,6 +123,33 @@ OTHER_INVERTER_YES = OTHER_INVERTER_CLAIMS[0]
 WALLBOX_DOCUMENT = "wallbox"
 
 
+def device_document_head(
+    kind: str,
+    *,
+    command_line: str,
+    read_at: str,
+    user_inputs: Mapping[str, object],
+    host: str,
+) -> dict[str, object]:
+    """Return what opens the document of a device that is not a hybrid inverter.
+
+    The wallbox's, the SG's, the iHomeManager's, the Logger's and the
+    microinverter's: schema, library release, which `kind` of document, how
+    and when it was read, what was answered, and the LAN address as far as it
+    may be published. `user_inputs` keeps only what was answered: an empty
+    key would claim a question was put. Each builder adds its own sections.
+    """
+    return {
+        "schema": SCHEMA,
+        "library_version": LIBRARY_VERSION,
+        "document": kind,
+        "command_line": command_line,
+        "read_at": read_at,
+        "user_inputs": {key: value for key, value in user_inputs.items() if value},
+        **address_fields(host),
+    }
+
+
 def wallbox_document(
     *,
     command_line: str,
@@ -141,13 +168,13 @@ def wallbox_document(
     is a finished `network_section`, which owns its stand-ins.
     """
     document: dict[str, object] = {
-        "schema": SCHEMA,
-        "library_version": LIBRARY_VERSION,
-        "document": WALLBOX_DOCUMENT,
-        "command_line": command_line,
-        "read_at": read_at,
-        "user_inputs": {key: value for key, value in user_inputs.items() if value},
-        **address_fields(host),
+        **device_document_head(
+            WALLBOX_DOCUMENT,
+            command_line=command_line,
+            read_at=read_at,
+            user_inputs=user_inputs,
+            host=host,
+        ),
         "connection": dict(connection),
         "wallbox": dict(wallbox),
     }

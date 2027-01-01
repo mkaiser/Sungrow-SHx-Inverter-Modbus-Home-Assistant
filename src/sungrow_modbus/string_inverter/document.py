@@ -18,7 +18,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from ..addresses import reg
-from ..document_privacy import address_fields, filename_part
+from ..document_privacy import filename_part
 from ..dump import DUMP_MASKED, decoded_fields, masked
 from ..model import words_text
 from .registers import COMPONENTS, MODELS, SWITCH, WORK_STATES
@@ -162,16 +162,16 @@ def document(
     network_names: Mapping[str, object] | None = None,
 ) -> dict[str, object]:
     """Build the document for an SG, from an already masked section."""
-    from ..diagnosis_document import LIBRARY_VERSION, SCHEMA
+    from ..diagnosis_document import device_document_head
 
     return {
-        "schema": SCHEMA,
-        "library_version": LIBRARY_VERSION,
-        "document": STRING_INVERTER_DOCUMENT,
-        "command_line": command_line,
-        "read_at": read_at,
-        "user_inputs": {key: value for key, value in user_inputs.items() if value},
-        **address_fields(host),
+        **device_document_head(
+            STRING_INVERTER_DOCUMENT,
+            command_line=command_line,
+            read_at=read_at,
+            user_inputs=user_inputs,
+            host=host,
+        ),
         "device": dict(device),
         "firmware": dict(firmware),
         "connection": dict(connection),

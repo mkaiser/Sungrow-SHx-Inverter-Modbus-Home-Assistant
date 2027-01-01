@@ -12,7 +12,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from ..interactive_diagnosis import Ask, Step, Values, Watch, changed, label
+from ..interactive_diagnosis import Ask, Step, Values, Watch, changed, counted_in, label
 from .registers import SgExportLimit
 
 #: The units 5011 could be counted in, by how many counts make a kW.
@@ -27,24 +27,14 @@ def judge_export_limit(
     before: Values, after: Values, typed: Mapping[str, float]
 ) -> dict[str, Any]:
     """Return what 5011 counts in, from its value after the change and the one typed."""
-    raw = after.get("export_limit_raw")
-    limit_kw = typed["limit_kw"]
-    counts_per_kw = None if raw is None or limit_kw == 0 else raw / limit_kw
-    unit = None
-    if counts_per_kw is not None:
-        unit = next(
-            (
-                name
-                for name, factor in UNITS.items()
-                if abs(counts_per_kw - factor) <= UNIT_TOLERANCE * factor
-            ),
-            None,
-        )
+    counts_per_kw, unit = counted_in(
+        after.get("export_limit_raw"), typed["limit_kw"], UNITS, UNIT_TOLERANCE
+    )
     return {
         "limit_changed": changed(before, after, "export_limit_raw"),
         "ratio_changed": changed(before, after, "export_limit_ratio"),
         "switch_changed": changed(before, after, "export_limitation_raw"),
-        "counts_per_kw": None if counts_per_kw is None else round(counts_per_kw, 3),
+        "counts_per_kw": counts_per_kw,
         "limit_unit": unit,
     }
 

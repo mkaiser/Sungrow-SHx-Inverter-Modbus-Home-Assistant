@@ -1,14 +1,15 @@
-"""The Sungrow EnergyBridge's registers: the meter block at forwarding unit 3.
+"""The Sungrow EnergyBridge's registers: the meter block on a unit of its own.
 
 An EB80S EnergyBridge (whole-home backup: changeover, breaker, meter, bypass
-and CT in one unit) answers behind a WiNet-S at unit 3 as the standard
-Sungrow meter block from 4096, the window the inverter itself polls and
-serves. **Mapped from the dongle's point table for the bridge**, as its owner
-quoted it with readings in #806 -- the project's rule is a map from the
-manufacturer's document, confirmed by diagnoses (`diagnosis_document.
-meter_from_dump` reads the whole window raw); the first, an EB80S's in #786,
-decodes every field here as the table says. Register numbers here are the
-table's, 1-based; `reg()` makes them protocol addresses.
+and CT in one unit) answers behind a WiNet-S at unit 3, or 4 after two packs
+(#839), as the standard Sungrow meter block from 4096, the window the
+inverter itself polls and serves. **Mapped from the dongle's point table for
+the bridge**, as its owner quoted it with readings in #806 -- the project's
+rule is a map from the manufacturer's document, confirmed by diagnoses
+(`diagnosis_document.meter_from_dump` reads the whole window raw); the
+first, an EB80S's in #786, decodes every field here as the table says.
+Register numbers here are the table's, 1-based; `reg()` makes them protocol
+addresses.
 
 The rows the table gives a type and a scale are fields, and so are those a
 diagnosis decoded: each channel's phase A current and its reactive power,

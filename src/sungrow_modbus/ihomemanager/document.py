@@ -18,7 +18,7 @@ from typing import Any
 
 from modbus_connection.model import Component
 
-from ..document_privacy import address_fields, filename_part, stand_in
+from ..document_privacy import filename_part, stand_in
 from ..dump import decoded_fields
 from .registers import CODES, COMPONENTS, CONFIDENCE, UNIT, protocol_version
 
@@ -185,16 +185,16 @@ def document(
     ihomemanager: Mapping[str, object],
 ) -> dict[str, object]:
     """Build the document for an iHomeManager, from an already masked section."""
-    from ..diagnosis_document import LIBRARY_VERSION, SCHEMA
+    from ..diagnosis_document import device_document_head
 
     return {
-        "schema": SCHEMA,
-        "library_version": LIBRARY_VERSION,
-        "document": IHOMEMANAGER_DOCUMENT,
-        "command_line": command_line,
-        "read_at": read_at,
-        "user_inputs": {key: value for key, value in user_inputs.items() if value},
-        **address_fields(host),
+        **device_document_head(
+            IHOMEMANAGER_DOCUMENT,
+            command_line=command_line,
+            read_at=read_at,
+            user_inputs=user_inputs,
+            host=host,
+        ),
         "connection": dict(connection),
         "ihomemanager": dict(ihomemanager),
     }

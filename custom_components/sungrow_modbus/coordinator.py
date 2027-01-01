@@ -749,12 +749,13 @@ class SungrowBatteryCoordinator(SungrowSubDeviceCoordinator):
         The capacity comes from the *inverter*, not the pack, and only as a
         float -- anything else means the register did not answer, and a guess
         at the model from a missing capacity would be a label nobody could
-        correct.
+        correct. The battery's firmware string says which family to look in.
         """
         assert self._inverter is not None
         capacity = self._inverter.field("battery_capacity_high_precision")
         model: str | None = self.device.model(
-            capacity if isinstance(capacity, float) else None
+            capacity if isinstance(capacity, float) else None,
+            self._inverter.field("battery_firmware_version"),
         )
         return model
 

@@ -18,7 +18,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from ..interactive_diagnosis import Ask, Step, Values, Watch, changed, label
+from ..interactive_diagnosis import Ask, Step, Values, Watch, changed, counted_in, label
 from .registers import MicroInverterPowerLimit, MicroInverterPowerLimitSetting
 
 #: The units 5509 and 31206 could be counted in, by how many counts make a W.
@@ -29,30 +29,16 @@ UNITS: dict[str, float] = {"W": 1.0, "0.1 W": 10.0, "10 W": 0.1}
 UNIT_TOLERANCE = 0.02
 
 
-def _unit(raw: Any, limit_w: float) -> tuple[float | None, str | None]:
-    """Return how many counts make a W, and the unit that is, if one is."""
-    counts_per_w = None if raw is None or limit_w == 0 else raw / limit_w
-    if counts_per_w is None:
-        return None, None
-    unit = next(
-        (
-            name
-            for name, factor in UNITS.items()
-            if abs(counts_per_w - factor) <= UNIT_TOLERANCE * factor
-        ),
-        None,
-    )
-    return round(counts_per_w, 3), unit
-
-
 def judge_power_limit(
     before: Values, after: Values, typed: Mapping[str, float]
 ) -> dict[str, Any]:
     """Return what 5509 and 31206 count in, against the limit typed."""
     limit_w = typed["limit_w"]
-    counts_per_w, unit = _unit(after.get("power_limit_raw"), limit_w)
-    setting_counts_per_w, setting_unit = _unit(
-        after.get("power_limit_setting_raw"), limit_w
+    counts_per_w, unit = counted_in(
+        after.get("power_limit_raw"), limit_w, UNITS, UNIT_TOLERANCE
+    )
+    setting_counts_per_w, setting_unit = counted_in(
+        after.get("power_limit_setting_raw"), limit_w, UNITS, UNIT_TOLERANCE
     )
     return {
         "limit_changed": changed(before, after, "power_limit_raw"),

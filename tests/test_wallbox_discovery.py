@@ -11,10 +11,15 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from modbus_connection import ModbusExceptionError, ModbusTimeoutError
+from modbus_connection import (
+    ModbusExceptionError,
+    ModbusTimeoutError,
+    ServerDeviceBusyError,
+    ServerDeviceFailureError,
+)
 import pytest
 
-from sungrow_modbus.wallbox import MODEL_NAME, UNITS, probe_units
+from sungrow_modbus.wallbox import MODEL_NAME, UNITS, probe, probe_units
 
 
 def _words(text: str) -> list[int]:
@@ -100,3 +105,13 @@ async def test_a_silent_endpoint_is_asked_only_3_and_248() -> None:
 async def test_zeros_everywhere_are_no_wallbox() -> None:
     _units, unit_for = _endpoint({})
     assert await probe_units(unit_for) is None
+
+
+@pytest.mark.parametrize("busy", [ServerDeviceBusyError, ServerDeviceFailureError])
+async def test_a_busy_dongle_is_not_an_absent_wallbox(busy: type[Exception]) -> None:
+    # 0x04 and 0x06 are "ask me later" of any register: the probe raises, as
+    # the pack's and the bridge's do, and the search still counts the answer.
+    units, unit_for = _endpoint({3: busy(), 4: _words("AC011E-01")})
+    with pytest.raises(busy):
+        await probe(units[3])
+    assert await probe_units(unit_for) == 4

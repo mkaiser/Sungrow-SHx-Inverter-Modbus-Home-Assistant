@@ -13,7 +13,7 @@ from schema_releases import releases_of
 
 from sungrow_modbus.addresses import device_components, fields_of
 from sungrow_modbus.battery.device import PUBLISHED_NAMES
-from sungrow_modbus.battery.power import model_for_capacity
+from sungrow_modbus.battery.power import family_of, model_for_capacity
 
 #: A per-module field, and the slot it reports.
 MODULE_FIELD = re.compile(r"_module_(\d+)$")
@@ -38,11 +38,15 @@ class PackReading:
     integration: tuple[str, str | None] = ("", "")
 
 
-def _pack_model(capacity: object) -> str:
-    """Return the pack's model from the inverter's capacity register."""
+def _pack_model(capacity: object, firmware: str) -> str:
+    """Return the pack's model from the inverter's capacity register.
+
+    In the family the battery's firmware names (`family_of`), so a sum of two
+    SBRs is not named an SBH.
+    """
     if not isinstance(capacity, int | float):
         return "unknown"
-    model = model_for_capacity(float(capacity))
+    model = model_for_capacity(float(capacity), family_of(firmware))
     return model.name if model else f"{capacity:g} kWh, no single model"
 
 
@@ -82,7 +86,7 @@ def pack_readings() -> tuple[list[PackReading], list[str]]:
         readings.append(
             PackReading(
                 label=label,
-                model=_pack_model(capacity),
+                model=_pack_model(capacity, firmware),
                 platform=platform,
                 firmware=version,
                 dongle=unit == 2,

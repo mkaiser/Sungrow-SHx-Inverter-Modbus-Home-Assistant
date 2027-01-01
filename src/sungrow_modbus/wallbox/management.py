@@ -62,7 +62,9 @@ MOVES_FOR_MANAGED = 2
 STEADY_POLLS_FOR_STANDALONE = 12
 
 #: A difference in the setting smaller than this is not a move: 21203 is a
-#: 0.1 A register, so a count is the smallest change it can express.
+#: 0.1 A register, so a count is the smallest change it can express. Compared
+#: at half a count, because decoded floats differ by a hair less than a count
+#: about half the time (15.1 - 15.0 is 0.0999...).
 MOVE_A = 0.1
 
 
@@ -97,7 +99,7 @@ class Management:
             self.last = None
             return
         self.charging_polls += 1
-        if self.last is not None and abs(setting - self.last) >= MOVE_A:
+        if self.last is not None and abs(setting - self.last) >= MOVE_A / 2:
             self.moves += 1
         self.last = setting
 

@@ -310,6 +310,30 @@ def changed(before: Values, after: Values, name: str) -> bool | None:
     return bool(before[name] != after[name])
 
 
+def counted_in(
+    raw: Any, typed: float, units: Mapping[str, float], tolerance: float
+) -> tuple[float | None, str | None]:
+    """Return how many counts a register holds per unit typed, and its unit's name.
+
+    `units` maps each candidate's name to its counts per typed unit; the
+    quotient is that unit within `tolerance` of its factor, as a fraction,
+    because the app rounds what it shows. (None, None) where nothing was read
+    or the owner typed 0.
+    """
+    if raw is None or typed == 0:
+        return None, None
+    quotient = raw / typed
+    unit = next(
+        (
+            name
+            for name, factor in units.items()
+            if abs(quotient - factor) <= tolerance * factor
+        ),
+        None,
+    )
+    return round(quotient, 3), unit
+
+
 def _every_step() -> tuple[Step, ...]:
     """Return the steps of every kind, from each device's package."""
     from .ihomemanager import interactive_diagnosis as ihomemanager

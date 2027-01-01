@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING
 
 from ..device import MappedDevice
 from ..model import UpdateReport
-from .power import model_for_capacity
+from .power import family_of, model_for_capacity
 from .registers import SbrBatteryCells, SbrBatteryModules, SbrBatteryPack
 
 if TYPE_CHECKING:
@@ -39,9 +39,9 @@ COMPONENTS: dict[str, type] = {
 
 #: Components a diagnosis always reads and a poll only when asked to.
 #:
-#: The per-module block's entities are disabled by default, so polling it
-#: for nobody would spend the shared link's session time on nothing:
-#: `poll_modules` turns it on once somebody has enabled one.
+#: The per-module block is polled while one of its entities is enabled or
+#: yet to be created (`poll_modules`, set by the integration): an owner who
+#: disabled them all saves the shared link that read.
 DIAGNOSIS_COMPONENTS: dict[str, type] = {
     "modules": SbrBatteryModules,
 }
@@ -81,9 +81,14 @@ class SungrowBattery(MappedDevice):
         """
         super().__init__(unit, {**COMPONENTS, **DIAGNOSIS_COMPONENTS}, unit_id)
 
-    def model(self, capacity_kwh: float | None) -> str | None:
-        """Name the pack from the capacity the *inverter* reports for it."""
-        found = model_for_capacity(capacity_kwh)
+    def model(self, capacity_kwh: float | None, firmware: object = None) -> str | None:
+        """Name the pack from the capacity the *inverter* reports for it.
+
+        `firmware` is the battery's firmware string (13280), whose family
+        keeps a sum of two SBRs from being named an SBH: an SBR160 beside an
+        SBR192 reads 35.2 kWh, within an SBH350's tolerance (`family_of`).
+        """
+        found = model_for_capacity(capacity_kwh, family_of(firmware))
         return found.name if found is not None else None
 
     @property

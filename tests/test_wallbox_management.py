@@ -59,6 +59,14 @@ def test_a_setting_that_moves_during_a_charge_means_an_inverter_drives_it() -> N
     assert "moved 3 times" in detail
 
 
+def test_a_move_of_one_count_is_a_move() -> None:
+    """21203 counts 0.1 A, and 15.1 - 15.0 decodes a hair under 0.1."""
+    inference = _feed([15.0, 15.1, 15.0])
+
+    assert inference.moves == 2
+    assert inference.verdict()[0] == management.MANAGED
+
+
 def test_one_move_is_not_enough_because_an_owner_can_make_one() -> None:
     """A change in Sungrow's app looks exactly like the inverter's first write."""
     state, _detail = _feed([6.0, 8.0]).verdict()

@@ -672,12 +672,12 @@ What moves between firmware versions of one platform, over one kind of link:
 
 | Column | Platform | Firmware | Link | Models | Diagnoses | Integration |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 | SBHBCU-S | 22011.04.07 | unit 2 (dongle) | 25.34 kWh, no single model | 1 | 0.1.0a15 to 0.1.0a24 |
+| B1 | SBHBCU-S | 22011.04.07 | unit 2 (dongle) | SBH250 | 1 | 0.1.0a15 to 0.1.0a24 |
 | B2 | SBHBCU-S | 22011.04.08+32 | unit 2 (dongle) | SBH300 | 1 | 0.1.0a15 to 0.1.0a24 |
 | B3 | SBHBCU-S | 22011.04.09 | unit 2 (dongle) | SBH100, SBH200 | 8 | 0.1.0a29 to 0.1.72 |
 | B4 | SBHBCU-S | 22011.04.10 | unit 2 (dongle) | SBH150 | 1 | 0.1.87 to 1.0.11 |
 | B5 | SBHBCU-S | 22011.04.11 | unit 200 (cable) | SBH100, SBH400 | 5 | 0.1.73 to 1.1.0 |
-| B6 | SBHBCU-S | 22011.04.11 | unit 2 (dongle) | 25.34 kWh, no single model, SBH100, SBH150, SBH200, SBH300, SBH400 | 15 | 0.1.0a3 to 1.0.11 |
+| B6 | SBHBCU-S | 22011.04.11 | unit 2 (dongle) | SBH100, SBH150, SBH200, SBH250, SBH300, SBH400 | 15 | 0.1.0a3 to 1.0.11 |
 | B7 | SBRBCU-S | 22011.01.21 | unit 200 (cable) | SBR096 | 2 | 0.1.0a25 to 1.0.11 |
 | B8 | SBRBCU-S | 22011.01.21 | unit 2 (dongle) | SBR096 | 1 | 0.1.0a25 to 0.1.0a27 |
 | B9 | SBRBCU-S | 22011.01.27 | unit 200 (cable) | SBR096, SBR128, SBR256 | 5 | 0.1.0a11 to 1.1.0b1 |

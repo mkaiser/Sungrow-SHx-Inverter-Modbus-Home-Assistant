@@ -18,6 +18,7 @@ from collections.abc import Callable
 from typing import Any
 
 from ..addresses import field_address, read
+from ..model import SETTLES_NOTHING
 
 #: Unit ids a wallbox may answer on, in the order to try them.
 #:
@@ -81,8 +82,9 @@ async def probe_units(
     text on the same unit.
 
     The units in `DONGLE_ONLY_UNITS` are skipped until the endpoint has
-    answered one, with words or a refusal: a timeout or a lost read is not an
-    answer, and asking a silent endpoint more units only costs more timeouts.
+    answered one, with words, a refusal or a busy answer: a timeout or a lost
+    read is not an answer, and asking a silent endpoint more units only costs
+    more timeouts.
     """
     from modbus_connection import ModbusError
 
@@ -92,6 +94,10 @@ async def probe_units(
             continue
         try:
             found = await probe(unit_for(unit))
+        except SETTLES_NOTHING:
+            # The endpoint answered, busy: nothing said about this unit.
+            answered = True
+            continue
         except (ModbusError, TimeoutError, OSError):
             continue
         answered = True
@@ -104,12 +110,16 @@ async def probe(unit: Any) -> bool:
     """Whether a Sungrow wallbox names itself on this one unit.
 
     A refusal is an answer, False; a timeout or a lost link raises, so the
-    caller can tell "something else is here" from "nothing answered".
+    caller can tell "something else is here" from "nothing answered". So does
+    a busy dongle's 0x04 or 0x06 (`SETTLES_NOTHING`), which says "ask me
+    later" of any register, as the pack's and the EnergyBridge's probes read it.
     """
     from modbus_connection import ModbusExceptionError
 
     try:
         words = await read(unit, MODEL_NAME)
+    except SETTLES_NOTHING:
+        raise
     except ModbusExceptionError:
         return False
     if not words or all(int(word) in IMPLAUSIBLE for word in words):

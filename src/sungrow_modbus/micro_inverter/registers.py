@@ -2,9 +2,8 @@
 
 The S450S, S800S, S1000S and S1600S answer Modbus TCP on port 502 at unit 1,
 off by default, and offline at night (Sungrow's manual Ver15-202511). Sungrow
-publishes no register list for them, and none has been read here yet. So this
-declares only what recognising one takes, and the diagnosis reads the rest raw
-(`BANDS`):
+publishes no register list for them. So this declares only what recognising
+one takes, and the diagnosis reads the rest raw (`BANDS`):
 
 * input 2516, three words: the model as text. Only a model in `MODELS`
   makes a microinverter, so nothing else is taken for one.
@@ -13,10 +12,12 @@ declares only what recognising one takes, and the diagnosis reads the rest raw
 * input 2582, ten words: a firmware text, as on a hybrid. Declared so the text
   guard leaves it in the document.
 
-2516 and 5378 are from an owner's list found by scanning
-(`.wiki/wiki/entities/device-s1600s.md`), and so are 5506 and 5509, which the
-power-limit step watches (`MicroInverterPowerLimit`); nothing else of that
-list is used. The first diagnosis of a unit is what confirms them.
+2516 and 5378 are from an owner's list found by scanning, and two S1600S
+diagnoses read the model at 2516 and a firmware text at 2582
+(`.wiki/wiki/entities/device-s1600s.md`). The power-limit step watches input
+5506 and 5509 and holding 31204 and 31206, from the owner's overview
+(`MicroInverterPowerLimit`, `MicroInverterPowerLimitSetting`); nothing else
+of it is used.
 
 From github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant (MIT),
 where `doc/architecture.md` records which document or measurement each
@@ -54,7 +55,7 @@ class MicroInverterIdentity(Component):
     """S450S, S800S, S1000S or S1600S."""
 
     firmware = string(reg(2582), 10)
-    """A firmware text, at the hybrid's address; its meaning here is unmeasured."""
+    """A firmware text, at the hybrid's address: `PEARL-S_03001.02.04` on two S1600S."""
 
 
 class MicroInverterPowerLimit(Component):
@@ -98,8 +99,8 @@ COMPONENTS: dict[str, type[Component]] = {"identity": MicroInverterIdentity}
 
 #: Which source each published field rests on.
 CONFIDENCE: dict[str, str] = {
-    "model": "an owner's scan, unconfirmed",
-    "firmware": "the hybrid's address, unconfirmed",
+    "model": "an owner's scan, read on two S1600S",
+    "firmware": "the hybrid's address, read on two S1600S",
 }
 
 

@@ -99,8 +99,10 @@ timeout, which never is (`block_test.attempt`, `RawClient.after_timeout`,
 ## A busy dongle is no answer about a register
 
 0x04 and 0x06 from a WiNet-S say "ask me later" of any register
-(`SETTLES_NOTHING` in `src/sungrow_modbus/model.py`). The pack's probe and
-the EnergyBridge's both raise on them instead of reading "nothing here"
+(`SETTLES_NOTHING` in `src/sungrow_modbus/model.py`). The pack's probe counts
+them as no pack without naming a refusal, and the EnergyBridge's and the
+wallbox's raise on them instead of reading "nothing here"
 (`src/sungrow_modbus/battery/discovery.py`,
-`src/sungrow_modbus/energybridge/device.py`, `tests/test_energybridge.py`).
+`src/sungrow_modbus/energybridge/device.py`, `src/sungrow_modbus/wallbox/discovery.py`,
+`tests/test_energybridge.py`, `tests/test_wallbox_discovery.py`).
 

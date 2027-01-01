@@ -9,10 +9,9 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
-import hashlib
 from typing import Any
 
-from ..document_privacy import STAND_IN_DIGITS, STAND_IN_PREFIX, stand_in
+from ..document_privacy import hashed_stand_in, stand_in
 from ..dump import WALLBOX_MASKED, decoded_fields
 from .discovery import _printable
 from .registers import CODES, COMPONENTS, CONFIDENCE, LOCAL_CLOCK, MODELS
@@ -55,8 +54,7 @@ def block_stand_ins(dump: Mapping[str, Any]) -> dict[str, dict[str, str]]:
     say whether a block differs between two wallboxes -- an identifier, kept
     masked -- or matches, a model constant that could be published, without
     either revealing the words. The serial has its own, `serial_stand_in`.
-    As short as a serial's (`STAND_IN_DIGITS`), for the same reason: many
-    values share one stand-in, where a full hash could be searched back.
+    As short as a serial's, for the same reason (`hashed_stand_in`).
 
     A block gets none unless every word answered and one is not 0: a WiNet-S
     answers 0 where only the wallbox's own address has a value, and a stand-in
@@ -70,11 +68,7 @@ def block_stand_ins(dump: Mapping[str, Any]) -> dict[str, dict[str, str]]:
         if len(words) != count or not any(words):
             continue
         data = b"".join(word.to_bytes(2, "big") for word in words)
-        digest = hashlib.sha256(data).hexdigest()
-        digits = "".join(str(int(c, 16) % 10) for c in digest)
-        out.setdefault(space, {})[str(start)] = (
-            f"{STAND_IN_PREFIX}{digits[:STAND_IN_DIGITS]}"
-        )
+        out.setdefault(space, {})[str(start)] = hashed_stand_in(data)
     return out
 
 

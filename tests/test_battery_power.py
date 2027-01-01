@@ -192,3 +192,21 @@ def test_a_real_drop_of_the_current_lowers_it_at_once() -> None:
 
 def test_a_figure_under_one_step_stays_exact() -> None:
     assert power_from_bms(0.2, 340.0) == 68
+
+
+@pytest.mark.parametrize(
+    ("firmware", "named"),
+    [
+        ("SBRBCU-S_22011.01.30", None),  # an SBR160 beside an SBR192: 35.2 kWh
+        ("SBHBCU-S_22011.04.09", "SBH350"),
+        (None, "SBH350"),  # no firmware read: the capacity alone, as before
+    ],
+)
+def test_the_pack_device_is_named_within_its_family(firmware, named) -> None:
+    """The battery device's model, where a sum of SBRs lands on an SBH's capacity."""
+    from modbus_connection.mock import MockModbusConnection
+
+    from sungrow_modbus.battery.device import SungrowBattery
+
+    pack = SungrowBattery(MockModbusConnection().for_unit(200), 200)
+    assert pack.model(35.2, firmware) == named
