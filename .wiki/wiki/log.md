@@ -4248,3 +4248,7 @@ over a cable no single read differs at either house. The 180 s budget ended 13 w
 
 ## [2027-01-01] lint | Contention names the public link-back wait
 Code review (integration setup): the poll's wait for the inverter after a lost block is `SungrowInverter.async_link_back`, no longer private. Pages: [contention](concepts/contention.md).
+
+## [2027-01-01] lint | The pre-push privacy check reads a pushed tag's message
+Code review (dev and CI): an annotated tag's message is the published release note, and a tag of a commit already pushed
+added nothing the check read; `check_privacy.py --push` reads it now. Pages: [serial anonymization](concepts/serial-anonymization.md).

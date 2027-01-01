@@ -38,12 +38,12 @@ print(f'{MAJOR_VERSION}.{MINOR_VERSION}')
 fi
 # Right after a beta is cut, dev is a month past even the pre-releases: the
 # newest on PyPI is then the nearest there is, and the venv is kept at it
-# rather than rebuilt on every run.
-_newest="$(python3 -m pip index versions --pre homeassistant 2>/dev/null \
-    | sed -n '1s/.*(\(.*\)).*/\1/p')"
+# rather than rebuilt on every run. Asked once; without an answer (offline)
+# the clone's month stands, and a venv that has it works on.
+_index="$(python3 -m pip index versions --pre homeassistant 2>/dev/null || true)"
+_newest="$(sed -n '1s/.*(\(.*\)).*/\1/p' <<<"${_index}")"
 _spec="homeassistant==${_month}.*"
-if [[ -n "${_newest}" ]] && ! python3 -m pip index versions --pre homeassistant 2>/dev/null \
-    | grep -q "[ ,]${_month}\.[0-9]"; then
+if [[ -n "${_newest}" ]] && ! grep -q "[ ,]${_month//./\\.}\.[0-9]" <<<"${_index}"; then
     echo "no Home Assistant ${_month} on PyPI; using the newest, ${_newest}"
     _month="${_newest%.*}"
     _spec="homeassistant==${_newest}"
@@ -57,4 +57,4 @@ if [[ "${_have}" != "${_month}" ]]; then
     "${VENV}/bin/pip" install --quiet "${_spec}" \
         || "${VENV}/bin/pip" install --quiet --pre "${_spec}"
 fi
-unset _core _month _have _newest _spec
+unset _core _month _have _index _newest _spec

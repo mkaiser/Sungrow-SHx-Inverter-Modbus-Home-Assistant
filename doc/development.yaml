@@ -622,9 +622,6 @@ packaging:
     make pin-check asks PyPI whether the version the manifest pins serves this
     tree. Legitimately red between releases; run it after a release and
     before telling anyone to install something.
-  rehearse_the_upload: >-
-    Actions -> "Rehearse the PyPI publish" (manual). Uploads a .devN version to
-    TestPyPI over OIDC. Run it when the publishing setup changes.
   locally: |
     make build                     # build, twine check, the wheel gate
     make wheel                     # just the wheel, for SUNGROW_MODBUS_LIBRARY

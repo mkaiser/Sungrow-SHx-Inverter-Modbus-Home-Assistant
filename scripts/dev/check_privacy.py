@@ -13,6 +13,7 @@ in the gate, and by then the commit exists:
     check_privacy.py --staged          the staged files (.githooks/pre-commit)
     check_privacy.py --message FILE    a commit message (.githooks/commit-msg)
     check_privacy.py --push            the commits a push adds, their messages
+                                       and its annotated tags' messages
                                        included; git's ref lines on stdin
                                        (.githooks/pre-push)
     check_privacy.py --all             every tracked file
@@ -371,12 +372,20 @@ def staged() -> list[tuple[str, bytes]]:
 
 
 def pushed(ref_lines: str) -> list[tuple[str, bytes]]:
-    """Return what the commits of a push add: their files and their messages."""
+    """Return what a push adds: its commits' files and messages, its tags' messages.
+
+    An annotated tag's message is the release note `release.yml` publishes,
+    and a tag of a commit already pushed adds no commit to read.
+    """
     files = []
     for line in ref_lines.splitlines():
         parts = line.split()
         if len(parts) != 4 or not parts[1].strip("0"):
             continue  # a deleted ref pushes nothing
+        if _git("cat-file", "-t", parts[1]).strip() == b"tag":
+            tag = _git("cat-file", "tag", parts[1])
+            name = parts[0].removeprefix("refs/tags/")
+            files.append((f"the tag {name}'s message", tag.partition(b"\n\n")[2]))
         commits = _git("rev-list", parts[1], "--not", "--remotes").split()
         for commit in (sha.decode() for sha in commits):
             label = commit[:7]

@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 
 import pytest
@@ -53,6 +54,42 @@ def test_the_release_hands_its_build_on_before_a_container_runs() -> None:
     assert upload < min(containers)
 
 
+@pytest.mark.parametrize(
+    ("tag", "prerelease"),
+    [
+        ("v1.0.12", "false"),
+        ("v1.1.0b1", "true"),
+        ("v1.1.0rc2", "true"),
+        ("v1.1.0a1", "true"),
+        ("v0.1.58", "true"),
+    ],
+)
+def test_only_a_release_tag_is_a_full_release(
+    tmp_path: Path, tag: str, prerelease: str
+) -> None:
+    """A full release must be on main; only a pre-release may come from a branch.
+
+    The step that decides it is run as the workflow runs it, with the tag in
+    its environment.
+    """
+    steps = {
+        step.get("name"): step
+        for job, step in _steps(REPO / ".github/workflows/release.yml")
+        if job == "release"
+    }
+    resolve = steps["Resolve version from the tag"]
+    guard = steps["A full release's tagged commit must be on main"]
+    assert guard["if"] == "steps.version.outputs.prerelease != 'true'"
+    output = tmp_path / "output"
+    subprocess.run(
+        ["bash", "-e", "-c", resolve["run"]],
+        env={**os.environ, "TAG": tag, "GITHUB_OUTPUT": str(output)},
+        check=True,
+    )
+
+    assert f"prerelease={prerelease}" in output.read_text().splitlines()
+
+
 def _forget(tmp_path: Path, pid: int) -> tuple[subprocess.CompletedProcess[str], Path]:
     config = tmp_path / "config"
     (config / ".storage").mkdir(parents=True)
@@ -88,6 +125,64 @@ def test_forget_takes_a_lock_file_nobody_holds(tmp_path: Path) -> None:
 
     assert ran.returncode == 0, ran.stdout + ran.stderr
     assert not json.loads(store.read_text())["data"]["entries"]
+
+
+@pytest.mark.parametrize(
+    ("index", "kept", "said"),
+    [
+        # Offline: no answer, and the venv of the clone's month works on.
+        (None, "2027.2", ""),
+        (
+            "homeassistant (2027.2.1)\nAvailable versions: 2027.2.1, 2027.2.0",
+            "2027.2",
+            "",
+        ),
+        # Dev a month past every pre-release: the newest one is kept.
+        (
+            "homeassistant (2027.1.0b3)\nAvailable versions: 2027.1.0b3, 2026.12.5",
+            "2027.1",
+            "using the newest, 2027.1.0b3",
+        ),
+    ],
+    ids=["offline", "released", "ahead"],
+)
+def test_the_marketplace_venv_is_kept_at_its_month(
+    tmp_path: Path, index: str | None, kept: str, said: str
+) -> None:
+    """hassfest.sh sources it under `set -euo pipefail`: no answer must not end it."""
+    const = tmp_path / ".reference/core/homeassistant/const.py"
+    const.parent.mkdir(parents=True)
+    const.write_text("MAJOR_VERSION: Final = 2027\nMINOR_VERSION: Final = 2\n")
+    venv_python = tmp_path / ".venv-marketplace/bin/python"
+    venv_python.parent.mkdir(parents=True)
+    venv_python.write_text(f"#!/bin/sh\necho {kept}\n")
+    venv_python.chmod(0o755)
+    fake = tmp_path / "bin/python3"
+    fake.parent.mkdir()
+    answer = "exit 1" if index is None else f"printf '%s\\n' '{index}'"
+    fake.write_text(
+        f'#!/bin/sh\nif [ "$1 $2 $3" = "-m pip index" ]; then {answer}; fi\n'
+        f'exec {shutil.which("python3")} "$@"\n'
+    )
+    fake.chmod(0o755)
+
+    ran = subprocess.run(
+        [
+            "bash",
+            "-c",
+            f"set -euo pipefail; source {REPO / 'scripts/dev/ha_venv.sh'}; echo done",
+        ],
+        cwd=tmp_path,
+        env={**os.environ, "PATH": f"{fake.parent}{os.pathsep}{os.environ['PATH']}"},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    assert "building" not in ran.stdout
+    assert said in ran.stdout
+    assert ran.stdout.endswith("done\n")
 
 
 def _git(repo: Path, *args: str, email: str = NOREPLY) -> str:

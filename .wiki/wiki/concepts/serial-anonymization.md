@@ -112,8 +112,9 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
   tests run in the gate only. `scripts/dev/check_privacy.py`, which holds the
   shapes and both lists, is called by `.githooks/pre-commit` over the staged
   files, by `.githooks/commit-msg` over the message, and by
-  `.githooks/pre-push` over every commit the push adds, messages included
-  (`tests/test_check_privacy.py`). A serial is matched in lower case and glued
+  `.githooks/pre-push` over every commit the push adds, messages included,
+  and over a pushed annotated tag's message, which `release.yml` publishes as
+  the release note (`tests/test_check_privacy.py`). A serial is matched in lower case and glued
   to a word too; no prefix but `A` and no other length is matched, because no
   diagnosis has read one.
 - **An error's text names the host.** The Modbus library says "could not connect

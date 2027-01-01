@@ -17,8 +17,9 @@ VERSION ?=
 FILE    ?=
 
 # The generators CI checks, under scripts/. `descriptions.py` with no target
-# runs all nine of its own, `strings`, `german` and `shipped` last. Adding a generator means adding it
-# here and in .github/workflows/validate.yml -- the two lists must agree.
+# runs all of its own, `strings`, `english`, `german` and `shipped` last.
+# Adding a generator means adding it here and in .github/workflows/validate.yml
+# -- the two lists must agree (tests/test_makefile.py).
 GENERATORS := generate/descriptions.py generate/generate_compatibility.py \
               generate/generate_firmware_support.py \
               generate/generate_devices_wanted.py \

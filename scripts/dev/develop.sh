@@ -59,7 +59,7 @@ ln -sfn "${PWD}/custom_components" "${CONFIG}/custom_components"
 # address. Nothing does. This is how to forget it without hand-editing
 # .storage.
 if [[ "${1:-}" == "--forget" ]]; then
-    SUNGROW_DEV_CONFIG_DIR="${CONFIG}" python - <<'PY'
+    SUNGROW_DEV_CONFIG_DIR="${CONFIG}" python3 - <<'PY'
 import json
 import os
 from pathlib import Path

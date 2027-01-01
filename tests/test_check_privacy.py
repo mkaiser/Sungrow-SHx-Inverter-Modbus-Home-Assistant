@@ -127,6 +127,22 @@ def test_a_push_reads_the_messages(script: ModuleType, repo: Path) -> None:
     assert len(found) == 1 and "message" in found[0]
 
 
+def test_a_pushed_tag_s_message_is_read(script: ModuleType, repo: Path) -> None:
+    """The message is the published release note, and the tag adds no commit."""
+    head = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "update-ref", "refs/remotes/origin/main", head)
+    _git(repo, "tag", "-a", "v1.0.0", "-m", f"fixed for {SERIAL}")
+    tag = _git(repo, "rev-parse", "refs/tags/v1.0.0")
+    found = [
+        line
+        for name, data in script.pushed(
+            f"refs/tags/v1.0.0 {tag} refs/tags/v1.0.0 {'0' * 40}"
+        )
+        for line in script.findings(name, data)
+    ]
+    assert len(found) == 1 and "the tag v1.0.0's message" in found[0]
+
+
 def test_the_hooks_call_it() -> None:
     hooks = REPO / ".githooks"
     assert "check_privacy.py --staged" in (hooks / "pre-commit").read_text()

@@ -66,6 +66,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
@@ -86,6 +88,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
@@ -152,8 +156,8 @@ jobs:
       # tool here.
       #
       # It does NOT prove trusted publishing works -- only an upload does
-      # that. Rehearse the handshake with the manual "Rehearse the PyPI
-      # publish" workflow before tagging.
+      # that, and there is no rehearsal upload: the first upload of a
+      # change is a pre-release (`doc/maintainer_setup.md`, *Versioning*).
       - name: The library still packages
         run: |
           python -m build

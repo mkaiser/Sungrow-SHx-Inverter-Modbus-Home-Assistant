@@ -9,7 +9,7 @@
   "image": "mcr.microsoft.com/devcontainers/python:3.14-bookworm",
 
   "features": {
-    // `gh`, for issues, workflow runs and the preview mirror's manual sync.
+    // `gh`, for issues, pull requests and workflow runs.
     // The apt packages are in scripts/dev/setup.sh, which already needs sudo
     // for wireguard-tools: ffmpeg, libturbojpeg0 and libpcap0.8 go in there,
     // and that file says what each is for.
@@ -75,16 +75,16 @@
     "source=${localEnv:HOME}${localEnv:USERPROFILE}/.kilo-devcontainer/config,target=/home/vscode/.config/kilo,type=bind"
   ],
 
-  // VS Code copies the host ~/.gitconfig in when it attaches, after
-  // postCreateCommand has run. On a Windows host that drags in safe.directory
-  // entries like C:\..., which are not absolute paths on Linux, and git then
-  // warns on every invocation, so they are dropped on every attach.
   "postCreateCommand": "scripts/dev/setup.sh",
   // The agent toolchain moves to its newest releases on every start
   // (copier-agent-workflow); editor and agents wait for it, or an agent
   // started first finds no MCP server after a rebuild.
   "postStartCommand": "bash .agents/tools/setup.sh",
   "waitFor": "postStartCommand",
+  // VS Code copies the host ~/.gitconfig in when it attaches, after
+  // postCreateCommand has run. On a Windows host that drags in safe.directory
+  // entries like C:\..., which are not absolute paths on Linux, and git then
+  // warns on every invocation, so they are dropped on every attach.
   "postAttachCommand": "git config --global --unset-all safe.directory '^[A-Za-z]:' || true",
 
   // CLAUDE_CONFIG_DIR: Claude Code keeps ~/.claude.json (onboarding, project

@@ -50,8 +50,8 @@ eleven minutes first: PyPI lets a client keep its index for ten, and a Home
 Assistant holding an older one finds no such version. A pre-release does not wait:
 only testers are offered it, and they can try again. A
 failed run is re-run from the Actions page: the upload skips the files PyPI
-already has. Two checks stand before the upload: the tagged commit must be on
-`main`, and where PyPI already has the version, the files built must be
+already has. Two checks stand before the upload: a full release's tagged
+commit must be on `main` (a pre-release may come from any branch), and where PyPI already has the version, the files built must be
 PyPI's byte for byte (`scripts/release/check_published_files.py`), so a moved
 tag cannot end in a GitHub release of code PyPI does not serve.
 
@@ -129,8 +129,8 @@ Before tagging:
   scripts make.
 - Run hassfest locally: `make refs`, then `make hassfest`
   (`scripts/dev/hassfest.sh`). Current core's hassfest needs the Home Assistant
-  of the same month, so it runs in `.venv-marketplace/` (2026.11, created on
-  first use), not in the dev environment. The clone's `homeassistant` is a
+  of the same month, so it runs in `.venv-marketplace/` (the clone's month,
+  `scripts/dev/ha_venv.sh`, created on first use), not in the dev environment. The clone's `homeassistant` is a
   partial tree, so the script appends it to `sys.path` and the **installed**
   Home Assistant wins. Without core's strings in the clone an unknown
   `categories` or `connectivity` value is not reported at all.
