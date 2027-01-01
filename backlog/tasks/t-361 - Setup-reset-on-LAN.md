@@ -4,10 +4,10 @@ title: Setup reset on LAN
 status: WIP
 assignee: []
 created_date: '2026-12-31T17:12:07Z'
-updated_date: '2027-01-01T01:12:35Z'
+updated_date: '2027-01-01T01:34:16Z'
 field_updated_at:
   status: '2026-12-31T21:52:17.151Z'
-  content: '2027-01-01T01:12:35.468Z'
+  content: '2027-01-01T01:34:16.359Z'
 labels:
   - integration
   - agent
@@ -41,4 +41,8 @@ Let setup ride out an inverter that resets the session on its first input-regist
 2026-12-31 23:12 CET: committed as 5fd4060, gate green (16302 passed, 1 skipped), not pushed: the push waits for the maintainer's go. Reply for #842 drafted in tmp/replies.md (what else talks to the inverter, a cable-out restart, a diagnosis against the LAN address). Next: push, a release with it, then the owner's answer; the task stays open until then.
 
 2027-01-01 02:12 CET (save): pushed with v1.2.0b1 on the maintainer's go, CI on main green; release run 53064216508 is 'waiting ' (the pypi approval is the maintainer's). Next: once it is published, the maintainer posts the reply in tmp/replies.md, then the owner's answer.
+
+2027-01-01 CET (code review, integration setup; read, no change): where setup reads 4951+51 and what a lost connection does there, as of 5fd4060. The read: config_flow_probes.async_probe -> SungrowInverter.async_update_identity (src/sungrow_modbus/hybrid_inverter/device.py) -> identity.async_update(), one try; polls go through device._async_attempt, which asks a component once more at once after a ModbusConnectionError, the identity never does. The error type is right: tmodbus's 'Connection lost before response was received' arrives as modbus_connection.ModbusConnectionError (modbus_connection/tmodbus/__init__.py translates), so async_probe_after_drop's isinstance test matches #842's error. Who retries: only a typed address -- config_flow.async_step_reconfigure and config_flow_search._async_add_typed(patient=True) from async_step_manual -- via async_probe_after_drop: port still open (async_port_open), pauses 5 and 20 s (DROP_PAUSES = dump.CONTENTION_BACKOFF[:2]), each a fresh async_probe on a new temporary unit, then SessionDroppedError -> connection_dropped, after which manual still tries the other ports (_async_add_at_other_ports). One try, silently skipped to the next unit id: the network search and discovered addresses (config_flow_search._async_identify). Two extra questions go out into the reset session before the first pause, which a session-table-full device counts: (a) on unit 1, async_probe asks _async_micro on the same unit right after the failed identity (a ModbusConnectionError from it replaces the identity's error; same type, so harmless for the retry); (b) in manual, probes.async_probe_unit_247 opens a connection at once after the drop, before the 5 s pause, by design (an iHomeManager must not wait). If #842 still fails on 1.2.0b1, moving (b) after the first pause, or skipping (a) on a ModbusConnectionError, are the small knobs; entry setup after the flow rides resets out on its own (entry_setup.py raises ConfigEntryNotReady on a failed identity).
+
+2027-01-01 CET (code review, library core; read, no change): the terminal diagnosis identifies through src/sungrow_modbus/discovery.async_identify (probe.identify, diagnosis_finding.py), which reads 4990+10 (the serial, not the 4951+51 identity block) once per unit on one connection; a ModbusConnectionError at unit 1 is noted and the loop goes on to units 2-5, then the microinverter and unit 247, and ends 'no serial at unit 1, 2, 3, 4, 5 (ModbusConnectionError)'. So a house that resets the session on the first read also fails the LAN-address diagnosis the #842 reply asks for, with nothing asked again at unit 1 after a pause. If that reply comes back empty-handed, the same ride-out (ask unit 1 again after dump.CONTENTION_BACKOFF[:2] on a ModbusConnectionError, where the port still opens) belongs in async_identify; the script's PEP 723 pin means it reaches contributors only with a library release.
 <!-- SECTION:NOTES:END -->
