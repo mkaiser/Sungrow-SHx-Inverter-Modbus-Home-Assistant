@@ -579,12 +579,10 @@ async def _async_battery_pack(runtime: Any) -> dict[str, Any] | None:
     section = await _async_pack_section(coordinator.device)
     if section is None:
         return None
-    # The packs after the first, which no device maps yet: this reading is
-    # what confirms their map (T-347 (Second battery pack)).
     further = [
         more
         for pack in runtime.further_packs
-        if (more := await _async_pack_section(pack)) is not None
+        if (more := await _async_pack_section(pack.device)) is not None
     ]
     if further:
         section["further_packs"] = further

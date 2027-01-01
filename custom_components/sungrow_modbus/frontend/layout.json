@@ -1,8 +1,11 @@
 {
   "_comment": "The dashboard strategy's layout (doc/architecture.md). An entity is named '<domain>.<translation_key>' and resolved in the device family of one inverter, never by entity id; 'a|b' takes the first that exists; a leading '~' resolves anywhere in the integration if unique, and never on its own keeps a card. '{n}' is expanded over a card's 'repeat'. In 'entities' an item is a reference, or an object with 'entity', 'name' and 'color'. 'view' makes a tap open that view. A section has 'cards', or 'groups' of them side by side, each with a heading. A section's 'control' is for administrators, locked, and kept by what '~' finds. 'below' puts a tile's input under its name. A card, section or view that resolves nothing is left out. 'each' is for a master/slave cluster: a badge, an entity or a card with one 'entity' once per inverter; in the 'site' card, what each inverter shows. 'in' says where a section, card or entity belongs: 'site' is a cluster's own views, 'member' those of one inverter in it, 'alone' those of an inverter by itself; without it, in all. tests/test_dashboard_layout.py holds every key to the integration's translations.",
   "module": 12,
-  "revision": 23,
+  "revision": 24,
   "changes": [
+    {"revision": 24, "text": {
+      "en": "A second battery stack has tiles of its own in the Battery view, *Further batteries*.",
+      "de": "Ein zweiter Batterieturm hat eigene Kacheln in der Batterie-Ansicht, *Weitere Batterien*."}},
     {"revision": 23, "text": {
       "en": "The German labels call continuous mode *kontinuierlich* instead of *fortlaufend*.",
       "de": "Der Modus heißt jetzt *kontinuierlich* statt *fortlaufend*."}},
@@ -351,6 +354,18 @@
                           "sensor.bms_max_discharging_current", "sensor.battery_firmware_version"]},
             {"type": "entities", "title": {"en": "Modules", "de": "Module"}, "repeat": [1, 8],
              "entities": ["sensor.battery_module_{n}_max_cell_voltage", "sensor.battery_module_{n}_min_cell_voltage"]}
+          ]
+        },
+        {
+          "heading": {"en": "Further batteries", "de": "Weitere Batterien"},
+          "icon": "mdi:battery-plus-variant",
+          "cards": [
+            {"type": "tile", "entity": "sensor.battery_{n}_pack_level", "repeat": [2, 4], "name": {"en": "Battery {n}: level", "de": "Batterie {n}: Ladestand"}, "color": "teal",
+             "columns": "full", "features": [{"type": "bar-gauge", "min": 0, "max": 100}]},
+            {"type": "entities", "repeat": [2, 4],
+             "entities": ["sensor.battery_{n}_pack_voltage", "sensor.battery_{n}_pack_current", "sensor.battery_{n}_pack_temperature",
+                          "sensor.battery_{n}_pack_state_of_health", "sensor.battery_{n}_cell_voltage_spread",
+                          "sensor.battery_{n}_pack_total_charge", "sensor.battery_{n}_pack_total_discharge"]}
           ]
         },
         {

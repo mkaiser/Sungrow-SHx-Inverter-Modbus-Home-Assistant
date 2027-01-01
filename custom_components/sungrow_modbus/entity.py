@@ -698,7 +698,8 @@ class SungrowDeviceEntity(
     No extra prefix on top of the key: every key already begins with
     `battery_` or `wallbox_`, so a prefix would only double it. What keeps
     these ids apart from the inverter's own `battery_charging` is that the
-    keys are unique across the whole integration, asserted per device.
+    keys are unique across the whole integration, asserted per device. A
+    further battery stack's carry its number (`battery_2_`).
     """
 
     _attr_has_entity_name = True
@@ -712,7 +713,7 @@ class SungrowDeviceEntity(
         """Initialize the entity."""
         super().__init__(coordinator)
         self.entity_description = entity_description
-        self._attr_unique_id = f"{coordinator.inverter_serial}_{entity_description.key}"
+        self._attr_unique_id = coordinator.entity_unique_id(entity_description.key)
         self._attr_device_info = coordinator.device_info
 
     @property

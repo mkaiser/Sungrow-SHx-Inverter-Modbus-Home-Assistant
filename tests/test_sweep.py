@@ -9,21 +9,30 @@ from __future__ import annotations
 from collections.abc import Generator
 from unittest.mock import patch
 
+from freezegun.api import FrozenDateTimeFactory
 from modbus_connection.mock import MockModbusConnection
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
+from custom_components.sungrow_modbus import (
+    async_remove_config_entry_device,
+    subdevice_retry,
+)
 from custom_components.sungrow_modbus.const import DOMAIN
 from custom_components.sungrow_modbus.route import ROUTE_WINET
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from sungrow_modbus.addresses import METER_DEVICE_CODE
 from sungrow_modbus.prober import Prober
 from sungrow_modbus.sweep import (
+    ANSWERED,
     BUSY,
     ENERGYBRIDGE,
     LAST_DONGLE_UNIT,
     PACK,
+    SILENT,
     WALLBOX,
+    Found,
     async_sweep,
 )
 
@@ -38,7 +47,7 @@ from .test_prober import (
     Busy,
     Held,
 )
-from .test_subdevice_retry import House
+from .test_subdevice_retry import House, _later
 
 BRIDGE = {METER_DEVICE_CODE.address: 4212}
 
@@ -209,7 +218,7 @@ async def test_setup_finds_the_bridge_after_two_packs(
     assert runtime.battery.device.unit_id == 2
     assert runtime.energybridge is not None
     assert runtime.energybridge.device.unit_id == 4
-    assert [pack.unit_id for pack in runtime.further_packs] == [3]
+    assert [pack.device.unit_id for pack in runtime.further_packs] == [3]
 
 
 async def test_home_assistants_diagnosis_reads_the_second_pack(
@@ -233,3 +242,128 @@ async def test_home_assistants_diagnosis_reads_the_second_pack(
     (second,) = section["further_packs"]
     assert second["unit"] == 3
     assert second["readings"]["values"]["voltage"] is not None
+
+
+@pytest.mark.parametrize(
+    ("units", "packs", "trusted"),
+    [
+        ({2: PACK, 3: PACK, 4: SILENT}, (2, 3), (2, 3)),
+        ({2: SILENT, 3: PACK, 4: SILENT}, (3,), ()),
+        ({2: PACK, 3: BUSY, 4: PACK}, (2, 4), (2,)),
+        # An inverter, a wallbox or a bridge in between is no lost stack.
+        ({2: ANSWERED, 3: PACK, 4: SILENT}, (3,), (3,)),
+        ({2: PACK, 3: WALLBOX, 4: PACK}, (2, 4), (2, 4)),
+        # Over the cable: a bridge asked for at 3 is no gap in a row from 200.
+        ({200: PACK, 201: PACK, 202: SILENT, 3: SILENT}, (200, 201), (200, 201)),
+    ],
+)
+def test_a_stack_past_a_silent_unit_has_no_place_in_the_row(
+    units: dict[int, str], packs: tuple[int, ...], trusted: tuple[int, ...]
+) -> None:
+    assert Found(packs, units=units).without_gap().packs == trusted
+
+
+#: bigz2012's two SBR224 through a WiNet-S2, 2027-01-01: 458.3 V and 11401.1 kWh
+#: charged at unit 3, where unit 2 had other counters.
+SECOND_WORDS = {**PACK_WORDS, 10740: 4583, 10745: 48475, 10746: 1}
+
+
+def _battery(hass: HomeAssistant, kind: str) -> dr.DeviceEntry | None:
+    entry = next(iter(hass.config_entries.async_entries(DOMAIN)))
+    return dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, f"{SERIAL}-{kind}"), entry.entry_id
+    )
+
+
+def _reading(hass: HomeAssistant, key: str) -> str | None:
+    entity_id = er.async_get(hass).async_get_entity_id(
+        "sensor", DOMAIN, f"{SERIAL}_{key}"
+    )
+    state = hass.states.get(entity_id) if entity_id else None
+    return state.state if state else None
+
+
+async def _two_stacks(hass: HomeAssistant, house: House) -> MockConfigEntry:
+    _at(house, 2, PACK_WORDS)
+    _at(house, 3, SECOND_WORDS)
+    entry = MockConfigEntry(
+        domain=DOMAIN, data=ENTRY_DATA, unique_id=SERIAL, title="SH10RS"
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def test_the_second_stack_is_a_device_of_its_own(
+    hass: HomeAssistant, house: House
+) -> None:
+    """Its own readings under its own ids; the first one's are as they were."""
+    await _two_stacks(hass, house)
+
+    first, second = _battery(hass, "battery"), _battery(hass, "battery_2")
+    assert first is not None
+    assert second is not None
+    assert second.name == "Battery 2"
+    # 5639 is the sum of both, which names neither.
+    assert second.model == "Battery"
+    assert second.via_device_id == first.via_device_id
+    assert _reading(hass, "battery_pack_voltage") == "200.0"
+    assert _reading(hass, "battery_2_pack_voltage") == "458.3"
+    assert _reading(hass, "battery_2_pack_total_charge") == "11401.1"
+    entity_id = er.async_get(hass).async_get_entity_id(
+        "sensor", DOMAIN, f"{SERIAL}_battery_2_pack_voltage"
+    )
+    assert entity_id == "sensor.battery_2_pack_voltage"
+
+
+async def test_the_second_stack_never_takes_the_first_ones_place(
+    hass: HomeAssistant, house: House
+) -> None:
+    """Unit 2 silent at one start: 3 would go on in the first one's counters."""
+    entry = await _two_stacks(hass, house)
+    lost = house.there.pop(2)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert entry.runtime_data.battery is None
+    assert entry.runtime_data.further_packs == ()
+    assert subdevice_retry.missing(hass, entry) == ("battery", "battery_2")
+    prober = Prober(lambda unit: house.get(None, None, None, unit), 1)
+    assert not await subdevice_retry.async_answers(
+        "battery",
+        lambda unit: house.get(None, None, None, unit),
+        prober,
+        ROUTE_WINET,
+        {"battery", "battery_2"},
+    )
+
+    house.there[2] = lost
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _reading(hass, "battery_pack_voltage") == "200.0"
+    assert _reading(hass, "battery_2_pack_voltage") == "458.3"
+
+
+async def test_a_second_stack_missed_at_setup_is_looked_for_again(
+    hass: HomeAssistant, house: House, freezer: FrozenDateTimeFactory
+) -> None:
+    entry = await _two_stacks(hass, house)
+    lost = house.there.pop(3)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.runtime_data.battery is not None
+    assert subdevice_retry.missing(hass, entry) == ("battery_2",)
+
+    house.there[3] = lost
+    await _later(hass, freezer, 10)
+    assert [pack.kind for pack in entry.runtime_data.further_packs] == ["battery_2"]
+
+
+async def test_a_stack_in_use_is_not_deletable(
+    hass: HomeAssistant, house: House
+) -> None:
+    entry = await _two_stacks(hass, house)
+    second = _battery(hass, "battery_2")
+    assert second is not None
+    assert not await async_remove_config_entry_device(hass, entry, second)

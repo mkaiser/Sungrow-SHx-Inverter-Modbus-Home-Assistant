@@ -69,8 +69,12 @@ def _views(
     unanswered: bool = False,
     admin: bool = True,
     config: dict[str, Any] | None = None,
+    registry: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, dict[str, Any]]:
-    """Build the dashboard of these devices; ids are `<domain>.<device>_<key>`."""
+    """Build the dashboard of these devices; ids are `<domain>.<device>_<key>`.
+
+    `registry` adds to a device's registry entry, such as what it hangs off.
+    """
     entities = {}
     for device, refs in devices.items():
         for ref in refs:
@@ -84,7 +88,10 @@ def _views(
             }
     hass = {
         "entities": entities,
-        "devices": {device: {"name": f"Name {device}"} for device in devices},
+        "devices": {
+            device: {"name": f"Name {device}", **(registry or {}).get(device, {})}
+            for device in devices
+        },
         "states": {},
         "user": {"is_admin": admin},
         "language": "en",
@@ -152,6 +159,37 @@ def _tabs(views: dict[str, dict[str, Any]]) -> dict[str, list[str]]:
 
 OF_ONE = ["inverter", "energy", "history", "controls", "diagnosis"]
 WITH_BATTERY = ["inverter", "energy", "history", "battery", "controls", "diagnosis"]
+
+
+def test_a_second_battery_has_tiles_of_its_own() -> None:
+    """Listed before the first, whose tiles it must not take."""
+    pack = ("sensor.battery_pack_level", "sensor.battery_pack_voltage")
+    views = _views(
+        {"b2": pack, "m": INVERTER, "b1": pack},
+        registry={
+            "b1": {
+                "via_device_id": "m",
+                "identifiers": [["sungrow_modbus", "1-battery"]],
+            },
+            "b2": {
+                "via_device_id": "m",
+                "identifiers": [["sungrow_modbus", "1-battery_2"]],
+            },
+        },
+    )
+    sections = {
+        next(c["heading"] for c in section["cards"] if c["type"] == "heading"): (
+            json.dumps(section)
+        )
+        for section in views["battery"]["sections"]
+    }
+    assert "sensor.b1_battery_pack_voltage" in sections["Now"]
+    assert "sensor.b2_" not in sections["Now"]
+    further = sections["Further batteries"]
+    assert "Battery 2: level" in further
+    assert "sensor.b2_battery_pack_voltage" in further
+    assert "sensor.b1_" not in further
+    assert "Battery 3" not in further
 
 
 def test_a_cluster_has_the_site_and_each_inverter_as_tabs() -> None:

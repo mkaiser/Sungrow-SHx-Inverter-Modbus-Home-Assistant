@@ -31,7 +31,7 @@ WiNet-S2's own record at bigz2012 places the second pack there).
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any
 
 from modbus_connection import ModbusError
@@ -117,7 +117,7 @@ class Found:
     def with_more(self, more: Found) -> Found:
         """Add what a second sweep found of the kinds this one did not."""
         return Found(
-            self.packs or more.packs,
+            max(self.packs, more.packs, key=len),
             self.wallbox if self.wallbox is not None else more.wallbox,
             self.energybridge if self.energybridge is not None else more.energybridge,
             {
@@ -130,6 +130,26 @@ class Found:
             },
             self.open | more.open,
         )
+
+    def without_gap(self) -> Found:
+        """Drop each pack past a unit that gave nothing, behind a module.
+
+        A pack says no serial, so which stack it is is its place in the row. Where
+        2 is silent this once, the stack at 3 would pass for the first, and its
+        counters go on in the first one's history. Over the cable the row ends at
+        the first unit that is no pack, so it has no gap.
+        """
+        gap = next(
+            (
+                unit
+                for unit in range(DONGLE_UNITS[0], LAST_DONGLE_UNIT + 1)
+                if self.units.get(unit) in (SILENT, BUSY)
+            ),
+            None,
+        )
+        if gap is None or not self.packs or self.packs[0] > LAST_DONGLE_UNIT:
+            return self
+        return replace(self, packs=tuple(unit for unit in self.packs if unit < gap))
 
     def describe(self) -> str:
         """Say it in one line, for a log: `2 pack, 4 energybridge, 5 silent`."""

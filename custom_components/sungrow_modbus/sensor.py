@@ -239,12 +239,13 @@ async def async_setup_entry(
     # evidence and a non-zero reading is what is required. Nothing ever
     # removes an entity, so ten of them reporting 0 V and module 0 forever
     # would have no recovery at all.
-    battery = runtime_data.battery
-    if battery is not None:
+    for battery in (runtime_data.battery, *runtime_data.further_packs):
+        if battery is None:
+            continue
         descriptions = PACK_DESCRIPTIONS
-        if runtime_data.battery_has_cells:
+        if battery.created_cells:
             descriptions += CELL_DESCRIPTIONS
-        for module in runtime_data.battery_modules:
+        for module in battery.created_modules:
             descriptions += MODULE_DESCRIPTIONS[module]
         async_add_entities(
             SungrowBatterySensor(battery, description) for description in descriptions

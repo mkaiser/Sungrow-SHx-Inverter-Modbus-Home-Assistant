@@ -41,7 +41,7 @@ from .coordinator import (
 )
 from .entry_setup import unit_factory
 from .route import ROUTE_MODULE, ROUTE_WINET
-from .silent_units import SWEEP_KIND, known
+from .silent_units import PACK_KINDS, SWEEP_KIND, in_order, known, unit_of
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -94,7 +94,12 @@ def missing(
     if runtime.energybridge is None:
         kinds.append(SungrowEnergyBridgeCoordinator.kind)
     had = known(hass, entry, str(runtime.inverter_coordinator.device.serial_number))
-    return tuple(kind for kind in kinds if kind in had or SWEEP_KIND[kind] in unsettled)
+    polled = {pack.kind for pack in runtime.further_packs}
+    further = [kind for kind in PACK_KINDS[1:] if kind in had and kind not in polled]
+    return (
+        *(kind for kind in kinds if kind in had or SWEEP_KIND[kind] in unsettled),
+        *further,
+    )
 
 
 async def async_answers(
@@ -102,8 +107,12 @@ async def async_answers(
     unit_for: Callable[[int], ModbusUnit],
     prober: Prober,
     route: str | None = None,
+    had: set[str] | None = None,
 ) -> bool:
     """Whether the device is there and reads, not only its probe.
+
+    `had` are the kinds the entry has had, which decide how far a battery
+    stack's place in the row is trusted (`silent_units.in_order`).
 
     Setup skips one that answers its probe and then fails a read, so a probe
     alone would reload the entry for nothing.
@@ -111,10 +120,10 @@ async def async_answers(
     report: UpdateReport
     wanted = SWEEP_KIND[kind]
     found = await async_sweep(prober, route in (ROUTE_WINET, ROUTE_MODULE), (wanted,))
-    if (unit := found.unit_of(wanted)) is None:
+    if (unit := unit_of(in_order(found, had or set()), kind)) is None:
         return False
     try:
-        if kind == SungrowBatteryCoordinator.kind:
+        if kind in PACK_KINDS:
             report = await SungrowBattery(unit_for(unit), unit).async_update()
         elif kind == SungrowWallboxCoordinator.kind:
             report = await SungrowWallbox(unit_for(unit), unit).async_update(
@@ -198,12 +207,14 @@ class _Retry:
         # so each look starts with another kind as well.
         first = self._looks.get(self.entry.entry_id, 0) % len(kinds)
         prober = Prober(self._unit, self.entry.data[CONF_UNIT_ID])
+        serial = str(self.entry.runtime_data.inverter_coordinator.device.serial_number)
+        had = known(self.hass, self.entry, serial)
         for kind in (*kinds[first:], *kinds[:first]):
             if self._link_is_taken():
                 # No look, so the next one is not put off further.
                 self.async_schedule()
                 return
-            if not await async_answers(kind, self._unit, prober, self._route):
+            if not await async_answers(kind, self._unit, prober, self._route, had):
                 continue
             if self._link_is_taken():
                 # A run began meanwhile: a reload would end it.

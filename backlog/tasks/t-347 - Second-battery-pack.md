@@ -1,15 +1,15 @@
 ---
 id: T-347
 title: Second battery pack
-status: WIP
+status: Verify
 assignee:
   - '@session-839'
 created_date: '2026-12-30T13:57:02Z'
-updated_date: '2027-01-01T12:12:26Z'
+updated_date: '2027-01-01T12:33:18Z'
 field_updated_at:
-  status: '2026-12-30T15:33:12.045Z'
+  status: '2027-01-01T12:33:18.344Z'
   assignee: '2026-12-30T15:33:12.045Z'
-  content: '2027-01-01T12:12:26.856Z'
+  content: '2027-01-01T12:33:18.345Z'
 labels:
   - battery
   - agent
@@ -31,6 +31,11 @@ workflow_history:
   - at: '2026-12-30T15:33:12Z'
     from: Decision
     status: WIP
+  - at: '2027-01-01T12:33:18Z'
+    from: WIP
+    status: Verify
+requires:
+  - "event: a house with two SBR or SBH stacks on the first release with further stacks as devices"
 ---
 
 ## Description
@@ -57,4 +62,6 @@ Steps: 1. the diagnosis reads the pack units after the first (3 and 201 on, unti
 2026-12-30 16:54 CET: committed 855d224 (terminal diagnosis probe), not pushed. Then, on the maintainer's go, Home Assistant's diagnosis too, uncommitted: SungrowRuntimeData.further_packs (unpolled SungrowBattery per pack after the first, opened once at setup by entry_subdevices.further_packs), diagnosis_document._async_battery_pack reads them into battery_pack.further_packs; test in tests/test_sweep.py; reference.md, architecture.md, wiki device-sbr-battery and log. Gate running (/tmp/gate-347c.log, resume: make check); commit after it. Known limit: a further pack missed at setup is not looked for again (subdevice_retry covers the first pack only).
 
 2027-01-01 13:15 CET: the two-stack reading is here (bigz2012, SH10RS, two SBR224, WiNet-S2, library 1.1.0): unit 3 answers the summary map as unit 2 does (3.3 A, 458.3 V, 51.4 %, SoH 96 %, 11401.1 kWh in, 10997.5 out), cells and modules refused with 0x02 on both, as through any dongle. Step 1 is confirmed through a dongle; 201 over a cable is unread. Step 2, the device per further pack, can be built to the decision of 2026-12-30 16:36.
+
+2027-01-01 13:50 CET: step 2 built and committed: every stack the sweep finds is a polled device, a further one "Battery 2" with unique ids {serial}_battery_2_..., a dashboard section of its own, looked for again when missed at setup; one past a silent unit is not taken for the one before it. Named "Battery 2", not '<model> 2' as agreed on 2026-12-30: 5639 is the sum of all stacks, so it names no single one. Simulated only; full gate 16788 passed, its one failure a task text of T-377 (HA store swallows failure). Proof: a two-stack house on the release.
 <!-- SECTION:NOTES:END -->

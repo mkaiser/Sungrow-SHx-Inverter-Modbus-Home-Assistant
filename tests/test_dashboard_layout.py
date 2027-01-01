@@ -39,7 +39,7 @@ VIEW_IDS = [
 #: The layout's revision and the digest of its views. **A change to the views
 #: raises `revision` and adds a line to `changes`**: that is how the owner of a
 #: dashboard taken over learns of it. Then this pair follows.
-REVISION = (23, "addc92a1e860")
+REVISION = (24, "330bfcdd0314")
 #: What building the layout takes (`BUILDS` in the module) and the digest of the
 #: keys and card types it uses. **A new word the module has to understand raises
 #: `module` and `BUILDS`**, so that an older module says "reload" rather than fail.
@@ -110,6 +110,8 @@ def test_every_card_type_is_one_the_strategy_builds() -> None:
 )
 def test_every_entity_is_one_the_integration_has(ref: str) -> None:
     domain, _, key = ref.partition(".")
+    # A further battery stack's are the first one's, with its number in the key.
+    key = re.sub(r"^battery_[2-4]_", "battery_", key)
     assert key in TRANSLATIONS["entity"].get(domain, {}), (
         f"{ref} is not a translation key of {domain}"
     )

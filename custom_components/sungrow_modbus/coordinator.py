@@ -656,6 +656,10 @@ class SungrowSubDeviceCoordinator(
         assert serial is not None
         return serial
 
+    def entity_unique_id(self, key: str) -> str:
+        """Return the unique id of this device's entity with this key."""
+        return f"{self.inverter_serial}_{key}"
+
     def _model(self) -> str | None:
         """Return this device's model name, or None if it cannot be read."""
         raise NotImplementedError
@@ -679,7 +683,7 @@ class SungrowSubDeviceCoordinator(
         """
         serial = self.inverter_serial
         model = self._model()
-        label = self.kind.capitalize()
+        label = type(self).kind.capitalize()
         via = self.config_entry.runtime_data.inverter_device_id
         # Passed to the constructor, never set by key: from 2026.11
         # `DeviceInfo` is a dataclass, and item access on it is deprecated.
@@ -689,7 +693,7 @@ class SungrowSubDeviceCoordinator(
             identifiers={(DOMAIN, f"{serial}-{self.kind}")},
             manufacturer=MANUFACTURER,
             model=model or label,
-            name=model or label,
+            name=model or self.kind.replace("_", " ").capitalize(),
             serial_number=self.own_serial,
             **via_device,
         )
@@ -721,6 +725,15 @@ class SungrowSubDeviceCoordinator(
             ) from err
 
 
+#: The most stacks Sungrow puts in parallel, so the last one's number.
+MOST_PACKS = 4
+
+
+def further_pack_kind(number: int) -> str:
+    """Return the `kind` of the stack at this place in the row, from the second."""
+    return f"{SungrowBatteryCoordinator.kind}_{number}"
+
+
 class SungrowBatteryCoordinator(SungrowSubDeviceCoordinator):
     """Poll an SBR pack's own registers, on its own unit.
 
@@ -743,6 +756,47 @@ class SungrowBatteryCoordinator(SungrowSubDeviceCoordinator):
     #: The inverter vouches for the link (`_async_ask_again`).
     ridden_out = RIDDEN_OUT
 
+    created_cells: bool | None = None
+    """Whether the cell block gave setup a reading worth building on.
+
+    None until setup has decided. Apart from the pack itself because the two
+    fail separately. Measured both ways a dongle loses the cell data -- a
+    refusal at one house, zeros at another -- and zeros are the dangerous one:
+    they decode to values, so granting on them would create eight entities
+    reporting 0 V and module 0 forever, with nothing that ever removes one.
+    """
+
+    created_modules: tuple[int, ...] = ()
+    """The fitted modules setup made entities for, read once like the cells."""
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: SungrowConfigEntry,
+        device: SungrowBattery,
+        inverter: SungrowInverter,
+        interval: timedelta,
+        number: int = 1,
+    ) -> None:
+        """Initialize the coordinator of the stack at this place in the row.
+
+        The first keeps the names a single one has always had. A further one
+        carries its number in all three jobs of `kind`, and in its entities'
+        unique ids (`entity_unique_id`).
+        """
+        self.number = number
+        if number > 1:
+            self.kind = further_pack_kind(number)
+        super().__init__(hass, entry, device, inverter, interval)
+
+    def entity_unique_id(self, key: str) -> str:
+        """Return an entity's unique id: `{serial}_battery_2_pack_voltage`."""
+        if self.number == 1:
+            return super().entity_unique_id(key)
+        return super().entity_unique_id(
+            f"{self.kind}_{key.removeprefix(f'{type(self).kind}_')}"
+        )
+
     def _model(self) -> str | None:
         """Name the pack from its capacity, which is all it tells anyone.
 
@@ -750,7 +804,12 @@ class SungrowBatteryCoordinator(SungrowSubDeviceCoordinator):
         float -- anything else means the register did not answer, and a guess
         at the model from a missing capacity would be a label nobody could
         correct. The battery's firmware string says which family to look in.
+
+        A further stack has none: 5639 is the sum of them all, and two SBR096
+        sum to an SBR192.
         """
+        if self.number > 1:
+            return None
         assert self._inverter is not None
         capacity = self._inverter.field("battery_capacity_high_precision")
         model: str | None = self.device.model(
@@ -837,11 +896,13 @@ class SungrowBatteryCoordinator(SungrowSubDeviceCoordinator):
                 self.modules_unread = False
                 self.device.poll_modules = self.poll_modules_wanted
 
-    def _grew(self, runtime: SungrowRuntimeData) -> str | None:
+    def _grew(self, _runtime: SungrowRuntimeData) -> str | None:
         """Name the cell block or the modules setup's first read missed."""
-        if self.device.has_cell_data and not runtime.battery_has_cells:
+        if self.created_cells is None:
+            return None
+        if self.device.has_cell_data and not self.created_cells:
             return "its cell data"
-        more = set(self.device.modules.fitted_modules) - set(runtime.battery_modules)
+        more = set(self.device.modules.fitted_modules) - set(self.created_modules)
         if more:
             return "module " + ", ".join(str(module) for module in sorted(more))
         return None
@@ -1147,11 +1208,11 @@ class SungrowRuntimeData:
     this one, which then reads the wallbox through the dongle again.
     """
 
-    further_packs: tuple[SungrowBattery, ...] = ()
-    """Each pack after the first that answered the sweep, unpolled.
+    further_packs: tuple[SungrowBatteryCoordinator, ...] = ()
+    """Each stack after the first that answered the sweep, a device of its own.
 
-    No device maps them yet (T-347 (Second battery pack)): the diagnosis reads
-    them into `battery_pack.further_packs`, which is what confirms their map.
+    Parallel SBR or SBH stacks. The inverter's own battery entities already
+    cover them all; the first stack's do not.
     """
 
     energybridge: SungrowEnergyBridgeCoordinator | None = None
@@ -1167,23 +1228,6 @@ class SungrowRuntimeData:
     A site with nothing on the second CT reads 0 there, and nothing ever
     removes an entity: its four entities are made only where a counter of its
     own had moved, which it does within minutes of being wired.
-    """
-
-    battery_has_cells: bool = False
-    """Whether the pack's cell block gave a reading worth building on.
-
-    Separate from `battery` because the two fail separately. Measured both
-    ways a dongle loses the cell data -- a refusal at one house, zeros at
-    another -- and zeros are the dangerous one: they decode to values, so
-    granting on them would create eight entities reporting 0 V and module 0
-    forever, with nothing that ever removes an entity.
-    """
-
-    battery_modules: tuple[int, ...] = ()
-    """The pack's fitted modules, which get per-module entities.
-
-    Read once at setup, like `battery_has_cells`, and for the same reason: an
-    empty slot answers 0 V, and nothing ever removes an entity.
     """
 
     external_sources: tuple[str, ...] = ()

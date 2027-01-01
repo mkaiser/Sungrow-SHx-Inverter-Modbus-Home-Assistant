@@ -95,11 +95,10 @@ from .entry_setup import (
     unit_factory,
 )
 from .entry_subdevices import (
-    async_battery,
+    async_batteries,
     async_energybridge,
     async_find,
     async_wallbox,
-    further_packs,
 )
 from .external_descriptions import EXTERNAL_SENSORS
 from .migration import (
@@ -384,8 +383,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         silent_units.skipped(entry, route),
     )
     found = await async_find(hass, entry, prober, route, serial)
-    battery, battery_has_cells, battery_modules = await async_battery(
-        hass, entry, inverter, intervals, found.pack
+    battery, further_packs = await async_batteries(
+        hass, entry, inverter, intervals, found.packs
     )
     # Only now: the pack is on a unit of its own, which the inverter's
     # registers cannot see, and a Sungrow pack is what lets a battery's write bounds
@@ -416,14 +415,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         output_type=inverter.output_type,
         inverter_device_id=inverter_device_id,
         battery=battery,
-        further_packs=further_packs(hass, entry, found) if battery else (),
+        further_packs=further_packs,
         wallbox=wallbox,
         wallbox_elsewhere=wallbox_elsewhere,
         energybridge=energybridge,
         energybridge_channel_2=energybridge is not None
         and energybridge.channel_2_counted,
-        battery_has_cells=battery_has_cells,
-        battery_modules=battery_modules,
         legacy_ids=style == ENTITY_IDS_MIGRATE,
         # Options rather than probed facts, and the only entities in this
         # integration whose existence an owner decides. Read here so a
@@ -742,7 +739,12 @@ async def async_remove_config_entry_device(
     )
     infos += [
         c.device_info
-        for c in (runtime.battery, runtime.wallbox, runtime.energybridge)
+        for c in (
+            runtime.battery,
+            *runtime.further_packs,
+            runtime.wallbox,
+            runtime.energybridge,
+        )
         if c is not None
     ]
     in_use = set().union(*(_identifiers(info) for info in infos))

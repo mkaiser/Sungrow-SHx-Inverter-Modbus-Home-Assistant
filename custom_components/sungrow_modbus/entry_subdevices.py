@@ -21,6 +21,7 @@ from sungrow_modbus.wallbox.device import SungrowWallbox
 from .battery_descriptions import MODULE_DESCRIPTIONS
 from .const import CONF_KIND, CONF_WALLBOX_MANAGED_BY, DOMAIN, KIND_WALLBOX
 from .coordinator import (
+    MOST_PACKS,
     SungrowBatteryCoordinator,
     SungrowConfigEntry,
     SungrowEnergyBridgeCoordinator,
@@ -28,7 +29,7 @@ from .coordinator import (
 )
 from .entry_setup import polled, unit_factory
 from .route import ROUTE_MODULE, ROUTE_WINET
-from .silent_units import missed
+from .silent_units import in_order, known, missed
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -51,51 +52,55 @@ async def async_find(
     the entry has had that the others did not have (`silent_units.missed`).
     """
     module = route in (ROUTE_WINET, ROUTE_MODULE)
-    found = await async_sweep(prober, module)
+    had = known(hass, entry, serial)
+    found = in_order(await async_sweep(prober, module), had)
     if (kinds := missed(hass, entry, serial, found)) and prober.ask_skipped(
         frozenset(unit for kind in kinds for unit in KIND_UNITS[kind])
     ):
         found = found.with_more(await async_sweep(prober, module, kinds))
+        found = in_order(found, had)
     _LOGGER.debug("%s: units behind the endpoint: %s", entry.title, found.describe())
-    if len(found.packs) > 1:
-        _LOGGER.debug(
-            "%s: packs at units %s; only the first is read as a device (T-347)",
-            entry.title,
-            ", ".join(map(str, found.packs)),
-        )
     return found
 
 
-def further_packs(
-    hass: HomeAssistant, entry: SungrowConfigEntry, found: Found
-) -> tuple[SungrowBattery, ...]:
-    """Return the packs after the first, as devices nobody polls.
-
-    Opened once here, because a unit is held until the entry unloads; the
-    diagnosis reads them (T-347 (Second battery pack)).
-    """
-    unit_for = unit_factory(hass, entry)
-    return tuple(SungrowBattery(unit_for(unit), unit) for unit in found.packs[1:])
-
-
-async def async_battery(
+async def async_batteries(
     hass: HomeAssistant,
     entry: SungrowConfigEntry,
     inverter: SungrowInverter,
     intervals: dict[str, int],
-    pack_unit: int | None,
-) -> tuple[SungrowBatteryCoordinator | None, bool, tuple[int, ...]]:
-    """Start polling the Sungrow pack the sweep found, or not.
+    units: tuple[int, ...],
+) -> tuple[SungrowBatteryCoordinator | None, tuple[SungrowBatteryCoordinator, ...]]:
+    """Start polling each stack the sweep found: the first, and the ones after it.
+
+    Parallel SBR or SBH stacks each answer on a unit of their own with the
+    same map, read at bigz2012's two SBR224
+    (`.wiki/wiki/entities/device-sbr-battery.md`).
+    """
+    if not units:
+        _LOGGER.debug("%s: no Sungrow battery pack on this endpoint", entry.title)
+        return None, ()
+    first, *further = [
+        await _async_battery(hass, entry, inverter, intervals, unit, number)
+        for number, unit in enumerate(units[:MOST_PACKS], start=1)
+    ]
+    return first, tuple(pack for pack in further if pack is not None)
+
+
+async def _async_battery(
+    hass: HomeAssistant,
+    entry: SungrowConfigEntry,
+    inverter: SungrowInverter,
+    intervals: dict[str, int],
+    pack_unit: int,
+    number: int,
+) -> SungrowBatteryCoordinator | None:
+    """Start polling one Sungrow pack the sweep found, or not.
 
     Finding none is the common case and not a failure. Most installations
     have no Sungrow pack. Either way the inverter's own battery entities are
     unaffected: they read the inverter's view of the pack, which is a
     different set of registers on a different unit.
     """
-    if pack_unit is None:
-        _LOGGER.debug("%s: no Sungrow battery pack on this endpoint", entry.title)
-        return None, False, ()
-
     battery = polled(SungrowBattery(unit_factory(hass, entry)(pack_unit), pack_unit))
     coordinator = SungrowBatteryCoordinator(
         hass,
@@ -103,6 +108,7 @@ async def async_battery(
         battery,
         inverter,
         timedelta(seconds=intervals.get("medium", DEFAULT_INTERVALS["medium"])),
+        number,
     )
     # The first read takes the module block too, to count the modules; the
     # poll keeps it while one of their entities is enabled or yet to be made.
@@ -118,7 +124,7 @@ async def async_battery(
             entry.title,
             pack_unit,
         )
-        return None, False, ()
+        return None
 
     _LOGGER.debug(
         "%s: battery pack on unit %s, cell data %s",
@@ -126,13 +132,14 @@ async def async_battery(
         pack_unit,
         "present" if battery.has_cell_data else "absent on this path",
     )
-    modules = battery.modules.fitted_modules
+    coordinator.created_cells = battery.has_cell_data
+    coordinator.created_modules = modules = battery.modules.fitted_modules
     # A module block that did not answer is asked again by the poll until it
     # does (`settle_modules`), and a pack that turns out to have more reloads
     # the entry (`SungrowSubDeviceCoordinator._async_recheck`).
     coordinator.poll_modules_wanted = _module_entity_enabled(hass, coordinator, modules)
     battery.poll_modules = coordinator.modules_unread or coordinator.poll_modules_wanted
-    return coordinator, battery.has_cell_data, modules
+    return coordinator
 
 
 def _module_entity_enabled(
@@ -151,7 +158,7 @@ def _module_entity_enabled(
     for module in modules:
         for description in MODULE_DESCRIPTIONS[module]:
             entity_id = registry.async_get_entity_id(
-                "sensor", DOMAIN, f"{coordinator.inverter_serial}_{description.key}"
+                "sensor", DOMAIN, coordinator.entity_unique_id(description.key)
             )
             entity = registry.async_get(entity_id) if entity_id else None
             if entity is None or entity.disabled_by is None:

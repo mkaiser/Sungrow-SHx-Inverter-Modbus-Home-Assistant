@@ -65,15 +65,15 @@ with two SBR224, names **both** packs, each with its own serial: `battery1` at u
 the dongle and 200 over the cable**, `battery2` at **3 and 201**
 ([the reading](../sources/sh10rs-b000v002p067-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md)).
 
-The integration's sweep finds a second pack at 3 or 201 (`src/sungrow_modbus/sweep.py`) and logs it, but reads
-only the first as a device (T-347 (Second battery pack)). The diagnosis asks 3 or 201 for a second pack behind a
+The integration's sweep finds a second pack at 3 or 201 (`src/sungrow_modbus/sweep.py`) and makes it a device of its own,
+*Battery 2* (`custom_components/sungrow_modbus/entry_subdevices.py`), not yet seen at a house. The diagnosis asks 3 or 201 for a second pack behind a
 first at 2 or 200 and reads its registers into `battery_pack.further_packs` (`document_probes.FURTHER_PACK_PROBES`),
 and so does Home Assistant's diagnosis for each pack its sweep found (`diagnosis_document._async_battery_pack`).
 **The second pack's map is the first's**, read at bigz2012 through the dongle: unit 2 at 3.6 A, 50.6 % and 11,526.4 kWh
 charged, unit 3 at 3.3 A, 51.4 % and 11,401.1 kWh, the currents adding up to the inverter's 6.7 A
 ([the reading](../sources/sh10rs-b000v002p073-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-2-summary.md)). Over a cable, at 201, none has been read. Nothing
-is lost from the inverter's own view -- 5639 already sums the two, below -- but the per-module
-cell extremes, the state of health and the totals of the second pack are not available.
+is lost from the inverter's own view -- 5639 already sums the two, below -- and the second device adds
+that stack's state of health, its totals and, over a cable, its cell extremes.
 
 **Unit 3 behind a dongle is where a [wallbox](device-wallbox.md) answers** at every house
 measured. At this one it is the second battery. Nothing was misidentified, because a device is

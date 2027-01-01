@@ -78,10 +78,18 @@ const indexHouse = (hass) => {
     }
     return current;
   };
+  // A further battery stack has the first one's translation keys; its number in
+  // the key (`battery_2_pack_level`) keeps it out of the first one's tiles.
+  const stackOf = (deviceId) => (hass.devices?.[deviceId]?.identifiers ?? [])
+    .map(([, id]) => /-battery_(\d+)$/.exec(id)?.[1]).find(Boolean);
+  const keyOf = ({ device_id, translation_key }) => {
+    const stack = stackOf(device_id);
+    return stack ? translation_key.replace(/^battery_/, `battery_${stack}_`) : translation_key;
+  };
   const families = new Map();
   const everywhere = new Map();
   for (const entity of own) {
-    const ref = `${entity.entity_id.split(".")[0]}.${entity.translation_key}`;
+    const ref = `${entity.entity_id.split(".")[0]}.${keyOf(entity)}`;
     const root = rootOf(entity.device_id);
     if (!families.has(root)) families.set(root, new Map());
     const family = families.get(root);

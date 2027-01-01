@@ -23,18 +23,26 @@ from sungrow_modbus.sweep import ENERGYBRIDGE, PACK, WALLBOX, Found
 
 from .const import CONF_MODE, CONF_SILENT_UNITS, CONF_UNIT_ID, DOMAIN, MODE_DEVICES
 from .coordinator import (
+    MOST_PACKS,
     SungrowBatteryCoordinator,
     SungrowConfigEntry,
     SungrowEnergyBridgeCoordinator,
     SungrowWallboxCoordinator,
+    further_pack_kind,
 )
 
 _ROUTE = "route"
 _UNITS = "units"
 
+#: Each battery stack's kind, in the order of the row: `battery`, `battery_2`.
+PACK_KINDS: tuple[str, ...] = (
+    SungrowBatteryCoordinator.kind,
+    *(further_pack_kind(number) for number in range(2, MOST_PACKS + 1)),
+)
+
 #: The sweep's name for each kind of sub-device.
 SWEEP_KIND: dict[str, str] = {
-    SungrowBatteryCoordinator.kind: PACK,
+    **dict.fromkeys(PACK_KINDS, PACK),
     SungrowWallboxCoordinator.kind: WALLBOX,
     SungrowEnergyBridgeCoordinator.kind: ENERGYBRIDGE,
 }
@@ -82,6 +90,23 @@ def skipped(entry: SungrowConfigEntry, route: str | None) -> frozenset[int]:
     return frozenset(kept.get(_UNITS, ()))
 
 
+def unit_of(found: Found, kind: str) -> int | None:
+    """Return where a sweep found this kind: a stack by its place in the row."""
+    if kind in PACK_KINDS:
+        place = PACK_KINDS.index(kind)
+        return found.packs[place] if place < len(found.packs) else None
+    return found.unit_of(SWEEP_KIND[kind])
+
+
+def in_order(found: Found, had: set[str]) -> Found:
+    """Trust a stack's place in the row only where no unit before it was silent.
+
+    For an entry that has had several. With one there is none to confuse it
+    with, and behind a dongle it may sit past a unit that stays silent.
+    """
+    return found.without_gap() if had.intersection(PACK_KINDS[1:]) else found
+
+
 @callback
 def missed(
     hass: HomeAssistant, entry: SungrowConfigEntry, serial: str, found: Found
@@ -94,9 +119,11 @@ def missed(
     about 5 at one (#828).
     """
     return tuple(
-        SWEEP_KIND[kind]
-        for kind in sorted(known(hass, entry, serial))
-        if found.unit_of(SWEEP_KIND[kind]) is None
+        dict.fromkeys(
+            SWEEP_KIND[kind]
+            for kind in sorted(known(hass, entry, serial))
+            if unit_of(found, kind) is None
+        )
     )
 
 

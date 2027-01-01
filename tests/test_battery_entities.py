@@ -366,7 +366,7 @@ async def test_each_fitted_module_gets_two_enabled_diagnostic_entities(
     entry = await _setup(
         hass, sungrow_unit, _pack({**PACK_WORDS, **CELL_WORDS, **MODULE_WORDS})
     )
-    assert entry.runtime_data.battery_modules == (1, 2)
+    assert entry.runtime_data.battery.created_modules == (1, 2)
 
     module_entities = {
         item.unique_id.removeprefix(f"{SERIAL}_"): item
@@ -451,7 +451,7 @@ async def test_a_module_block_of_zeros_creates_no_module_entities(
         sungrow_unit,
         _pack({**PACK_WORDS, **CELL_WORDS, **dict.fromkeys(MODULE_WORDS, 0)}),
     )
-    assert entry.runtime_data.battery_modules == ()
+    assert entry.runtime_data.battery.created_modules == ()
     created = {
         item.unique_id.removeprefix(f"{SERIAL}_")
         for item in _pack_entities(hass, entry.entry_id)
@@ -596,7 +596,7 @@ async def test_a_cell_block_lost_at_setup_reloads_once_it_answers(
     _lose(pack, 10756)
     entry = await _setup(hass, sungrow_unit, pack)
     coordinator = entry.runtime_data.battery
-    assert not entry.runtime_data.battery_has_cells
+    assert not entry.runtime_data.battery.created_cells
 
     with patch.object(hass.config_entries, "async_schedule_reload") as reload:
         await coordinator.async_refresh()
@@ -634,7 +634,7 @@ async def test_a_module_block_lost_at_setup_is_asked_again_and_reloads(
     _lose(pack, 10764)
     entry = await _setup(hass, sungrow_unit, pack)
     coordinator = entry.runtime_data.battery
-    assert entry.runtime_data.battery_modules == ()
+    assert entry.runtime_data.battery.created_modules == ()
     assert coordinator.modules_unread
     assert coordinator.device.poll_modules
 
@@ -654,7 +654,7 @@ async def test_a_module_block_that_is_refused_is_not_asked_again(
     entry = await _setup(hass, sungrow_unit, pack)
     coordinator = entry.runtime_data.battery
 
-    assert entry.runtime_data.battery_modules == ()
+    assert entry.runtime_data.battery.created_modules == ()
     assert not coordinator.modules_unread
     assert not coordinator.device.poll_modules
 
