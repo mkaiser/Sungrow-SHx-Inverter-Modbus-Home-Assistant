@@ -18,7 +18,10 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.sungrow_modbus.const import CONF_HOST_TYPED, DOMAIN
-from custom_components.sungrow_modbus.coordinator import UNSETTLED_POLLS
+from custom_components.sungrow_modbus.coordinator import (
+    UNSETTLED_POLLS,
+    SungrowWallboxCoordinator,
+)
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
@@ -94,21 +97,27 @@ async def test_one_that_falls_silent_moves_to_the_other_and_back(
         await _poll(hass, entry, UNSETTLED_POLLS - 1)
         assert entry.data[CONF_HOST] == HOST
 
-        await _poll(hass, entry, 1)
+        # The third try, after the firings the second loss lets pass.
+        waits = SungrowWallboxCoordinator.RECONNECT_FIRINGS
+        await _poll(hass, entry, waits[1] + 1)
         assert entry.data[CONF_HOST] == LAN
         assert entry.state is ConfigEntryState.LOADED
 
         # No new announcement is needed to come back.
         del errors[HOST]
         errors[LAN] = error
-        await _poll(hass, entry, UNSETTLED_POLLS)
+        await _poll(hass, entry, UNSETTLED_POLLS + waits[1])
         assert entry.data[CONF_HOST] == HOST
         assert entry.state is ConfigEntryState.LOADED
 
     assert set_up == [HOST, LAN, HOST]
 
 
-async def test_silent_polls_count_only_in_a_row(hass: HomeAssistant) -> None:
+async def test_silent_polls_count_only_in_a_row(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Every firing asks: the waits have tests of their own.
+    monkeypatch.setattr(SungrowWallboxCoordinator, "RECONNECT_FIRINGS", (0,))
     errors: dict[str, Exception] = {}
     with _addresses(errors):
         entry = await _set_up(hass)

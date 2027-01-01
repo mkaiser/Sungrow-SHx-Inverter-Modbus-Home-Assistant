@@ -20,7 +20,10 @@ results_count: 0
 | [Omar](../entities/installation-omar.md) | iHomeManager on the LAN, ours | the LAN address was not found, the WLAN address answered, unavailable at times |
 
 A limit of two would fit all four, and so would a wallbox that answers one request at a time and keeps the others waiting.
-None of them proves either. At [gerd](../entities/installation-gerd.md) a charge was regulated well beside one TLS client,
+So would a limit of one where a new client puts the older one out: our entry opens a new session at the next poll, 10 s after a
+loss, so the two would take turns, seen as gaps here and as commands arriving in part there. Another project reports about one
+client per port on Sungrow's devices (`.wiki/raw/cross-reference-modbus-manager.md`), and at Maximo101 nobody watched whether
+charging was still regulated. None of them proves any of the three. At [gerd](../entities/installation-gerd.md) a charge was regulated well beside one TLS client,
 but there the inverter reaches the wallbox through its WiNet-S, and by which port is not known.
 
 **What would settle it**: with no car charging, open sessions to 516 one after another and read one word on each, as the

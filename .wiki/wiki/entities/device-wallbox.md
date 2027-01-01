@@ -211,7 +211,11 @@ drives the wallbox over 516 itself, so a wallbox entry may find the port taken
 (reported to evcc, not measured here:
 [evcc cross-reference](../sources/cross-reference-evcc-summary.md)). **The entry may disturb the iHomeManager in turn**: at
 [WS](installation-ws.md) Eco Charging did not regulate until the owner disabled the wallbox's entry (one report, no log:
-[the report](../sources/wallbox-beside-an-ihomemanager-2027-01-01-summary.md)); how many clients the port serves is [open](../queries/how-many-clients-does-a-wallbox-serve.md). At
+[the report](../sources/wallbox-beside-an-ihomemanager-2027-01-01-summary.md)); how many clients the port serves is [open](../queries/how-many-clients-does-a-wallbox-serve.md). So after a lost link the
+entry waits for the next poll, then 30 s, a minute and five minutes before it opens a session again, until the link has held for
+30 polls (`RECONNECT_FIRINGS` in `custom_components/sungrow_modbus/coordinator.py`, `tests/test_wallbox_reconnect.py`); and where an
+iHomeManager entry reports a charger, adding the wallbox says so first and a repair says so while it runs (`wallbox_manager.py`).
+Not yet tried in a house with an iHomeManager. At
 [Maximo101](installation-maximo101.md), a house with one, a download got one word and then no answer 45 s after a good poll; what
 took the link was not seen ([the download](../sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md)).
 

@@ -251,6 +251,14 @@ the WiNet-S or iSolarCloud. Correct the time or its time zone there instead.
   loaded. How many connections an iHomeManager accepts at once has not been
   measured, so another client on the same port (evcc, a second Home
   Assistant) may be refused.
+- **A wallbox with an entry of its own, beside an iHomeManager**: Home
+  Assistant then keeps a connection to the wallbox open too. In one house
+  the iHomeManager no longer regulated the charging power properly until the
+  wallbox's entry was disabled; how many clients a wallbox serves has not been
+  measured. If charging does not behave, disable the wallbox's entry: the
+  iHomeManager's own entry shows the charger's status and power. After a lost
+  connection the entry waits longer before each new try, up to five minutes,
+  and its entities are unavailable meanwhile.
 
 [compatibility.md](compatibility.md) lists every diagnosed model and firmware.
 

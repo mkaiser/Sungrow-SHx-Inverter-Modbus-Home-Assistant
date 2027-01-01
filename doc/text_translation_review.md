@@ -1,6 +1,6 @@
 # The texts, for review
 
-**695 texts**: everything in `strings.json` that is not an entity name, by its
+**699 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -11,7 +11,7 @@ A `{placeholder}` is filled in by the integration and stays as written; backtick
 and bold are kept.
 
 
-## Setup flow (97)
+## Setup flow (99)
 
 ### `config.flow_title`
 
@@ -590,6 +590,22 @@ and bold are kept.
 > **{label}**
 >
 > Es wird erst ausgelesen, wenn du fortfährst. Fragt das YAML-Paket oder eine andere Integration es noch ab, beende das zuerst.
+
+### `config.step.wallbox_beside_ihomemanager.title`
+
+> **EN** An iHomeManager may use this wallbox too
+
+> **DE** Vielleicht nutzt auch ein iHomeManager diese Wallbox
+
+### `config.step.wallbox_beside_ihomemanager.description`
+
+> **EN** **{manager}** reports a charger, so it probably controls the **{model}**. With an entry of its own here, Home Assistant keeps a connection to the wallbox open as well. In one house the iHomeManager then no longer regulated the charging power properly, until that entry was disabled. We don't know yet whether this happens everywhere.
+>
+> The iHomeManager's own entry already shows the charger's status and power. Go on only if you want the wallbox's other readings, and disable the entry again if charging no longer works as it should.
+
+> **DE** **{manager}** meldet ein Ladegerät und steuert daher wahrscheinlich die **{model}**. Mit einem eigenen Eintrag hier hält auch Home Assistant eine Verbindung zur Wallbox offen. In einem Haus hat der iHomeManager die Ladeleistung dann nicht mehr richtig geregelt, bis dieser Eintrag deaktiviert war. Ob das überall so ist, wissen wir noch nicht.
+>
+> Der Eintrag des iHomeManagers zeigt Status und Leistung des Ladegeräts schon an. Fahre nur fort, wenn du die übrigen Werte der Wallbox möchtest, und deaktiviere den Eintrag wieder, wenn das Laden nicht mehr funktioniert, wie es soll.
 
 ### `config.step.dhcp_confirm.title`
 
@@ -2705,7 +2721,7 @@ and bold are kept.
 > **DE** Was er seit der Installation erzeugt hat. Bei einem Sungrow: Gesamte PV-Erzeugung. Die Gesamtwerte der Anlage steigen einmalig um diesen Betrag, wenn du ihn hinzufügst.
 
 
-## Repairs (58)
+## Repairs (60)
 
 ### `issues.energy_sum_restart.title`
 
@@ -3188,6 +3204,22 @@ and bold are kept.
 > **EN** **{manager}** is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*).
 
 > **DE** **{manager}** ist mit dieser Wallbox als der Wechselrichter verknüpft, der sie verwaltet, aber sein *Charger access port* steht auf Aus: Er steuert keine Wallbox. Wurde die Wallbox absichtlich getrennt, leere *Welcher Wechselrichter verwaltet diese Wallbox?* und schalte *Kein Wechselrichter verwaltet diese Wallbox* ein, wenn nichts anderes sie steuert. Um sie wieder zu koppeln, stelle den Port in iSolarCloud zurück (Installateurskonto, *Energy management parameters*).
+
+### `issues.wallbox_beside_ihomemanager.title`
+
+> **EN** {name} is probably used by an iHomeManager too
+
+> **DE** {name} wird wahrscheinlich auch von einem iHomeManager genutzt
+
+### `issues.wallbox_beside_ihomemanager.description`
+
+> **EN** **{manager}** reports a charger, so it probably controls this wallbox, and Home Assistant keeps a connection to the wallbox open as well. In one house the iHomeManager then no longer regulated the charging power properly, until the wallbox's entry was disabled. We don't know yet whether this happens everywhere.
+>
+> If charging works as it should, you can ignore this. If not, disable the entry of this wallbox under *Settings → Devices & services → Sungrow Modbus*. The entry of **{manager}** still shows the charger's status and power.
+
+> **DE** **{manager}** meldet ein Ladegerät und steuert daher wahrscheinlich diese Wallbox, und auch Home Assistant hält eine Verbindung zur Wallbox offen. In einem Haus hat der iHomeManager die Ladeleistung dann nicht mehr richtig geregelt, bis der Eintrag der Wallbox deaktiviert war. Ob das überall so ist, wissen wir noch nicht.
+>
+> Funktioniert das Laden, wie es soll, kannst du das ignorieren. Wenn nicht, deaktiviere den Eintrag dieser Wallbox unter *Einstellungen → Geräte & Dienste → Sungrow Modbus*. Der Eintrag von **{manager}** zeigt Status und Leistung des Ladegeräts weiterhin an.
 
 ### `issues.silent_blocks.title`
 

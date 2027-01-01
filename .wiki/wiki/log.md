@@ -4321,3 +4321,6 @@ T-061 (Ingest new diagnoses). [The SH8.0RT-20](sources/sh80rt-20-3p-anonymous-an
 
 ## [2027-01-01] changed | The fast block survives a WiNet-S that forwards little
 T-379 (Sparse WiNet-S live values): 5115-5116, 5242 and 5631 are components of their own, and exception 0x00 three times in a row counts as a refusal. Simulated from the words of [the SH8.0RT-20](sources/sh80rt-20-3p-anonymous-anon-733159-battery-sungrow-direct-lan-summary.md); no entry has polled that dongle with it yet. Pages: [WiNet-S](entities/device-winet-s.md), [a failed read](concepts/failed-read-is-not-refusal.md).
+
+## [2027-01-01] changed | A wallbox's entry gives way to an iHomeManager
+T-378 (Wallbox entry disturbs iHomeManager): the entry waits longer after each lost link, up to five minutes, and the owner is told where an iHomeManager reports a charger. Simulated only; how many clients a wallbox serves is still [open](queries/how-many-clients-does-a-wallbox-serve.md), now with a limit of one as a candidate. Pages: [wallbox](entities/device-wallbox.md).

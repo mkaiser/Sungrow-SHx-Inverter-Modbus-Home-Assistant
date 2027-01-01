@@ -32,6 +32,7 @@ from custom_components.sungrow_modbus.const import (
     KIND_IHOMEMANAGER,
     WALLBOX_TLS_PORT,
 )
+from homeassistant.config_entries import ConfigEntryDisabler
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
@@ -376,3 +377,47 @@ async def test_a_poll_that_says_nothing_breaks_the_row(
     assert (
         wallbox_manager.finding(hass, wallbox).state == wallbox_manager.PROBABLY_MANAGED
     )
+
+
+# -- an iHomeManager uses the wallbox too (#816) ------------------------------
+
+
+def _beside(hass: HomeAssistant, wallbox: MockConfigEntry) -> ir.IssueEntry | None:
+    return ir.async_get(hass).async_get_issue(
+        DOMAIN, wallbox_manager.beside_issue_id(wallbox)
+    )
+
+
+async def test_a_wallbox_an_ihomemanager_drives_is_said_to_be_shared(
+    hass: HomeAssistant, ihm: MockModbusUnit
+) -> None:
+    """Whatever the owner answered; gone with the connection, kept by a reload."""
+    ihm.input[reg(8552)] = 1
+    manager = _ihomemanager(hass)
+    wallbox = await _load(hass, manager)
+    issue = _beside(hass, wallbox)
+    assert issue is not None
+    assert issue.translation_placeholders == {
+        "name": wallbox.title,
+        "manager": manager.title,
+    }
+    assert _issue(hass, wallbox) is None
+
+    ir.async_ignore_issue(hass, DOMAIN, wallbox_manager.beside_issue_id(wallbox), True)
+    assert await hass.config_entries.async_reload(wallbox.entry_id)
+    issue = _beside(hass, wallbox)
+    assert issue is not None and issue.dismissed_version is not None
+
+    await hass.config_entries.async_set_disabled_by(
+        wallbox.entry_id, ConfigEntryDisabler.USER
+    )
+    await hass.async_block_till_done()
+    assert _beside(hass, wallbox) is None
+
+
+async def test_no_charger_at_the_ihomemanager_says_nothing_of_sharing(
+    hass: HomeAssistant, ihm: MockModbusUnit
+) -> None:
+    ihm.input[reg(8552)] = 0
+    ihm.holding[reg(8049)] = 0x55
+    assert _beside(hass, await _load(hass, _ihomemanager(hass))) is None

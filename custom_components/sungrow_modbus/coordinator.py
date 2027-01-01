@@ -937,8 +937,18 @@ class SungrowTieredCoordinator(SungrowSubDeviceCoordinator):
         """Initialize the coordinator, and the counter the rhythm turns on."""
         super().__init__(*args, **kwargs)
         self._polls = 0
+        #: Whether a slow read fell due while the link was gone.
+        self._slow_owed = False
         #: How often the slow block has been read: the settings are new only then.
         self.slow_reads = 0
+
+    def _link_lost(self, report: UpdateReport) -> bool:
+        """Whether this poll lost the link, so the slow block is not asked.
+
+        Never here: a device behind a dongle shares the dongle's link, which
+        the inverter's own polls keep.
+        """
+        return False
 
     async def _async_update_data(self) -> UpdateReport:
         """Poll the fast block, and the rest every `SLOW_EVERY` firings."""
@@ -947,10 +957,12 @@ class SungrowTieredCoordinator(SungrowSubDeviceCoordinator):
             # poll, and letting it advance `_polls` would drift the slow block
             # out of its every-nth rhythm for the rest of the entry's life.
             return paused
-        due = self._polls % self.SLOW_EVERY == 0
+        due = self._slow_owed or self._polls % self.SLOW_EVERY == 0
         self._polls += 1
         async with self._reading():
             report: UpdateReport = await self.device.async_update(only=self.fast)
+            self._slow_owed = due and self._link_lost(report)
+            due = due and not self._slow_owed
             if due:
                 slow: UpdateReport = await self.device.async_update(only=self.slow)
                 if not slow.failed:
@@ -998,12 +1010,31 @@ class SungrowWallboxCoordinator(SungrowTieredCoordinator):
     on_silent: Callable[[], None] | None = None
     _silent_polls = 0
 
+    #: Firings to let pass after the first, second, third and every later loss
+    #: of the wallbox's own link: on the 10-second tier the next poll, 30 s,
+    #: a minute and five minutes. A new session at every poll could keep
+    #: putting another client out, or meet a port that refuses connections
+    #: opened in quick succession (`.wiki/wiki/entities/device-wallbox.md`);
+    #: an iHomeManager regulating a charge is such a client (#816).
+    RECONNECT_FIRINGS = (0, 2, 5, 29)
+    #: Polls the link has to hold before the next loss counts as the first
+    #: again. Not one: two clients taking turns both get a poll through.
+    HELD_POLLS = 30
+    _losses = 0
+    _held = 0
+    _wait = 0
+
     async def _async_update_data(self) -> UpdateReport:
         """Poll as the tiers say, and count the polls nothing answered.
 
         A lost link or a timeout may fail the poll or only name the block. A
         refusal is an answer, and a firing paused for a diagnosis is no poll.
         """
+        if self._wait and self.data is not None and not self.paused:
+            # Not asked: the last report stands, its entities unavailable.
+            self._wait -= 1
+            waiting: UpdateReport = self.data
+            return waiting
         before = self._polls
         try:
             report: UpdateReport = await super()._async_update_data()
@@ -1011,16 +1042,50 @@ class SungrowWallboxCoordinator(SungrowTieredCoordinator):
             self._count_silence(True)
             raise
         if self._polls != before:
-            self._count_silence(
-                all(
-                    isinstance(
-                        report.failed.get(name),
-                        (ModbusConnectionError, ModbusTimeoutError),
-                    )
-                    for name in self.fast
-                )
-            )
+            lost = self._lost(report)
+            self._pace_reconnects(lost)
+            self._count_silence(lost)
         return report
+
+    def _lost(self, report: UpdateReport) -> bool:
+        """Whether nothing of the fast block came back, not even a refusal."""
+        return all(
+            isinstance(
+                report.failed.get(name), (ModbusConnectionError, ModbusTimeoutError)
+            )
+            for name in self.fast
+        )
+
+    def _link_lost(self, report: UpdateReport) -> bool:
+        """Leave the slow block for later: each of its reads would reconnect.
+
+        Not on the first poll, which setup decides from, and not behind a
+        dongle, whose link is the inverter's.
+        """
+        return self._inverter is None and self.data is not None and self._lost(report)
+
+    def _pace_reconnects(self, lost: bool) -> None:
+        """Set how long the wallbox is left alone after losing its own link."""
+        if self._inverter is not None:
+            return
+        if not lost:
+            self._held += 1
+            if self._held >= self.HELD_POLLS:
+                self._losses = 0
+            return
+        self._held = 0
+        self._wait = self.RECONNECT_FIRINGS[
+            min(self._losses, len(self.RECONNECT_FIRINGS) - 1)
+        ]
+        self._losses += 1
+        if self._wait and self.update_interval is not None:
+            _LOGGER.info(
+                "%s: lost the wallbox's link %d times; next try in %.0f s. Another "
+                "client, an iHomeManager for example, may be using it",
+                self.name,
+                self._losses,
+                (self._wait + 1) * self.update_interval.total_seconds(),
+            )
 
     @callback
     def _count_silence(self, silent: bool) -> None:

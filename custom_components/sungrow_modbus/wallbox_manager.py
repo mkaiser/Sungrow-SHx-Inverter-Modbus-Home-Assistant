@@ -53,6 +53,14 @@ _CHARGER_ON = 0xAA
 
 ISSUE_PREFIX = "wallbox_manager_contradicts"
 
+#: The repair where an iHomeManager drives the wallbox this entry keeps a
+#: connection to: one house's charge was not regulated until the entry was
+#: disabled (#816). How many clients a wallbox serves is not known.
+BESIDE_PREFIX = "wallbox_beside_ihomemanager"
+_IHOMEMANAGER_FINDINGS = frozenset(
+    {"wallbox_manager_ihomemanager", "wallbox_manager_ihomemanager_proven"}
+)
+
 #: What the wallbox must deliver before the two powers are compared: a car at
 #: the 6 A minimum on one phase draws about 1.4 kW, and below this a ramp or a
 #: car topping up makes any comparison noise.
@@ -113,6 +121,19 @@ def _reports_a_charger(runtime: SungrowRuntimeData) -> bool:
     )
 
 
+def ihomemanager_with_charger(hass: HomeAssistant) -> str | None:
+    """Return the title of a loaded iHomeManager that reports a charger, or None."""
+    for other in hass.config_entries.async_loaded_entries(DOMAIN):
+        runtime: Any = getattr(other, "runtime_data", None)
+        if (
+            runtime is not None
+            and other.data.get(CONF_KIND) == KIND_IHOMEMANAGER
+            and _reports_a_charger(runtime)
+        ):
+            return other.title
+    return None
+
+
 class _Proof:
     """Where the power comparison stands for one wallbox entry."""
 
@@ -130,8 +151,14 @@ def _proof(hass: HomeAssistant, entry: SungrowConfigEntry) -> _Proof:
 
 @callback
 def async_forget(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
-    """Drop a wallbox entry's kept verdict when it unloads."""
+    """Drop a wallbox entry's kept verdict when it unloads.
+
+    A disabled one has given up its connection, which was all the repair
+    asked for. A reload keeps the repair, and the owner's choice to ignore it.
+    """
     hass.data.get(_PROOFS, {}).pop(entry.entry_id, None)
+    if entry.disabled_by is not None:
+        ir.async_delete_issue(hass, DOMAIN, beside_issue_id(entry))
 
 
 def _charger_power(runtime: SungrowRuntimeData) -> int | None:
@@ -145,7 +172,8 @@ def _charger_power(runtime: SungrowRuntimeData) -> int | None:
 def _own_power(entry: SungrowConfigEntry) -> int | None:
     runtime: Any = getattr(entry, "runtime_data", None)
     coordinator = getattr(runtime, "wallbox", None)
-    if coordinator is None:
+    if coordinator is None or not coordinator.just_read("wallbox_live"):
+        # A lost or waiting link still holds the power of its last poll.
         return None
     value = coordinator.device.field("charging_power")
     return None if value is None else int(value)
@@ -260,6 +288,11 @@ def issue_id(entry: SungrowConfigEntry) -> str:
     return f"{ISSUE_PREFIX}_{entry.entry_id}"
 
 
+def beside_issue_id(entry: SungrowConfigEntry) -> str:
+    """Return the id of the repair about sharing the wallbox's connection."""
+    return f"{BESIDE_PREFIX}_{entry.entry_id}"
+
+
 def _contradicts(entry: SungrowConfigEntry, found: Finding) -> bool:
     """Whether the owner's answer says otherwise than what was read."""
     if found.state == DETACHED:
@@ -292,8 +325,9 @@ def async_poll(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
 
 @callback
 def async_check(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
-    """Raise the repair where the owner's answer contradicts the readings."""
+    """Raise the repairs: a contradicted answer, and a shared wallbox."""
     found = finding(hass, entry)
+    _check_beside(hass, entry, found)
     if found is not None and _contradicts(entry, found):
         ir.async_create_issue(
             hass,
@@ -310,3 +344,22 @@ def async_check(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
     if found is None and not _all_heard(hass, entry):
         return
     ir.async_delete_issue(hass, DOMAIN, issue_id(entry))
+
+
+@callback
+def _check_beside(
+    hass: HomeAssistant, entry: SungrowConfigEntry, found: Finding | None
+) -> None:
+    """Say that an iHomeManager uses this wallbox too, whatever the owner answered."""
+    if found is not None and found.text in _IHOMEMANAGER_FINDINGS:
+        ir.async_create_issue(
+            hass,
+            DOMAIN,
+            beside_issue_id(entry),
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key=BESIDE_PREFIX,
+            translation_placeholders={"name": entry.title, "manager": found.manager},
+        )
+    elif found is not None or _all_heard(hass, entry):
+        ir.async_delete_issue(hass, DOMAIN, beside_issue_id(entry))

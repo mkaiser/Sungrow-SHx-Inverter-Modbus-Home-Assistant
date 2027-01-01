@@ -145,6 +145,10 @@
         "title": "Von deiner Suche gefunden",
         "description": "Deine Suche hat auch dieses Gerät gefunden:\n\n**{label}**\n\nEs wird erst ausgelesen, wenn du fortfährst. Fragt das YAML-Paket oder eine andere Integration es noch ab, beende das zuerst."
       },
+      "wallbox_beside_ihomemanager": {
+        "title": "Vielleicht nutzt auch ein iHomeManager diese Wallbox",
+        "description": "**{manager}** meldet ein Ladegerät und steuert daher wahrscheinlich die **{model}**. Mit einem eigenen Eintrag hier hält auch Home Assistant eine Verbindung zur Wallbox offen. In einem Haus hat der iHomeManager die Ladeleistung dann nicht mehr richtig geregelt, bis dieser Eintrag deaktiviert war. Ob das überall so ist, wissen wir noch nicht.\n\nDer Eintrag des iHomeManagers zeigt Status und Leistung des Ladegeräts schon an. Fahre nur fort, wenn du die übrigen Werte der Wallbox möchtest, und deaktiviere den Eintrag wieder, wenn das Laden nicht mehr funktioniert, wie es soll."
+      },
       "dhcp_confirm": {
         "title": "Sungrow-Gerät gefunden",
         "description": "Ein Gerät mit Sungrows Netzwerk-Adresspräfix hat deinen Router nach einer Adresse gefragt: **{host}**. So sehen der eigene LAN-Anschluss eines Wechselrichters und ein WiNet-S aus.\n\nBeim Einrichten wird das Gerät zuerst über Modbus gefragt, was es ist: Die Sichtung ist nur ein Hinweis. Fragt das YAML-Paket oder eine andere Integration es noch ab, beende das zuerst."
@@ -2551,6 +2555,10 @@
     "wallbox_manager_detached": {
       "title": "Prüfe, was {name} steuert",
       "description": "**{manager}** ist mit dieser Wallbox als der Wechselrichter verknüpft, der sie verwaltet, aber sein *Charger access port* steht auf Aus: Er steuert keine Wallbox. Wurde die Wallbox absichtlich getrennt, leere *Welcher Wechselrichter verwaltet diese Wallbox?* und schalte *Kein Wechselrichter verwaltet diese Wallbox* ein, wenn nichts anderes sie steuert. Um sie wieder zu koppeln, stelle den Port in iSolarCloud zurück (Installateurskonto, *Energy management parameters*)."
+    },
+    "wallbox_beside_ihomemanager": {
+      "title": "{name} wird wahrscheinlich auch von einem iHomeManager genutzt",
+      "description": "**{manager}** meldet ein Ladegerät und steuert daher wahrscheinlich diese Wallbox, und auch Home Assistant hält eine Verbindung zur Wallbox offen. In einem Haus hat der iHomeManager die Ladeleistung dann nicht mehr richtig geregelt, bis der Eintrag der Wallbox deaktiviert war. Ob das überall so ist, wissen wir noch nicht.\n\nFunktioniert das Laden, wie es soll, kannst du das ignorieren. Wenn nicht, deaktiviere den Eintrag dieser Wallbox unter *Einstellungen → Geräte & Dienste → Sungrow Modbus*. Der Eintrag von **{manager}** zeigt Status und Leistung des Ladegeräts weiterhin an."
     },
     "silent_blocks": {
       "title": "{name} beantwortet einige seiner Register nicht",

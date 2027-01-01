@@ -27,7 +27,7 @@ from homeassistant.core import callback
 from homeassistant.util import slugify
 from sungrow_modbus.discovery import IHOMEMANAGER_UNIT
 
-from . import cluster, config_flow_probes as probes
+from . import cluster, config_flow_probes as probes, wallbox_manager
 from .config_flow_schemas import cluster_fields
 from .const import (
     CLUSTER_ASKED,
@@ -80,6 +80,9 @@ class SungrowEntrySteps(ConfigFlow):
         #: from `_found`, which is inverters: a wallbox has no inverter
         #: serial, no role and no path to describe.
         self._wallboxes: dict[str, dict[str, Any]] = {}
+        #: The wallbox entry waiting for its owner's word, where an
+        #: iHomeManager drives a charger here.
+        self._wallbox_entry: dict[str, Any] = {}
         #: iHomeManagers and Loggers the sweep found, by `host:port`.
         self._unit_247: dict[str, dict[str, Any]] = {}
         self._searched = ""
@@ -243,14 +246,31 @@ class SungrowEntrySteps(ConfigFlow):
         await self._async_take_unique_id(wallbox["serial"])
         chosen = {CONF_HOST_TYPED: True} if typed else {}
         self._abort_if_unique_id_configured(updates={CONF_HOST: host, **chosen})
-        return self.async_create_entry(
-            title=wallbox["model"],
-            data={
+        self._wallbox_entry = {
+            "title": wallbox["model"],
+            "data": {
                 CONF_HOST: host,
                 CONF_PORT: WALLBOX_TLS_PORT,
                 CONF_UNIT_ID: WALLBOX_TLS_UNIT,
                 CONF_KIND: KIND_WALLBOX,
                 **chosen,
+            },
+        }
+        if wallbox_manager.ihomemanager_with_charger(self.hass) is not None:
+            return await self.async_step_wallbox_beside_ihomemanager()
+        return self.async_create_entry(**self._wallbox_entry)
+
+    async def async_step_wallbox_beside_ihomemanager(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Say first that an iHomeManager here probably uses the wallbox too."""
+        if user_input is not None:
+            return self.async_create_entry(**self._wallbox_entry)
+        return self.async_show_form(
+            step_id="wallbox_beside_ihomemanager",
+            description_placeholders={
+                "manager": wallbox_manager.ihomemanager_with_charger(self.hass) or "",
+                "model": self._wallbox_entry["title"],
             },
         )
 

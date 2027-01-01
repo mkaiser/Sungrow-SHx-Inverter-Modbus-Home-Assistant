@@ -145,6 +145,10 @@
         "title": "Found by your search",
         "description": "Your search found this device too:\n\n**{label}**\n\nIt is read only once you go on. If the YAML package or another integration is still polling it, stop that first."
       },
+      "wallbox_beside_ihomemanager": {
+        "title": "An iHomeManager may use this wallbox too",
+        "description": "**{manager}** reports a charger, so it probably controls the **{model}**. With an entry of its own here, Home Assistant keeps a connection to the wallbox open as well. In one house the iHomeManager then no longer regulated the charging power properly, until that entry was disabled. We don't know yet whether this happens everywhere.\n\nThe iHomeManager's own entry already shows the charger's status and power. Go on only if you want the wallbox's other readings, and disable the entry again if charging no longer works as it should."
+      },
       "dhcp_confirm": {
         "title": "Sungrow device found",
         "description": "A device with Sungrow's network address prefix asked your router for an address: **{host}**. An inverter's own LAN port and a WiNet-S look like this.\n\nSetting it up first asks the device over Modbus what it is: the sighting is only a hint. If the YAML package or another integration is still polling it, stop that first."
@@ -2551,6 +2555,10 @@
     "wallbox_manager_detached": {
       "title": "Check what controls {name}",
       "description": "**{manager}** is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*)."
+    },
+    "wallbox_beside_ihomemanager": {
+      "title": "{name} is probably used by an iHomeManager too",
+      "description": "**{manager}** reports a charger, so it probably controls this wallbox, and Home Assistant keeps a connection to the wallbox open as well. In one house the iHomeManager then no longer regulated the charging power properly, until the wallbox's entry was disabled. We don't know yet whether this happens everywhere.\n\nIf charging works as it should, you can ignore this. If not, disable the entry of this wallbox under *Settings → Devices & services → Sungrow Modbus*. The entry of **{manager}** still shows the charger's status and power."
     },
     "silent_blocks": {
       "title": "{name} does not answer some of its registers",

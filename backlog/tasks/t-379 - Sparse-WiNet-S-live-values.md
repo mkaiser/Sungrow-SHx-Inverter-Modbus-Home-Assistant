@@ -5,11 +5,11 @@ status: WIP
 assignee:
   - '@github-news'
 created_date: '2027-01-01T16:25:56Z'
-updated_date: '2027-01-01T16:46:19Z'
+updated_date: '2027-01-01T16:59:52Z'
 field_updated_at:
   status: '2027-01-01T16:38:59.823Z'
   assignee: '2027-01-01T16:38:59.823Z'
-  content: '2027-01-01T16:46:19.930Z'
+  content: '2027-01-01T16:59:52.526Z'
 labels:
   - inverter
   - agent
@@ -47,4 +47,8 @@ Done when that house's words give live values and a battery in a test; seen at t
 2027-01-01 17:38 CET: goes into 1.2.0b2 on the maintainer's word: the waiting release run 53164029352 is cancelled and the tag v1.2.0b2 deleted, nothing of it was published. Next: the fix, gate, build, hassfest, tag and push again.
 
 2027-01-01 17:46 CET: steps 1 and 2 built. MPPT4, the grid frequency and the battery current are components of their own (each was a read of its own, so no request more); exception 0x00 three times in a row counts as a refusal, logged at debug. tests/test_sparse_dongle.py sets up an entry on that house's own words with its refusals: live values, battery voltage 193.5 V and the battery are there. Step 3 is left out of 1.2.0b2, proposed as no: a firmware entry rests on a write watched on that exact string, and there the capability test unlocks the controls on the owner's own inverter; the maintainer may decide otherwise. Next: 1.2.0b2, then the owner's word.
+
+2027-01-01 17:48 CET: committed as d72f215; the gate, the build and hassfest run on it. Next: all three green, then tag v1.2.0b2 from tmp/note-1.2.0b2.txt, push with main (the maintainer's yes of 17:38), notify for the pypi approval.
+
+2027-01-01 17:59 CET: the gate on d72f215 was stopped unfinished because T-378 (Wallbox entry disturbs iHomeManager) goes into 1.2.0b2 too; the build and hassfest had passed. It runs anew on both.
 <!-- SECTION:NOTES:END -->
