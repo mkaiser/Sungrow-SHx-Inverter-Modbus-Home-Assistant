@@ -4,9 +4,9 @@ title: Gerd backup download
 status: Ready
 assignee: []
 created_date: '2026-12-30T22:32:45Z'
-updated_date: '2027-01-01T09:48:53Z'
+updated_date: '2027-01-01T15:48:46Z'
 field_updated_at:
-  content: '2027-01-01T09:48:53.421Z'
+  content: '2027-01-01T15:48:46.341Z'
 labels:
   - migration
   - agent-live
@@ -96,4 +96,8 @@ Download gerd's full Home Assistant backup (full-2026-12-31, slug 2d131a3c, 6.87
 2027-01-01 08:48 CET (save): running, 109/263 chunks, about 20 min a chunk this morning; ETA 2027-01-02 about 23:00 CET at 15 min. Chunk 108 failed once at 08:39 (ssh: message authentication code incorrect), retried. Resume as in the 15:00 note. Uncommitted: the notes since 07:48.
 
 2027-01-01 10:48 CET: 119/263 chunks at 10:41, about 9.5 min per chunk, all first try; ETA about 2027-01-02 09:30 CET. fetch.sh (PAR=1) running, log /home/vscode/gerd-backup/fetch.log; resume if stopped: cd /home/vscode/gerd-backup && FILE=2d131a3c.tar PAR=1 setsid nohup /home/vscode/gerd-backup-tools/fetch.sh >>fetch.log 2>&1 </dev/null &. At 263: join chunks/[0-9][0-9][0-9][0-9] into full-2026-12-31.tar, compare sha256 with pi.sha256; the maintainer then decides AC #1 and the tunnel. Nothing uncommitted from this session.
+
+2027-01-01 13:48 CET: 134/263 at 13:41 (chunk 134 on its second try after an ssh timeout at 13:17), about 12 min per chunk since 10:41; ETA about 2027-01-02 15:30 CET. fetch.sh running; resume and join steps as in the earlier notes. The rest of the session's work went to the GitHub activity check session; this session watches only the download.
+
+2027-01-01 16:48 CET: 147/263 at 16:41; the pace fell from about 12 to about 19 min per chunk since 15:45 (gerd's line busier in the evening, all first try); ETA between 2027-01-02 21:00 and 2027-01-03 05:00 CET. Brief outages at 13:17, 14:13-14:31 and 15:15 were retried by fetch.sh. fetch.sh running.
 <!-- SECTION:NOTES:END -->
