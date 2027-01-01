@@ -2,11 +2,7 @@
 
 from __future__ import annotations
 
-from ..hybrid_inverter.derived import (
-    RUNNING_STATES,
-    RUNNING_WORDS as RUNNING_WORDS,
-    is_running as is_running,
-)
+from ..hybrid_inverter.derived import RUNNING_STATES, is_running as is_running
 from .thresholds import MIN_PV_W, SOC_MARGIN
 
 STOP_WORD = 0xCE

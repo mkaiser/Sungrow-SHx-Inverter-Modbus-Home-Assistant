@@ -4261,3 +4261,6 @@ Code review (other devices): the wallbox's model-name probe raises on 0x04/0x06 
 
 ## [2027-01-01] lint | A damaged snapshot is exit 5 in both wallbox tests
 Code review (diagnosis scripts): `--restore` given an unreadable snapshot ended in a traceback in the wallbox and managed wallbox tests; it is exit 5 now, as the inverter's. Page: [the restore](concepts/capability-test-restore.md).
+
+## [2027-01-01] lint | A cancellation while the restart's stop is on the wire keeps it marked
+Code review (CT running): `_restart` cleared `stopped_at` on any exception from the stop's write, a cancellation while 0xCE waited for its answer included, so a reload then could leave an inverter stopped with no repair; the saves before the stop now sit in one guarded block and the write is left alone. Page: [the restore](concepts/capability-test-restore.md).

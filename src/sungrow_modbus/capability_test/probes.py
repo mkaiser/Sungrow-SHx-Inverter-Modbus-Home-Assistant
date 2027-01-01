@@ -8,7 +8,9 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
+from ..const import MODE_ENABLED
 from ..hybrid_inverter.capabilities import Capability
+from ..hybrid_inverter.derived import EXTERNAL_EMS, VPP
 from .states import START_WORD, STOP_WORD
 
 
@@ -530,13 +532,13 @@ ENUMERATIONS: tuple[Probe, ...] = _once(
 )
 
 EMS_FORCED = 2
-EMS_EXTERNAL = 3
+EMS_EXTERNAL = EXTERNAL_EMS
 #: The EMS modes another controller runs the inverter in: External EMS, VPP.
-EMS_CONTROLLED = frozenset({EMS_EXTERNAL, 4})
+EMS_CONTROLLED = frozenset({EXTERNAL_EMS, VPP})
 FORCE_CHARGE = 0xAA
 FORCE_DISCHARGE = 0xBB
 FORCE_STOP = 0xCC
-MODE_ON = 0xAA
+MODE_ON = MODE_ENABLED
 # There is deliberately no MODE_OFF or EMS_SELF_CONSUMPTION constant. Nothing
 # here restores a register to a *default*; it restores the value the snapshot
 # found, which is not the same thing and is the only version that is safe. A

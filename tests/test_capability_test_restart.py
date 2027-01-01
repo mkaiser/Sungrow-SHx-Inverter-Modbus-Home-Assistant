@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 from modbus_connection import (
@@ -672,3 +673,70 @@ async def test_a_stop_the_store_prevented_leaves_no_stopped_mark(
     assert any("store is full" in line for line in outcome.unestablished)
     assert 0xCE not in words
     assert run.snapshot.stopped_at is None
+
+
+async def test_a_store_that_fails_as_the_stop_is_touched_still_reports(
+    restartable: MockModbusUnit,
+) -> None:
+    """The second save before the stop, marking 13000 touched, stops it too.
+
+    Raised from inside the write before, it ended a complete, restored run
+    without its report.
+    """
+    inverter = SungrowInverter(restartable)
+    await inverter.async_update()
+    words: list[int] = []
+
+    async def fails_at_the_touch(snapshot: Snapshot) -> None:
+        if "start_stop" in (snapshot.touched or ()):
+            raise OSError("the store is full")
+
+    def note(event: Any) -> None:
+        if event.address == 12999:
+            words.append(event.values[0])
+
+    restartable.on_write(note)
+    run = CapabilityTest(
+        inverter,
+        options=Options(restart=True),
+        clock=FakeClock(),
+        on_snapshot=fails_at_the_touch,
+    )
+
+    outcome = await run.async_run()
+
+    assert outcome.restart is None
+    assert any("store is full" in line for line in outcome.unestablished)
+    assert 0xCE not in words
+    assert run.snapshot.stopped_at is None
+
+
+async def test_a_cancellation_while_the_stop_is_on_the_wire_keeps_it_marked(
+    full_unit: MockModbusUnit,
+) -> None:
+    """The stop landed and the run was cancelled before its answer came.
+
+    Cleared, a reload at that moment left an inverter stopped with no repair:
+    Home Assistant keeps only what the run says is still out.
+    """
+
+    def obey(event: Any) -> None:
+        if event.address != 12999:
+            return
+        full_unit.input[12999] = 0x0008 if event.values[0] == 0xCE else 0x0000
+        if event.values[0] == 0xCE:
+            raise asyncio.CancelledError
+
+    full_unit.on_write(obey)
+    inverter = SungrowInverter(full_unit)
+    await inverter.async_update()
+    run = CapabilityTest(
+        inverter, options=Options(restart=True, restart_only=True), clock=FakeClock()
+    )
+
+    with pytest.raises(asyncio.CancelledError):
+        await run.async_run()
+
+    assert full_unit.input[12999] == 0x0008  # stopped
+    assert run.snapshot.stopped_at is not None
+    assert "start_stop" in (run.snapshot.touched or ())

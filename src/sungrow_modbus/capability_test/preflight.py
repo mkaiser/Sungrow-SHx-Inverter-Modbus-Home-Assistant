@@ -139,10 +139,16 @@ class PreflightSteps(RestoreSteps):
         # time is simply not measured in the dark.
         dark_is_fine = self.options.allow_dark or self.options.restart_only
         if not dark_is_fine and (pv is None or pv < MIN_PV_W):
+            # A PV power that did not read is no 0 W, and is not said to be.
             raise Guard(
-                f"Only {pv or 0:.0f} W of PV. The behavioural half of this test "
-                "measures what the inverter does with the sun it has, so run it "
-                "while it is generating, or ask for the readback half alone."
+                (
+                    "The PV power did not read"
+                    if pv is None
+                    else f"Only {pv:.0f} W of PV"
+                )
+                + ". The behavioural half of this test measures what the inverter "
+                "does with the sun it has, so run it while it is generating, or "
+                "ask for the readback half alone."
             )
         soc = self._now("battery_level")
         self.conditions["soc_percent"] = soc

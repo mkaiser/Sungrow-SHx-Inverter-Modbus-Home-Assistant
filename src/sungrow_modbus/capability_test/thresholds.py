@@ -9,9 +9,9 @@ from __future__ import annotations
 #
 # Ten minutes, spent deliberately. The phases below, `CEILING_RECOVERY` with
 # them, add to 555 seconds rather than to 600, and the slack is not an
-# oversight: a phase budgeted
-# to the cap is a phase that kills the run on a slow link and loses the findings
-# it already had, which is the same reasoning as `block_test.NARROW_BUDGET`.
+# oversight: a phase budgeted to the cap is a phase that kills the run on a
+# slow link and loses the findings it already had, which is the same reasoning
+# as `block_test.NARROW_BUDGET`.
 #
 # Every deadline is absolute and computed once at the start, never
 # cumulatively, so a preflight that overruns eats its own slack and never the

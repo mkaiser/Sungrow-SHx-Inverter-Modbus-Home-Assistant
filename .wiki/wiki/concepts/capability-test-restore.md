@@ -210,7 +210,11 @@ exist so that a house is never left changed without anyone knowing.
   ([busy WiNet-S](../queries/does-a-busy-winet-s-refuse-with-0x04.md); gerd's
   dongle refused a stop it had carried out two days before), so there the start
   goes out as well (`tests/test_capability_test_restart.py`,
-  `test_a_stop_a_dongle_refused_still_gets_its_start`). The documented engine (SG,
+  `test_a_stop_a_dongle_refused_still_gets_its_start`). **A cancellation while the stop waits for its answer is a
+  lost answer too**: `stopped_at` stays set, so Home Assistant keeps the repair that starts it and the terminal exits
+  5; only the saves before the stop, when nothing has gone out, clear it. The inverter's engine cleared it there
+  before, so a reload at that moment could leave an inverter stopped with no repair; it now does as the documented
+  engine's `_start_stop` did (`test_a_cancellation_while_the_stop_is_on_the_wire_keeps_it_marked`). The documented engine (SG,
   iHomeManager) does not know its transport, so there every refused stop gets its start, which is one harmless
   write on a device that never stopped, and the control leaves the snapshot only once the device was seen running;
   a 0x04 on a write counts as a lost answer, not a refusal, but on an iHomeManager, which answers for itself
@@ -285,10 +289,7 @@ exist so that a house is never left changed without anyone knowing.
   both values to check by hand; a probe that returned has read both back, and its `left_changed` decides. A
   simulator's answer is refused a merge (`tests/test_capability_test_cli.py`).
 - **A snapshot that cannot be read is exit 5 too**: `--restore` given a damaged file writes nothing, keeps the
-  file and says so, since the file's existence is what says a house may be changed. The same for both wallbox
-  tests, whose restore ended in a traceback there (`probe.unreadable_snapshot` in
-  `device-diagnosis/scripts/python/probe.py`, `tests/test_wallbox_capability_test_cli.py`,
-  `tests/test_wallbox_managed_test_cli.py`).
+  file and says so, since the file's existence is what says a house may be changed.
 - **A snapshot that cannot be saved before the restart's stop costs the restart, not the report**: no stop is
   sent, the run says why, and what it measured and restored is still reported
   (`_restart` in `src/sungrow_modbus/capability_test/restore.py`, `tests/test_capability_test_restart.py`).

@@ -41,6 +41,7 @@ from __future__ import annotations
 from .effects import EffectSteps
 from .probes import (
     BACKUP_MODE,
+    EMS_FORCED,
     EMS_MODE,
     EMS_OPTIONS,
     EXPORT_MODE,
@@ -251,7 +252,7 @@ class WritePathSteps(EffectSteps):
             )
             return []
         if probe.field == "battery_forced_charge_discharge_power" and (
-            self.snapshot.raw.get(EMS_MODE.field) == 2
+            self.snapshot.raw.get(EMS_MODE.field) == EMS_FORCED
         ):
             self._note(
                 f"{check}: not run, the house is in forced mode itself, so a forced "

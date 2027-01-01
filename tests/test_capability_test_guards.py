@@ -55,7 +55,7 @@ def test_a_working_inverter_passes_at_the_least_sun(
     ("missing", "code", "said"),
     [
         ("running_state_raw", 1, "did not report a running state"),
-        ("total_dc_power", 2, "Only 0 W of PV"),
+        ("total_dc_power", 2, "The PV power did not read"),
         ("battery_level", 2, "did not report its state of charge"),
     ],
 )

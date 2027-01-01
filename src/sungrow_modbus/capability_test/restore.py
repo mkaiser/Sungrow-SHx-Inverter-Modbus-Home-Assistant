@@ -661,30 +661,34 @@ class RestoreSteps(ClockSteps):
             if name not in changed
         }
         self.snapshot.stopped_at = self.clock.monotonic()
-        if self._on_snapshot is not None:
-            try:
+        try:
+            if self._on_snapshot is not None:
                 await self._on_snapshot(self.snapshot)
-            except Exception as err:
-                # The stop is not sent: an inverter that runs on is no alarm.
-                # Nor is it raised: the run is complete and restored by now,
-                # and an error here would end it without a report.
-                self.snapshot.stopped_at = None
-                _LOGGER.exception("capability test: the snapshot was not saved")
-                self._note(
-                    "no restart: the snapshot could not be saved before the stop "
-                    f"({type(err).__name__}: {err}), and an inverter is not "
-                    "stopped without one"
-                )
-                return None
+            # Touched here rather than inside the write below, so that every
+            # save the stop needs is done before it goes out.
+            await self._touch(START_WORD_PROBE.field, STOP_WORD)
+        except BaseException as err:
+            # The stop is not sent: an inverter that runs on is no alarm.
+            self.snapshot.stopped_at = None
+            if not isinstance(err, Exception):
+                raise
+            # Nor is it raised: the run is complete and restored by now, and
+            # an error here would end it without a report.
+            _LOGGER.exception("capability test: the snapshot was not saved")
+            self._note(
+                "no restart: the snapshot could not be saved before the stop "
+                f"({type(err).__name__}: {err}), and an inverter is not "
+                "stopped without one"
+            )
+            return None
 
         self._step("stopping the inverter; the restart may take some minutes")
-        try:
-            failure = await self._write(START_WORD_PROBE, STOP_WORD)
-        except BaseException:
-            # Raised before the stop went out (the snapshot's save, a
-            # cancellation): an inverter that runs on is no alarm.
-            self.snapshot.stopped_at = None
-            raise
+        # From here the stop may be on the wire, so nothing clears `stopped_at`
+        # but a refusal over a cable or the inverter seen running: a
+        # cancellation while the write waits for its answer leaves it set, as
+        # a lost answer does, and the driver treats the inverter as possibly
+        # stopped (the repair's start, exit 5).
+        failure = await self._write(START_WORD_PROBE, STOP_WORD)
         if failure == REFUSED and self.direct is True:
             # Answered over a cable: the inverter said no, so nothing was
             # stopped. Through a dongle a 0x04 has landed before (wiki:
