@@ -7,7 +7,6 @@ import logging
 from modbus_connection import ModbusError
 
 from ..battery import LIMIT_FIELDS, ceiling as battery_ceiling, family_of
-from ..dump import BLOCK, DUMP_BANDS
 from ..hybrid_inverter.capabilities import (
     Capability,
     Family,
@@ -15,7 +14,6 @@ from ..hybrid_inverter.capabilities import (
     with_sungrow_battery,
 )
 from ..hybrid_inverter.derived import RUNNING_STATES
-from ..model import SETTLES_NOTHING
 from .base import refused
 from .probes import ENUMERATIONS, FORCED_STARTUP, PROBES, Probe
 from .records import SAMPLE_COMPONENTS, STATE_COMPONENTS, Guard, Snapshot
@@ -285,43 +283,8 @@ class PreflightSteps(RestoreSteps):
         _LOGGER.debug("capability test: %s would not read before the run", probe.field)
         return None, None
 
-    async def _block_word(self, probe: Probe) -> int | None:
-        """Read one control's word inside the dump's block, or None.
-
-        A WiNet-S answers a read by its first register: one that starts on a
-        register it tracks gets the dongle's own copy, any other goes through
-        to the inverter. At bar12 and gerd (2026-12-19) the dump's blocks held
-        the cable's word at all 487 holding addresses, where reads of one
-        register were wrong at 18 and 8 of them.
-
-        A busy dongle's 0x04 is asked again like a lost read. None where the
-        block never answered: there is then nothing to compare.
-        """
-        resolved = self.inverter.component(probe.component).resolved_fields.get(
-            probe.field
-        )
-        if resolved is None:
-            return None
-        address = resolved.address
-        for space, start, count, _why in DUMP_BANDS:
-            if space != "holding" or not start <= address < start + count:
-                continue
-            first = start + (address - start) // BLOCK * BLOCK
-            size = min(BLOCK, start + count - first)
-            for attempt in (1, 2, 3):
-                try:
-                    words = await self.inverter.async_read_words("holding", first, size)
-                except (ModbusError, TimeoutError, OSError) as err:
-                    if refused(err) and not isinstance(err, SETTLES_NOTHING):
-                        return None
-                    if attempt < 3:
-                        await self.clock.sleep(SNAPSHOT_PAUSE)
-                    continue
-                return words[address - first]
-        return None
-
-    async def _answers_agree(self, probe: Probe, value: float, raw: int) -> bool:
-        """Whether a dongle's three reads of one control say the same.
+    async def _agreed_word(self, probe: Probe, value: float, raw: int) -> int | None:
+        """Return the word a dongle's three reads of one control agree on, or None.
 
         The word alone, the word inside the dump's block, and the value from
         the component's own block, each starting on another register. The
@@ -329,6 +292,20 @@ class PreflightSteps(RestoreSteps):
         dongle made up would stay in the house. Where the block never answered
         the control is left out too: the other two can start on registers the
         dongle answers itself, and agree on one made-up word.
+
+        **One disagreement is settled, and only through a dongle the transport
+        check named** (`direct` False): the lone read 0, and the dump's block
+        and the neighbours' read agreeing on another word. A read starting on
+        the register gets the dongle's copy, and at gerd and bar12 (WiNet-S)
+        the cable held the block's word at every register where the two
+        differed, every lone read there 0 or stale; an MG6RL's WiNet-S2 read
+        33208 as 85 in a block and 0 alone (#786, 2027-01-01). So the block's
+        word is the snapshot's, recorded in `Snapshot.from_block` and
+        `conditions["words_from_block"]`, and the restore confirms it by the
+        blocks, never alone (`_block_holds`). A non-zero lone read, block and
+        neighbours apart, or a transport not known to be a dongle stays two
+        answers (the maintainer's decision of 2027-01-01, T-357 (WiNet-S2
+        forced-charging read)).
         """
         seen = [f"{raw} read alone"]
         resolved = self.inverter.component(probe.component).resolved_fields[probe.field]
@@ -342,12 +319,30 @@ class PreflightSteps(RestoreSteps):
             agree = False
             seen.append(f"{block} in a block")
         if agree and block is not None:
-            return True
+            return raw
+        if (
+            self.direct is False
+            and raw == 0
+            and block is not None
+            and block != 0
+            and resolved.field.decode([block]) == value
+        ):
+            self.snapshot.from_block.append(probe.field)
+            taken = self.conditions.setdefault("words_from_block", {})
+            taken[probe.field] = {"alone": raw, "block": block}
+            _LOGGER.debug(
+                "capability test: %s read %s alone and %s in a block and with its "
+                "neighbours; the block's word is the snapshot's",
+                probe.field,
+                raw,
+                block,
+            )
+            return block
         why = UNCHECKED if agree else TWO_ANSWERS
         self.snapshot.unreadable[probe.field] = why
         self._note(f"{probe.field}: {why} ({', '.join(seen)}), so it was never written")
         self._worst(3)
-        return False
+        return None
 
     def _safe_soc_probe(self, probe: Probe, value: float) -> bool:
         """Whether a state-of-charge probe stays below where the battery sits.
@@ -397,9 +392,11 @@ class PreflightSteps(RestoreSteps):
                 "holds. Waiting does not help: polled every 5 s for two "
                 "minutes one never reported a value the cable had confirmed. "
                 "The behavioural checks are unaffected. A control is written "
-                "only where separate reads of it agreed before the run, and the "
-                "restore puts back only what this run wrote, which nothing here "
-                "can read back"
+                "only where separate reads of it agreed before the run, or where "
+                "it read 0 alone and its block and neighbours agreed on another "
+                "word, which is then the one put back; the restore puts back "
+                "only what this run wrote, and reads back only such a word, in "
+                "its blocks"
             )
         elif self.direct is None:
             self._note(
@@ -448,10 +445,11 @@ class PreflightSteps(RestoreSteps):
                 self._note(f"{probe.field}: {NO_SNAPSHOT}, so it was never written")
                 self._worst(3)
                 continue
-            if self.direct is not True and not await self._answers_agree(
-                probe, value, raw
-            ):
-                continue
+            if self.direct is not True:
+                agreed = await self._agreed_word(probe, value, raw)
+                if agreed is None:
+                    continue
+                raw = agreed
             snapshot.values[probe.field] = value
             snapshot.raw[probe.field] = raw
             if probe in ENUMERATIONS:

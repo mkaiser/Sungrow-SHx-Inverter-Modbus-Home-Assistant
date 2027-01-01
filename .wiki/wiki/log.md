@@ -4291,3 +4291,6 @@ T-372 (Ctrl+C at a prompt): the five `input()` prompts of the scripts go through
 
 ## [2027-01-01] update | Auto repeat waits for room under the rating before a forced discharge
 T-371 (Discharge need at rating): ledger.NEEDS' forced discharge asks the check's own rule (`choosing.room_for_discharge`), PV plus FORCED_EFFECT_W under the house's cap within 5001, so a sunny afternoon no longer starts runs for a check they skip. Pages: [the capability test](concepts/capability-test.md), [bigz2012's SH10RS](sources/sh10rs-b000v002p073-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md).
+
+## [2027-01-01] update | A dongle's lone 0 against its block: the block's word is restored
+T-357 (WiNet-S2 forced-charging read): through a link the transport check names a dongle, a control that reads 0 alone while the dump's block and its neighbours agree on another word takes that word into the snapshot (`from_block`, `conditions.words_from_block`), and the restore confirms it by both blocks, never alone; every other disagreement stays two answers. Pages: [the restore](concepts/capability-test-restore.md), [the capability test](concepts/capability-test.md), [WiNet-S](entities/device-winet-s.md).

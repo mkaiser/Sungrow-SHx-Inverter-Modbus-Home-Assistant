@@ -166,10 +166,10 @@ async def test_a_field_that_raises_does_not_take_the_rest_with_it(
     await run._write(EMS_MODE, EMS_FORCED)
     plain = run._restore_one
 
-    async def restore_one(probe, original, word=None):  # type: ignore[no-untyped-def]
+    async def restore_one(probe, original, word=None, **kwargs):  # type: ignore[no-untyped-def]
         if probe.field == EMS_MODE.field:
             raise ValueError("cannot encode")
-        return await plain(probe, original, word)
+        return await plain(probe, original, word, **kwargs)
 
     monkeypatch.setattr(run, "_restore_one", restore_one)
     with caplog.at_level(logging.ERROR):

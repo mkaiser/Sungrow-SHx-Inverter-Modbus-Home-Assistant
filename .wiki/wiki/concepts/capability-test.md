@@ -41,7 +41,9 @@ had no effect ([the recording](../sources/bleughb-sg-limit-recording-2026-12-26-
 
 **Through a [WiNet-S](../entities/device-winet-s.md), only leg C survives**:
 the dongle forwards the write and reads it back stale. A run through a
-dongle says so above its readback table. **Nor does a refusal settle
+dongle says so above its readback table, and writes a control only where its reads agreed, or where
+it read 0 alone and its block and neighbours agreed on another word ([the restore](capability-test-restore.md)).
+**Nor does a refusal settle
 anything there**: a busy WiNet-S answers 0x04 to writes it would take
 ([busy WiNet-S](../queries/does-a-busy-winet-s-refuse-with-0x04.md)), so a write refused through a link not
 known to be a cable is *could not tell* in the readback, the write paths, the upper bounds and the EMS

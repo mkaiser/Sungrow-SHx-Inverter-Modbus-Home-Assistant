@@ -469,6 +469,13 @@ cannot tell a dropped write from a stale read. The run says so above its own
 table. Only the behavioural section is unaffected, because watching real power
 change needs no readback.
 
+`conditions.words_from_block`, where present, names each control whose word the
+run took from the dongle's block rather than its lone read, with both words
+(`{"forced_charging_raw": {"alone": 0, "block": 85}}`): through a dongle a read
+starting on the register can get the dongle's own copy. Only a lone 0 against a
+block and neighbours that agree is taken; the restore put that word back and read
+it back in those blocks (`capability_test/preflight.py`, `_agreed_word`).
+
 The verdict worth reading it for is *off by a clean decade*. It names which
 side is implicated: the library, if the register map's scale disagrees with
 the specification, or the device, if the two agree and the firmware stored

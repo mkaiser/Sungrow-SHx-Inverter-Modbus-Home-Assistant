@@ -11,9 +11,12 @@ import math
 
 from modbus_connection import ModbusError
 
+from ..dump import BLOCK, DUMP_BANDS
 from ..hybrid_inverter import export_scale
 from ..hybrid_inverter.derived import RUNNING_STATES
 from ..hybrid_inverter.device import PV_POWER
+from ..model import SETTLES_NOTHING
+from .base import refused
 from .clock_steps import CLOCK_OFFSET, ClockSteps
 from .probes import (
     CHARGE_ENABLE,
@@ -46,6 +49,7 @@ from .thresholds import (
     RESTART_STOP_DEADLINE,
     RESTORE_ATTEMPTS,
     RESTORE_PAUSE,
+    SNAPSHOT_PAUSE,
 )
 from .verdicts import CONFIRMED, DROPPED, INCONCLUSIVE, REFUSED, SKIPPED
 
@@ -298,7 +302,9 @@ class RestoreSteps(ClockSteps):
                     + (f"; {result.detail}" if result.detail else "")
                 ),
             )
-        return await self._restore_one(probe, float(original), word)
+        return await self._restore_one(
+            probe, float(original), word, by_block=name in snapshot.from_block
+        )
 
     async def _untouched(
         self, probe: Probe, original: float | int, word: int | None
@@ -343,7 +349,12 @@ class RestoreSteps(ClockSteps):
         return row
 
     async def _restore_one(
-        self, probe: Probe, original: float, word: int | None = None
+        self,
+        probe: Probe,
+        original: float,
+        word: int | None = None,
+        *,
+        by_block: bool = False,
     ) -> RestoreResult:
         """Put one control back, and prove it: read first, write only if needed.
 
@@ -367,6 +378,10 @@ class RestoreSteps(ClockSteps):
         changed while the report said otherwise (gerd, 2026-11-03: a
         forced-charging window start). Anywhere the transport is not known to
         be direct, the snapshot's word is always written.
+
+        `by_block`: the snapshot's word came from the dongle's blocks, not its
+        lone read (`Snapshot.from_block`), so the write is checked there too
+        (`_write_back`).
         """
         await self._refresh(probe.component)
         if self.direct is True and await self._holds(probe, original, word):
@@ -381,7 +396,9 @@ class RestoreSteps(ClockSteps):
 
         detail: str | None = None
         for attempt in range(1, RESTORE_ATTEMPTS + 1):
-            restored, detail = await self._write_back(probe, original, word)
+            restored, detail = await self._write_back(
+                probe, original, word, by_block=by_block
+            )
             if restored:
                 return RestoreResult(
                     field=probe.field,
@@ -393,7 +410,13 @@ class RestoreSteps(ClockSteps):
                 )
             if attempt < RESTORE_ATTEMPTS:
                 await self.clock.sleep(RESTORE_PAUSE)
-        if self.direct is not True:
+        if self.direct is not True and by_block:
+            detail = (
+                f"{detail}; through a WiNet-S this word is read back only in its "
+                "blocks, which did not show it: read this register over the "
+                "inverter's own port"
+            )
+        elif self.direct is not True:
             # Through a dongle nothing can be read back, and a refusal there is
             # not proof the register stayed put: a window write refused with
             # 0x04 through gerd's WiNet-S had landed. So this may be a register
@@ -420,6 +443,74 @@ class RestoreSteps(ClockSteps):
             detail=detail,
         )
 
+    async def _block_word(self, probe: Probe) -> int | None:
+        """Read one control's word inside the dump's block, or None.
+
+        A WiNet-S answers a read by its first register: one that starts on a
+        register it tracks gets the dongle's own copy, any other goes through
+        to the inverter. At bar12 and gerd (2026-12-19) the dump's blocks held
+        the cable's word at all 487 holding addresses, where reads of one
+        register were wrong at 18 and 8 of them.
+
+        A busy dongle's 0x04 is asked again like a lost read. None where the
+        block never answered: there is then nothing to compare.
+        """
+        resolved = self.inverter.component(probe.component).resolved_fields.get(
+            probe.field
+        )
+        if resolved is None:
+            return None
+        address = resolved.address
+        for space, start, count, _why in DUMP_BANDS:
+            if space != "holding" or not start <= address < start + count:
+                continue
+            first = start + (address - start) // BLOCK * BLOCK
+            size = min(BLOCK, start + count - first)
+            for attempt in (1, 2, 3):
+                try:
+                    words = await self.inverter.async_read_words("holding", first, size)
+                except (ModbusError, TimeoutError, OSError) as err:
+                    if refused(err) and not isinstance(err, SETTLES_NOTHING):
+                        return None
+                    if attempt < 3:
+                        await self.clock.sleep(SNAPSHOT_PAUSE)
+                    continue
+                return words[address - first]
+        return None
+
+    async def _block_holds(self, probe: Probe, word: int | None) -> tuple[bool, str]:
+        """Read a control back in the two blocks its snapshot word came from.
+
+        The component's own block, the integration's poll, and the dump's
+        block, each starting below the register where the map allows: the
+        reads that agreed on the word in the preflight (`_agreed_word`). Both
+        have to answer and show it; a lost read shows nothing, and is asked
+        again (`SNAPSHOT_PAUSE`). Returns whether they did, and what each said.
+        """
+        if word is None:
+            return False, "no word to look for"
+        resolved = self.inverter.component(probe.component).resolved_fields.get(
+            probe.field
+        )
+        if resolved is None:
+            return False, "not in this map"
+        wanted = resolved.field.decode([word])
+        value = None
+        for attempt in (1, 2, 3):
+            if await self._refresh(probe.component):
+                value = self._now(probe.field)
+                break
+            if attempt < 3:
+                await self.clock.sleep(SNAPSHOT_PAUSE)
+        block = await self._block_word(probe)
+        seen = (
+            ("no answer" if value is None else str(value))
+            + " with its neighbours, "
+            + ("no answer" if block is None else str(block))
+            + " in the dump's block"
+        )
+        return value is not None and value == wanted and block == word, seen
+
     async def _holds(self, probe: Probe, original: float, word: int | None) -> bool:
         """Say whether the register is back where the snapshot found it.
 
@@ -439,7 +530,12 @@ class RestoreSteps(ClockSteps):
         )
 
     async def _write_back(
-        self, probe: Probe, original: float, word: int | None
+        self,
+        probe: Probe,
+        original: float,
+        word: int | None,
+        *,
+        by_block: bool = False,
     ) -> tuple[bool, str | None]:
         """Write one control back, raw word first, and read it to check.
 
@@ -469,6 +565,12 @@ class RestoreSteps(ClockSteps):
         measured factor alone, and a run that has none does not write it
         (`SCALE_UNKNOWN`). A snapshot saved without one gets its word, and
         a word the dongle refuses is followed by its tenth.
+
+        **A word taken from the dongle's blocks is read back there**
+        (`by_block`, `Snapshot.from_block`), anywhere the transport is not a
+        confirmed cable: its lone read is the dongle's copy, 0 whatever the
+        register holds, and the reads that gave the word are the ones that
+        can confirm it (`_block_holds`). Not seen there, it is not back.
         """
         detail: str | None = None
         writes: list[Callable[[], Awaitable[str | None]]] = []
@@ -484,6 +586,17 @@ class RestoreSteps(ClockSteps):
             writes.append(lambda: self._write(probe, original))
         for write in writes:
             failure = await write()
+            if failure is None and by_block and self.direct is not True:
+                await self.clock.sleep(self.WRITE_SETTLE)
+                held, seen = await self._block_holds(probe, word)
+                if held:
+                    return True, (
+                        "written back through a WiNet-S and read back in its "
+                        f"blocks ({seen}); its lone read is the dongle's copy, "
+                        "so it was not read alone"
+                    )
+                detail = f"wrote it back but did not read it in its blocks ({seen})"
+                continue
             if failure is None and self.direct is False:
                 return True, (
                     "written back through a WiNet-S, which took the write; "

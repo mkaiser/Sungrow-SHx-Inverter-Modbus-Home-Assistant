@@ -401,6 +401,17 @@ class Snapshot:
     """How this firmware writes 13074, once the run measured it. Saved with the
     words, because a restore on its own -- a repair, `--restore` -- measures
     nothing, and through a WiNet-S a word at the wrong factor goes unseen."""
+    from_block: list[str] = dataclass_field(default_factory=list)
+    """Every field whose word came from the dongle's block, not its lone read.
+
+    Through a WiNet-S or S2 a read answers by its first register: one starting
+    on the control can get the dongle's own copy, one starting below it the
+    inverter's word (wiki: device-winet-s, the read framing). Where the lone
+    read said 0 and the block and the neighbours' read agreed on another word,
+    that word is the snapshot's (`PreflightSteps._agreed_word`), and the restore
+    confirms it by reading both blocks again, never alone: a lone read would be
+    the dongle's copy, 0 whatever the register holds. Saved, because a repair
+    or `--restore` restores with no preflight behind it."""
 
     def narrowed(self) -> Snapshot:
         """Return a copy holding only what this run may still have changed.
@@ -422,7 +433,7 @@ class Snapshot:
             self.raw.pop(name, None)
             self.bounds.pop(name, None)
             self.unreadable.pop(name, None)
-            for kept in (self.touched, self.moved):
+            for kept in (self.touched, self.moved, self.from_block):
                 if kept is not None and name in kept:
                     kept.remove(name)
 
@@ -440,6 +451,7 @@ class Snapshot:
             "touched": None if self.touched is None else list(self.touched),
             "moved": None if self.moved is None else list(self.moved),
             "export_write_scale": self.export_write_scale,
+            "from_block": list(self.from_block),
         }
 
     @classmethod
@@ -459,6 +471,7 @@ class Snapshot:
             touched=None if data.get("touched") is None else list(data["touched"]),
             moved=None if data.get("moved") is None else list(data["moved"]),
             export_write_scale=data.get("export_write_scale"),
+            from_block=list(data.get("from_block") or []),
         )
 
 

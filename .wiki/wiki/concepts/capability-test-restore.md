@@ -133,7 +133,7 @@ exist so that a house is never left changed without anyone knowing.
   That left a forced-charging window at [gerd](../entities/installation-gerd.md)
   between the [2026-11-01 dongle run](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-wallbox-winet-wlan-2-summary.md)
   and the [next cable snapshot](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-3-summary.md).
-  There an accepted write is the evidence, and 13074 goes out at its measured
+  There an accepted write is the evidence, but for a word taken from the dongle's block (below), and 13074 goes out at its measured
   factor alone (`src/sungrow_modbus/capability_test/restore.py`,
   `tests/test_capability_test_restore.py`). The same holds where the transport is unknown: that is not a cable.
 - **The managed wallbox's restore writes back every word the run wrote**, whatever the inverter's block reads, for
@@ -165,9 +165,19 @@ exist so that a house is never left changed without anyone knowing.
 - **Through a dongle a control is snapshotted only where its reads agree**: the register alone, inside the dump's
   block, and inside the control's own component, each starting on another register. The block held the cable's word
   everywhere at two houses ([the comparison](../sources/dongle-read-framing-2026-12-19-summary.md)). One that differs
-  is left out and named (`_answers_agree` in `src/sungrow_modbus/capability_test/preflight.py`). A block lost or busy is
+  is left out and named (`_agreed_word` in `src/sungrow_modbus/capability_test/preflight.py`). A block lost or busy is
   asked again; where it never answers, the control is left out too, with a reason of its own (`UNCHECKED`): the other
   two reads can both start on registers the dongle answers itself and agree on one wrong word, which is not always 0.
+  **One disagreement is settled**: through a link the transport check named a dongle, a lone read of 0 against a block
+  and a neighbours' read agreeing on another word. The block's word is the snapshot's, the run lists it in
+  `conditions.words_from_block` (each with its lone and its block word) and the snapshot in `from_block`, and the restore
+  writes it and counts it back only once the component's block and the dump's block both read it again, never by the
+  write taken and never alone, which is the dongle's copy (`_block_holds` in `capability_test/restore.py`); a repair
+  reads `from_block` from the saved snapshot. A lone read that is not 0, block and neighbours apart, or a transport not
+  known to be a dongle stays two answers (the maintainer's decision of 2027-01-01, on the cable holding the block's word
+  wherever the two differed at gerd and bar12, and an MG6RL's WiNet-S2 reading 33208 as 85 in a block and 0 alone;
+  `tests/test_capability_test_block_word.py`). Whether a block read straight after a write through a dongle gives the
+  new word is not measured: if it does not, such a field ends in exit 5 and a repair, not in a silent restore.
   Before that, at
   [bar12](../entities/installation-bar12.md) the snapshot read 33210-33214 as 0 while the cable held 13:25-13:50,
   59 %; the charge window check wrote them, the restore wrote 0, and the report said every setting was back. The same

@@ -531,20 +531,22 @@ async def test_a_window_under_its_after_neighbour_still_answers_to_drift(
 # -- a dongle that answers by the read's first register ------------------------
 
 
-async def test_a_window_the_dongle_hides_is_never_written(
-    house: MockModbusUnit, monkeypatch: pytest.MonkeyPatch
+async def test_a_window_the_dongle_hides_alone_is_taken_from_its_block(
+    charges: MockModbusUnit, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """At bar12 the restore put a window back as the zeros the dongle had shown.
 
     The cable held 13:25-13:50, 59 %. A read starting at 33208 or later got the
-    WiNet-S's own copy, all zeros, and one starting lower the real words.
+    WiNet-S's own copy, all zeros, and one starting lower the real words. Each
+    lone read 0, the block and the neighbours agreeing: the block's word is the
+    snapshot's, the window is checked, and the real words go back.
     """
     real = dict(zip(range(33209, 33214), (13, 25, 13, 50, 59), strict=True))
-    house.holding.update(real)
-    house.fail_read(
+    charges.holding.update(real)
+    charges.fail_read(
         6099, IllegalDataAddressError(message="0x02"), register_type="input"
     )
-    through = house.read_holding_registers
+    through = charges.read_holding_registers
 
     async def by_first_register(address: int, count: int) -> list[int]:
         words = list(await through(address, count))
@@ -555,16 +557,19 @@ async def test_a_window_the_dongle_hides_is_never_written(
             ]
         return words
 
-    monkeypatch.setattr(house, "read_holding_registers", by_first_register)
-    run = await _run(house, charge_window=True)
+    monkeypatch.setattr(charges, "read_holding_registers", by_first_register)
+    run = await _run(charges, charge_window=True)
     assert run.direct is False
-    assert run.snapshot.unreadable["forced_charging_start_1_hour"] == TWO_ANSWERS
+    assert run.snapshot.raw["forced_charging_start_1_hour"] == 13
+    assert "forced_charging_target_soc_1" in run.snapshot.from_block
+    assert TWO_ANSWERS not in run.snapshot.unreadable.values()
 
-    assert await run._charge_window_effect() == []
-    await run.async_restore()
+    assert await run._charge_window_effect() != []
+    restores = await run.async_restore()
 
-    assert {address: house.holding[address] for address in real} == real
-    assert any(TWO_ANSWERS in note for note in run.unestablished)
+    assert {address: charges.holding[address] for address in real} == real
+    assert all(row.restored for row in restores)
+    assert run.code != 5
 
 
 async def test_a_dongle_that_agrees_with_itself_keeps_the_window_check(
