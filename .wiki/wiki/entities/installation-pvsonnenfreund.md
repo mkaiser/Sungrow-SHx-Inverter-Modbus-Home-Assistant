@@ -19,4 +19,5 @@ each at unit 1 on port 502.
 ## Diagnoses
 
 - [S1600S `anon-067133`](../sources/s1600s-pvsonnenfreund-anon-067133-summary.md)
+- S1600S `anon-067133`, the power limit changed in the app: [800 W](../sources/s1600s-pvsonnenfreund-anon-067133-2-summary.md), [600 W](../sources/s1600s-pvsonnenfreund-anon-067133-3-summary.md), [800 W again](../sources/s1600s-pvsonnenfreund-anon-067133-4-summary.md)
 - [S1600S `anon-335471`](../sources/s1600s-pvsonnenfreund-anon-335471-summary.md)

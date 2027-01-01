@@ -4,9 +4,9 @@ title: GitHub news check
 status: Recurring
 assignee: []
 created_date: '2026-12-29T07:17:53Z'
-updated_date: '2026-12-31T10:24:34Z'
+updated_date: '2027-01-01T12:01:38Z'
 field_updated_at:
-  content: '2026-12-31T10:24:34.684Z'
+  content: '2027-01-01T12:01:38.479Z'
 labels:
   - tooling
   - agent
@@ -26,7 +26,7 @@ requires:
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Read what is new in the issues, pull requests and discussions, and report what needs the maintainer (skill check-github): when the maintainer asks, and before a release.
 
-Last checked **2026-12-31 17:13 UTC**.
+Last checked **2027-01-01 12:00 UTC**.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes
@@ -48,4 +48,6 @@ Last checked **2026-12-31 17:13 UTC**.
 2026-12-31 18:17 CET: from 10:21 to 17:13 UTC: #841 (PVSonnenfreund, S1600S limit registers, three runs; T-225 (S1600S microinverter support) and T-061 (Ingest new diagnoses)) and #842 (Christian-Seitz, SH10RT-20 setup reset on LAN; T-361 (Setup reset on LAN)) taken up by other sessions; #816 (s-wolfgang) the iHomeManager overrides 21202, 21211 holds, tries 21262 EMS/Network (T-260 (Charger mode through iHomeManager)); #828 (josch88) cannot find the inverter's wallbox test switch on 1.1.0 (a collapsed section, shown only where the entry reads its wallbox behind the dongle) and startup went from about 5 to 31 s, likely the new unit sweep's timeouts behind the WiNet-S (`src/sungrow_modbus/sweep.py`), asked for a debug log. Drafts in tmp/replies.md.
 
 2026-12-31 22:15 CET: the skill now also reviews every open issue and gives each an open task. State of the 14 open: waiting on the reporter #833 (T-362 (Clock test confirmation)), #834 (T-363 (Legacy ids confirmation)), #831 (T-271 (MPPT3 kept at night)), #815 (T-326 (Interactive diagnosis)), #806 (T-187 (EnergyBridge meter device)), #816 (T-260 (Charger mode through iHomeManager)), #839 (T-346 (Parallel stacks power limit), T-347 (Second battery pack), T-348 (EnergyBridge at any unit), T-349 (Dongle unit sweep)); waiting on upstream #826 (T-267 (Reset logged as error)); waiting on us #842 (T-361 (Setup reset on LAN)), #841 (T-225 (S1600S microinverter support)), #840 (T-358 (MG6RL schedule map), T-028 (Fault words in fault)); the maintainer's decision #838 (T-341 (Site totals statistics)), #837 (T-342 (Monthly grid import)); #786 is the diagnosis thread (T-061 (Ingest new diagnoses)).
+
+2027-01-01 13:00 CET: one new diagnosis on #786 (bigz2012, SH10RS with two SBR224, the second stack at unit 3, for T-347 (Second battery pack)), handed to T-061 (Ingest new diagnoses) with the two MG6RL files; discussion #794: nejc002 answered AlleSchonWeg on evcc beside the integration. No new issue, no pull request. #837 and #838 are decided and wait for the maintainer's reply.
 <!-- SECTION:NOTES:END -->

@@ -8,7 +8,7 @@ created: '2026-12-20'
 # S1600S microinverter
 
 Sungrow's microinverter with four PV inputs, 1600 W, single phase; the S450S (one input), S800S and S1000S (two) are its
-siblings. **Read twice**, two units at [PVSonnenfreund](installation-pvsonnenfreund.md) on `PEARL-S_03001.02.04`
+siblings. **Two units read**, at [PVSonnenfreund](installation-pvsonnenfreund.md) on `PEARL-S_03001.02.04`
 ([one](../sources/s1600s-pvsonnenfreund-anon-067133-summary.md), [the other](../sources/s1600s-pvsonnenfreund-anon-335471-summary.md)):
 the model text at 2516 and the firmware at 2582 answer, and the SG and hybrid blocks (input 4950-5215, holding 5000-5159)
 do not. The integration finds one and offers its diagnosis; it has no sensors. What is known comes from
@@ -27,8 +27,9 @@ replaces [their earlier list](../sources/s1600s-registers-pvsonnenfreund-2026-10
   nor as holding. S800S owners read the same 5333-5336, 5644 and 5646
   ([overview](../sources/s1600s-register-overview-pvsonnenfreund-2026-12-30-summary.md)).
 - **The power limitation is holding 31204 and 31206**: 31204 the switch (0xAA on, 0x55 off), followed in both
-  directions when switched in the app; 31206 the limit in 0.1 W, by one value (8000 at 800 W). Input 5506 (state: 0 off,
-  2 on) and 5509 (the limit in W) read it back. Only read so far: nobody has written either over Modbus
+  directions when switched in the app; 31206 the limit in 0.1 W, by two values (8000 at 800 W, 6000 at 600 W). Input 5506 (state: 0 off,
+  2 on) and 5509 (the limit in W) read it back. Holding 31205 follows too, in 0.1 % of the rated 1600 W (500, 375): a setting
+  of its own or a mirror is open ([three runs](../sources/s1600s-pvsonnenfreund-anon-067133-2-summary.md)). Only read so far: nobody has written either over Modbus
   ([overview](../sources/s1600s-register-overview-pvsonnenfreund-2026-12-30-summary.md)).
 - **Holding registers answer too**: 9 (operating state), the clock at 30020-30025, the installed PV power at 31225,
   32214 (AC power, apparent or the magnitude of active: not 5232, which reads 0 while the unit draws from the grid),
@@ -60,7 +61,7 @@ Which register holds its power limit is what the interactive diagnosis step `mic
 31206 while the owner sets a limit in the app and types it in W, and judges the unit of 5509 and of 31206 against the
 typed value (`src/sungrow_modbus/micro_inverter/interactive_diagnosis.py`). The readback holds 0 and 800 on the two
 units: the diagnoses' dumps are keyed by protocol address, 5505 and 5508. The diagnosis reads holding 31200-31229 too
-(`dump.MICRO_INVERTER_BANDS`), so two runs without Home Assistant, one with a limit set in the app, answer the same. The firmware is read once at setup and files the runs (`custom_components/sungrow_modbus/entry_kinds.py`).
+(`dump.MICRO_INVERTER_BANDS`), so runs without Home Assistant, the limit changed in the app between them, answer the same; [three did](../sources/s1600s-pvsonnenfreund-anon-067133-2-summary.md), and settled both units. The firmware is read once at setup and files the runs (`custom_components/sungrow_modbus/entry_kinds.py`).
 
 Open: whether 0x0904 at input 2515 is a type code (one model read), how many connections it takes, and whether the
-limitation can be written at 31204 and 31206, with what scale and after a restart. The work is T-225 (S1600S microinverter support).
+limitation can be written at 31204 and 31206, what it does to the output, and what is left of it after a restart. The work is T-225 (S1600S microinverter support).

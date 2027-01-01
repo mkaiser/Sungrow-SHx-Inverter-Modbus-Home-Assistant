@@ -9,7 +9,7 @@ and in what unit, and 5506's change what its codes mean. Nothing may write
 the limit before this has answered (`.wiki/wiki/concepts/firmware-gating.md`).
 
 The settings a write would go to are holding 31204 (the switch) and 31206 (the
-limit, 0.1 W by one value), by the same overview; the step watches them too,
+limit, in 0.1 W by two values, #841), by the same overview; the step watches them too,
 so one run says whether they follow the app and in what unit 31206 counts.
 """
 

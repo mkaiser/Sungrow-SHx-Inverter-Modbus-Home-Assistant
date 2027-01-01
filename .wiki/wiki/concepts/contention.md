@@ -83,7 +83,9 @@ A Sungrow accepts **very few simultaneous sessions**, and the recovery is
   session three times in one second while it was being added, and setup gave up on the first (#842, the owner's log; why it
   drops is not known). It is asked again after 5 and 20 seconds, where the port still opens; the search asks once
   (`async_probe_after_drop`, `custom_components/sungrow_modbus/config_flow_probes.py`,
-  `tests/test_config_flow_manual.py`). That the pauses are long enough at that house is not shown.
+  `tests/test_config_flow_manual.py`). That the pauses are long enough at that house is not shown. Its WiNet-S path drops as well,
+  2216 times in one diagnosis, 27 of 40 blocks dropping and then answering, and the very block setup stops at answers there
+  ([the reading](../sources/sh10rt-20-3p-anonymous-anon-357466-battery-unknown-winet-wlan-summary.md)).
 - **One write lost the connection at the same place twice**: the charge window's write of
   register 33213 at [peter-sm](../entities/installation-peter-sm.md), in both capability tests of
   2026-11-02, over the cable. Whether that is the register or the link is

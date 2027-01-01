@@ -91,7 +91,7 @@ class MicroInverterPowerLimitSetting(Component):
     """The switch: 0xAA on, 0x55 off, by the owner's overview."""
 
     power_limit_setting_raw = integer(reg(31206), signed=False, nan=65535)
-    """The limit, in 0.1 W by one value (8000 at 800 W) in the owner's overview."""
+    """The limit, in 0.1 W: 8000 at 800 W, 6000 at 600 W (#841)."""
 
 
 #: The components, by the name a document groups them under.

@@ -8,19 +8,21 @@ created: '2026-12-31'
 # MG hybrid inverters
 
 Sungrow's MG*RL single-phase hybrids, `Family.MG` in `src/sungrow_modbus/hybrid_inverter/capabilities.py`, read
-through the hybrid map. One machine in the corpus: an anonymous **MG6RL** (`0x0D28`) on
+through the hybrid map. Two machines in the corpus, one cluster. The master is an anonymous **MG6RL** (`0x0D28`) on
 [`BARITE-H_B001.V001.P021`](firmware-barite-h-b001-v001-p021.md) through a [WiNet-S2](device-winet-s.md), with a
-48 V pack of unknown cells and no BMS communication, read once read only and twice with an extended run
+48 V pack of unknown cells and no BMS communication, read twice read only and twice with an extended run
 ([read only](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-summary.md),
 [first run](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-2-summary.md),
-[second run](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-3-summary.md)).
+[second run](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-3-summary.md),
+[as master](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-4-summary.md)). [The slave](../sources/mg6rl-1p-anonymous-anon-618028-battery-none-winet-lan-summary.md) is an MG6RL on the same firmware without a battery,
+with a WiNet-S2 of its own, so each answers at unit 1 of its own address.
 
 **It has no LAN port of its own and no RS485 for a third party**: COM1 takes a WiNet-S2, and Modbus TCP goes
 through the module's Ethernet or WLAN ([the manual](../sources/mg5-12rl-user-manual-ver13-summary.md)). So every
 MG is read through its dongle, with everything the [WiNet-S page](device-winet-s.md) lists, and none can be compared
 over a cable.
 
-On that one machine:
+On these machines:
 
 - **It answers as an [SH-RS](device-sh-rs.md) does through a dongle**: its DSP string is
   `MDSP_SUNSTONE-H_V11_V01_A`, 36 of 40 blocks answer, and 2613, 2629, 6227 and 6596 refuse.
@@ -31,9 +33,15 @@ On that one machine:
 - **Not yet measured**: forced charge (537 W from PV stayed 537 W), forced discharge (moved, still settling),
   the charge ceiling (stopped, back after about a minute; the check waits for it now), the import limit, the EMS heartbeat and the
   forced-charging schedule (33208 two answers through the dongle).
-- **Fault words stayed 0 during a grid overvoltage** the owner saw, while 13000 read Fault (0x5500), which `Fault reported` follows too; T-028
+- **Fault words stayed 0 in two kinds of fault** the owner saw, a grid overvoltage on the master and a grounding cable fault on
+  [the slave](../sources/mg6rl-1p-anonymous-anon-618028-battery-none-winet-lan-summary.md), while 13000 read Fault (0x5500), which `Fault reported` follows too; T-028
   (Fault words in fault).
-- **Tracker 2 reads about 189 V and 0.1 A with nothing connected.**
+- **Nine holding registers read 0 alone and a value in a block through both WiNet-S2**, 33208 among them, and two more on
+  the slave's ([master](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-4-summary.md), [slave](../sources/mg6rl-1p-anonymous-anon-618028-battery-none-winet-lan-summary.md)).
+- **33214 follows the app's battery schedule**, period by period for some of its periods, while 33208 reads off and the window
+  00:00-24:00 ([the owner's record](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-4-summary.md)). So on an MG the forced-charging target is not the owner's own setting, and
+  where the app keeps its six periods is unknown.
+- **Tracker 2 reads about 189 V and 0.1 A with nothing connected.** Its 6 A in the extended runs was a string.
 
 What the owner asks for in #840 (the six charge and discharge periods, battery type, capacity, currents and
 voltages, the overvoltage recovery threshold) waits for Sungrow's document for the MG family: T-358 (MG6RL
@@ -45,3 +53,5 @@ schedule map).
 - [MG6RL, anonymous, read only through a WiNet-S2](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-summary.md)
 - [MG6RL, the first extended run](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-2-summary.md)
 - [MG6RL, the second extended run](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-3-summary.md)
+- [MG6RL, as cluster master, single reads against the blocks](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-4-summary.md)
+- [MG6RL, the slave, no battery](../sources/mg6rl-1p-anonymous-anon-618028-battery-none-winet-lan-summary.md)

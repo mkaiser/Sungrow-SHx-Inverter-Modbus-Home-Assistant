@@ -5,11 +5,11 @@ status: WIP
 assignee:
   - '@session-839'
 created_date: '2026-12-30T13:57:02Z'
-updated_date: '2026-12-30T15:54:07Z'
+updated_date: '2027-01-01T12:12:26Z'
 field_updated_at:
   status: '2026-12-30T15:33:12.045Z'
   assignee: '2026-12-30T15:33:12.045Z'
-  content: '2026-12-30T15:54:07.613Z'
+  content: '2027-01-01T12:12:26.856Z'
 labels:
   - battery
   - agent
@@ -55,4 +55,6 @@ Steps: 1. the diagnosis reads the pack units after the first (3 and 201 on, unti
 2026-12-30 16:43 CET: first gate stopped at backlog-check on my T-349 (Dongle unit sweep) note naming T-345 (Managed test via dongle) without its brief, fixed; gate re-running (/tmp/gate-347b.log, resume: make check). Uncommitted: src/sungrow_modbus/{__init__,diagnosis,document_probes}.py, device-diagnosis/reference.md, device-diagnosis/scripts/python/probe_reading.py, tests/test_diagnosis_api.py, .wiki/wiki/entities/device-sbr-battery.md, .wiki/wiki/log.md, the task files of T-347 (Second battery pack), T-348 (EnergyBridge at any unit) and T-349 (Dongle unit sweep). Next: commit after a green gate.
 
 2026-12-30 16:54 CET: committed 855d224 (terminal diagnosis probe), not pushed. Then, on the maintainer's go, Home Assistant's diagnosis too, uncommitted: SungrowRuntimeData.further_packs (unpolled SungrowBattery per pack after the first, opened once at setup by entry_subdevices.further_packs), diagnosis_document._async_battery_pack reads them into battery_pack.further_packs; test in tests/test_sweep.py; reference.md, architecture.md, wiki device-sbr-battery and log. Gate running (/tmp/gate-347c.log, resume: make check); commit after it. Known limit: a further pack missed at setup is not looked for again (subdevice_retry covers the first pack only).
+
+2027-01-01 13:15 CET: the two-stack reading is here (bigz2012, SH10RS, two SBR224, WiNet-S2, library 1.1.0): unit 3 answers the summary map as unit 2 does (3.3 A, 458.3 V, 51.4 %, SoH 96 %, 11401.1 kWh in, 10997.5 out), cells and modules refused with 0x02 on both, as through any dongle. Step 1 is confirmed through a dongle; 201 over a cable is unread. Step 2, the device per further pack, can be built to the decision of 2026-12-30 16:36.
 <!-- SECTION:NOTES:END -->
