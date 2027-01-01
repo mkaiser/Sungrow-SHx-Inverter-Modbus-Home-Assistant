@@ -4312,3 +4312,6 @@ T-377 (HA store swallows failure): core's Store logs a full disk and returns, so
 
 ## [2027-01-01] ingested | Home Assistant stopped mid part B, twice
 T-316 (Stop during a run): at the maintainer's SH10RT a stop during the forced charge's watch put nothing back in core's 20 s, and the repair did; the watch now ends on a stop, and the second stop had everything back in 2.8 s. Pages: [the two stops](sources/mkaiser-ha-stop-mid-run-2027-01-01-summary.md), [the restore](concepts/capability-test-restore.md), [mkaiser](entities/installation-mkaiser.md).
+
+## [2027-01-01] update | A microinverter has readings
+T-225 (S1600S microinverter support): the owner's map, held by the five documents of two S1600S, is polled and shown, read only. Simulated from their words only: no entry has polled a real unit yet. Page: [S1600S](entities/device-s1600s.md).

@@ -569,6 +569,39 @@ def test_without_an_energy_manager_the_flow_has_none() -> None:
     assert "manager_grid" not in _flow(views["home"])
 
 
+#: A microinverter's entry: its own family, its keys prefixed `micro_`.
+MICRO = (
+    "sensor.micro_active_power", "sensor.micro_total_yield",
+    "sensor.micro_mppt1_power", "sensor.micro_power_limit",
+    "button.diagnosis_stop",
+)  # fmt: skip
+
+
+def test_a_microinverter_alone_has_its_view_and_its_diagnosis() -> None:
+    views = _views({"a": MICRO}, {"clusters": []})
+    assert set(views) == {"micro", "diagnosis"}
+    assert "sensor.a_micro_active_power" in json.dumps(views["micro"])
+    # What its model does not have leaves no row behind.
+    assert "mppt4" not in json.dumps(views["micro"])
+
+
+def test_two_microinverters_beside_one_inverter_have_a_view_each() -> None:
+    views = _views({"m": INVERTER + BATTERY, "a": MICRO, "b": MICRO}, {"clusters": []})
+    assert {"micro-1", "micro-2"} <= set(views)
+    assert views["micro-1"]["title"] == "Microinverter · Name a"
+    assert _flow(views["home"])["solar"] == "sensor.m_total_dc_power"
+    headings = _headings(views["diagnosis"])
+    assert any("Name a" in heading for heading in headings)
+    assert any("Name b" in heading for heading in headings)
+
+
+def test_a_microinverter_beside_a_cluster_has_a_tab_beside_the_site() -> None:
+    views = _views(
+        {"s": INVERTER, "m": INVERTER + BATTERY, "site": SITE, "a": MICRO}, CLUSTER
+    )
+    assert _tabs(views)["Name a"] == ["micro", "diagnosis"]
+
+
 def _stand_in(
     entities: dict[str, str],
     states: dict[str, str],

@@ -1,6 +1,6 @@
 # The entity names
 
-**544 entities** that modern mode can create (Hybrid inverter 326, Site 16, SBR battery 34, Wallbox 25, EnergyBridge 15, SG string inverter 88, iHomeManager 40).
+**573 entities** that modern mode can create (Hybrid inverter 326, Site 16, SBR battery 34, Wallbox 25, EnergyBridge 15, SG string inverter 88, iHomeManager 40, Microinverter 29).
 
 The **entity id**
 column is what a dashboard and years of history are keyed to, and a name supplies
@@ -700,6 +700,44 @@ An entry of its own at unit 247, read only. A field that read nothing gets no en
 |  |  | Total rated active power | Gesamte Nennwirkleistung | `sensor.ihomemanager_total_rated_active_power` |  | kW |
 |  |  | Total rated battery capacity | Gesamte Nennkapazität der Batterien | `sensor.ihomemanager_total_rated_battery_capacity` |  | kWh |
 |  |  | VPP heartbeat | VPP-Heartbeat | `sensor.ihomemanager_vpp_heartbeat` |  | s |
+
+## Microinverter (29)
+
+An entry of its own, read only. The model decides the PV inputs: one on an S450S, two on an S800S and S1000S, four on an S1600S. Ids shown for `S1600S`.
+
+### Everything (29)
+
+| Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
+| --- | --- | --- | --- | --- | --- | --- |
+|  |  | Active power | Wirkleistung | `sensor.s1600s_active_power` |  | W |
+|  |  | Apparent power | Scheinleistung | `sensor.s1600s_apparent_power` |  | VA |
+|  |  | Device temperature | Gerätetemperatur | `sensor.s1600s_device_temperature` |  | °C |
+|  |  | Grid current | Netzstrom | `sensor.s1600s_grid_current` |  | A |
+|  |  | Grid frequency | Netzfrequenz | `sensor.s1600s_grid_frequency` |  | Hz |
+|  |  | Grid voltage | Netzspannung | `sensor.s1600s_grid_voltage` |  | V |
+|  |  | MPPT1 current | MPPT1 Strom | `sensor.s1600s_mppt1_current` |  | A |
+|  |  | MPPT1 energy | MPPT1 Energie | `sensor.s1600s_mppt1_energy` |  | kWh |
+|  |  | MPPT1 power | MPPT1 Leistung | `sensor.s1600s_mppt1_power` |  | W |
+|  |  | MPPT1 voltage | MPPT1 Spannung | `sensor.s1600s_mppt1_voltage` |  | V |
+|  |  | MPPT2 current | MPPT2 Strom | `sensor.s1600s_mppt2_current` |  | A |
+|  |  | MPPT2 energy | MPPT2 Energie | `sensor.s1600s_mppt2_energy` |  | kWh |
+|  |  | MPPT2 power | MPPT2 Leistung | `sensor.s1600s_mppt2_power` |  | W |
+|  |  | MPPT2 voltage | MPPT2 Spannung | `sensor.s1600s_mppt2_voltage` |  | V |
+|  |  | MPPT3 current | MPPT3 Strom | `sensor.s1600s_mppt3_current` |  | A |
+|  |  | MPPT3 energy | MPPT3 Energie | `sensor.s1600s_mppt3_energy` |  | kWh |
+|  |  | MPPT3 power | MPPT3 Leistung | `sensor.s1600s_mppt3_power` |  | W |
+|  |  | MPPT3 voltage | MPPT3 Spannung | `sensor.s1600s_mppt3_voltage` |  | V |
+|  |  | MPPT4 current | MPPT4 Strom | `sensor.s1600s_mppt4_current` |  | A |
+|  |  | MPPT4 energy | MPPT4 Energie | `sensor.s1600s_mppt4_energy` |  | kWh |
+|  |  | MPPT4 power | MPPT4 Leistung | `sensor.s1600s_mppt4_power` |  | W |
+|  |  | MPPT4 voltage | MPPT4 Spannung | `sensor.s1600s_mppt4_voltage` |  | V |
+|  |  | Power factor | Leistungsfaktor | `sensor.s1600s_power_factor` |  |  |
+|  |  | Power limit | Leistungsgrenze | `sensor.s1600s_power_limit` |  | W |
+|  |  | Power limit active | Leistungsgrenze aktiv | `sensor.s1600s_power_limit_active` |  |  |
+|  |  | Rated active power | Nennwirkleistung | `sensor.s1600s_rated_active_power` |  | kW |
+|  |  | Running state | Betriebszustand | `sensor.s1600s_running_state` |  |  |
+|  |  | Total PV generation | Gesamte PV-Erzeugung | `sensor.s1600s_total_pv_generation` |  | kWh |
+|  |  | Total PV input power | Gesamte PV-Eingangsleistung | `sensor.s1600s_total_pv_input_power` |  | W |
 
 ## Legacy mode only (27)
 

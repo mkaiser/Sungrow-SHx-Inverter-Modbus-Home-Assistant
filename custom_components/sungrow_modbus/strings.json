@@ -1266,6 +1266,104 @@
       "meter_phase_c_voltage": {
         "name": "Meter phase C voltage"
       },
+      "micro_active_power": {
+        "name": "Active power"
+      },
+      "micro_apparent_power": {
+        "name": "Apparent power"
+      },
+      "micro_device_temperature": {
+        "name": "Device temperature"
+      },
+      "micro_grid_current": {
+        "name": "Grid current"
+      },
+      "micro_grid_frequency": {
+        "name": "Grid frequency"
+      },
+      "micro_grid_voltage": {
+        "name": "Grid voltage"
+      },
+      "micro_mppt1_current": {
+        "name": "MPPT1 current"
+      },
+      "micro_mppt1_power": {
+        "name": "MPPT1 power"
+      },
+      "micro_mppt1_voltage": {
+        "name": "MPPT1 voltage"
+      },
+      "micro_mppt1_yield": {
+        "name": "MPPT1 energy"
+      },
+      "micro_mppt2_current": {
+        "name": "MPPT2 current"
+      },
+      "micro_mppt2_power": {
+        "name": "MPPT2 power"
+      },
+      "micro_mppt2_voltage": {
+        "name": "MPPT2 voltage"
+      },
+      "micro_mppt2_yield": {
+        "name": "MPPT2 energy"
+      },
+      "micro_mppt3_current": {
+        "name": "MPPT3 current"
+      },
+      "micro_mppt3_power": {
+        "name": "MPPT3 power"
+      },
+      "micro_mppt3_voltage": {
+        "name": "MPPT3 voltage"
+      },
+      "micro_mppt3_yield": {
+        "name": "MPPT3 energy"
+      },
+      "micro_mppt4_current": {
+        "name": "MPPT4 current"
+      },
+      "micro_mppt4_power": {
+        "name": "MPPT4 power"
+      },
+      "micro_mppt4_voltage": {
+        "name": "MPPT4 voltage"
+      },
+      "micro_mppt4_yield": {
+        "name": "MPPT4 energy"
+      },
+      "micro_operating_state": {
+        "name": "Running state",
+        "state": {
+          "running": "Running",
+          "running_power_limited": "Running, power limited",
+          "stopped": "Stopped",
+          "standby": "Standby",
+          "starting": "Starting"
+        }
+      },
+      "micro_power_factor": {
+        "name": "Power factor"
+      },
+      "micro_power_limit": {
+        "name": "Power limit"
+      },
+      "micro_power_limitation": {
+        "name": "Power limit active",
+        "state": {
+          "off": "Off",
+          "on": "On"
+        }
+      },
+      "micro_rated_active_power": {
+        "name": "Rated active power"
+      },
+      "micro_total_dc_power": {
+        "name": "Total PV input power"
+      },
+      "micro_total_yield": {
+        "name": "Total PV generation"
+      },
       "mppt1_current": {
         "name": "MPPT1 current"
       },
@@ -2738,7 +2836,7 @@
       "ids_history_unknown": "[%key:component::sungrow_modbus::config::error::ids_history_unknown%]"
     },
     "abort": {
-      "micro_inverter_entry": "This entry shows a Sungrow microinverter's diagnosis and has no settings. Nothing of its map is published yet: its diagnosis is what will make sensors possible. If it moves to another address, **Reconfigure** on the entry points it there.",
+      "micro_inverter_entry": "This entry shows a Sungrow microinverter's readings and its diagnosis, and has no settings. The device is offline at night, and its readings are unavailable then. If it moves to another address, **Reconfigure** on the entry points it there.",
       "unit_247_entry": "This entry shows a Sungrow Logger's diagnosis and has no settings. If the device moves to another address or port, **Reconfigure** on the entry points it there.",
       "recorder_silent": "Home Assistant's recorder did not answer, so the change of entity IDs could not be planned. Nothing was changed. Try again in a moment."
     }

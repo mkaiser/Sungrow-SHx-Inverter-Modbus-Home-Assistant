@@ -1,11 +1,12 @@
-"""A Sungrow microinverter (S450S, S800S, S1000S, S1600S): found and diagnosed.
+"""A Sungrow microinverter (S450S, S800S, S1000S, S1600S): found, read, diagnosed.
 
-Nothing of its map is published or measured, so it has no readings here yet:
-the search recognises it by its model text and serial (`registers`), and its
-diagnosis reads it raw (`BANDS`) into a document of its own (`document`).
+The search recognises it by its model text and serial, its readings come from
+an owner's map (`registers`, `device`), read only, and its diagnosis reads it
+raw (`BANDS`) into a document of its own (`document`).
 """
 
 from ..dump import MICRO_INVERTER_BANDS as BANDS
+from .device import TIER_COMPONENTS, SungrowMicroInverter
 from .document import (
     MASKED,
     MICRO_INVERTER_DOCUMENT,
@@ -21,6 +22,7 @@ from .registers import (
     MODEL_ADDRESS,
     MODEL_COUNT,
     MODELS,
+    MPPT_COUNTS,
     SERIAL_ADDRESS,
     SERIAL_COUNT,
     UNIT,
@@ -39,9 +41,12 @@ __all__ = [
     "MODELS",
     "MODEL_ADDRESS",
     "MODEL_COUNT",
+    "MPPT_COUNTS",
     "SERIAL_ADDRESS",
     "SERIAL_COUNT",
+    "TIER_COMPONENTS",
     "UNIT",
+    "SungrowMicroInverter",
     "document",
     "label_for",
     "model_of",

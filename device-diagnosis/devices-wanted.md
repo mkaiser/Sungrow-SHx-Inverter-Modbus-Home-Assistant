@@ -322,8 +322,8 @@ by itself; a single run needs one, with the battery full or not taking the whole
 ### 19. A microinverter
 
 Sungrow publishes no register list for its microinverters, and owners have found some values by trying
-([S1600S](../.wiki/wiki/entities/device-s1600s.md)). The search recognises one by its model text and sets it up for
-its diagnosis only, which reads its ranges raw. It answers only in daylight, and only once Modbus TCP is switched on in
+([S1600S](../.wiki/wiki/entities/device-s1600s.md)). The search recognises one by its model text, its entry shows what
+that list names, and its diagnosis reads its ranges raw. It answers only in daylight, and only once Modbus TCP is switched on in
 the iSolarCloud app's local access; a unit that joined the others' mesh instead of the WLAN may not answer at all.
 
 Its power limit is what a control would set. On an S1600S the setting is holding 31204 (the switch) and 31206 (the limit

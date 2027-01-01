@@ -1,8 +1,9 @@
 """What a microinverter puts into a published document.
 
-Everything it answered, raw, because nothing of its map is known yet: the
-diagnosis reads where owners found values and the ranges around them, input
-and holding (`BANDS`, read with function codes 3 and 4 only). Two masks keep
+Everything it answered, raw, because its map is an owner's and not
+Sungrow's: the diagnosis reads where owners found values and the ranges around
+them, input and holding (`BANDS`, read with function codes 3 and 4 only), and
+decodes what the map names beside it. Two masks keep
 its serial out:
 
 * its serial at input 5378, and an inverter's serial at 4990 should it answer
@@ -22,6 +23,7 @@ from ..dump import DUMP_MASKED, masked
 from ..ihomemanager.document import masked_text, readings as decoded
 from ..model import words_text
 from .registers import (
+    CODES,
     COMPONENTS,
     CONFIDENCE,
     SERIAL_ADDRESS,
@@ -52,8 +54,8 @@ def serial(dump: Mapping[str, Any]) -> str | None:
 
 
 def readings(dump: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
-    """Decode the declared texts from a **masked** dump; the model is checked."""
-    out = decoded(dump, COMPONENTS, CONFIDENCE, {})
+    """Decode the declared fields from a **masked** dump; the model is checked."""
+    out = decoded(dump, COMPONENTS, CONFIDENCE, CODES)
     if (model := out.get("model")) is not None:
         model["known_model"] = model_of(str(model["value"])) is not None
     return out
@@ -70,7 +72,7 @@ def section(raw_dump: Mapping[str, Any], *, port: int) -> dict[str, Any]:
         "unit": UNIT,
         "port": port,
         "serial_anonymized_hashed": stand_in(found) if found else None,
-        "map": "none published; read raw",
+        "map": "none published; an owner's (micro_inverter.registers)",
         "readings": readings(guarded),
         "masked_text": records,
         "register_dump": guarded,

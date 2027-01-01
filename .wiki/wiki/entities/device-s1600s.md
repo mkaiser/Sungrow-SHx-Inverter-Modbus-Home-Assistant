@@ -11,7 +11,7 @@ Sungrow's microinverter with four PV inputs, 1600 W, single phase; the S450S (on
 siblings. **Two units read**, at [PVSonnenfreund](installation-pvsonnenfreund.md) on `PEARL-S_03001.02.04`
 ([one](../sources/s1600s-pvsonnenfreund-anon-067133-summary.md), [the other](../sources/s1600s-pvsonnenfreund-anon-335471-summary.md)):
 the model text at 2516 and the firmware at 2582 answer, and the SG and hybrid blocks (input 4950-5215, holding 5000-5159)
-do not. The integration finds one and offers its diagnosis; it has no sensors. What is known comes from
+do not. The integration finds one, shows its readings, read only, and offers its diagnosis. What is known comes from
 [the owner's register overview](../sources/s1600s-register-overview-pvsonnenfreund-2026-12-30-summary.md), which
 replaces [their earlier list](../sources/s1600s-registers-pvsonnenfreund-2026-10-24-summary.md) where the two differ, from two units,
 [a forum thread and openWB](../sources/microinverter-registers-forum-and-openwb-2026-12-20-summary.md), and
@@ -41,11 +41,27 @@ replaces [their earlier list](../sources/s1600s-registers-pvsonnenfreund-2026-10
 - **No Sungrow document names its registers**: not its manual, nor the hybrid, SG, iHomeManager or Logger protocols
   ([where they are](../queries/where-are-sungrows-documents.md)).
 
+## What the integration shows
+
+The owner's map, as `src/sungrow_modbus/micro_inverter/registers.py` declares it: state, AC and DC power, apparent power,
+power factor, grid, temperature, total yield, power, voltage, current and yield of each PV input, and the power limit as
+set. All five documents of the two units decode by it: 5236 is the sum of the four input powers in each, and the figures the
+owner read in the app beside two of them match (`tests/test_micro_inverter_entities.py`). The yields per input
+(6008-6015), which the owner only assumes, rose 1.09 kWh between two documents a day apart where the AC yield
+rose 1.0 kWh.
+
+- **The model decides the PV inputs**, not the registers: an unused input reads 30.0 V and 0 A, not "unavailable".
+- **5245 has no unavailable value**: 0xFFFF is -0.1 °C. 5506 showed 32, 256 and 8192 too, which stay without a meaning.
+- **Left out**: 5234 (reactive power, only ever 0), 5246 (always 2, called an insulation resistance in kOhm by the app, far
+  below what a working unit has), 5656 (a mask of the inputs), and every holding register.
+- **Unproven**: the word order of the 32-bit values, as each high word has read 0; the map on the S450S, S800S and S1000S; and
+  how the integration's own polling behaves on a real unit, which nobody has run yet.
+
 ## How the integration finds one
 
 Where unit 1 refuses 4990 or names no serial there, the search asks for a model text at 2516 that is exactly one of the
-four models, then the serial at 5378 (`src/sungrow_modbus/discovery.py`, `async_identify_micro_on`). The entry it makes
-is a diagnosis only, which reads the reported ranges raw, holding 32200-32250 included, and masks the serial
+four models, then the serial at 5378 (`src/sungrow_modbus/discovery.py`, `async_identify_micro_on`). Its diagnosis
+reads the reported ranges raw, holding 32200-32250 included, and masks the serial
 (`src/sungrow_modbus/micro_inverter/`). Both registers hold on two units on `PEARL-S_03001.02.04`, and 4990 and 5000 do
 not answer there ([one](../sources/s1600s-pvsonnenfreund-anon-067133-summary.md),
 [the other](../sources/s1600s-pvsonnenfreund-anon-335471-summary.md)).

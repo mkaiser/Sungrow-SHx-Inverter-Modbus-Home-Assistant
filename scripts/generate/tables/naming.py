@@ -605,6 +605,32 @@ OVERRIDES: dict[str, str] = {
     "ihm_grid_draw_permitted": "Grid charging permitted",
     "ihm_vpp_heartbeat": "VPP heartbeat",
     "ihm_protocol_version": "Protocol version",
+    # -- a microinverter, an entry of its own -----------------------------
+    #
+    # An SG's names for an SG's readings. No legacy name either.
+    "micro_operating_state": "Running state",
+    "micro_active_power": "Active power",
+    "micro_total_dc_power": "Total PV input power",
+    "micro_total_yield": "Total PV generation",
+    "micro_apparent_power": "Apparent power",
+    "micro_power_factor": "Power factor",
+    "micro_grid_voltage": "Grid voltage",
+    "micro_grid_current": "Grid current",
+    "micro_grid_frequency": "Grid frequency",
+    "micro_device_temperature": "Device temperature",
+    "micro_power_limitation": "Power limit active",
+    "micro_power_limit": "Power limit",
+    "micro_rated_active_power": "Rated active power",
+    **{
+        f"micro_mppt{n}_{quantity}": f"MPPT{n} {name}"
+        for n in range(1, 5)
+        for quantity, name in (
+            ("power", "power"),
+            ("voltage", "voltage"),
+            ("current", "current"),
+            ("yield", "energy"),
+        )
+    },
 }
 
 #: Abbreviations that save four characters and cost a reader a guess. "max"
@@ -861,6 +887,8 @@ DIAGNOSTIC: frozenset[str] = frozenset(
         "ihm_min_battery_discharge_power",
         "ihm_vpp_heartbeat",
         "ihm_protocol_version",
+        # What a microinverter is rated for.
+        "micro_rated_active_power",
     }
 ) | frozenset(
     # Up to eighty entities a house, which would bury its readings.
@@ -1335,6 +1363,29 @@ GERMAN: dict[str, str] = {
     "ihm_grid_draw_permitted": "Laden aus dem Netz erlaubt",
     "ihm_vpp_heartbeat": "VPP-Heartbeat",
     "ihm_protocol_version": "Protokollversion",
+    "micro_operating_state": "Betriebszustand",
+    "micro_active_power": "Wirkleistung",
+    "micro_total_dc_power": "Gesamte PV-Eingangsleistung",
+    "micro_total_yield": "Gesamte PV-Erzeugung",
+    "micro_apparent_power": "Scheinleistung",
+    "micro_power_factor": "Leistungsfaktor",
+    "micro_grid_voltage": "Netzspannung",
+    "micro_grid_current": "Netzstrom",
+    "micro_grid_frequency": "Netzfrequenz",
+    "micro_device_temperature": "Gerätetemperatur",
+    "micro_power_limitation": "Leistungsgrenze aktiv",
+    "micro_power_limit": "Leistungsgrenze",
+    "micro_rated_active_power": "Nennwirkleistung",
+    **{
+        f"micro_mppt{n}_{quantity}": f"MPPT{n} {german}"
+        for n in range(1, 5)
+        for quantity, german in (
+            ("power", "Leistung"),
+            ("voltage", "Spannung"),
+            ("current", "Strom"),
+            ("yield", "Energie"),
+        )
+    },
 }
 
 #: A word in an English name, and the German stem the name must then contain,

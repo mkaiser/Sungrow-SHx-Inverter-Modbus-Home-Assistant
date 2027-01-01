@@ -50,6 +50,8 @@ Assistant: Modbus over your LAN or WiFi, no cloud required.
   read only: the site's flows, its grid meter and its settings as set.
 - **An EnergyBridge** (EB80S) behind the inverter's WiNet-S, read only: its
   switch, both measuring channels and its own counters.
+- **Microinverters** (S450S to S1600S), read only: power, yield and each PV
+  input, by an owner's register list.
 - **A Sungrow Logger**, with its diagnosis.
 - Model, device address and a cluster's roles come from what the devices
   answer, not from what you type.
@@ -124,9 +126,9 @@ Assistant: Modbus over your LAN or WiFi, no cloud required.
   confirmed on fewer firmware versions, so some stay hidden.
 - **SG string inverters**: readings, with their own diagnosis and
   capability test; controls in progress.
-- **Wallboxes, iHomeManager, EnergyBridge and the Logger**: work in
-  progress. They are read only, and the Logger's readings are not measured
-  yet.
+- **Wallboxes, iHomeManager, EnergyBridge, microinverters and the Logger**:
+  work in progress. They are read only. Of the microinverters only the S1600S
+  has been measured, and the Logger not at all yet.
 
 Which firmware offers what: [doc/firmware_support.md](doc/firmware_support.md).
 Your device not covered yet? [A diagnosis](device-diagnosis/README.md) adds it.
@@ -162,7 +164,7 @@ move you over and keep your history.
 | --- | --- | --- |
 | **Setting up** | Copy a YAML file into your configuration, edit `secrets.yaml` | A dialog; Home Assistant finds an inverter behind a WiNet-S, or the integration searches your network |
 | **Updating** | Download the new file and merge your changes by hand | The Marketplace offers the new version; press *Update* |
-| **Devices** | One hybrid inverter | Hybrid (SH) and string (SG) inverters, SBR/SBH battery packs, wallboxes, iHomeManager, Logger, EnergyBridge, each a device of its own |
+| **Devices** | One hybrid inverter | Hybrid (SH) and string (SG) inverters, SBR/SBH battery packs, wallboxes, iHomeManager, microinverters, Logger, EnergyBridge, each a device of its own |
 | **Several inverters** | A copy of the file per inverter | A master and its slaves add up on a **Site**, other inverters behind the same meter included |
 | **Your model and firmware** | Every entity for everybody; what your inverter lacks shows 0 or *unavailable* | Only what your hardware answers; a control only on firmware where it was seen working |
 | **Dashboard** | Copy one by hand | *Add dashboard → Sungrow Modbus*, updated with the integration |
@@ -274,7 +276,7 @@ facts the protocols lack:
 | [WiNet-S/S2 *User Safety Operation Manual*](https://info-support.sungrowpower.com/application/pdf/2025/06/09/WiNet-SS2%E7%94%A8%E6%88%B7%E5%AE%89%E5%85%A8%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8C-UEN-Ver11-202505=1=PDF%20%28%E4%BA%A7%E5%93%81%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E9%83%A8_%E5%9F%BA%E7%A1%80%E7%89%88%29=en-US.pdf) (WiNet-S/S2-UEN-Ver11-202506) | Modbus TCP on port 502 is **off by default**: turn it on in the WiNet-S's web page, *System > Forwarding Configuration*. Port 516 is on by default and serves the same Modbus inside TLS |
 | [Logger1000A/B user manual](https://info-support.sungrowpower.com/cms/af994f1d-bb0d-408a-b310-6ad732402c99/GUID-9D5C6FC1-0355-457F-9EAC-6CBF3B2E17A4_1_en-US_PDF%20%28%E4%BA%A7%E5%93%81%E4%BF%A1%E6%81%AF%E8%AE%BE%E8%AE%A1%E9%83%A8_%E5%9F%BA%E7%A1%80%E7%89%88%29_1790746643614_compressed.pdf) (Ver129-202609) | the Logger, too, serves Modbus over TLS on port 516 by default |
 | [iHomeManager datasheet](https://info-support.sungrowpower.com/datasheet-materials/6bc4d1f2-ac9c-4295-8678-edc1ca5357e9.pdf) (Version 5) | it speaks Modbus TCP, Modbus RTU and SunSpec |
-| [S450S/S800S/S1000S/S1600S datasheet](https://info-support.sungrowpower.com/application/pdf/2025/04/21/DS_20250414_S450S_S800S_S1000S_S1600S_Datasheet_V10_EN%EF%BC%88EUR%EF%BC%89.pdf) (Version 10) | the microinverters' ratings and inputs, one to four; they are not supported yet |
+| [S450S/S800S/S1000S/S1600S datasheet](https://info-support.sungrowpower.com/application/pdf/2025/04/21/DS_20250414_S450S_S800S_S1000S_S1600S_Datasheet_V10_EN%EF%BC%88EUR%EF%BC%89.pdf) (Version 10) | the microinverters' ratings and inputs, one to four |
 | [S450S/S800S/S1000S/S1600S user manual](https://info-support.sungrowpower.com/product-materials/55f2b241-73c9-41d3-8928-1ba517b54c97.pdf) (Ver15-202511) | Modbus TCP on port 502, **off by default**; offline at night |
 | [AC22E-01 user manual](https://info-support.sungrowpower.com/product-materials/77d88c6d-f17c-427f-a94e-8a63b4041eef.pdf) (Ver18-202509) | the wallbox switches phases itself; it has no phase setting |
 

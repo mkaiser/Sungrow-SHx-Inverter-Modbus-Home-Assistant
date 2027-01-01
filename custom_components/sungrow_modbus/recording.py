@@ -128,15 +128,22 @@ def source_for(entry: Any, unit: Any = None) -> Source:
         from sungrow_modbus.diagnosis import word_reader
 
         micro_port = entry.data.get(CONF_PORT) or 0
+
+        def devices_micro() -> dict[str, Any]:
+            polled = runtime.micro_inverter
+            return (
+                {"micro_inverter": next(iter(polled.values())).device} if polled else {}
+            )
+
         return Source(
             kind="micro_inverter",
-            devices=dict,
+            devices=devices_micro,
+            polled_by=lambda: runtime.micro_inverter.values(),
             read=word_reader(unit) if unit is not None else None,
             bands=micro_inverter.BANDS,
             mask=lambda raw: micro_inverter.section(raw, port=micro_port)[
                 "register_dump"
             ],
-            readings_of_dump=lambda masked: _flat(micro_inverter.readings(masked)),
         )
     if runtime.is_device_only:
         from sungrow_modbus import ihomemanager, logger

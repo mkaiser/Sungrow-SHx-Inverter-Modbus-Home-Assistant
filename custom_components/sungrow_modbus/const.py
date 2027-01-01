@@ -506,7 +506,7 @@ KIND_LOGGER = "logger"
 """A Sungrow Logger at unit 247: a diagnosis and nothing measured."""
 
 KIND_MICRO_INVERTER = "micro_inverter"
-"""A Sungrow microinverter (S450S-S1600S): a diagnosis, its map unpublished."""
+"""A Sungrow microinverter (S450S-S1600S), by an owner's map, read only."""
 
 KIND_SITE = "site"
 """A master and its slaves added up (`site.py`): no device and no connection

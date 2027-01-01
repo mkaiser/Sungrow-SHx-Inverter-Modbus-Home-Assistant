@@ -38,6 +38,7 @@ It is the energy side of your house in one place. Home Assistant's own
 | **Battery** | Level, charge and discharge, temperature, health, cells and modules, and 48 hours of history |
 | **Inverter** | State, alarms and faults, the MPPTs, the grid phases, backup output, the device and its firmware |
 | **Wallbox** | Whether a car is plugged in, status, power, this session, phases and settings; for administrators and behind the lock, start and stop charging, its mode and current, where the inverter manages the wallbox; and 24 hours beside PV, export and house load |
+| **Microinverter** | A microinverter's power, yield and state, each PV input, the grid and the power limit. One for each microinverter entry; empty at night, when the device is offline |
 | **Energy manager** | An iHomeManager's grid, house, inverters and battery, its import and export counters, and the grid's phases. Only where it has an entry of its own |
 | **Controls** | One button per battery and feed-in mode, once you add them, and the settings the integration can write, by device. Administrators only, and locked, see below |
 | **Diagnosis** | Start and stop a test, and read its results. Administrators only, see below |
@@ -61,6 +62,7 @@ inverter; below, what there is of the one you chose.
 | **Site** | **Home**, **Energy** and **Diagnosis** of the whole house, from the *Site* sensors, with the grid of the house's one meter; PV is split by inverter in the charts, and a badge shows each inverter's state. Its Diagnosis [starts every inverter's at once](dashboard_diagnosis.md#a-master-and-its-slaves) |
 | **Each inverter**, the master first | **Inverter**, **Energy**, **History**, **Battery**, **Wallbox**, **Controls** and **Diagnosis**, as far as it has them. Its Energy has its own power over 24 hours and its own energy over 30 days; what is the house's is on the Site. Unlocking one inverter's controls leaves the other's locked |
 | **A wallbox** with an entry of its own | **Wallbox** and **Diagnosis**: its own readings, and its own test and download. The Site's *Start all* does not start it. Its charging power is the car in the Site's flow |
+| **A microinverter** | **Microinverter** and **Diagnosis**. Its power is not in the Site's flow by itself: name its *Active power* as a further generation source in the inverter's options |
 | **An iHomeManager** with an entry of its own | **Energy manager** and **Diagnosis**. Where it holds the meter, its grid and house are the Site's (see [The power flow](#the-power-flow)) |
 
 ![The Site's power flow: PV and battery of each inverter, an inverter of another make, the grid and the house](images/HA-dashboard-site.png)
@@ -211,7 +213,7 @@ controls: hold            # hold (default), admin, or hidden
 hold_seconds: 1.5         # how long to hold to unlock
 unlock_seconds: 60        # how long it stays unlocked
 power_flow: auto          # auto (default), or tiles
-views: [home, energy, history, battery, inverter, wallbox, manager, controls, diagnosis]   # which views, in which order
+views: [home, energy, history, battery, inverter, wallbox, manager, micro, controls, diagnosis]   # which views, in which order
 device_id: 0123456789abcdef0123456789abcdef               # only this inverter (or its wallbox)
 ```
 

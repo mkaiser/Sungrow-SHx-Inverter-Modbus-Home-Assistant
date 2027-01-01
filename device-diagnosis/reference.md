@@ -637,10 +637,11 @@ and `held_after`. Read only.
 An S450S, S800S, S1000S or S1600S answers at unit 1 on 502, recognised by its
 model text at input 2516 where 4990 names no serial, and `ihomemanager_direct.py`
 reads it by its own package (`micro_inverter`). Its document says
-`"document": "micro_inverter"`: the unit, the port, the model and firmware
-texts decoded, and every word of `dump.MICRO_INVERTER_BANDS` raw, holding
-included: holding 31200-31229 holds the power limitation's settings by an
-owner's overview. Nothing of its map is published, so the raw words are the finding.
+`"document": "micro_inverter"`: the unit, the port, what an owner's map names
+decoded (`micro_inverter.registers`; the model and firmware texts alone before
+schema 37), and every word of `dump.MICRO_INVERTER_BANDS` raw, holding
+included: holding 31200-31229 holds the power limitation's settings. Sungrow
+publishes no map, so the raw words are the finding.
 Its serial at 5378 (and at 4990, should it answer there) is masked, published
 only as `serial_anonymized_hashed`, and any other text as on an iHomeManager
 (`masked_text`). The name is `<model>-<reporter>-<stand-in>`.

@@ -1,9 +1,8 @@
 """A Sungrow microinverter: recognised by its model text, diagnosed raw.
 
-No microinverter has been read here, so the registers are built from what an
-owner reported (`.wiki/wiki/entities/device-s1600s.md`): the model text at input
-2516, the serial at 5378. A simulator cannot produce a finding: these tests
-check the wiring, never what a unit answers.
+The registers are built: the model text at input 2516, the serial at 5378, and
+0 elsewhere. These tests check the wiring; what a unit answers, and the sensors
+it gives, are in `test_micro_inverter_entities.py`, on two units' own words.
 """
 
 from __future__ import annotations
@@ -273,7 +272,7 @@ async def _setup(hass: HomeAssistant, unit: MockModbusUnit) -> MockConfigEntry:
     )
 
 
-async def test_its_entry_is_a_diagnosis_and_nothing_measured(
+async def test_its_entry_has_its_diagnosis_and_no_options(
     hass: HomeAssistant,
 ) -> None:
     entry = await _setup(hass, micro_unit())
@@ -283,7 +282,7 @@ async def test_its_entry_is_a_diagnosis_and_nothing_measured(
         e.unique_id.removeprefix(f"{entry.unique_id}_")
         for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
     }
-    assert keys == {
+    assert {key for key in keys if not key.startswith("micro_")} == {
         "diagnosis_start",
         "diagnosis_stop",
         "diagnosis_progress",

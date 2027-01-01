@@ -65,6 +65,9 @@ from custom_components.sungrow_modbus.ihomemanager_descriptions import (
     IHOMEMANAGER_DESCRIPTIONS,
 )
 from custom_components.sungrow_modbus.inverter_clock import CLOCK_ENTITIES
+from custom_components.sungrow_modbus.micro_inverter_descriptions import (
+    MICRO_INVERTER_DESCRIPTIONS,
+)
 from custom_components.sungrow_modbus.number_descriptions import NUMBER_DESCRIPTIONS
 from custom_components.sungrow_modbus.select_descriptions import SELECT_DESCRIPTIONS
 from custom_components.sungrow_modbus.sensor_descriptions import SENSOR_DESCRIPTIONS
@@ -111,6 +114,8 @@ DESCRIPTIONS = {
         *STRING_INVERTER_DESCRIPTIONS,
         # An iHomeManager's, an entry of its own: no legacy name either.
         *IHOMEMANAGER_DESCRIPTIONS,
+        # A microinverter's, an entry of its own: no legacy name either.
+        *MICRO_INVERTER_DESCRIPTIONS,
         # An EnergyBridge meter's, from its point table: no legacy name.
         *ENERGYBRIDGE_DESCRIPTIONS,
         *CHANNEL_2_DESCRIPTIONS,
@@ -341,6 +346,7 @@ DEVICE_OF = {
         ("string_inverter", STRING_INVERTER_NUMBER_DESCRIPTIONS),
         # An iHomeManager entry: its own device, never beside an inverter.
         ("ihomemanager", IHOMEMANAGER_DESCRIPTIONS),
+        ("micro_inverter", MICRO_INVERTER_DESCRIPTIONS),
         # An EnergyBridge at unit 3: a device of its own on the entry.
         ("energybridge", ENERGYBRIDGE_DESCRIPTIONS),
         ("energybridge", CHANNEL_2_DESCRIPTIONS),

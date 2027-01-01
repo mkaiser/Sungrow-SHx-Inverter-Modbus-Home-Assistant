@@ -10,7 +10,7 @@ from sungrow_modbus.ihomemanager.registers import IHomeManagerSettings
 from sungrow_modbus.interactive_diagnosis import Ask, Run, Sample, Step, Watch, label
 from sungrow_modbus.micro_inverter import registers as micro_registers
 from sungrow_modbus.micro_inverter.interactive_diagnosis import POWER_LIMIT
-from sungrow_modbus.micro_inverter.registers import MicroInverterPowerLimit
+from sungrow_modbus.micro_inverter.registers import MicroInverterPowerLimitSetting
 from sungrow_modbus.string_inverter import registers as sg_registers
 from sungrow_modbus.string_inverter.interactive_diagnosis import EXPORT_LIMIT
 from sungrow_modbus.string_inverter.registers import SgExportLimit
@@ -242,9 +242,9 @@ def test_export_limit_verdict_without_a_value() -> None:
     assert verdict["limit_changed"] is None
 
 
-def test_the_micro_power_limit_is_not_polled() -> None:
-    # Which register holds the limit is the open question; read only by the step.
-    assert MicroInverterPowerLimit not in micro_registers.COMPONENTS.values()
+def test_the_micro_power_limit_step_reads_the_settings_too() -> None:
+    # The readback is polled; the settings at 31204 and 31206 are the step's alone.
+    assert MicroInverterPowerLimitSetting not in micro_registers.COMPONENTS.values()
     assert POWER_LIMIT.spans == (("input", 5505, 4), ("holding", 31203, 3))
 
 

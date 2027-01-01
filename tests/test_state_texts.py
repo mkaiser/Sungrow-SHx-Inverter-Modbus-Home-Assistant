@@ -21,6 +21,9 @@ from custom_components.sungrow_modbus.entity import (
 from custom_components.sungrow_modbus.ihomemanager_descriptions import (
     IHOMEMANAGER_DESCRIPTIONS,
 )
+from custom_components.sungrow_modbus.micro_inverter_descriptions import (
+    MICRO_INVERTER_DESCRIPTIONS,
+)
 from custom_components.sungrow_modbus.string_inverter_descriptions import (
     STRING_INVERTER_DESCRIPTIONS,
 )
@@ -36,6 +39,7 @@ CODED = [
         *STRING_INVERTER_DESCRIPTIONS,
         *WALLBOX_DESCRIPTIONS,
         *IHOMEMANAGER_DESCRIPTIONS,
+        *MICRO_INVERTER_DESCRIPTIONS,
     )
     if one.device_class is SensorDeviceClass.ENUM
 ]

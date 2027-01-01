@@ -1,8 +1,11 @@
 {
   "_comment": "The dashboard strategy's layout (doc/architecture.md). An entity is named '<domain>.<translation_key>' and resolved in the device family of one inverter, never by entity id; 'a|b' takes the first that exists; a leading '~' resolves anywhere in the integration if unique, and never on its own keeps a card. '{n}' is expanded over a card's 'repeat'. In 'entities' an item is a reference, or an object with 'entity', 'name' and 'color'. 'view' makes a tap open that view. A section has 'cards', or 'groups' of them side by side, each with a heading. A section's 'control' is for administrators, locked, and kept by what '~' finds. 'below' puts a tile's input under its name. A card, section or view that resolves nothing is left out. 'each' is for a master/slave cluster: a badge, an entity or a card with one 'entity' once per inverter; in the 'site' card, what each inverter shows. 'in' says where a section, card or entity belongs: 'site' is a cluster's own views, 'member' those of one inverter in it, 'alone' those of an inverter by itself; without it, in all. tests/test_dashboard_layout.py holds every key to the integration's translations.",
   "module": 12,
-  "revision": 24,
+  "revision": 25,
   "changes": [
+    {"revision": 25, "text": {
+      "en": "A microinverter has a tab of its own, Microinverter: its power, its yield and its PV inputs.",
+      "de": "Ein Mikrowechselrichter hat einen eigenen Tab, Mikrowechselrichter: seine Leistung, sein Ertrag und seine PV-Eingänge."}},
     {"revision": 24, "text": {
       "en": "A second battery stack has tiles of its own in the Battery view, *Further batteries*.",
       "de": "Ein zweiter Batterieturm hat eigene Kacheln in der Batterie-Ansicht, *Weitere Batterien*."}},
@@ -554,6 +557,49 @@
                                               "sensor.ihm_phase_c_power", "sensor.ihm_phase_a_voltage",
                                               "sensor.ihm_phase_b_voltage", "sensor.ihm_phase_c_voltage",
                                               "sensor.ihm_grid_frequency"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "micro",
+      "title": {"en": "Microinverter", "de": "Mikrowechselrichter"},
+      "icon": "mdi:solar-panel",
+      "sections": [
+        {
+          "heading": {"en": "Now", "de": "Jetzt"},
+          "icon": "mdi:solar-power-variant",
+          "cards": [
+            {"type": "tile", "entity": "sensor.micro_active_power", "name": {"en": "Power", "de": "Leistung"},
+             "icon": "mdi:solar-power-variant", "color": "amber", "columns": "full",
+             "features": [{"type": "trend-graph", "hours_to_show": 24}]},
+            {"type": "tile", "entity": "sensor.micro_total_dc_power", "name": {"en": "From the panels", "de": "Von den Modulen"},
+             "icon": "mdi:solar-panel", "color": "amber"},
+            {"type": "tile", "entity": "sensor.micro_total_yield", "name": {"en": "Total yield", "de": "Gesamtertrag"},
+             "icon": "mdi:counter", "color": "green"},
+            {"type": "tile", "entity": "sensor.micro_operating_state", "name": {"en": "State", "de": "Zustand"},
+             "icon": "mdi:information-outline", "color": "blue"},
+            {"type": "tile", "entity": "sensor.micro_device_temperature", "name": {"en": "Temperature", "de": "Temperatur"},
+             "icon": "mdi:thermometer", "color": "red"}
+          ]
+        },
+        {
+          "heading": {"en": "PV inputs", "de": "PV-Eingänge"},
+          "icon": "mdi:solar-panel",
+          "cards": [
+            {"type": "entities", "entities": ["sensor.micro_mppt1_power", "sensor.micro_mppt2_power",
+                                              "sensor.micro_mppt3_power", "sensor.micro_mppt4_power",
+                                              "sensor.micro_mppt1_yield", "sensor.micro_mppt2_yield",
+                                              "sensor.micro_mppt3_yield", "sensor.micro_mppt4_yield"]}
+          ]
+        },
+        {
+          "heading": {"en": "Grid and limit", "de": "Netz und Begrenzung"},
+          "icon": "mdi:sine-wave",
+          "cards": [
+            {"type": "entities", "entities": ["sensor.micro_grid_voltage", "sensor.micro_grid_current",
+                                              "sensor.micro_grid_frequency", "sensor.micro_power_limitation",
+                                              "sensor.micro_power_limit"]}
           ]
         }
       ]

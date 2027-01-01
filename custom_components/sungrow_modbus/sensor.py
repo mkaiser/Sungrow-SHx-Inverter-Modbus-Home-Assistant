@@ -60,9 +60,10 @@ from .entity import (
 from .external import CHANNEL_2_SOURCE, combined, external_power
 from .external_descriptions import EXTERNAL_SENSORS
 from .history_descriptions import HISTORY_DESCRIPTIONS, YEAR_OF
-from .ihomemanager import SungrowIHomeManagerSensor
 from .ihomemanager_descriptions import IHOMEMANAGER_DESCRIPTIONS
 from .inverter_clock import clock_sensors
+from .micro_inverter_descriptions import MICRO_INVERTER_DESCRIPTIONS
+from .own_device import OwnDeviceSensor
 from .route import ROUTE_TEXTS, address
 from .sensor_descriptions import SENSOR_DESCRIPTIONS
 from .site import NotReporting, Site
@@ -110,20 +111,20 @@ async def async_setup_entry(
 
     runtime_data = entry.runtime_data
 
-    # An iHomeManager or Logger entry: its diagnosis, and an iHomeManager's
-    # readings. An entity only for a field the device served on the first
-    # poll, because nothing ever removes an entity once made.
+    # An iHomeManager, Logger or microinverter entry: its diagnosis, and all but
+    # a Logger's readings. An entity only for a field the device served on the
+    # first poll, because nothing ever removes an entity once made.
     if runtime_data.is_device_only:
         async_add_entities(_diagnosis_sensors(runtime_data))
         _add_documented_test(entry, runtime_data, async_add_entities)
-        polled = runtime_data.ihomemanager
-        if polled:
-            prefix, _info = runtime_data.device
+        prefix, _info = runtime_data.device
+        for polled, descriptions in (
+            (runtime_data.ihomemanager, IHOMEMANAGER_DESCRIPTIONS),
+            (runtime_data.micro_inverter, MICRO_INVERTER_DESCRIPTIONS),
+        ):
             async_add_entities(
-                SungrowIHomeManagerSensor(
-                    polled[description.component], description, prefix
-                )
-                for description in IHOMEMANAGER_DESCRIPTIONS
+                OwnDeviceSensor(polled[description.component], description, prefix)
+                for description in descriptions
                 if description.component in polled
                 and polled[description.component].device.serves(description.field)
             )

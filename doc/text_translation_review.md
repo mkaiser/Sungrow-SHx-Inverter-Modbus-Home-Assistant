@@ -1,6 +1,6 @@
 # The texts, for review
 
-**688 texts**: everything in `strings.json` that is not an entity name, by its
+**695 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -785,7 +785,7 @@ and bold are kept.
 > **DE** Anlage
 
 
-## Select states (101)
+## Select states (108)
 
 ### `entity.select.battery_forced_charge_discharge.state.stop`
 
@@ -1062,6 +1062,48 @@ and bold are kept.
 > **EN** Off
 
 > **DE** Aus
+
+### `entity.sensor.micro_operating_state.state.running`
+
+> **EN** Running
+
+> **DE** Läuft
+
+### `entity.sensor.micro_operating_state.state.running_power_limited`
+
+> **EN** Running, power limited
+
+> **DE** Läuft, Leistung begrenzt
+
+### `entity.sensor.micro_operating_state.state.stopped`
+
+> **EN** Stopped
+
+> **DE** Gestoppt
+
+### `entity.sensor.micro_operating_state.state.standby`
+
+> **EN** Standby
+
+> **DE** Standby
+
+### `entity.sensor.micro_operating_state.state.starting`
+
+> **EN** Starting
+
+> **DE** Startet
+
+### `entity.sensor.micro_power_limitation.state.off`
+
+> **EN** Off
+
+> **DE** Aus
+
+### `entity.sensor.micro_power_limitation.state.on`
+
+> **EN** On
+
+> **DE** An
 
 ### `entity.sensor.sg_power_limitation.state.on`
 
@@ -4214,9 +4256,9 @@ and bold are kept.
 
 ### `options.abort.micro_inverter_entry`
 
-> **EN** This entry shows a Sungrow microinverter's diagnosis and has no settings. Nothing of its map is published yet: its diagnosis is what will make sensors possible. If it moves to another address, **Reconfigure** on the entry points it there.
+> **EN** This entry shows a Sungrow microinverter's readings and its diagnosis, and has no settings. The device is offline at night, and its readings are unavailable then. If it moves to another address, **Reconfigure** on the entry points it there.
 
-> **DE** Dieser Eintrag zeigt die Diagnose eines Sungrow-Mikrowechselrichters und hat keine Einstellungen. Seine Registerbelegung ist noch nicht veröffentlicht: Erst seine Diagnose macht Sensoren möglich. Zieht er auf eine andere Adresse um, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.
+> **DE** Dieser Eintrag zeigt die Werte und die Diagnose eines Sungrow-Mikrowechselrichters und hat keine Einstellungen. Nachts ist das Gerät offline, und seine Werte sind dann nicht verfügbar. Zieht er auf eine andere Adresse um, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.
 
 ### `options.abort.unit_247_entry`
 

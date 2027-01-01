@@ -1266,6 +1266,104 @@
       "meter_phase_c_voltage": {
         "name": "Zähler Phase C Spannung"
       },
+      "micro_active_power": {
+        "name": "Wirkleistung"
+      },
+      "micro_apparent_power": {
+        "name": "Scheinleistung"
+      },
+      "micro_device_temperature": {
+        "name": "Gerätetemperatur"
+      },
+      "micro_grid_current": {
+        "name": "Netzstrom"
+      },
+      "micro_grid_frequency": {
+        "name": "Netzfrequenz"
+      },
+      "micro_grid_voltage": {
+        "name": "Netzspannung"
+      },
+      "micro_mppt1_current": {
+        "name": "MPPT1 Strom"
+      },
+      "micro_mppt1_power": {
+        "name": "MPPT1 Leistung"
+      },
+      "micro_mppt1_voltage": {
+        "name": "MPPT1 Spannung"
+      },
+      "micro_mppt1_yield": {
+        "name": "MPPT1 Energie"
+      },
+      "micro_mppt2_current": {
+        "name": "MPPT2 Strom"
+      },
+      "micro_mppt2_power": {
+        "name": "MPPT2 Leistung"
+      },
+      "micro_mppt2_voltage": {
+        "name": "MPPT2 Spannung"
+      },
+      "micro_mppt2_yield": {
+        "name": "MPPT2 Energie"
+      },
+      "micro_mppt3_current": {
+        "name": "MPPT3 Strom"
+      },
+      "micro_mppt3_power": {
+        "name": "MPPT3 Leistung"
+      },
+      "micro_mppt3_voltage": {
+        "name": "MPPT3 Spannung"
+      },
+      "micro_mppt3_yield": {
+        "name": "MPPT3 Energie"
+      },
+      "micro_mppt4_current": {
+        "name": "MPPT4 Strom"
+      },
+      "micro_mppt4_power": {
+        "name": "MPPT4 Leistung"
+      },
+      "micro_mppt4_voltage": {
+        "name": "MPPT4 Spannung"
+      },
+      "micro_mppt4_yield": {
+        "name": "MPPT4 Energie"
+      },
+      "micro_operating_state": {
+        "name": "Betriebszustand",
+        "state": {
+          "running": "Läuft",
+          "running_power_limited": "Läuft, Leistung begrenzt",
+          "stopped": "Gestoppt",
+          "standby": "Standby",
+          "starting": "Startet"
+        }
+      },
+      "micro_power_factor": {
+        "name": "Leistungsfaktor"
+      },
+      "micro_power_limit": {
+        "name": "Leistungsgrenze"
+      },
+      "micro_power_limitation": {
+        "name": "Leistungsgrenze aktiv",
+        "state": {
+          "off": "Aus",
+          "on": "An"
+        }
+      },
+      "micro_rated_active_power": {
+        "name": "Nennwirkleistung"
+      },
+      "micro_total_dc_power": {
+        "name": "Gesamte PV-Eingangsleistung"
+      },
+      "micro_total_yield": {
+        "name": "Gesamte PV-Erzeugung"
+      },
       "mppt1_current": {
         "name": "MPPT1 Strom"
       },
@@ -2738,7 +2836,7 @@
       "ids_history_unknown": "Der Recorder von Home Assistant hat nicht geantwortet. Deshalb ließ sich nicht prüfen, ob das alte YAML-Paket `modbus_sungrow.yaml` hier Verlaufsdaten hinterlassen hat. Wenn du das Paket verwendet hast, behalte seine IDs oder verschiebe sie; wenn nicht, wähle **Neu beginnen**."
     },
     "abort": {
-      "micro_inverter_entry": "Dieser Eintrag zeigt die Diagnose eines Sungrow-Mikrowechselrichters und hat keine Einstellungen. Seine Registerbelegung ist noch nicht veröffentlicht: Erst seine Diagnose macht Sensoren möglich. Zieht er auf eine andere Adresse um, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.",
+      "micro_inverter_entry": "Dieser Eintrag zeigt die Werte und die Diagnose eines Sungrow-Mikrowechselrichters und hat keine Einstellungen. Nachts ist das Gerät offline, und seine Werte sind dann nicht verfügbar. Zieht er auf eine andere Adresse um, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.",
       "unit_247_entry": "Dieser Eintrag zeigt die Diagnose eines Sungrow-Loggers und hat keine Einstellungen. Zieht das Gerät auf eine andere Adresse oder einen anderen Port um, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.",
       "recorder_silent": "Der Recorder von Home Assistant hat nicht geantwortet, deshalb ließ sich die Änderung der Entitäts-IDs nicht planen. Es wurde nichts geändert. Versuche es gleich noch einmal."
     }

@@ -1,18 +1,18 @@
-"""An iHomeManager's readings: its coordinators, and the sensors they feed.
+"""A device that is its entry's own: its coordinators, and the sensors they feed.
 
-An iHomeManager entry has its diagnosis and shows what the device reports,
-read only (`ihomemanager_descriptions.py` says what, and why some fields are
-left out). The library's `SungrowIHomeManager` polls,
-one coordinator per tier, as on an SG.
+An iHomeManager's and a microinverter's. Each entry has its diagnosis and shows
+what the device reports, read only (`ihomemanager_descriptions.py` and
+`micro_inverter_descriptions.py` say what, and why some fields are left out).
+The library's device polls, one coordinator per tier, as on an SG.
 
-**The device has no serial** (`sungrow_modbus.ihomemanager.registers`), so
-its entities' unique ids are the entry's unique id (kind, host and port), as
-its device's identifier already is.
+**An iHomeManager has no serial** (`sungrow_modbus.ihomemanager.registers`), so
+its entities' unique ids are the entry's unique id (kind, host and port), as its
+device's identifier already is. A microinverter's are its serial.
 
-**Each of its ports takes one connection** (V1.0.2, table 2). Polling holds
-it while the entry is loaded. Any
-other client of the iHomeManager -- evcc, a second Home Assistant -- needs
-one of the other two ports.
+**Each port of an iHomeManager takes one connection** (V1.0.2, table 2).
+Polling holds it while the entry is loaded. Any other client of it -- evcc, a
+second Home Assistant -- needs one of the other two ports. How many a
+microinverter takes is not known.
 """
 
 from __future__ import annotations
@@ -32,6 +32,7 @@ from homeassistant.helpers.update_coordinator import (
     UpdateFailed,
 )
 from sungrow_modbus.ihomemanager import SungrowIHomeManager
+from sungrow_modbus.micro_inverter import SungrowMicroInverter
 from sungrow_modbus.model import UpdateReport
 
 from .const import DOMAIN
@@ -44,10 +45,10 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 
-class SungrowIHomeManagerCoordinator(
+class OwnDeviceCoordinator(
     PausableCoordinator, TransitionLog, DataUpdateCoordinator[UpdateReport]
 ):
-    """Poll one tier of an iHomeManager's registers."""
+    """Poll one tier of the device's registers."""
 
     config_entry: SungrowConfigEntry
 
@@ -55,7 +56,7 @@ class SungrowIHomeManagerCoordinator(
         self,
         hass: HomeAssistant,
         entry: SungrowConfigEntry,
-        device: SungrowIHomeManager,
+        device: SungrowIHomeManager | SungrowMicroInverter,
         tier: str,
         interval: timedelta,
         device_info: dr.DeviceInfo,
@@ -100,23 +101,23 @@ class SungrowIHomeManagerCoordinator(
         return report
 
 
-class SungrowIHomeManagerSensor(
+class OwnDeviceSensor(
     EnglishEntityId,
-    CoordinatorEntity[SungrowIHomeManagerCoordinator],
+    CoordinatorEntity[OwnDeviceCoordinator],
     SensorEntity,
 ):
-    """A sensor reading one value an iHomeManager reports."""
+    """A sensor reading one value the device reports."""
 
     _attr_has_entity_name = True
     entity_description: SungrowSensorDescription
 
     def __init__(
         self,
-        coordinator: SungrowIHomeManagerCoordinator,
+        coordinator: OwnDeviceCoordinator,
         entity_description: SungrowSensorDescription,
         unique_prefix: str,
     ) -> None:
-        """Initialize the sensor on the iHomeManager's device."""
+        """Initialize the sensor on the entry's own device."""
         super().__init__(coordinator)
         self.entity_description = entity_description
         self._attr_unique_id = f"{unique_prefix}_{entity_description.key}"

@@ -342,7 +342,7 @@ Sungrow Logger (`logger.MODELS`) is offered as an entry of kind `ihomemanager`
 or `logger`: the diagnosis's own entities, and the
 library's document for it. An iHomeManager's entry also polls the device
 (`sungrow_modbus.ihomemanager.SungrowIHomeManager`, one coordinator per tier,
-`custom_components/sungrow_modbus/ihomemanager.py`) and shows its readings,
+`custom_components/sungrow_modbus/own_device.py`) and shows its readings,
 read only (`ihomemanager_descriptions.py` says which, and which not); its
 port takes one connection, held while the entry is loaded. A Logger's is
 only its diagnosis.
@@ -353,10 +353,13 @@ the search asks it once more by its own identity: a model text at input 2516
 that is one of `micro_inverter.MODELS`, and its serial at 5378, which names
 the entry (`discovery.async_identify_micro_on`, `config_flow_probes.async_probe`).
 The exact model text keeps a hybrid or an SG from ever being taken for one. Its
-entry, of kind `micro_inverter`, is a diagnosis and nothing else, read raw
+entry, of kind `micro_inverter`, polls it by an owner's map
+(`micro_inverter.SungrowMicroInverter`, through the same `own_device.py`) and
+shows its readings, read only (`micro_inverter_descriptions.py`); the model
+decides how many PV inputs there are. Its diagnosis reads it raw
 (`dump.MICRO_INVERTER_BANDS`), its serial masked and any other text guarded
-as an iHomeManager's is; it waits through the night, when the unit is
-offline. An iHomeManager also has a capability test, as an SG does:
+as an iHomeManager's is. The unit is offline at night: its readings are
+unavailable then, and an entry set up at night waits. An iHomeManager also has a capability test, as an SG does:
 a table of writes in the library (`ihomemanager.capability_test`,
 `string_inverter.capability_test`) on one shared engine
 (`capability_test.documented`), driven from `documented_capability_test.py`. Neither an
@@ -1035,7 +1038,7 @@ automation the owner made from one, can edit and can delete.
 | --- | --- | --- |
 | Inverter | the YAML package's `modbus_sungrow.yaml` (`archive/2026-legacy`) plus Sungrow's *Communication Protocol of Residential and Small Industrial Hybrid Inverter* **V1.1.16**, checked against **V1.1.17** | MIT, this repo |
 | SG string inverters | [ha-modbus-manager](https://github.com/TCzerny/ha-modbus-manager)'s `sungrow_sg_dynamic.yaml` (commit `4a1e662`), built from Sungrow's *Communication Protocol of PV Grid-Connected String Inverters* **V1.1.53**, checked against **V1.1.58** and the Chinese **V1.1.85** (2026-03-27), which add type codes, fault codes, and the meter block and export limit for the RS and RT; their appendices give every type code the YAML lacks; `src/sungrow_modbus/string_inverter/registers.py` | MIT (ha-modbus-manager) |
-| S450S-S1600S microinverters | no map yet: Sungrow documents the port, not the registers. An owner of two S1600S published [a list found by scanning](https://github.com/Elric4773/SunGrow-Steuerung/issues/3#issuecomment-6386052363) and later [an overview](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/discussions/773#discussioncomment-20908980) that marks each register confirmed or assumed, described in `.wiki/wiki/entities/device-s1600s.md`; its model text (2516) and serial (5378) recognise a unit, and the power-limit step reads 5506 and 5509, in `src/sungrow_modbus/micro_inverter/registers.py`; the diagnosis reads the rest raw | the author's leave for both (#773), crediting PVSonnenfreund |
+| S450S-S1600S microinverters | Sungrow documents the port, not the registers; the map is an owner's (`src/sungrow_modbus/micro_inverter/registers.py`). An owner of two S1600S published [a list found by scanning](https://github.com/Elric4773/SunGrow-Steuerung/issues/3#issuecomment-6386052363) and later [an overview](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/discussions/773#discussioncomment-20908980) that marks each register confirmed or assumed, described in `.wiki/wiki/entities/device-s1600s.md`; its model text (2516) and serial (5378) recognise a unit; the readings are those it marks confirmed, and the yields per input (6008-6015), which it marks assumed, each held by five diagnoses of two S1600S | the author's leave for both (#773), crediting PVSonnenfreund |
 | SBR battery | the YAML package's `additional_sensors/modbus_sungrow_SBR_battery.yaml`, input 10740-10788 | MIT, this repo |
 | SBH battery | nothing yet | — |
 | iHomeManager | Sungrow's *Communication Protocol of iHomeManager* V1.0.1/V1.0.2, [ha-modbus-manager](https://github.com/TCzerny/ha-modbus-manager)'s 53-register map, and what evcc's users read off theirs (`.wiki/raw/cross-reference-evcc.md`) | MIT (ha-modbus-manager, evcc's templates) |

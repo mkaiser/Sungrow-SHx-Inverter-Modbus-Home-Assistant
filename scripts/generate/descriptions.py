@@ -1090,6 +1090,9 @@ def option_labels() -> dict[str, dict[str, str]]:
     from custom_components.sungrow_modbus.ihomemanager_descriptions import (
         IHOMEMANAGER_DESCRIPTIONS,
     )
+    from custom_components.sungrow_modbus.micro_inverter_descriptions import (
+        MICRO_INVERTER_DESCRIPTIONS,
+    )
     from custom_components.sungrow_modbus.string_inverter_descriptions import (
         STRING_INVERTER_DESCRIPTIONS,
     )
@@ -1111,7 +1114,7 @@ def option_labels() -> dict[str, dict[str, str]]:
         "sungrow_inverter_state": {
             slugify(label): label for label in RUNNING_STATES.values()
         },
-        # The coded values of an SG, a wallbox and an iHomeManager.
+        # The coded values of an SG, a wallbox, an iHomeManager and a micro.
         **{
             description.key: dict(description.states)
             for description in (
@@ -1119,6 +1122,7 @@ def option_labels() -> dict[str, dict[str, str]]:
                 *WALLBOX_DESCRIPTIONS,
                 *ENERGYBRIDGE_DESCRIPTIONS,
                 *IHOMEMANAGER_DESCRIPTIONS,
+                *MICRO_INVERTER_DESCRIPTIONS,
             )
             if description.states is not None
         },

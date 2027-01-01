@@ -204,8 +204,8 @@ custom_components/sungrow_modbus/   Home Assistant integration
 src/sungrow_modbus/                 device library (no Home Assistant imports)
   hybrid_inverter/, string_inverter/, one subpackage per device: registers, device
   battery/, wallbox/, ihomemanager/,
-  energybridge/
-  logger/, micro_inverter/            registers and document only: read by the diagnosis
+  energybridge/, micro_inverter/
+  logger/                             registers and document only: read by the diagnosis
   capability_test/                    the capability test's engine
   cards/                              the dashboard's card bundles, fetched at release
   addresses, const, device, identity, what spans devices

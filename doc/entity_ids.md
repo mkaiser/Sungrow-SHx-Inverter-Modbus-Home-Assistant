@@ -612,6 +612,42 @@ Ids shown for `iHomeManager`.
 | Total rated battery capacity<br>`sensor.ihomemanager_total_rated_battery_capacity` |  |
 | VPP heartbeat<br>`sensor.ihomemanager_vpp_heartbeat` |  |
 
+## Microinverter (29)
+
+Ids shown for `S1600S`.
+
+| New | YAML |
+| --- | --- |
+| Active power<br>`sensor.s1600s_active_power` |  |
+| Apparent power<br>`sensor.s1600s_apparent_power` |  |
+| Device temperature<br>`sensor.s1600s_device_temperature` |  |
+| Grid current<br>`sensor.s1600s_grid_current` |  |
+| Grid frequency<br>`sensor.s1600s_grid_frequency` |  |
+| Grid voltage<br>`sensor.s1600s_grid_voltage` |  |
+| MPPT1 current<br>`sensor.s1600s_mppt1_current` |  |
+| MPPT1 energy<br>`sensor.s1600s_mppt1_energy` |  |
+| MPPT1 power<br>`sensor.s1600s_mppt1_power` |  |
+| MPPT1 voltage<br>`sensor.s1600s_mppt1_voltage` |  |
+| MPPT2 current<br>`sensor.s1600s_mppt2_current` |  |
+| MPPT2 energy<br>`sensor.s1600s_mppt2_energy` |  |
+| MPPT2 power<br>`sensor.s1600s_mppt2_power` |  |
+| MPPT2 voltage<br>`sensor.s1600s_mppt2_voltage` |  |
+| MPPT3 current<br>`sensor.s1600s_mppt3_current` |  |
+| MPPT3 energy<br>`sensor.s1600s_mppt3_energy` |  |
+| MPPT3 power<br>`sensor.s1600s_mppt3_power` |  |
+| MPPT3 voltage<br>`sensor.s1600s_mppt3_voltage` |  |
+| MPPT4 current<br>`sensor.s1600s_mppt4_current` |  |
+| MPPT4 energy<br>`sensor.s1600s_mppt4_energy` |  |
+| MPPT4 power<br>`sensor.s1600s_mppt4_power` |  |
+| MPPT4 voltage<br>`sensor.s1600s_mppt4_voltage` |  |
+| Power factor<br>`sensor.s1600s_power_factor` |  |
+| Power limit<br>`sensor.s1600s_power_limit` |  |
+| Power limit active<br>`sensor.s1600s_power_limit_active` |  |
+| Rated active power<br>`sensor.s1600s_rated_active_power` |  |
+| Running state<br>`sensor.s1600s_running_state` |  |
+| Total PV generation<br>`sensor.s1600s_total_pv_generation` |  |
+| Total PV input power<br>`sensor.s1600s_total_pv_input_power` |  |
+
 ## Legacy mode only (27)
 
 Kept, under the YAML id, only by an entry that adopted the YAML package's ids;

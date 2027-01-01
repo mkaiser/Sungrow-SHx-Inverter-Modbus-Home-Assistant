@@ -152,9 +152,12 @@ the WiNet-S or iSolarCloud. Correct the time or its time zone there instead.
   A dongle also answers *0* for hardware the inverter does not have, and
   reads back a written setting from a stale cache, so the capability test
   through a dongle can only judge what the inverter visibly does.
-- **Sungrow's microinverters (S450S, S800S, S1000S, S1600S) have no sensors
-  yet.** The search finds one and sets it up for its diagnosis only, which is
-  what will make sensors possible: please run it and send the result. Its
+- **Sungrow's microinverters (S450S, S800S, S1000S, S1600S) are read only**,
+  by an owner's register list, and only the S1600S has been measured. If you
+  have another model, please send its diagnosis. To correct your inverter's
+  house load by it, name its *Active power* under *Power sensors for the other
+  generation* in the inverter's options; at night it is unavailable, and so
+  are the corrected sensors. Its
   Modbus port 502 is off by default
   (owners switch it on in the iSolarCloud app, under *Local access*),
   and it is offline at night. If you read it another way, through

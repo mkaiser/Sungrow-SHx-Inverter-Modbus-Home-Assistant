@@ -6,6 +6,7 @@ microinverter, and a Site.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import timedelta
 from functools import partial
 import logging
@@ -269,7 +270,7 @@ async def async_setup_unit_247(hass: HomeAssistant, entry: SungrowConfigEntry) -
     names the device. Asked what it is once here, so an entry whose device no
     longer answers waits rather than offering a diagnosis of nothing; a link
     down is not a refusal, and is retried. An iHomeManager's readings are
-    polled as well (`ihomemanager.py`); a Logger, which no unit has answered
+    polled as well (`own_device.py`); a Logger, which no unit has answered
     yet, shows its diagnosis only.
     """
     from sungrow_modbus import MANUFACTURER, ihomemanager, logger
@@ -294,23 +295,23 @@ async def async_setup_unit_247(hass: HomeAssistant, entry: SungrowConfigEntry) -
             },
         )
     assert entry.unique_id is not None
-    polled_device = (
-        await _async_read_ihomemanager(entry, unit)
-        if kind == KIND_IHOMEMANAGER
-        else None
-    )
+    polled_device = None
+    if kind == KIND_IHOMEMANAGER:
+        polled_device = polled(ihomemanager.SungrowIHomeManager(unit))
+        await _async_read_slowest(entry, polled_device)
     version = None if polled_device is None else polled_device.software_version
     info = dr.DeviceInfo(
         identifiers={(DOMAIN, entry.unique_id)},
         manufacturer=MANUFACTURER,
         model=identity.model,
         name=entry.title,
-        **({"sw_version": version} if version else {}),
     )
+    if version:
+        info["sw_version"] = version
     entry.runtime_data = SungrowRuntimeData({}, device=(entry.unique_id, info))
     if polled_device is not None:
-        entry.runtime_data.ihomemanager = await _async_ihomemanager_coordinators(
-            hass, entry, polled_device, info
+        entry.runtime_data.ihomemanager = await _async_own_device_coordinators(
+            hass, entry, polled_device, ihomemanager.TIER_COMPONENTS, info
         )
     package = ihomemanager if kind == KIND_IHOMEMANAGER else logger
     runner = DeviceDiagnosisRunner(
@@ -346,7 +347,7 @@ def _reload_on_change(entry: SungrowConfigEntry) -> None:
 async def async_setup_micro_inverter(
     hass: HomeAssistant, entry: SungrowConfigEntry
 ) -> bool:
-    """Set up a microinverter: its diagnosis, and nothing measured yet.
+    """Set up a microinverter: its diagnosis, and its readings (`own_device.py`).
 
     Asked what it is once here, by its model text and serial, so an entry
     whose unit is offline -- every night, by Sungrow's manual -- waits and is
@@ -355,6 +356,7 @@ async def async_setup_micro_inverter(
     """
     from sungrow_modbus import MANUFACTURER, micro_inverter
     from sungrow_modbus.discovery import async_identify_micro_on
+    from sungrow_modbus.micro_inverter import SungrowMicroInverter
 
     from .device_diagnosis import (
         DeviceDiagnosisRunner,
@@ -374,13 +376,20 @@ async def async_setup_micro_inverter(
             },
         )
     assert entry.unique_id is not None
+    device = polled(SungrowMicroInverter(unit, entry.data[CONF_UNIT_ID]))
+    await _async_read_slowest(entry, device)
     info = dr.DeviceInfo(
         identifiers={(DOMAIN, entry.unique_id)},
         manufacturer=MANUFACTURER,
         model=identity.model,
         name=entry.title,
     )
+    if device.firmware:
+        info["sw_version"] = device.firmware
     entry.runtime_data = SungrowRuntimeData({}, device=(entry.unique_id, info))
+    entry.runtime_data.micro_inverter = await _async_own_device_coordinators(
+        hass, entry, device, micro_inverter.TIER_COMPONENTS, info
+    )
     runner = DeviceDiagnosisRunner(
         hass,
         entry,
@@ -390,9 +399,9 @@ async def async_setup_micro_inverter(
     entry.runtime_data.diagnosis = runner
     entry.async_on_unload(runner.async_shutdown)
     recording.async_setup(hass, entry, unit)
-    firmware = await _async_micro_firmware(unit)
+    # What its guided steps' kept runs are filed under (`kept_firmware`).
     if (
-        steps := interactive_diagnosis.async_setup(hass, entry, unit, firmware)
+        steps := interactive_diagnosis.async_setup(hass, entry, unit, device.firmware)
     ) is not None:
         await steps.async_load()
     _reload_on_change(entry)
@@ -400,33 +409,12 @@ async def async_setup_micro_inverter(
     return True
 
 
-async def _async_micro_firmware(unit: Any) -> str | None:
-    """Return a microinverter's firmware text, or None where it did not answer.
-
-    What its guided steps' kept runs are filed under (`kept_firmware`); a unit
-    that leaves it unread keeps them under no firmware rather than failing setup.
-    """
-    from sungrow_modbus.diagnosis import word_reader
-    from sungrow_modbus.micro_inverter.registers import MicroInverterIdentity
-
-    field = MicroInverterIdentity.declared_fields["firmware"]
-    try:
-        words = await word_reader(unit)("input", field.address, field.count)
-    except (ModbusError, TimeoutError, OSError):
-        return None
-    text = field.decode(list(words))
-    return text if isinstance(text, str) and text else None
-
-
-async def _async_read_ihomemanager(entry: SungrowConfigEntry, unit: Any) -> Any:
-    """Bind an iHomeManager and read what it is, its software version included.
+async def _async_read_slowest(entry: SungrowConfigEntry, device: Any) -> None:
+    """Read what an entry's own device is, its software version included.
 
     Read once before its device is registered, so the device page carries the
     version from the start; `slowest` keeps it fresh afterwards.
     """
-    from sungrow_modbus.ihomemanager import SungrowIHomeManager
-
-    device = polled(SungrowIHomeManager(unit))
     try:
         await device.async_update_tier("slowest")
     except ModbusError as err:
@@ -435,21 +423,22 @@ async def _async_read_ihomemanager(entry: SungrowConfigEntry, unit: Any) -> Any:
             translation_key="setup_unreachable",
             translation_placeholders={"title": entry.title, "error": str(err)},
         ) from err
-    return device
 
 
-async def _async_ihomemanager_coordinators(
-    hass: HomeAssistant, entry: SungrowConfigEntry, device: Any, info: dr.DeviceInfo
+async def _async_own_device_coordinators(
+    hass: HomeAssistant,
+    entry: SungrowConfigEntry,
+    device: Any,
+    tiers: Mapping[str, tuple[str, ...]],
+    info: dr.DeviceInfo,
 ) -> dict[str, Any]:
-    """Poll an iHomeManager by tier: its coordinators, by component."""
-    from sungrow_modbus.ihomemanager import TIER_COMPONENTS
-
-    from .ihomemanager import SungrowIHomeManagerCoordinator
+    """Poll an entry's own device by tier: its coordinators, by component."""
+    from .own_device import OwnDeviceCoordinator
 
     return await async_poll_tiers(
         entry,
-        TIER_COMPONENTS,
-        lambda tier, interval: SungrowIHomeManagerCoordinator(
+        tiers,
+        lambda tier, interval: OwnDeviceCoordinator(
             hass, entry, device, tier, interval, info
         ),
     )

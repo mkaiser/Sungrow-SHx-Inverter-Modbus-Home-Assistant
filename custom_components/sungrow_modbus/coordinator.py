@@ -1297,9 +1297,10 @@ class SungrowRuntimeData:
 
     @property
     def is_device_only(self) -> bool:
-        """Whether this entry is a device's diagnosis and nothing else.
+        """Whether this entry is a device of its own, no inverter of the hybrid's kind.
 
-        An iHomeManager's or Logger's at unit 247, or a microinverter's.
+        An iHomeManager's or Logger's at unit 247, or a microinverter's: its
+        diagnosis, and the readings of all but a Logger.
         """
         return self.device is not None
 
@@ -1374,6 +1375,12 @@ class SungrowRuntimeData:
 
     Empty on every other entry, a Logger's included: a Logger shows its
     diagnosis only. After `diagnosis`, for the reason it gives.
+    """
+
+    micro_inverter: dict[str, Any] = field(default_factory=dict)
+    """A microinverter entry's coordinators, by component; empty on every other.
+
+    After `diagnosis`, for the reason it gives.
     """
 
     polling_paused: bool = False

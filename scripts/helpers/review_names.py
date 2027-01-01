@@ -105,6 +105,12 @@ IHOMEMANAGER = Device(
     "An entry of its own at unit 247, read only. A field that read nothing "
     "gets no entity.",
 )
+MICRO_INVERTER = Device(
+    "Microinverter",
+    "S1600S",
+    "An entry of its own, read only. The model decides the PV inputs: one on an "
+    "S450S, two on an S800S and S1000S, four on an S1600S.",
+)
 SITE = Device(
     "Site",
     "Site",
@@ -119,6 +125,7 @@ DEVICES = (
     ENERGYBRIDGE,
     STRING_INVERTER,
     IHOMEMANAGER,
+    MICRO_INVERTER,
 )
 
 
@@ -173,6 +180,9 @@ def _descriptions() -> list[tuple[Device, str, object]]:
     from custom_components.sungrow_modbus.ihomemanager_descriptions import (
         IHOMEMANAGER_DESCRIPTIONS,
     )
+    from custom_components.sungrow_modbus.micro_inverter_descriptions import (
+        MICRO_INVERTER_DESCRIPTIONS,
+    )
     from custom_components.sungrow_modbus.number_descriptions import NUMBER_DESCRIPTIONS
     from custom_components.sungrow_modbus.select_descriptions import SELECT_DESCRIPTIONS
     from custom_components.sungrow_modbus.sensor_descriptions import SENSOR_DESCRIPTIONS
@@ -215,6 +225,7 @@ def _descriptions() -> list[tuple[Device, str, object]]:
         (STRING_INVERTER, "binary_sensor", STRING_INVERTER_BINARY_DESCRIPTIONS),
         (STRING_INVERTER, "number", STRING_INVERTER_NUMBER_DESCRIPTIONS),
         (IHOMEMANAGER, "sensor", IHOMEMANAGER_DESCRIPTIONS),
+        (MICRO_INVERTER, "sensor", MICRO_INVERTER_DESCRIPTIONS),
     )
     return [
         (device, domain, description)
