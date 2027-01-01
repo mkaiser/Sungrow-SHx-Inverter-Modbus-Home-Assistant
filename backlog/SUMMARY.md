@@ -12,13 +12,12 @@ Waiting (see [Waiting](#waiting)): On-demand 2, Go 1, Dependency 9, Upstream-rel
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (3)
+### Agent (2)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
-| [T-379 (Sparse WiNet-S live values)](tasks/t-379%20-%20Sparse-WiNet-S-live-values.md) | high | agent | Next |  | Keep the live values and the battery where a WiNet-S refuses a few registers of the fast block. |
 | [T-353 (Gerd backup download)](tasks/t-353%20-%20Gerd-backup-download.md) | medium | agent-live | Next |  | Download gerd's full Home Assistant backup (full-2026-12-31, slug 2d131a3c, 6.87 GB, unencrypted, HA 2026.12.4, all folders and add-ons) to this container over his WireGuard tunnel in 25 MiB chunks, join it and verify its sha256 against the Pi's. |
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
 
@@ -122,7 +121,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-367 (Stop asks every test)](tasks/t-367%20-%20Stop-asks-every-test.md) | Verify |  |  | @build-t367 | 2027-01-01 | capability-test, agent | Decide whether Home Assistant's stop asks the SG's, the iHomeManager's and both wallbox tests to end, as it asks the inverter's, so their shielded restore runs while the link is still up. |  | event: a Home Assistant restart during an SG or wallbox capability test run, with its debug log: the run ends (SG at its next check, wallbox cancelled), the restore runs before core closes the link, no repair unless a charge watch outlasted 20 s |
 | [T-368 (Pin GitHub's actions)](tasks/t-368%20-%20Pin-GitHubs-actions.md) | Verify |  |  | @build-t368 | 2027-01-01 | release, agent | Decide whether GitHub's own actions are pinned to a commit in the release jobs that hold credentials, as the publishing actions are. |  | event: the next release run (release.yml) passes with the pinned actions |
 | [T-378 (Wallbox entry disturbs iHomeManager)](tasks/t-378%20-%20Wallbox-entry-disturbs-iHomeManager.md) | Hands |  |  |  | 2027-01-01 | wallbox, agent | Find out whether a wallbox entry of its own keeps an iHomeManager from regulating the wallbox, and stop it if so. #816 (s-wolfgang, 2026-12-31 and 2027-01-01; SH25T, SBH250, iHomeManager, AC22E-01 on the LAN): with the wallbox entry loaded, Eco Charging did not regulate the power as it should, the iHomeManager's commands reaching the wallbox only in part; it worked again once the owner disabled that entry. |  | hands: the #816 owner's debug log of the wallbox entry during Eco Charging |
-| [T-379 (Sparse WiNet-S live values)](tasks/t-379%20-%20Sparse-WiNet-S-live-values.md) | Ready |  |  |  | 2027-01-01 | inverter, agent, firmware | Keep the live values and the battery where a WiNet-S refuses a few registers of the fast block. |  |  |
+| [T-379 (Sparse WiNet-S live values)](tasks/t-379%20-%20Sparse-WiNet-S-live-values.md) | WIP |  |  | @github-news | 2027-01-01 | inverter, agent, firmware | Keep the live values and the battery where a WiNet-S refuses a few registers of the fast block. |  |  |
 
 ## Release
 

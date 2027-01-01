@@ -32,10 +32,10 @@ SH8.0RT-20 here. Source:
 - **It refuses 5115-5116, 5214-5215, 5242, 13200-13207, 13250, 13265 and 13280**, every round, with exception code
   **0x00**, which is no Modbus code. Every other WiNet-S in the corpus forwards 5115, 5214, 5242 and 13200, and refuses with 0x02.
 - **5631 is refused alone and answers inside a longer read** (0, in 5601-5664), as the battery's capacity at 5639 is.
-- **So the whole fast block is lost in the integration**: one refused read fails its component, and the trackers, phases,
-  grid power, currents and 13020 go with 5115. 13020 itself answers, 193.5 V. Replayed from the dump's words, the
-  update stops at 5115.
-- **Without 13020 no battery is granted**, so no battery sensor or control is there, and the test left every battery check out.
+- **It took the whole fast block of the integration the reading came from**: with one component for all, the trackers, phases,
+  grid power, currents and 13020 went with 5115. 13020 itself answers, 193.5 V. 5115, 5242 and 5631 are components of
+  their own since (`layout.ISOLATE`); with this house's words the live values and the battery are there (`tests/test_sparse_dongle.py`).
+- **Without 13020 no battery is granted**, so no battery sensor or control was there, and the test left every battery check out.
   The power checks of the plausibility never got a reading in two and a half days.
 - Which firmware the dongle runs is unknown: 13265 is refused. Its mDNS record names only the board, where newer ones list the
   devices behind them.

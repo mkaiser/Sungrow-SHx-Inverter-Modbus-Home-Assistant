@@ -114,7 +114,7 @@ class InverterRealtimeInput(Component):
 
 
 class InverterFastInput(Component):
-    """27 input fields, polled every 10s."""
+    """23 input fields, polled every 10s."""
 
     register_space = "input"
 
@@ -142,12 +142,6 @@ class InverterFastInput(Component):
     """Reactive power."""
     power_factor = gauge(reg(5035), 0.001, signed=True)
     """Power factor."""
-    mppt4_voltage = gauge(reg(5115), 0.1, signed=False, nan=65535, unit="V")
-    """MPPT4 voltage."""
-    mppt4_current = gauge(reg(5116), 0.1, signed=False, nan=65535, unit="A")
-    """MPPT4 current."""
-    grid_frequency = gauge(reg(5242), 0.01, signed=False, unit="Hz")
-    """Grid frequency."""
     meter_active_power = int32(reg(5601), word_order="little", nan=2147483647, unit="W")
     """Meter active power.
 
@@ -166,8 +160,6 @@ class InverterFastInput(Component):
         reg(5607), word_order="little", nan=2147483647, unit="W"
     )
     """Meter phase C active power."""
-    battery_current = gauge(reg(5631), 0.1, signed=True, unit="A")
-    """Battery current."""
     export_power_raw = int32(reg(13010), word_order="little", nan=2147483647, unit="W")
     """Export power raw.
 
@@ -194,6 +186,41 @@ class InverterFastInput(Component):
     """Phase C current."""
     total_active_power = int32(reg(13034), word_order="little", unit="W")
     """Total active power."""
+
+
+class InverterMppt4(Component):
+    """2 input fields, polled every 10s.
+
+    The fourth tracker, apart from the other three because one WiNet-S refuses
+    it: in the fast component that cost the trackers, the phases, the grid
+    power and the battery voltage too, and with that the battery
+    (`layout.ISOLATE`). It was a request of its own before.
+    """
+
+    register_space = "input"
+
+    mppt4_voltage = gauge(reg(5115), 0.1, signed=False, nan=65535, unit="V")
+    """MPPT4 voltage."""
+    mppt4_current = gauge(reg(5116), 0.1, signed=False, nan=65535, unit="A")
+    """MPPT4 current."""
+
+
+class InverterGridFrequency(Component):
+    """1 input field, polled every 10s: apart for the reason `InverterMppt4` gives."""
+
+    register_space = "input"
+
+    grid_frequency = gauge(reg(5242), 0.01, signed=False, unit="Hz")
+    """Grid frequency."""
+
+
+class InverterBatteryCurrent(Component):
+    """1 input field, polled every 10s: apart for the reason `InverterMppt4` gives."""
+
+    register_space = "input"
+
+    battery_current = gauge(reg(5631), 0.1, signed=True, unit="A")
+    """Battery current."""
 
 
 class InverterBackupAndMeterPhases(Component):
@@ -1174,6 +1201,9 @@ InverterExportFromPvHistory = _energy_history(
 COMPONENTS: dict[str, type[Component]] = {
     "realtime_input": InverterRealtimeInput,
     "fast_input": InverterFastInput,
+    "mppt4": InverterMppt4,
+    "grid_frequency": InverterGridFrequency,
+    "battery_current": InverterBatteryCurrent,
     "backup_and_meter_phases": InverterBackupAndMeterPhases,
     "battery_power": InverterBatteryPower,
     "meter_channel_2": InverterMeterChannel2,
@@ -1210,6 +1240,9 @@ TIER_COMPONENTS: dict[str, tuple[str, ...]] = {
     "realtime": ("realtime_input",),
     "fast": (
         "fast_input",
+        "mppt4",
+        "grid_frequency",
+        "battery_current",
         "backup_and_meter_phases",
         "battery_power",
         "meter_channel_2",

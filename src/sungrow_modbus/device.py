@@ -128,6 +128,16 @@ class Inverter(Device, Protocol):
 SILENT_AFTER = 3
 
 
+def says_absent(err: BaseException | None) -> bool:
+    """Whether the device answered that an address is not there.
+
+    Exception 0x02 is the protocol's word for it. 0x00 is no code of the
+    protocol's: one WiNet-S gives it for every block it does not pass on
+    (`.wiki/wiki/entities/device-winet-s.md`).
+    """
+    return isinstance(err, ModbusExceptionError) and err.exception_code in (0, 2)
+
+
 class RefusalMemory:
     """Remember components a device refused, or never answered, before an answer.
 
@@ -138,6 +148,8 @@ class RefusalMemory:
     on a link that has few. With `skip_refused`, such a component is not asked
     again by this object, so a new object -- a reload -- asks once more. A
     component that ever answered is never skipped: a later refusal is news.
+    Exception 0x00 (`says_absent`) means the same from one dongle and nothing
+    in the protocol, so it has to come `SILENT_AFTER` times in a row.
 
     Some firmware never refuses: it stays silent until the timeout, or closes
     the connection (13250-13280 and 13200 on several SAPPHIRE versions,
@@ -157,8 +169,9 @@ class RefusalMemory:
     def _init_refusals(self) -> None:
         self._refused: set[str] = set()
         self._answered: set[str] = set()
-        self._silent_runs: dict[str, int] = {}
         self._silent: set[str] = set()
+        #: Failures in a row, and the set the component joins at `SILENT_AFTER`.
+        self._runs: dict[str, tuple[set[str], int]] = {}
 
     @property
     def silent_components(self) -> frozenset[str]:
@@ -173,7 +186,7 @@ class RefusalMemory:
     def _note_answer(self, attribute: str) -> None:
         self._answered.add(attribute)
         self._refused.discard(attribute)
-        self._silent_runs.pop(attribute, None)
+        self._runs.pop(attribute, None)
         self._silent.discard(attribute)
 
     def _note_failure(
@@ -183,16 +196,23 @@ class RefusalMemory:
             return
         if isinstance(err, IllegalDataAddressError):
             self._refused.add(attribute)
+            return
+        if says_absent(err):
+            given_up = self._refused
         elif link_answered and isinstance(
             err, (ModbusTimeoutError, ModbusConnectionError)
         ):
-            runs = self._silent_runs.get(attribute, 0) + 1
-            self._silent_runs[attribute] = runs
-            if runs >= SILENT_AFTER:
-                self._silent.add(attribute)
+            given_up = self._silent
         else:
-            # Anything else breaks the run: it was not silence.
-            self._silent_runs.pop(attribute, None)
+            # Anything else breaks the run: it was neither.
+            self._runs.pop(attribute, None)
+            return
+        # A run is of one kind: a refusal among silences starts a new one.
+        kind, runs = self._runs.get(attribute, (given_up, 0))
+        runs = runs + 1 if kind is given_up else 1
+        self._runs[attribute] = (given_up, runs)
+        if runs >= SILENT_AFTER:
+            given_up.add(attribute)
 
 
 class MappedDevice(RefusalMemory):

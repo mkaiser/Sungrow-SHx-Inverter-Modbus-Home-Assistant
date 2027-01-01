@@ -30,9 +30,12 @@ from .verdicts import (
 #: The check's name, as the ledger, the unlock and the coverage know it.
 CHECK = "global MPP scan"
 
-#: The trackers' voltages, and the component one read of all of them costs.
-TRACKERS = ("mppt1_voltage", "mppt2_voltage", "mppt3_voltage", "mppt4_voltage")
+#: The trackers' voltages, and the component that holds the first three. The
+#: fourth is a read of its own, asked only where the inverter has one.
+TRACKERS = ("mppt1_voltage", "mppt2_voltage", "mppt3_voltage")
 TRACKER_COMPONENT = "fast_input"
+TRACKER_4 = "mppt4_voltage"
+TRACKER_4_COMPONENT = "mppt4"
 
 type Voltages = dict[str, float]
 #: One reading of the trackers: seconds into its window, and the voltages.
@@ -117,13 +120,17 @@ class ScanSteps(BracketSteps):
         it can have seen.
         """
         samples: list[Reading] = []
+        fourth = Capability.MPPT4 in self.capabilities
+        names = (*TRACKERS, TRACKER_4) if fourth else TRACKERS
         started = self.clock.monotonic()
         while self.clock.monotonic() - started < seconds and not self.stopped:
             if await self._refresh(TRACKER_COMPONENT):
+                if fourth:
+                    await self._refresh(TRACKER_4_COMPONENT)
                 voltages = {
                     name: float(value)
-                    for name in TRACKERS
-                    if (value := self._value(name)) is not None
+                    for name in names
+                    if (value := self._now(name)) is not None
                 }
                 if voltages:
                     samples.append((self.clock.monotonic() - started, voltages))

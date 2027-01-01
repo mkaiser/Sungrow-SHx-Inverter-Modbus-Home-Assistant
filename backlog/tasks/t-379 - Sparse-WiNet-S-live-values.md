@@ -1,9 +1,15 @@
 ---
 id: T-379
 title: Sparse WiNet-S live values
-status: Ready
-assignee: []
+status: WIP
+assignee:
+  - '@github-news'
 created_date: '2027-01-01T16:25:56Z'
+updated_date: '2027-01-01T16:46:19Z'
+field_updated_at:
+  status: '2027-01-01T16:38:59.823Z'
+  assignee: '2027-01-01T16:38:59.823Z'
+  content: '2027-01-01T16:46:19.930Z'
 labels:
   - inverter
   - agent
@@ -15,6 +21,9 @@ ordinal: 219000
 workflow_history:
   - at: '2027-01-01T16:25:57Z'
     status: Ready
+  - at: '2027-01-01T16:38:59Z'
+    from: Ready
+    status: WIP
 ---
 
 ## Description
@@ -31,3 +40,11 @@ To build:
 
 Done when that house's words give live values and a battery in a test; seen at the owner's after a release.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2027-01-01 17:38 CET: goes into 1.2.0b2 on the maintainer's word: the waiting release run 53164029352 is cancelled and the tag v1.2.0b2 deleted, nothing of it was published. Next: the fix, gate, build, hassfest, tag and push again.
+
+2027-01-01 17:46 CET: steps 1 and 2 built. MPPT4, the grid frequency and the battery current are components of their own (each was a read of its own, so no request more); exception 0x00 three times in a row counts as a refusal, logged at debug. tests/test_sparse_dongle.py sets up an entry on that house's own words with its refusals: live values, battery voltage 193.5 V and the battery are there. Step 3 is left out of 1.2.0b2, proposed as no: a firmware entry rests on a write watched on that exact string, and there the capability test unlocks the controls on the owner's own inverter; the maintainer may decide otherwise. Next: 1.2.0b2, then the owner's word.
+<!-- SECTION:NOTES:END -->

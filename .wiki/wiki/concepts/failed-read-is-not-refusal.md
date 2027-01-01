@@ -69,7 +69,7 @@ Consequences:
   `doc/compatibility.md` merges every reading of a firmware and compares a probe
   only where both firmwares answered it.
 - **A refusal from the start is believed, until a reload.** The integration's polled devices do not
-  ask a component again once it was refused with 0x02 before it ever answered, and the coordinator
+  ask a component again once it was refused with 0x02, or three times in a row with 0x00, before it ever answered, and the coordinator
   logs that at debug, not as a warning; a timeout or a lost link never counts, and a component that
   once answered is always asked (`sungrow_modbus.device.RefusalMemory`, `skip_refused`; the
   diagnosis leaves it off). Asked for by GalKar83's WiNet-S warnings ([WiNet-S](../entities/device-winet-s.md)).

@@ -82,8 +82,8 @@ from __future__ import annotations
 #:   narrowing budget ran out rather than that the range is minimal — the
 #:   register named would be a guess out of up to fifteen;
 #: * a read that only ever *timed out*, with no exception code and no closed
-#:   connection. Every entry below but the last two rests on something firmer:
-#:   an exception 0x02, a deterministic hangup, or a padded frame. A bare
+#:   connection. Every entry below that does not say so rests on something
+#:   firmer: an exception, a deterministic hangup, or a padded frame. A bare
 #:   timeout cannot tell a silent inverter from a lost answer, and the same four
 #:   blocks that timed out over a VPN on 2026-09-09 had closed the connection
 #:   deterministically on a LAN two days earlier — same machines, different
@@ -173,6 +173,15 @@ ISOLATE: dict[str, str] = {
     "battery_max_discharge_power": "battery_power_limits",
     "battery_charging_start_power": "battery_start_power",
     "battery_discharging_start_power": "battery_start_power",
+    # An anonymous SH8.0RT-20 (0x0E12, SAPPHIRE-H 01011.95.14) through its
+    # WiNet-S, 2026-12-31: each refused with exception 0x00 in 3 of 3 rounds,
+    # and with them went `fast_input`, 13020 and so the battery. Three groups,
+    # because they are three reads on the wire already: it costs nobody else a
+    # request.
+    "mppt4_voltage": "mppt4",
+    "mppt4_current": "mppt4",
+    "grid_frequency": "grid_frequency",
+    "battery_current": "battery_current",
 }
 
 #: Field name to the register count that actually reads, where the YAML's

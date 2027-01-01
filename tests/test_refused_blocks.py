@@ -12,7 +12,12 @@ from __future__ import annotations
 import logging
 from unittest.mock import patch
 
-from modbus_connection import IllegalDataAddressError, ModbusError, ModbusTimeoutError
+from modbus_connection import (
+    IllegalDataAddressError,
+    ModbusError,
+    ModbusExceptionError,
+    ModbusTimeoutError,
+)
 from modbus_connection.mock import MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -21,6 +26,7 @@ from custom_components.sungrow_modbus.const import DOMAIN
 from custom_components.sungrow_modbus.coordinator import TransitionLog
 from homeassistant.core import HomeAssistant
 from sungrow_modbus import UpdateReport
+from sungrow_modbus.device import SILENT_AFTER
 from sungrow_modbus.hybrid_inverter.device import SungrowInverter
 
 from .conftest import SERIAL
@@ -60,6 +66,32 @@ async def test_a_block_refused_from_the_start_is_not_asked_again(
     assert BLOCK in (await _slowest(fresh)).updated
 
 
+async def test_exception_zero_has_to_repeat_to_count_as_a_refusal(
+    sungrow_unit: MockModbusUnit,
+) -> None:
+    """One WiNet-S refuses with 0x00, which the protocol gives no meaning."""
+    inverter = SungrowInverter(sungrow_unit)
+    inverter.skip_refused = True
+    _refuse(sungrow_unit, ModbusExceptionError(0))
+    for _poll in range(SILENT_AFTER):
+        assert BLOCK in (await _slowest(inverter)).failed
+    assert BLOCK not in (await _slowest(inverter)).failed
+    # Refused, not silent: nobody is asked for a diagnosis over it.
+    assert not inverter.silent_components
+
+
+async def test_another_failure_between_two_zeros_starts_the_count_again(
+    sungrow_unit: MockModbusUnit,
+) -> None:
+    inverter = SungrowInverter(sungrow_unit)
+    inverter.skip_refused = True
+    for error in (0, 0, 4, 0, 0):
+        _refuse(sungrow_unit, ModbusExceptionError(error))
+        assert BLOCK in (await _slowest(inverter)).failed
+    assert BLOCK in (await _slowest(inverter)).failed
+    assert BLOCK not in (await _slowest(inverter)).failed
+
+
 async def test_a_diagnosis_keeps_asking(sungrow_unit: MockModbusUnit) -> None:
     """Off by default: a diagnosis and its recording report every refusal."""
     inverter = SungrowInverter(sungrow_unit)
@@ -97,12 +129,13 @@ class _Log(TransitionLog):
         self._log_transitions(UpdateReport(frozenset(updated), failed))
 
 
+@pytest.mark.parametrize("error", [IllegalDataAddressError(), ModbusExceptionError(0)])
 def test_a_refusal_from_the_start_is_logged_at_debug(
-    caplog: pytest.LogCaptureFixture,
+    caplog: pytest.LogCaptureFixture, error: ModbusError
 ) -> None:
     log = _Log()
     with caplog.at_level(logging.DEBUG):
-        log.poll(set(), {BLOCK: IllegalDataAddressError()})
+        log.poll(set(), {BLOCK: error})
     assert not log.answering(BLOCK)
     assert [r.levelno for r in caplog.records if BLOCK in r.getMessage()] == [
         logging.DEBUG

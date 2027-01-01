@@ -212,7 +212,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="battery_current",
-        component="fast_input",
+        component="battery_current",
         field="battery_current",
         translation_key="battery_current",
         legacy_name="Battery current",
@@ -697,7 +697,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="grid_frequency",
-        component="fast_input",
+        component="grid_frequency",
         field="grid_frequency",
         translation_key="grid_frequency",
         legacy_name="Grid frequency",
@@ -1040,7 +1040,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="mppt4_current",
-        component="fast_input",
+        component="mppt4",
         field="mppt4_current",
         translation_key="mppt4_current",
         legacy_name="MPPT4 current",
@@ -1054,7 +1054,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="mppt4_voltage",
-        component="fast_input",
+        component="mppt4",
         field="mppt4_voltage",
         translation_key="mppt4_voltage",
         legacy_name="MPPT4 voltage",

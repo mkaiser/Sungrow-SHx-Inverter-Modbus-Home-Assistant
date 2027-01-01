@@ -10,7 +10,6 @@ import logging
 from typing import Any
 
 from modbus_connection import (
-    IllegalDataAddressError,
     ModbusConnectionError,
     ModbusError,
     ModbusExceptionError,
@@ -35,6 +34,7 @@ from sungrow_modbus import (
     UpdateReport,
 )
 from sungrow_modbus.battery.device import SungrowBattery
+from sungrow_modbus.device import says_absent
 from sungrow_modbus.energybridge.device import (
     FAST as ENERGYBRIDGE_FAST,
     SLOW as ENERGYBRIDGE_SLOW,
@@ -225,9 +225,7 @@ class TransitionLog:
                     continue
             if name not in self._failing:
                 self._failing.add(name)
-                if name not in self._answered and isinstance(
-                    cause, IllegalDataAddressError
-                ):
+                if name not in self._answered and says_absent(cause):
                     # The device says the block is not there, from the start:
                     # what a WiNet-S says of several on every setup. Not asked
                     # again until the entry reloads (`entry_setup.polled`).

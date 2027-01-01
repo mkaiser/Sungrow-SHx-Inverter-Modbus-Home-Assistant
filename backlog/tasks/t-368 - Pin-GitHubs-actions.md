@@ -5,11 +5,11 @@ status: Verify
 assignee:
   - '@build-t368'
 created_date: '2027-01-01T03:16:27Z'
-updated_date: '2027-01-01T16:12:35Z'
+updated_date: '2027-01-01T16:46:20Z'
 field_updated_at:
   status: '2027-01-01T09:06:45.161Z'
   assignee: '2027-01-01T09:06:45.161Z'
-  content: '2027-01-01T16:12:35.206Z'
+  content: '2027-01-01T16:46:20.809Z'
 labels:
   - release
   - agent
@@ -50,4 +50,6 @@ Recommendation: 2; 3 if Renovate's pull requests are welcome for actions. Deploy
 2027-01-01 10:18 CET: built, not pushed. Pinned to the commit their tag names today, tag and version in a comment: release.yml all jobs (release builds what pypi and github publish): checkout v7.0.1 3d3c42e, setup-python v7.1.0 6d4fd22, upload-artifact v7.0.2 cf430e0, download-artifact v8.0.2 9000827; diagnosis-issue.yml update (issues: write, github.token): checkout, setup-python; mark_stale_and_close.yaml close-issues (issues/pull-requests: write, GITHUB_TOKEN): stale v11.0.0 4391f3d. validate.yml's read-only jobs keep their tags. tests/test_workflow_pins.py enforces it (a write permission, id-token, an environment, a secret or the job token, or a job such a job needs). doc/maintainer_setup.md names the rule; T-130 (Method and tool updates) now bumps every pinned action. Gate: make check red only on other builders' uncommitted src/sungrow_modbus/sweep.py and custom_components/sungrow_modbus/subdevice_retry.py (ruff); make test 16562 passed, 2 failed in tests/test_sweep.py (the same uncommitted sweep work). Verify: the next release run.
 
 2027-01-01 17:12 CET (save): v1.2.0b2 is tagged and pushed on the maintainer's go (main at 27c19c1; gate 17014 passed, build and hassfest clean). Release run 53164029352 is the proof this task waits for; it stops at the pypi approval, which is the maintainer's (send the link and a push notification when it waits). Then: gh release view v1.2.0b2 --json isPrerelease, make pin-check, the State line in tmp/replies.md, tell the gerd download session it is released. The local branch backup/before-squash-2027-01-01 may go once the release is out. Uncommitted: this note.
+
+2027-01-01 17:46 CET: run 53164029352 was cancelled before it published, so it proves the build only; the proof is the next run of release.yml.
 <!-- SECTION:NOTES:END -->
