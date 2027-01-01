@@ -7,7 +7,7 @@
 // The server judges; this only lays out what `sungrow_modbus/diagnosis/results`
 // answers, and asks again when the status sensor changes.
 
-const { checkOf, DOCS, el, isWaiting, language, loadTexts, readStep, say, SHOW_TESTS, text, WAITING } = await import(new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url));
+const { checkOf, DOCS, el, formatWhen, isWaiting, language, loadTexts, readStep, say, SHOW_TESTS, text, WAITING } = await import(new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url));
 
 // Each outcome's mark and colour, worst first: the order of a list and of the bar.
 const BUCKETS = [
@@ -498,10 +498,6 @@ export class SungrowModbusTestsCard extends HTMLElement {
   }
 
   _when(iso) {
-    if (!iso) return "";
-    return new Date(iso).toLocaleString(this._hass.locale?.language, {
-      dateStyle: "short", timeStyle: "short",
-      ...(this._hass.locale?.time_zone === "server" ? { timeZone: this._hass.config.time_zone } : {}),
-    });
+    return formatWhen(this._hass, iso, { dateStyle: "short", timeStyle: "short" });
   }
 }

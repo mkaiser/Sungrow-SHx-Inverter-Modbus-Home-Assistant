@@ -12,7 +12,6 @@
 // From github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant (MIT).
 // Keep this line with any copy -- doc/attribution.md.
 
-const DOMAIN = "sungrow_modbus";
 const STRATEGY = "sungrow-modbus";
 const LOCK_CARD = "sungrow-modbus-lock-card";
 const FLOW_CARD = "sungrow-modbus-flow-card";
@@ -44,7 +43,7 @@ const EACH_COLORS = ["deep-orange", "yellow", "brown"];
 // module, but the server hands it the new layout, whose `module` says what it needs.
 const BUILDS = 12;
 
-const { DOCS, language, say, text } = await import(new URL(`shared.js${HERE.search}`, HERE));
+const { DOCS, DOMAIN, language, say, text } = await import(new URL(`shared.js${HERE.search}`, HERE));
 
 // ---------------------------------------------------------------- layout
 
@@ -782,8 +781,8 @@ const SungrowModbusTabsView = await load("tabs.js", "SungrowModbusTabsView");
 const SungrowModbusSettingsCard = await load("settings.js", "SungrowModbusSettingsCard");
 
 const CARDS = [
-  [LOCK_CARD, SungrowModbusLockCard, "Sungrow Modbus lock", "lock_description"],
-  [FLOW_CARD, SungrowModbusFlowCard, "Sungrow power flow", "flow_description"],
+  [LOCK_CARD, SungrowModbusLockCard, "lock"],
+  [FLOW_CARD, SungrowModbusFlowCard, "flow"],
 ];
 // Parts of the dashboard, of no use in the card picker.
 for (const [tag, element] of [
@@ -796,10 +795,10 @@ for (const [tag, element] of [
   if (element && !customElements.get(tag)) customElements.define(tag, element);
 }
 window.customCards ??= [];
-for (const [tag, element, name, description] of CARDS) {
+for (const [tag, element, key] of CARDS) {
   if (!element) continue;
   if (!customElements.get(tag)) customElements.define(tag, element);
   if (!window.customCards.some((card) => card.type === tag)) {
-    window.customCards.push({ type: tag, name, description: say(description, lang) });
+    window.customCards.push({ type: tag, name: say(`${key}_name`, lang), description: say(`${key}_description`, lang) });
   }
 }

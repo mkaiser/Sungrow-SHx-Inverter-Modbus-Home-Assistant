@@ -8,11 +8,10 @@
 // (modes.py) and this creates the scripts as Home Assistant's own editor does.
 // After that they are the owner's; one that is there is never written again.
 
-const { DOCS, el, errorText, language, say } = await import(
+const { DOCS, DOMAIN, el, errorText, language, say } = await import(
   new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url)
 );
 
-const DOMAIN = "sungrow_modbus";
 const HOUR = { hours: 1, minutes: 0, seconds: 0 };
 const POWER = 2000;
 

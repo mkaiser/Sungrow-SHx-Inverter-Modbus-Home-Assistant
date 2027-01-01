@@ -184,11 +184,6 @@ async def test_the_commands_list_start_follow_and_end_a_step(
     read = _reader([BEFORE, AFTER])
     monkeypatch.setattr(runner, "_read", lambda: read)
 
-    listed = await _send(
-        client, type="sungrow_modbus/interactive_diagnosis", device_id=device_id
-    )
-    assert listed["result"]["steps"][0]["id"] == STEP
-
     subscribed = await _send(
         client,
         type="sungrow_modbus/interactive_diagnosis/subscribe",
@@ -196,6 +191,7 @@ async def test_the_commands_list_start_follow_and_end_a_step(
     )
     assert subscribed["success"]
     first = await client.receive_json()
+    assert first["event"]["steps"][0]["id"] == STEP
     assert first["event"]["running"] is None
     subscription = subscribed["id"]
 
@@ -241,7 +237,7 @@ async def test_a_plain_user_is_refused_the_steps(
     client = await _client(hass, hass_ws_client, hass_read_only_access_token)
     answer = await _send(
         client,
-        type="sungrow_modbus/interactive_diagnosis",
+        type="sungrow_modbus/interactive_diagnosis/subscribe",
         device_id=_device_of(hass, entry.entry_id),
     )
     assert answer["error"]["code"] == "unauthorized"

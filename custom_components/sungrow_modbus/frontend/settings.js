@@ -8,9 +8,8 @@
 // about the installation (`answers`), and what the test may do (`tests`, which
 // the layout puts behind the lock). Each field is saved when it is left.
 
-const { el, language, loadTexts, say, SHOW_ANSWERS, SHOW_TESTS } = await import(new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url));
+const { DOMAIN, el, errorText, language, loadTexts, say, SHOW_ANSWERS, SHOW_TESTS } = await import(new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url));
 
-const DOMAIN = "sungrow_modbus";
 const SECTION = { answers: "diagnosis", tests: "capability_test" };
 const DETAIL = "diagnosis_other_inverter_detail";
 
@@ -113,7 +112,7 @@ export class SungrowModbusSettingsCard extends HTMLElement {
       console.warn("sungrow-modbus: not saved", err);
       // What is stored, not what was typed, is what a run goes by.
       await this._fetch();
-      if (this._note) this._note.textContent = say("settings_failed", this._lang, { error: err.message ?? err });
+      if (this._note) this._note.textContent = say("settings_failed", this._lang, { error: await errorText(this._hass, err) });
     }
   }
 

@@ -119,13 +119,14 @@ export class SungrowModbusFlowCard extends HTMLElement {
   }
 
   // Built again only when what it shows changes: an energy manager's grid
-  // standing in for the inverter's, or no longer.
+  // standing in for the inverter's, or no longer, or the language.
   set hass(hass) {
     this._hass = hass;
     if (!this._config) return;
     const kind = this._config.kind === "energy" ? "energy" : "power";
     const e = standIn(this._config.entities, hass, kind);
-    const shown = JSON.stringify(e);
+    // The names in the circles are in the profile's language.
+    const shown = JSON.stringify([language(hass), e]);
     if (shown !== this._shown) {
       this._shown = shown;
       this._start(e, kind);

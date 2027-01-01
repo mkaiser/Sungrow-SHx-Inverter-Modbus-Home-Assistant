@@ -8,7 +8,7 @@
 // tab still runs the module of before an update. On a dashboard taken over,
 // the revision it carries is the one it was taken over with.
 
-const { getChoices, language, onHold, say, setChoice, text } = await import(
+const { errorText, getChoices, language, onHold, say, setChoice, text } = await import(
   new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url)
 );
 
@@ -122,7 +122,7 @@ export class SungrowModbusUpdateCard extends HTMLElement {
         await action();
       } catch (err) {
         console.error("sungrow-modbus:", err);
-        this._error.textContent = say("update_failed", language(this._hass), { error: err.message ?? err });
+        this._error.textContent = say("update_failed", language(this._hass), { error: await errorText(this._hass, err) });
       }
     };
   }

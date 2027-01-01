@@ -7,11 +7,10 @@
 // The server guards all of it (`testimony.py`, the permissions); this says
 // beforehand what it would refuse, and afterwards what came of a press.
 
-const { checkOf, el, errorText, language, loadTexts, readStep, say, SHOW_ANSWERS } = await import(
+const { checkOf, DOMAIN, el, errorText, FORM_STYLE, formatWhen, language, loadTexts, readStep, say, SHOW_ANSWERS } = await import(
   new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url)
 );
 
-const DOMAIN = "sungrow_modbus";
 const READ_ONLY = "read_only";
 const PARTS = ["now", "start", "clear"];
 const GONE = ["unknown", "unavailable"];
@@ -54,27 +53,12 @@ export class SungrowModbusRunCard extends HTMLElement {
     if (!this._root) {
       this._root = this.attachShadow({ mode: "open" });
       const style = el("style");
-      style.textContent = `
-      .content { padding: 12px 16px; display: grid; gap: 10px; }
-      [hidden] { display: none !important; }
-      .note { color: var(--secondary-text-color); font-size: 13px; overflow-wrap: anywhere; }
-      .said:empty { display: none; }
-      .said { font-weight: 500; }
-      .error { color: var(--error-color); }
-      .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-      button {
-        font: inherit; border: 1px solid var(--primary-color); border-radius: 12px; padding: 6px 14px; cursor: pointer;
-        background: none; color: var(--primary-color);
-      }
-      button:disabled { opacity: 0.5; cursor: default; }
-      button.main { background: var(--primary-color); color: var(--text-primary-color, #fff); }
-      button.danger { border-color: var(--error-color); color: var(--error-color); }
-      ul { margin: 0; padding-inline-start: 20px; font-size: 13px; }
-        .row { display: flex; justify-content: space-between; gap: 12px; }
-        .row span:last-child { text-align: end; overflow-wrap: anywhere; min-width: 0; }
-        .bar { height: 10px; border-radius: 5px; overflow: hidden; background: var(--divider-color); }
-        .bar div { height: 100%; background: var(--primary-color); }
-        .done div { background: var(--success-color, #43a047); }
+      style.textContent = `${FORM_STYLE}
+      .row { display: flex; justify-content: space-between; gap: 12px; }
+      .row span:last-child { text-align: end; overflow-wrap: anywhere; min-width: 0; }
+      .bar { height: 10px; border-radius: 5px; overflow: hidden; background: var(--divider-color); }
+      .bar div { height: 100%; background: var(--primary-color); }
+      .done div { background: var(--success-color, #43a047); }
       `;
       const card = el("ha-card");
       this._content = el("div", "content");
@@ -132,7 +116,7 @@ export class SungrowModbusRunCard extends HTMLElement {
     let when;
     if (!status.attributes.continuous) when = say(running ? "next_last" : "next_off", lang);
     else if (running) when = say("next_running", lang);
-    else if (next && !GONE.includes(next)) when = this._time(next);
+    else if (next && !GONE.includes(next)) when = formatWhen(this._hass, next, { timeStyle: "short" });
     else when = say("next_house", lang);
     this._line(say("run_next", lang), when);
   }
@@ -164,14 +148,6 @@ export class SungrowModbusRunCard extends HTMLElement {
     } catch (err) {
       console.warn("sungrow-modbus: no names of the checks", err);
     }
-  }
-
-  _time(iso) {
-    const at = new Date(iso);
-    return at.toLocaleTimeString(this._hass.locale?.language, {
-      timeStyle: "short",
-      ...(this._hass.locale?.time_zone === "server" ? { timeZone: this._hass.config.time_zone } : {}),
-    });
   }
 
   // ---------------------------------------------------------------- pressing

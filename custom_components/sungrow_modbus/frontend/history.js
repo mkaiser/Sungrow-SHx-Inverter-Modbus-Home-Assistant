@@ -7,7 +7,7 @@
 // The strategy hands over only the entities a house has, so a month or a year
 // without one has no bar. A tap on a bar opens that sensor.
 
-const { el, language, numberLocale, say } = await import(new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url));
+const { el, formatNumber, language, say } = await import(new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url));
 
 const COLORS = {
   amber: "var(--amber-color, #ffc107)", blue: "var(--blue-color, #2196f3)", green: "var(--green-color, #4caf50)",
@@ -47,8 +47,7 @@ export class SungrowModbusHistoryCard extends HTMLElement {
   }
 
   _number(value) {
-    const { locale, options } = numberLocale(this._hass);
-    return value.toLocaleString(locale, { maximumFractionDigits: 0, ...options });
+    return formatNumber(this._hass, value, { maximumFractionDigits: 0 });
   }
 
   _render() {

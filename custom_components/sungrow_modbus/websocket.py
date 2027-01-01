@@ -37,7 +37,6 @@ def async_register(hass: HomeAssistant) -> None:
         ws_clusters,
         ws_modes,
         ws_install_modes,
-        ws_interactive_diagnosis,
         ws_interactive_diagnosis_subscribe,
         ws_interactive_diagnosis_start,
         ws_interactive_diagnosis_end,
@@ -260,25 +259,6 @@ def _steps_of(
         )
         return None, None
     return entry, entry.runtime_data.interactive_diagnosis
-
-
-@websocket_api.websocket_command(
-    {
-        probatio.Required("type"): "sungrow_modbus/interactive_diagnosis",
-        probatio.Required(ATTR_DEVICE_ID): cv.string,
-    }
-)
-@websocket_api.require_admin
-@callback
-def ws_interactive_diagnosis(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Send a device's interactive diagnosis: its steps, their runs, the one running."""
-    entry, runner = _steps_of(hass, connection, msg)
-    if entry is not None:
-        connection.send_result(msg["id"], NO_STEPS if runner is None else runner.view())
 
 
 @websocket_api.websocket_command(

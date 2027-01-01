@@ -7,7 +7,7 @@
 // The house's own entities, field by field, and, for an administrator while
 // nothing is set up, a press that adds them. It never changes a set-up one.
 
-const { DOCS, el, errorText, language, say } = await import(
+const { DOCS, el, errorText, FORM_STYLE, language, say } = await import(
   new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url)
 );
 
@@ -22,7 +22,7 @@ const optional = (key, value) => (value ? { [key]: value } : {});
 // The capacity is listed, never entered: the inverter reports its pack's size,
 // which need not be the usable capacity the dashboard asks for, so it is the
 // owner's to pick or type.
-export const energyPrefs = (e, more = []) => {
+const energyPrefs = (e, more = []) => {
   const sources = [];
   if (e.import || e.export) {
     sources.push({
@@ -92,22 +92,7 @@ export class SungrowModbusEnergySetupCard extends HTMLElement {
     this._lang = lang;
     this._root ??= this.attachShadow({ mode: "open" });
     const style = el("style");
-    style.textContent = `
-      .content { padding: 12px 16px; display: grid; gap: 10px; }
-      [hidden] { display: none !important; }
-      .note { color: var(--secondary-text-color); font-size: 13px; overflow-wrap: anywhere; }
-      .said:empty { display: none; }
-      .said { font-weight: 500; }
-      .error { color: var(--error-color); }
-      .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-      button {
-        font: inherit; border: 1px solid var(--primary-color); border-radius: 12px; padding: 6px 14px; cursor: pointer;
-        background: none; color: var(--primary-color);
-      }
-      button:disabled { opacity: 0.5; cursor: default; }
-      button.main { background: var(--primary-color); color: var(--text-primary-color, #fff); }
-      button.danger { border-color: var(--error-color); color: var(--error-color); }
-      ul { margin: 0; padding-inline-start: 20px; font-size: 13px; }
+    style.textContent = `${FORM_STYLE}
       .scroll { overflow-x: auto; }
       table { border-collapse: collapse; width: 100%; font-size: 14px; }
       th, td { text-align: start; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--divider-color); vertical-align: top; }

@@ -9,11 +9,9 @@
 // to its view, asks for the typed values and says what came of it. A device
 // whose kind has no steps shows nothing.
 
-const { el, errorText, language, numberLocale, say, text } = await import(
+const { DOMAIN, el, errorText, FORM_STYLE, formatNumber, formatWhen, language, say, text } = await import(
   new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url)
 );
-
-const DOMAIN = "sungrow_modbus";
 
 export class SungrowModbusInteractiveCard extends HTMLElement {
   static getStubConfig() {
@@ -64,29 +62,21 @@ export class SungrowModbusInteractiveCard extends HTMLElement {
     if (this._root) return this._root;
     this._root = this.attachShadow({ mode: "open" });
     const style = el("style");
-    style.textContent = `
-      .content { padding: 12px 16px; display: grid; gap: 12px; }
-      [hidden] { display: none !important; }
+    style.textContent = `${FORM_STYLE}
+      .content { gap: 12px; }
       .step { display: grid; gap: 8px; }
       .step + .step { border-top: 1px solid var(--divider-color); padding-top: 12px; }
       .head { display: flex; justify-content: space-between; gap: 12px; font-weight: 500; }
       .status { color: var(--secondary-text-color); font-weight: normal; font-size: 13px; }
-      .note { color: var(--secondary-text-color); font-size: 13px; overflow-wrap: anywhere; }
-      .error { color: var(--error-color); font-size: 13px; }
+      .error { font-size: 13px; }
       .row { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 12px; font-size: 13px; }
       .row .moved { color: var(--primary-color); font-weight: 500; }
       .yes { color: var(--success-color, #43a047); }
       .no { color: var(--error-color); }
-      .buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .buttons { align-items: center; }
       label { display: flex; gap: 8px; align-items: center; font-size: 14px; }
       input { font: inherit; width: 7em; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--divider-color);
         background: var(--card-background-color); color: var(--primary-text-color); }
-      button {
-        font: inherit; border: 1px solid var(--primary-color); border-radius: 12px; padding: 6px 14px; cursor: pointer;
-        background: none; color: var(--primary-color);
-      }
-      button:disabled { opacity: 0.5; cursor: default; }
-      button.main { background: var(--primary-color); color: var(--text-primary-color, #fff); }
       .bar { height: 6px; border-radius: 3px; overflow: hidden; background: var(--divider-color); }
       .bar div { height: 100%; background: var(--primary-color); }
     `;
@@ -117,7 +107,7 @@ export class SungrowModbusInteractiveCard extends HTMLElement {
     const last = step.runs.at(-1);
     let status = say("steps_wanted", lang);
     if (mine) status = say("steps_running", lang);
-    else if (last) status = say("steps_done", lang, { when: this._time(last.ended) });
+    else if (last) status = say("steps_done", lang, { when: formatWhen(this._hass, last.ended, { timeStyle: "short" }) });
     head.append(el("span", "", text(step.title, lang)), el("span", "status", status));
     box.append(head, el("div", "note", text(step.instruction, lang)));
     if (mine) this._running(box, step, running, lang);
@@ -130,15 +120,7 @@ export class SungrowModbusInteractiveCard extends HTMLElement {
 
   _number(value) {
     if (value === null || value === undefined) return "–";
-    return typeof value === "number" ? value.toLocaleString(numberLocale(this._hass)) : String(value);
-  }
-
-  _time(iso) {
-    if (!iso) return "";
-    return new Date(iso).toLocaleTimeString(this._hass.locale?.language, {
-      timeStyle: "short",
-      ...(this._hass.locale?.time_zone === "server" ? { timeZone: this._hass.config.time_zone } : {}),
-    });
+    return typeof value === "number" ? formatNumber(this._hass, value) : String(value);
   }
 
   // The values the step asks for, and Start (or Run again).
@@ -212,8 +194,12 @@ export class SungrowModbusInteractiveCard extends HTMLElement {
       button.type = "button";
       button.addEventListener("click", () => {
         button.disabled = true;
+        // A refusal changes nothing the subscription would redraw: the button is pressed again.
         this._hass.callWS({ type: `${DOMAIN}/interactive_diagnosis/end`, device_id: this._config.device_id, how })
-          .catch((err) => console.warn("sungrow-modbus: could not end the step", err));
+          .catch((err) => {
+            console.warn("sungrow-modbus: could not end the step", err);
+            button.disabled = false;
+          });
       });
       buttons.append(button);
     }

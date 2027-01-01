@@ -1,10 +1,13 @@
-// Sungrow Modbus: what its modules share -- the texts and the language.
+// Sungrow Modbus: what its modules share -- the texts and the language, the
+// number and time formats, the styles of a card with buttons, and the helpers
+// several cards call.
 //
 // Part of the integration's dashboard module, loaded by sungrow-modbus.js.
 // From github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant (MIT).
 // Keep this line with any copy -- doc/attribution.md.
 
-const TEXT = {
+// Exported for the test that holds the languages to the same keys.
+export const TEXT = {
   en: {
     empty: "No Sungrow Modbus device found. Add the integration under Settings → Devices & services.",
     site: "Site", master: "Master", slave: "Slave", channel_2: "Meter channel 2",
@@ -19,10 +22,11 @@ const TEXT = {
     lock: "Lock",
     history_note: "On some inverters the yearly PV and PV export read too high; the lifetime totals are not affected.",
     strategy_description: "Inverter, battery and wallbox, built from what your house has.",
+    lock_name: "Sungrow Modbus lock", flow_name: "Sungrow power flow",
     lock_description: "Guards any card against changes until it is held for a few seconds.",
     flow_description: "Power between PV, house, grid and battery, live.",
     solar: "PV", home: "House", grid: "Grid", battery: "Battery", car: "Car",
-    import: "From the grid", export: "To the grid", charge: "Charging", discharge: "Discharging", level: "Battery",
+    import: "From the grid", export: "To the grid", charge: "Charging", discharge: "Discharging",
     energy_hint: "Home Assistant's Energy dashboard is not set up yet. It asks you to pick a sensor for each field; these are yours.",
     energy_fold: "Which sensors the Energy dashboard takes",
     energy_field: "In the Energy dashboard", energy_entity: "Your sensor", energy_now: "Now",
@@ -139,10 +143,11 @@ const TEXT = {
     lock: "Sperren",
     history_note: "Bei manchen Wechselrichtern sind die Jahreswerte für PV und PV-Einspeisung zu hoch; die Gesamtzähler sind davon nicht betroffen.",
     strategy_description: "Wechselrichter, Batterie und Wallbox, gebaut aus dem, was das Haus hat.",
+    lock_name: "Sungrow-Modbus-Sperre", flow_name: "Sungrow-Leistungsfluss",
     lock_description: "Schützt eine Karte vor Änderungen, bis sie einige Sekunden gehalten wird.",
     flow_description: "Leistung zwischen PV, Haus, Netz und Batterie, live.",
     solar: "PV", home: "Haus", grid: "Netz", battery: "Batterie", car: "Auto",
-    import: "Vom Netz", export: "Ins Netz", charge: "Lädt", discharge: "Entlädt", level: "Batterie",
+    import: "Vom Netz", export: "Ins Netz", charge: "Lädt", discharge: "Entlädt",
     energy_hint: "Das Energie-Dashboard von Home Assistant ist noch nicht eingerichtet. Es fragt für jedes Feld nach einem Sensor; das sind deine.",
     energy_fold: "Welche Sensoren das Energie-Dashboard braucht",
     energy_field: "Im Energie-Dashboard", energy_entity: "Dein Sensor", energy_now: "Jetzt",
@@ -259,12 +264,20 @@ const NUMBER_LOCALES = {
   quote_decimal: ["de-CH"],
   system: undefined,
 };
-export const numberLocale = (hass) => {
+export const formatNumber = (hass, value, options = {}) => {
   const format = hass.locale?.number_format;
-  return {
-    locale: format in NUMBER_LOCALES ? NUMBER_LOCALES[format] : hass.locale?.language,
-    options: format === "none" ? { useGrouping: false } : {},
-  };
+  const locale = format in NUMBER_LOCALES ? NUMBER_LOCALES[format] : hass.locale?.language;
+  return value.toLocaleString(locale, { ...options, ...(format === "none" ? { useGrouping: false } : {}) });
+};
+
+// A moment as the profile shows it: in the server's time zone where it asks for
+// that. `options` are `toLocaleString`'s, such as `{ timeStyle: "short" }`.
+export const formatWhen = (hass, iso, options) => {
+  if (!iso) return "";
+  return new Date(iso).toLocaleString(hass.locale?.language, {
+    ...options,
+    ...(hass.locale?.time_zone === "server" ? { timeZone: hass.config.time_zone } : {}),
+  });
 };
 
 export const language = (hass) => {
@@ -341,7 +354,27 @@ export const el = (tag, className, content) => {
   return node;
 };
 
-const DOMAIN = "sungrow_modbus";
+export const DOMAIN = "sungrow_modbus";
+
+// The look of a card with buttons and what a press said (run.js,
+// energy-setup.js, interactive.js).
+export const FORM_STYLE = `
+  .content { padding: 12px 16px; display: grid; gap: 10px; }
+  [hidden] { display: none !important; }
+  .note { color: var(--secondary-text-color); font-size: 13px; overflow-wrap: anywhere; }
+  .said:empty { display: none; }
+  .said { font-weight: 500; }
+  .error { color: var(--error-color); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    font: inherit; border: 1px solid var(--primary-color); border-radius: 12px; padding: 6px 14px; cursor: pointer;
+    background: none; color: var(--primary-color);
+  }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button.main { background: var(--primary-color); color: var(--text-primary-color, #fff); }
+  button.danger { border-color: var(--error-color); color: var(--error-color); }
+  ul { margin: 0; padding-inline-start: 20px; font-size: 13px; }
+`;
 
 // Configure's texts are loaded with its dialog, so asked for here. Once for all
 // cards: a second question while the first is open is answered without them.

@@ -669,17 +669,51 @@ def test_an_inverter_that_takes_no_mode_has_no_modes() -> None:
     assert "Modes" not in _headings(_views({"m": (*INVERTER, *BATTERY)})["controls"])
 
 
-def _in_node(script: str) -> Any:
-    """Run a script that imports from `modes.js`, and return what it prints."""
+def _in_node(script: str, module: str = "modes.js") -> Any:
+    """Run a script that imports a module as `m`, and return what it prints."""
     assert NODE is not None
     done = subprocess.run(
         [NODE, "--input-type=module", "-e",
          "globalThis.HTMLElement = class {};"
-         f"const m = await import('file://{_FOLDER[-1]}/modes.js');" + script],
+         f"const m = await import('file://{_FOLDER[-1]}/{module}');" + script],
         capture_output=True, text=True, check=False, timeout=60,
     )  # fmt: skip
     assert done.returncode == 0, done.stderr
     return json.loads(done.stdout)
+
+
+def test_every_text_of_the_dashboard_is_in_both_languages() -> None:
+    """`say` has no fallback: a key one language lacks breaks the card."""
+    got = _in_node(
+        "console.log(JSON.stringify(Object.fromEntries(Object.entries(m.TEXT)"
+        ".map(([lang, texts]) => [lang, Object.keys(texts).sort()]))));",
+        "shared.js",
+    )
+    assert got["de"] == got["en"]
+
+
+def test_numbers_follow_the_profile_s_number_format() -> None:
+    """Not its language's: an English profile may ask for decimal commas."""
+    got = _in_node(
+        "const f = (format, language) => m.formatNumber("
+        "{ locale: { number_format: format, language } }, 1234.5);"
+        "console.log(JSON.stringify([f('decimal_comma', 'en'), f('none', 'en'),"
+        " f('language', 'de')]));",
+        "shared.js",
+    )
+    assert got == ["1.234,5", "1234.5", "1.234,5"]
+
+
+def test_a_time_is_shown_in_the_server_s_zone_where_the_profile_asks() -> None:
+    got = _in_node(
+        "const hass = (zone) => ({ locale: { language: 'de', time_zone: zone },"
+        " config: { time_zone: 'Asia/Tokyo' } });"
+        "const at = '2027-01-01T00:00:00Z';"
+        "console.log(JSON.stringify([m.formatWhen(hass('server'), at,"
+        " { timeStyle: 'short' }), m.formatWhen(hass('server'), null, {})]));",
+        "shared.js",
+    )
+    assert got == ["09:00", ""]
 
 
 def test_a_mode_is_offered_only_where_its_entities_are() -> None:
