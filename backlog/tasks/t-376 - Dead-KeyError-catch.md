@@ -4,10 +4,13 @@ title: Dead KeyError catch
 status: Ready
 assignee: []
 created_date: '2027-01-01T06:11:31Z'
+updated_date: '2027-01-01T11:54:06Z'
+field_updated_at:
+  content: '2027-01-01T11:54:06.129Z'
 labels:
   - diagnosis
   - agent
-milestone: m-4
+milestone: m-0
 dependencies: []
 priority: low
 ordinal: 225000
@@ -23,3 +26,9 @@ Drop KeyError from the two except clauses in src/sungrow_modbus/document_section
 
 Found by the tests review (tests 2/4): the only KeyError came from a test fake in tests/test_diagnosis_api.py, now raising AttributeError like device.Device.field and SungrowInverter.field do. No FieldSource in src/ or custom_components/ raises KeyError from field(), so the catch is dead and widens what is silently skipped (a KeyError from a real bug inside a component would be swallowed as a missing field). Change: except AttributeError alone; tests/test_diagnosis_api.py's readings and battery-pack tests cover both paths.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2027-01-01 12:54 CET: housekeeping: moved to Next, startable now and small; low priority stays.
+<!-- SECTION:NOTES:END -->
