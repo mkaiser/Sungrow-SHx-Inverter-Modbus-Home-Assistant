@@ -1020,6 +1020,10 @@ async def test_every_document_of_a_run_reads_the_one_browse(monkeypatch) -> None
     """One browse per run; each device's section marks its own record."""
     from sungrow_modbus.network_names import Advert
 
+    # `_browse` keeps what it heard in the module, for the rest of the run: a
+    # copy of its own, so no later test reads this one's browse.
+    monkeypatch.setattr(diagnosis_finding, "_MDNS", dict(diagnosis_finding._MDNS))
+
     heard = Advert(
         instance="WiNet-WebServer",
         addresses=("192.0.2.10",),

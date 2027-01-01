@@ -151,9 +151,7 @@ async def test_a_failed_write_is_reported_rather_than_swallowed(
         await _select(hass, EMS, "vpp")
 
 
-async def test_every_option_is_translatable_and_every_label_exists(
-    hass: HomeAssistant, entry: MockConfigEntry
-) -> None:
+def test_every_option_is_translatable_and_every_label_exists() -> None:
     """An option with no label shows the user its slug."""
     import json
     from pathlib import Path

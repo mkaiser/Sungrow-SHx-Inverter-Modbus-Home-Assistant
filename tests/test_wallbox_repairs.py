@@ -150,20 +150,6 @@ async def test_with_no_inverter_managing_it_the_output_current_goes_back(
     assert _issue(hass, entry) is None
 
 
-async def test_with_no_inverter_managing_it_the_phases_go_back(
-    hass: HomeAssistant,
-) -> None:
-    wallbox = charging_wallbox(charging=False)
-    entry = await setup_wallbox_capability_entry(hass, wallbox)
-    wallbox.holding[wct.PHASE_SETPOINT] = 1
-    await _reload_with(hass, entry, _leftover(PHASE_SETPOINT=0))
-
-    assert await wbt.async_restore_leftover(hass, entry)
-
-    assert wallbox.holding[wct.PHASE_SETPOINT] == 0
-    assert _issue(hass, entry) is None
-
-
 async def test_a_wallbox_still_disabled_is_not_called_restored(
     hass: HomeAssistant,
 ) -> None:

@@ -16,8 +16,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "helper
 
 from shorten_stand_ins import shorten
 
-LONG = "anon-91477823483"
-SHORT = "anon-914778"
+LONG = "anon-12345678901"
+SHORT = "anon-123456"
 
 
 def test_the_text_and_the_name_are_cut(tmp_path: Path) -> None:
