@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 
 from ..hybrid_inverter.capabilities import Capability
+from .choosing import room_for_discharge
 from .effects_clock import ClockEffect
 from .effects_grid import GridSteps
 from .effects_modes import ModeSteps
@@ -167,15 +168,12 @@ class EffectSteps(ClockEffect, ScanSteps, ScheduleSteps, GridSteps, ModeSteps):
     def _no_room_for(self, discharge: float) -> str | None:
         """Say why the AC side leaves a forced discharge no room, or None.
 
-        bigz2012's SH10RS on P073 gave 174.5 W of a 1250 W discharge with
-        9814 W of PV on its 10 kW rating (5001), where the same machine gave
-        1256 W with 3.5 kW of PV: the inverter's output was full, and what it
-        held back was judged a decade off. Without room for the command, the
-        check measures the rating, not the setting.
+        The rule is `choosing.room_for_discharge`, which auto repeat's need
+        asks too.
         """
         pv = self.conditions.get("pv_w")
         rated = self._value("inverter_rated_output")
-        if pv is None or not rated or float(pv) + discharge <= float(rated):
+        if pv is None or room_for_discharge(float(pv), rated, discharge):
             return None
         return (
             f"no forced discharge check: {float(pv):.0f} W of PV leaves the "

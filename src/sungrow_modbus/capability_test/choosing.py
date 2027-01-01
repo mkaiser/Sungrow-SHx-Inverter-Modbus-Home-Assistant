@@ -199,3 +199,28 @@ def pv_export(export: float | None, battery: float | None) -> float | None:
     if export is None:
         return None
     return float(export) - max(0.0, float(battery or 0.0))
+
+
+def under_cap(power: float, cap: float | None) -> float:
+    """Return `power`, or the house's cap (33047/33048) where that holds less.
+
+    **A 0 is not a cap**: a dongle answers 0 for what it does not forward
+    (`capabilities.ZERO_MEANS_ABSENT`), so only a positive limit counts.
+    """
+    if cap is None or float(cap) <= 0 or float(cap) >= power:
+        return power
+    return float(cap)
+
+
+def room_for_discharge(pv: float | None, rated: float | None, discharge: float) -> bool:
+    """Whether PV plus a forced discharge stays within the inverter's rating (5001).
+
+    bigz2012's SH10RS on P073 gave 174.5 W of a 1250 W discharge with 9814 W
+    of PV on its 10 kW rating, where the same machine gave 1256 W with 3.5 kW
+    of PV: the inverter's output was full, and what it held back was judged a
+    decade off. Without room, the check measures the rating, not the setting.
+    The one rule for the check (`effects._no_room_for`) and for auto repeat's
+    need (`ledger.NEEDS`), so a run is not started for a check it skips at
+    once. True where PV or the rating is unread, or the rating reads 0.
+    """
+    return pv is None or not rated or float(pv) + discharge <= float(rated)

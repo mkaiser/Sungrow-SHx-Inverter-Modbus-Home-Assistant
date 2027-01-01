@@ -52,7 +52,8 @@ not invent a roof that stops generating, so [31211](../entities/register-31211.m
 - 174.5 W is 0.14 of the command and not 0.1: the check took 35 % around a power of ten as that decade. Since
   T-332 (Discharge at full PV) the window is the command's own 25 % (`DECADE_TOLERANCE`,
   `src/sungrow_modbus/capability_test/effects_bracket.py`), and a forced discharge whose PV leaves the inverter's
-  rating (5001) no room for it is not commanded (`_no_room_for`, `effects.py`). Of the committed decade verdicts,
+  rating (5001) no room for it is not commanded, and auto repeat does not start a run for it there, by one rule
+  (`room_for_discharge`, `src/sungrow_modbus/capability_test/choosing.py`). Of the committed decade verdicts,
   this is the one that changes; jusmop's 10 W and GalKar's export at 106.5 W for 1250 W stay findings.
 - The forced charge landed within 4 % of its command, from a charge that moved by 582 W between before and after.
 

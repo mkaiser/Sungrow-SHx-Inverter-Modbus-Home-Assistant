@@ -4288,3 +4288,6 @@ T-367 (Stop asks every test): the documented engine (SG, iHomeManager) ends at i
 
 ## [2027-01-01] update | Ctrl+C at a question of the diagnosis scripts stops there
 T-372 (Ctrl+C at a prompt): the five `input()` prompts of the scripts go through `probe_asking.prompt`, which swaps Python's own SIGINT handler in around the question, so a Ctrl+C there ends the run cancelled with nothing written instead of waiting for Enter under `probe.run`'s handler and printing "restoring, please wait" on a second press. Page: [the restore](concepts/capability-test-restore.md).
+
+## [2027-01-01] update | Auto repeat waits for room under the rating before a forced discharge
+T-371 (Discharge need at rating): ledger.NEEDS' forced discharge asks the check's own rule (`choosing.room_for_discharge`), PV plus FORCED_EFFECT_W under the house's cap within 5001, so a sunny afternoon no longer starts runs for a check they skip. Pages: [the capability test](concepts/capability-test.md), [bigz2012's SH10RS](sources/sh10rs-b000v002p073-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md).

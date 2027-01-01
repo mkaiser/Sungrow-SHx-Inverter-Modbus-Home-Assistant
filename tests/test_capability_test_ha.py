@@ -1782,3 +1782,17 @@ async def test_a_run_whose_transport_is_unknown_never_wipes_the_ledger(
     assert len(await add(False)) == 1  # a dongle beside cable runs starts again
     assert len(await add(None)) == 2
     assert len(await add(False)) == 3
+
+
+async def test_auto_repeat_sees_the_rating_and_the_discharge_cap(
+    hass: HomeAssistant, ready_unit: MockModbusUnit
+) -> None:
+    """The forced discharge's need asks PV against these, as the check does."""
+    ready_unit.input[5000] = 100  # 5001: 10 kW
+    ready_unit.holding[33047] = 50  # 33048: 500 W
+    entry = await setup_capability_entry(hass, ready_unit)
+
+    live = entry.runtime_data.diagnosis.continuous.live()
+
+    assert live.rated == 10000.0
+    assert live.discharge_cap == 500.0

@@ -7,7 +7,7 @@ import logging
 import math
 
 from ..hybrid_inverter.derived import RUNNING_STATES
-from .choosing import discharge_floor
+from .choosing import discharge_floor, under_cap
 from .probes import (
     BACKUP_MODE,
     EMS_FORCED,
@@ -711,14 +711,12 @@ class BracketSteps(ReadbackSteps):
         happened" would then blame the inverter for obeying its owner. So the
         command goes under the cap where that is still measurable, and the
         check is skipped, with the cap named, where it is not. The cap is the
-        snapshot's value: leg B restored it before this phase. **A 0 is not a
-        cap**: a dongle answers 0 for what it does not forward (see
-        `capabilities.ZERO_MEANS_ABSENT`), so only a positive limit counts.
+        snapshot's value: leg B restored it before this phase. A 0 is not a
+        cap (`choosing.under_cap`, which auto repeat's need asks too).
         """
-        cap = self.snapshot.values.get(field)
-        if cap is None or float(cap) <= 0 or float(cap) >= power:
+        cap = under_cap(power, self.snapshot.values.get(field))
+        if cap == power:
             return power
-        cap = float(cap)
         low, _high = self.snapshot.bounds.get(FORCED_POWER.field, [0.0, power])
         if cap < max(EFFECT_FLOOR_W, float(low)):
             self._note(

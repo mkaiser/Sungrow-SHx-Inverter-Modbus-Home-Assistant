@@ -241,6 +241,8 @@ class ContinuousCapabilityTest:
                 self._value("battery_reserved_soc_for_backup"),
                 self._value("backup_mode_raw"),
             ),
+            rated=self._value("inverter_rated_output"),
+            discharge_cap=self._value("battery_max_discharge_power"),
         )
 
     def _inverter_running(self) -> bool | None:

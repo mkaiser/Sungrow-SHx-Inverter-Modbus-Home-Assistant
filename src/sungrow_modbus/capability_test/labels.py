@@ -390,8 +390,10 @@ NEEDS_DE: dict[str, str] = {
     ),
     "nothing flowing": "kein Ladestrom",
     "the battery above 15 %": "Batterie über 15 %",
-    "the battery above 30 %, and above its minimum and backup reserve": (
-        "Batterie über 30 % und über ihrem Minimum und der Notstromreserve"
+    "the battery above 30 %, above its minimum and backup reserve, and room "
+    "beside PV under the inverter's rating": (
+        "Batterie über 30 %, über ihrem Minimum und der Notstromreserve, und "
+        "Platz neben der PV unter der Nennleistung des Wechselrichters"
     ),
     "the battery above 57 %": "Batterie über 57 %",
     "the battery charging 200 to 800 W, nothing exported": (

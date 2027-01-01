@@ -36,7 +36,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any, NamedTuple
 
 from ..attempts import spent
-from .choosing import pv_export
+from .choosing import pv_export, room_for_discharge, under_cap
 from .coverage import (
     CHECK_REVISIONS,
     EFFECT_FIELDS,
@@ -52,6 +52,7 @@ from .coverage import (
 from .probes import bound_check
 from .thresholds import (
     EFFECT_FLOOR_W,
+    FORCED_EFFECT_W,
     MIN_EXPORT_W,
     MIN_PV_W,
     PV_CUT_MIN_W,
@@ -820,8 +821,9 @@ class Live(NamedTuple):
 
     `battery` is the inverter's own sign, negative while charging; `export`
     is positive while exporting. `floor` is the charge the owner's settings
-    stop a discharge at (`discharge_floor`). Any of them may be None: not read
-    yet.
+    stop a discharge at (`discharge_floor`), `rated` the inverter's rated
+    output (5001) and `discharge_cap` the house's own limit on a discharge
+    (33048). Any of them may be None: not read yet.
     """
 
     pv: float | None
@@ -829,6 +831,8 @@ class Live(NamedTuple):
     export: float | None
     soc: float | None
     floor: float | None = None
+    rated: float | None = None
+    discharge_cap: float | None = None
 
 
 def _below(value: float | None, limit: float) -> bool:
@@ -850,6 +854,19 @@ _CHARGE = 30.0
 def _dischargeable(live: Live) -> bool:
     """Whether the battery is clear of the pack's floor and of the owner's."""
     return _above(live.soc, max(_CHARGE, (live.floor or 0.0) + SOC_MARGIN + 1.0))
+
+
+def _forced_dischargeable(live: Live) -> bool:
+    """Whether the forced discharge check would command one, not skip it.
+
+    Charge in the battery, and room under the rating for what the check
+    commands (`FORCED_EFFECT_W` under the house's cap), by the check's own
+    rule. Without it, at full PV above 30 %, a run started for the check
+    skipped it at once, and a skip is no try, so it came back every 30 to 60
+    minutes of a sunny afternoon.
+    """
+    discharge = under_cap(FORCED_EFFECT_W, live.discharge_cap)
+    return _dischargeable(live) and room_for_discharge(live.pv, live.rated, discharge)
 
 
 #: The most a battery may move for a start threshold at its 1000 W maximum
@@ -876,8 +893,9 @@ NEEDS: dict[str, tuple[str, Callable[[Live], bool]]] = {
         lambda live: _below(live.soc, _ROOM),
     ),
     "forced discharge": (
-        f"the battery above {_CHARGE:.0f} %, and above its minimum and backup reserve",
-        _dischargeable,
+        f"the battery above {_CHARGE:.0f} %, above its minimum and backup "
+        "reserve, and room beside PV under the inverter's rating",
+        _forced_dischargeable,
     ),
     "charge ceiling": (
         f"the battery charging, above {SOC_CEILING_FLOOR:.0f} %",

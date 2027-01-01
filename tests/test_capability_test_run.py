@@ -612,7 +612,9 @@ async def test_no_forced_discharge_under_the_packs_own_floor(
     assert "forced discharge" in bracketed
 
 
-@pytest.mark.parametrize(("pv", "tried"), [(9814.0, False), (3500.0, True)])
+@pytest.mark.parametrize(
+    ("pv", "tried"), [(9814.0, False), (3500.0, True), (8750.0, True), (8751.0, False)]
+)
 async def test_a_discharge_without_room_on_the_ac_side_is_not_commanded(
     full_unit: MockModbusUnit, pv: float, tried: bool
 ) -> None:

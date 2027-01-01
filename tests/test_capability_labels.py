@@ -133,7 +133,10 @@ def test_what_a_check_waits_for_is_said_in_german() -> None:
     said = results._waits("forced discharge", row, why)
     assert said == {
         "en": why,
-        "de": "Batterie über 30 % und über ihrem Minimum und der Notstromreserve",
+        "de": (
+            "Batterie über 30 %, über ihrem Minimum und der Notstromreserve, und "
+            "Platz neben der PV unter der Nennleistung des Wechselrichters"
+        ),
     }
     left = f"forced discharge: {ledger.NEEDS_LEAVE[0]}"
     said = results._waits("forced discharge", row, left)

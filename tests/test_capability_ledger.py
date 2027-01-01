@@ -11,6 +11,7 @@ import pytest
 
 from sungrow_modbus.attempts import MAX_ATTEMPTS
 from sungrow_modbus.capability_test import ledger
+from sungrow_modbus.capability_test.choosing import room_for_discharge
 from sungrow_modbus.capability_test.coverage import (
     CHECK_REVISIONS,
     EFFECT_FIELDS,
@@ -793,6 +794,44 @@ def test_a_run_for_a_discharge_waits_until_the_battery_is_above_its_floor() -> N
     assert not discharge(at_reserve)
     assert not ledger.NEEDS[EXPORT_DISCHARGE][1](at_reserve)
     assert discharge(at_reserve._replace(soc=70.0))
+
+
+@pytest.mark.parametrize(
+    ("pv", "rated", "cap", "due"),
+    [
+        (9500.0, 10000.0, None, False),
+        (3000.0, 10000.0, None, True),
+        (9500.0, None, None, True),
+        (None, 10000.0, None, True),
+        (9500.0, 0.0, None, True),
+        # Under a 500 W cap the check commands 500 W, which has room.
+        (9500.0, 10000.0, 500.0, True),
+        (9500.0, 10000.0, 0.0, False),
+    ],
+)
+def test_a_run_for_a_discharge_waits_for_room_under_the_rating(
+    pv: float | None, rated: float | None, cap: float | None, due: bool
+) -> None:
+    """bigz2012's SH10RS: 9814 W of PV on 10 kW left 1250 W no room.
+
+    The check skips there (`effects._no_room_for`), and a skip is no try: a
+    need that asked only for charge started a run every 30 to 60 minutes of
+    a sunny afternoon. Unread, the rating or PV changes nothing.
+    """
+    live = NIGHT._replace(pv=pv, rated=rated, discharge_cap=cap)
+
+    assert ledger.NEEDS["forced discharge"][1](live) is due
+
+
+def test_the_need_and_the_check_share_the_room_rule() -> None:
+    """At the boundary both say the same: 8750 W of PV leaves 1250 W room."""
+    discharge = ledger.NEEDS["forced discharge"][1]
+    edge = NIGHT._replace(rated=10000.0)
+
+    assert discharge(edge._replace(pv=8750.0))
+    assert not discharge(edge._replace(pv=8751.0))
+    assert room_for_discharge(8750.0, 10000.0, 1250.0)
+    assert not room_for_discharge(8751.0, 10000.0, 1250.0)
 
 
 def _by_discharge(verdict: str) -> dict[str, Any]:

@@ -370,8 +370,10 @@ three; and the results card shows the newest verdict of a run that tried the che
 established does not turn it into "not run" (`tests/test_sg_capability_test.py`).
 *Diagnosis: current step* says what it waits for. Once a minute it compares the polled readings with what each missing
 check needs (`ledger.NEEDS`: the import limit needs PV under 200 W and room in
-the battery, the PV cut needs PV above 700 W) and starts the ordinary run when
-one is due: its own snapshot, its own restore, the entry's options as for the
+the battery, the PV cut needs PV above 700 W, the forced discharge room beside PV
+under the inverter's rating for what the check would command, by the check's own
+rule, `room_for_discharge` in `src/sungrow_modbus/capability_test/choosing.py`)
+and starts the ordinary run when one is due: its own snapshot, its own restore, the entry's options as for the
 button. The next run waits by what the last was worth: 5 minutes after one that settled a
 check, 30 after one that settled none, 60 after the second such in a row; a check that became possible and
 was not yet tried in vain shortens that to 5, once. Each of these was seen on hardware in one afternoon at

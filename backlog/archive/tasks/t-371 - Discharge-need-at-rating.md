@@ -1,12 +1,15 @@
 ---
 id: T-371
 title: Discharge need at rating
-status: Ready
-assignee: []
+status: Done
+assignee:
+  - '@build-t371'
 created_date: '2027-01-01T03:58:27Z'
-updated_date: '2027-01-01T11:26:22Z'
+updated_date: '2027-01-01T11:56:30Z'
 field_updated_at:
-  content: '2027-01-01T11:26:22.074Z'
+  status: '2027-01-01T11:56:30.775Z'
+  assignee: '2027-01-01T11:30:16.916Z'
+  content: '2027-01-01T11:56:30.775Z'
 labels:
   - capability-test
   - agent
@@ -17,6 +20,12 @@ ordinal: 220000
 workflow_history:
   - at: '2027-01-01T03:58:28Z'
     status: Ready
+  - at: '2027-01-01T11:30:16Z'
+    from: Ready
+    status: WIP
+  - at: '2027-01-01T11:56:30Z'
+    from: WIP
+    status: Done
 ---
 
 ## Description
@@ -34,4 +43,6 @@ effects._no_room_for skips a forced discharge where PV plus the command exceeds 
 
 <!-- SECTION:NOTES:BEGIN -->
 2027-01-01 12:26 CET: maintainer's decision: build as described, with one change: the room rule (PV plus the discharge within inverter_rated_output) becomes one function that effects._no_room_for and ledger.NEEDS' forced-discharge need both call, so the check and auto repeat cannot drift apart again. Live gets the rating (None where unread: no change to the need). To build later.
+
+2027-01-01 12:50 CET: built. The room rule is one function, choosing.room_for_discharge, called by effects._no_room_for and by ledger.NEEDS' forced-discharge need (_forced_dischargeable); the need assumes FORCED_EFFECT_W under the house's battery_max_discharge_power (choosing.under_cap, which BracketSteps._under_cap uses too). ledger.Live has rated and discharge_cap, filled in continuous.py; unread, the need is as before. Not covered: the register-bounds clamp of _forced_power (a pack whose 13051 maximum is under 1250 W) is not in the need, which then asks for a little more room than the check would. Tests in tests/test_capability_ledger.py, test_capability_test_run.py, test_capability_test_ha.py, test_capability_labels.py; make check exit 0, 16630 passed, 1 skipped.
 <!-- SECTION:NOTES:END -->
