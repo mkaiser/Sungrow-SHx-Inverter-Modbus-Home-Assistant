@@ -166,3 +166,4 @@ Function 0x10 is taken on both schedules there, and a refused block is stored up
 - [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, fourth reading: a night of auto repeat](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-3-summary.md)
 - [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, fifth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-4-summary.md)
 - [SH10RT, B001.V000.P020, mkaiser, the inverter's own LAN port, sixth reading: auto repeat with plausibility](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-373233-battery-thirdparty-meter-direct-lan-5-summary.md)
+- [Single reads against blocks over the cable](../sources/dongle-read-framing-2027-01-01-summary.md), 2027-01-01, the control: none of 487 differ

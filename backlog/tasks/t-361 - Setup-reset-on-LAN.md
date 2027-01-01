@@ -4,10 +4,10 @@ title: Setup reset on LAN
 status: WIP
 assignee: []
 created_date: '2026-12-31T17:12:07Z'
-updated_date: '2026-12-31T22:12:31Z'
+updated_date: '2027-01-01T01:12:35Z'
 field_updated_at:
   status: '2026-12-31T21:52:17.151Z'
-  content: '2026-12-31T22:12:31.646Z'
+  content: '2027-01-01T01:12:35.468Z'
 labels:
   - integration
   - agent
@@ -39,4 +39,6 @@ Let setup ride out an inverter that resets the session on its first input-regist
 2026-12-31 22:58 CET: fix written, not yet seen on hardware. An address somebody typed (Add integration by address, and Reconfigure) is asked again after 5 and 20 s when it dropped the session and its port still opens (config_flow_probes.async_probe_after_drop); dropped three times gives an error of its own, connection_dropped, naming other clients. Unchanged at one try: the network search, a discovered address, a closed port, a timeout. An iHomeManager or Logger at the address is added before any pause. Whether 25 s is enough at #842's house is open: the owner has to try the next release. Tests: tests/test_config_flow_manual.py.
 
 2026-12-31 23:12 CET: committed as 5fd4060, gate green (16302 passed, 1 skipped), not pushed: the push waits for the maintainer's go. Reply for #842 drafted in tmp/replies.md (what else talks to the inverter, a cable-out restart, a diagnosis against the LAN address). Next: push, a release with it, then the owner's answer; the task stays open until then.
+
+2027-01-01 02:12 CET (save): pushed with v1.2.0b1 on the maintainer's go, CI on main green; release run 53064216508 is 'waiting ' (the pypi approval is the maintainer's). Next: once it is published, the maintainer posts the reply in tmp/replies.md, then the owner's answer.
 <!-- SECTION:NOTES:END -->

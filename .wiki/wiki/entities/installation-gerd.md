@@ -63,6 +63,11 @@ battery feeding the car, and didn't follow any current written over TLS in five 
 exit 5. RS485-2 uncouples too. Left on RS485-1, as found
 ([the day](../sources/gerd-wallbox-uncoupling-2026-11-29-summary.md)).
 
+**Remote access**: the hop from the router to the Home Assistant Pi carries about 60 KB/s while the tunnel
+and the router carry several times more; a bulk download from the Pi fills it, and a Modbus reading through
+the Pi's proxy then waits behind it, with the Pi itself idle. Pause a download before reading there
+([the link](../sources/gerd-link-saturation-2027-01-01-summary.md)).
+
 ## Diagnoses
 
 - [The wallbox beside Sungrow's portal](../sources/gerd-wallbox-isolarcloud-2026-10-30-summary.md), 2026-10-30
@@ -92,5 +97,6 @@ exit 5. RS485-2 uncouples too. Left on RS485-1, as found
 - [MPPT energy against Daily PV generation, six days](../sources/mppt-energy-days-2026-11-26-summary.md), 2026-11-21 to 11-26, over the cable: 0.985
 - [The heartbeat check on P022](../sources/gerd-ems-heartbeat-2026-12-19-summary.md), 2026-12-19, 13080 ended the charge
 - [What a silent unit costs the next question](../sources/gerd-silent-unit-2026-12-20-summary.md), 2026-12-20, read only, through the WiNet-S's proxy
+- [Single reads against blocks, cable and WiNet-S](../sources/dongle-read-framing-2027-01-01-summary.md), 2027-01-01, read only: eight words read 0 alone through the WiNet-S, none over the cable
 - [A silent unit with and without a proxy](../sources/silent-unit-proxy-and-dongle-2026-12-20-summary.md), 2026-12-20, read only, the proxy's cable and WiNet-S ports
 - [Fifth reading, on 1.1.0b1](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-5-summary.md), 2026-12-31, an extended run with the clock: it can be set on P022

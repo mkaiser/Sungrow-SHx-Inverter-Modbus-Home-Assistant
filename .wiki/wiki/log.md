@@ -4234,3 +4234,14 @@ reported* is on in the Fault state too (#840). None of it seen on hardware yet. 
 Discussion #828: 1.1.0's unit sweep asked each empty unit behind a dongle again at every start where the house has a pack
 or a wallbox. A kept silent unit is now asked only for a device that was not found. Shown in a test, not at that house.
 Pages: [contention](concepts/contention.md).
+
+## [2027-01-01] ingest | A backup download fills the link to gerd's Pi
+A one-stream download from gerd's Home Assistant Pi kept the router-to-Pi hop full; the Pi took 6-8 s to
+accept a connection and a Modbus reading through its proxy slowed, while the Pi itself was idle. Pages:
+[the source](sources/gerd-link-saturation-2027-01-01-summary.md), [installation gerd](entities/installation-gerd.md).
+
+## [2027-01-01] ingest | Single reads against blocks at gerd with the cable beside it, and a cable control at mkaiser
+Through gerd's WiNet-S the same eight words as on 2026-12-19 read 0 alone; the cable holds the block's word at each, and
+over a cable no single read differs at either house. The 180 s budget ended 13 words early. Pages:
+[the source](sources/dongle-read-framing-2027-01-01-summary.md), [WiNet-S](entities/device-winet-s.md),
+[gerd](entities/installation-gerd.md), [mkaiser](entities/installation-mkaiser.md).

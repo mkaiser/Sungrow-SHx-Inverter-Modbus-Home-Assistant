@@ -5,9 +5,9 @@ status: WIP
 assignee:
   - '@session-read-framing'
 created_date: '2026-12-31T17:07:21Z'
-updated_date: '2026-12-31T21:42:37Z'
+updated_date: '2027-01-01T01:22:29Z'
 field_updated_at:
-  content: '2026-12-31T21:42:37.112Z'
+  content: '2027-01-01T01:22:29.334Z'
 labels:
   - diagnosis
   - agent
@@ -40,4 +40,12 @@ Add a read-only read_framing section to every diagnosis taken through a communic
 2026-12-31 22:35 CET: run at bar12 through its WiNet-S, 22:24-22:32, read only, in a pause of T-353 (Gerd backup download) agreed with its session; tunnel and download restored 22:34. The section works: 487 of 487 compared, 9 differ, repeated with the same 9, 84 s. The expected 18 of 2026-12-19 did not all come back: nine, the charge window among them, agree now, so the dongle's copy is refreshed at times and an empty list clears nothing (reference.md, the docstring and the WiNet-S page say so). Next: a beta, then the MG6RL owner's diagnosis on it.
 
 2026-12-31 22:42 CET (save): all committed (b7c533b, gate green, 16290 passed); eight commits on main unpushed, 2f195c9 of them another session's, waiting for the maintainer's go. A push also shows wanted item 17's "From 1.2.0" in the diagnosis issue before 1.2.0 is out. Next, on the maintainer's go: T-355 (Forced discharge settling) and T-356 (Charge ceiling recovery wait), then a 1.2.0 beta (skill release). Uncommitted: this note.
+
+2027-01-01 00:06 CET (save): 1.2.0b1 is prepared and committed (983e2bd; gate green with 16316 passed, hassfest clean, wheel built), not tagged and not pushed: 13 commits wait for the maintainer's go, 2f195c9 of them another session's. It carries the read comparison. Release note in tmp/note-1.2.0b1.txt, replies in tmp/replies.md. Next, on the go: tag v1.2.0b1, push with the tag, send the maintainer the run's link for the pypi approval, then make pin-check.
+
+2027-01-01 02:01 CET: v1.2.0b1 tagged and pushed on the maintainer's go (main at 983e2bd); the release run waits for the pypi approval. The comparison tried at gerd on the maintainer's word, read only, through gerd's Modbus proxy, stand-in matched: no result for the dongle. Gerd's Pi was overloaded (6 to 8 s to accept a connection, the router behind the same tunnel 0.02 s; T-353 (Gerd backup download) was running), and single reads through the dongle timed out at 10 s. Over the cable the comparison stopped at its 180 s budget after 48 of 485 words and said so (not_reached): none differed, 5 lost, the clock moved. Next: repeat with the download paused, if the maintainer agrees; then the maintainer's own inverter, which has no dongle, as a cable control.
+
+2027-01-01 02:02 CET: correction to the note before: gerd's Pi is not overloaded. T-353 (Gerd backup download)'s session read it at 02:01: load 0.24, 95 % idle. Most likely the thin link between the router and the Pi (about 60 KB/s) is kept full by the download; a pause would show it. Waiting for the maintainer's answer on a 15-minute pause.
+
+2027-01-01 02:22 CET: 1.2.0b1 is published (pre-release on GitHub and PyPI, pin-check clean). The comparison ran at gerd with the cable beside the WiNet-S, and at the maintainer's inverter on its LAN port, read only, in a pause of T-353 (Gerd backup download). Over a cable none of 487 differ at either; through gerd's WiNet-S the same eight as on 2026-12-19 read 0 alone and the cable holds the block's word at each. Two faults of the section: the 180 s budget ended after 474 of 487 (two of the eight were in the rest), and 5038, a value that moves, was called differs. Proposed for the next beta: a 300 s budget, and the block read once more after the second single read. Still wanted: a WiNet-S2.
 <!-- SECTION:NOTES:END -->
