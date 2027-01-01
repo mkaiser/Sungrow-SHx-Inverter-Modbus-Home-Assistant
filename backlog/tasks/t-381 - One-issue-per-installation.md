@@ -1,13 +1,14 @@
 ---
 id: T-381
 title: One issue per installation
-status: WIP
+status: Verify
 assignee:
   - '@github-news'
 created_date: '2027-01-01T19:57:15Z'
-updated_date: '2027-01-01T21:09:20Z'
+updated_date: '2027-01-01T21:11:37Z'
 field_updated_at:
-  content: '2027-01-01T21:09:20.365Z'
+  content: '2027-01-01T21:11:37.476Z'
+  status: '2027-01-01T21:11:37.476Z'
 labels:
   - diagnosis
   - agent
@@ -18,6 +19,12 @@ ordinal: 221000
 workflow_history:
   - at: '2027-01-01T19:57:15Z'
     status: WIP
+  - at: '2027-01-01T21:11:37Z'
+    from: WIP
+    status: Verify
+requires:
+  - "event: a diagnosis arrives through the form from a Home Assistant on 1.2.0b3, 1.2.0 or later, model and firmware in its title"
+  - "hands: the maintainer locks #786 once their replies there are posted"
 ---
 
 ## Description
@@ -42,4 +49,6 @@ The thread holds 188 comments of 57 people with their conversations interleaved,
 2027-01-01 22:02 CET: the three issue forms numbered (GitHub lists them by file name: 1-diagnosis, 2-bug, 3-feature) and revised: bug report asks what happened before the file (two of nine reports had the two swapped), a question with three answers instead of the lone checkbox, the Home Assistant version only without the diagnostics download; the feature request without the question nobody answered. The gate on the earlier state is void, rerun to /tmp/gate-381c.log.
 
 2027-01-01 22:09 CET: gate green on the final state (/tmp/gate-381c.log). The maintainer said yes to the commit, the label diagnosis, the push and the new title of #786. Left: the link in the dashboard and the notices needs a release (1.2.0b3 or 1.2.0), and the maintainer locks #786 once their replies there are posted.
+
+2027-01-01 22:11 CET: live. Label created, 751690d pushed, the first post and title of #786 rewritten, the three forms on GitHub. Reply drafts to AndreSteynPersonal and bigz2012 reworded in tmp/replies.md. Left as above: the release with the link, and locking #786.
 <!-- SECTION:NOTES:END -->

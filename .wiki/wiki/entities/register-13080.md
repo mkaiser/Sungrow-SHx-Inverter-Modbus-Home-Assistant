@@ -33,7 +33,8 @@ maintainer's SH10RT on [P020](firmware-sapphire-h-b001-v000-p020.md)
 - **900 is taken** (the documented range is 0-1000 s), and a shorter word written mid-count takes over.
 - **P023 does the same**: 40 written at bar12 ended a 1250 W charge 40 to 42 s later, 13050 back to 0 by itself
   ([the check](../sources/bar12-ems-heartbeat-2026-12-18-summary.md)), as on P020 the same night
-  ([the check](../sources/mkaiser-ems-heartbeat-check-2026-12-18-summary.md)).
+  ([the check](../sources/mkaiser-ems-heartbeat-check-2026-12-18-summary.md)). Through a WiNet-S too, 39 to 41 s at [Josch](installation-josch.md)
+  ([the diagnosis](../sources/sh60rt-v112-b001v000p023-3p-josch-anon-120547-battery-sbr096-winet-lan-summary.md)).
 - **So does P022**: at gerd the same charge was over 38 to 40 s after the write ([the check](../sources/gerd-ems-heartbeat-2026-12-19-summary.md)).
 - **So does the SH-RS's [P070](firmware-sunstone-h-b000-v001-p070.md)**, through a WiNet-S: over 40 to 42 s after 40 was written ([the check](../sources/sh60rs-b000v001p070-1p-adelin-anon-524876-battery-sungrow-winet-lan-summary.md)).
 - **Set from Home Assistant it does the same**: 40 written by the number on P020 ended a 1500 W charge after 41 s

@@ -15,11 +15,11 @@ template and the KevinD987/sungrow-ac011e integration. All reported, none measur
 
 | Finding | Held as |
 | --- | --- |
-| An AC011E-01 on WLAN, behind a P023 inverter: 502, 516 and 443 **refused** at its own address | the owner's check, #828; wallbox firmware not reported |
+| An AC011E-01 on WLAN, behind a P023 inverter: 502, 516 and 443 **refused** at its own address | the owner's check, #828; on `AC011K-AE-25_V1.7.186` by the app, its newest |
 | Over its WLAN it serves the app and **OCPP**, no Modbus TCP | evcc #15079, #27215, #7104; no evcc report has one working |
 | Modbus is **RTU over its RS485** at unit **248**: through the inverter's WiNet-S (unit 3 there), or through an RS485-to-TCP or -WLAN gateway (Waveshare, EW11) | evcc #15079, #7104, #27080 |
 | A gateway on the RS485 means unwiring it from the inverter, which then no longer manages the wallbox | evcc #15079 |
 | KevinD987's integration talks plain Modbus TCP, 502, unit 248, at "the wallbox's IP", and never names the link | its README and docs; gateway error codes handled, so read as a gateway |
-| Whether a newer AC011E-01 firmware opens 516 as the AC22E-01 does | unknown: every own-address reading here is an AC22E-01 |
+| Whether an AC011E-01 firmware after 1.7.186 opens 516 as the AC22E-01 does | unknown: every own-address reading here is an AC22E-01 |
 
 It touches the [wallbox](../entities/device-wallbox.md) page.

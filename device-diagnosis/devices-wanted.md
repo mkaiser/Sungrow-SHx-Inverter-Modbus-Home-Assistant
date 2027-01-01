@@ -26,7 +26,7 @@ details are under [Why each one](#why-each-one).
 | 2 | **An iHomeManager** (unit 247, port 502, 503 or 504): a **recording** of 24 hours or longer, and the extended test in continuous mode, **on a day the house exports over 1 kW** | Six units have been read and agree; three ran the extended test on winter days without export, so whether it obeys its feed-in limitation is still unwatched. One stored the ratio once the limitation was switched on first. Its Modbus TCP must be opened in the app first, see [item 2](#2-an-ihomemanager-recorded-for-a-day) |
 | 3 | **An SH10T (or any SH-T on P038 or P041) through its WiNet-S**, with the capability test and feed-in limitation allowed, in daylight with export, and nothing else polling it | Two SH15Ts held their export limit with register 13074 storing the word as handed, on P071 and on P067; on the SH10T's P041 that answer is the probe's alone, with no export to cap. A cap watched holding export there settles it for the SH10T too |
 | 4 | **A Sungrow Logger1000, 3000 or 4000**; **recording**, 24 hours or longer | The first reading of the Logger itself: inverters have been read through one, the Logger not. A recording shows its array power through a day, which its capability test will be judged by. Answer *a Logger* to the transport question so the diagnosis also reads the Logger itself |
-| 5 | **A third wallbox model** (AC007-00), or a second AC011E-01 | One AC011E-01 and four AC22E-01s have been read. A second AC011E-01 tells a unit's values from a model's constants; an AC007-00 is unread entirely |
+| 5 | **A third wallbox model** (AC007-00) | Two AC011E-01s and four AC22E-01s have been read; an AC007-00 is unread entirely |
 | 6 | **A Sungrow wallbox that no inverter manages** (not set up as an inverter's EV charger in iSolarCloud), with a car charging, set up as an entry of its own with its extended test allowed | Whether its current, start/stop and phases can be set at the wallbox itself. Every wallbox tested so far was an inverter's, which overwrites those settings |
 | 7 | **Version 1 between `.95.03` and `.95.12`**, with the capability test and feed-in limitation on | Where the export limit's write scale changes ([#763](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/763)) |
 | 8 | **An SH-RS on `SUNSTONE-H` P057, P059 or P068**, with the capability test, in daylight with over 500 W of PV | Whether the PV cut (register 31211) works there: it answers on all three, and has been watched cutting on P065, P066, P067, P070 and P073 only |
@@ -44,7 +44,7 @@ details are under [Why each one](#why-each-one).
 | 20 | **Any hybrid with a battery or PV on other firmware than P023 and the SH-T's P071 and P073, the capability test with feed-in limitation allowed, over a cable or through a dongle**, on integration 1.0.2 or later | Whether register 13088 (the feed-in ratio) stores a written ratio as handed, and whether 13074 follows it. Both hold on P023 and, over RS485, on the SH-T's P071 and P073; through a WiNet-S on P069 the answer may be the dongle's cache. If it does on every firmware, the feed-in limit can be written as a ratio and the ×10 question is gone. The check runs only where the same run measured 13074's write factor. See [item 20](#20-a-feed-in-ratio-written) |
 | 21 | **An SH10T on P038, or an SH-RS on `SUNSTONE-H` B000.V002.P067**, with feed-in limitation on: the export limit set once through the integration's number, to more than a tenth of the inverter's maximum, and then the diagnostics download | How these two firmwares write register 13074: multiplied by ten, or as handed. The capability test writes the limit only at a measured factor, so its export checks wait for this there. See [item 21](#21-an-export-limits-write-factor) |
 | 22 | **Any hybrid on other firmware than `SAPPHIRE-H_B001.V000.P020`, `P022`, `P023` and version 1 `SAPPHIRE-H_01011.95.03`, on integration 1.0.12 or later**, with *Experimental: set the inverter's clock a minute ahead and back* switched on (the dashboard's Diagnosis tab, *Settings → Allowed tests*; or *Configure*), then an extended test, not around midnight; over the inverter's own LAN port if there is one | Whether the inverter's clock (registers 5000-5005) can be set, as Sungrow documents, two SH10RT and two SH8.0RT did. A clock that runs on from the written time gives that inverter the *Set clock to Home Assistant time* button, and its firmware can then have it everywhere |
-| 23 | **A Sungrow wallbox an inverter manages, on inverter firmware other than `SAPPHIRE-H_B001.V000.P022`**, with a car charging: in Home Assistant the extended test with *Experimental: test the wallbox's charging at the inverter while a car charges* switched on (the inverter's entry, where it reads the wallbox behind its WiNet-S) or *Experimental: write to the wallbox while a car charges* (a wallbox entry of its own), or `python/sungrow_managed_wallbox_test.py` from a terminal | Whether the inverter's EV charger controls (charging on and off, the mode, the user current) do what they say there: they are offered only on P022, the one firmware where a car was watched following them. See [below](#23-a-managed-wallbox-on-other-firmware) |
+| 23 | **A Sungrow wallbox an inverter manages, on inverter firmware other than `SAPPHIRE-H_B001.V000.P022` and `P023`**, with a car charging: in Home Assistant the extended test with *Experimental: test the wallbox's charging at the inverter while a car charges* switched on (the inverter's entry, where it reads the wallbox behind its WiNet-S) or *Experimental: write to the wallbox while a car charges* (a wallbox entry of its own), or `python/sungrow_managed_wallbox_test.py` from a terminal | Whether the inverter's EV charger controls (charging on and off, the mode, the user current) do what they say there: they are offered only on P022 and P023, where a car was watched following them. See [below](#23-a-managed-wallbox-on-other-firmware) |
 
 ## Not needed any more
 
@@ -73,7 +73,7 @@ inverter answers 0xFFFF -- so a third is no longer wanted on its own account.
 
 Generated from [`results/`](results/) by `scripts/generate/generate_devices_wanted.py`; edit that, not this.
 
-76 inverters, each counted once by its stand-in serial however many times it was read: 71 hybrids and 5 SG string inverters. Beside them 5 wallboxes read, 4 at their own address and 1 on an inverter's bus, and 6 iHomeManagers.
+77 inverters, each counted once by its stand-in serial however many times it was read: 72 hybrids and 5 SG string inverters. Beside them 6 wallboxes read, 4 at their own address and 2 on an inverter's bus, and 6 iHomeManagers.
 
 | Axis | Covered | Missing |
 | --- | --- | --- |
@@ -87,7 +87,7 @@ Generated from [`results/`](results/) by `scripts/generate/generate_devices_want
 | Sungrow battery | SBH100, SBH150, SBH200, SBH250, SBH300, SBH400, SBR064, SBR096, SBR128, SBR160, SBR192, SBR224, SBR256 | SBH350 |
 | Third-party battery (as reported) | 6 inverters | other packs |
 | Transport | Logger, RS485, WiNet-S, WiNet-S or Logger, WiNet-S over WiFi, WiNet-S wired, direct LAN; 23 inverters through a Modbus proxy | any route not listed |
-| Capability test | 37 of 71 hybrid inverters | every other model and firmware |
+| Capability test | 38 of 72 hybrid inverters | every other model and firmware |
 | Wallbox | AC011E-01, AC22E-01 | AC007-00 |
 | iHomeManager | `SV930.001.00.P014`, `SV930.001.00.P020`, `SV930.001.00.P023` | any other firmware |
 | Sungrow Logger | the Logger itself unread; 2 inverters read through one | the Logger's own registers |
@@ -177,9 +177,9 @@ reading. An AC011E-01 settled the output current setting's
 scale -- 0.1 A per count, against 0.01 A in another source's AC011E-based map
 ([wallbox_registers.md](../doc/wallbox_registers.md)) -- and found a wallbox
 at unit 4 behind a WiNet-S, where the only one measured before answered at 3.
-Four AC22E-01s have been read. What is left is telling one unit's values
-from a model's constants, which needs a second AC011E-01, and the AC007-00,
-which is unread. The
+Two AC011E-01s and four AC22E-01s have been read, which tells one unit's
+values from a model's constants. What is left is the AC007-00, which is
+unread. The
 diagnosis finds one behind a WiNet-S, or at its own address on port 516.
 
 ### 6. A Sungrow wallbox that no inverter manages
@@ -367,7 +367,7 @@ nothing move does not, because the dongle may answer from an old copy.
 ### 23. A managed wallbox on other firmware
 
 A wallbox on a hybrid inverter's bus is controlled at the inverter (holding 33540, 33541 and 33545), and
-those writes were watched with a car only on P022 ([wallbox](../.wiki/wiki/entities/device-wallbox.md)).
+those writes were watched with a car only on P022 and P023 ([wallbox](../.wiki/wiki/entities/device-wallbox.md)).
 The managed test switches to user-defined mode, offers 6, 8 and 10 A, offers 5 A for the inverter to refuse,
 stops and starts the charge once, and puts the inverter's settings back, the charge included: a few minutes
 of one charging session. It writes only the inverter and reads the wallbox, so it runs through the WiNet-S

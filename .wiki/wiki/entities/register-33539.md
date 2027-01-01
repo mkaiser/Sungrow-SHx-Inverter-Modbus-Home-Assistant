@@ -26,7 +26,8 @@ settings (*Device Parameters*, *Energy management parameters*), measured at [ger
   while a car charges and one through the WiNet-S are untried.
 - It held 161 through every charge and mode at gerd's until it was changed by hand
   ([2026-11-24](../sources/gerd-wallbox-2026-11-24-summary.md)).
-- **85 on every SH-RT and SH-RS that dumps it but gerd's and ST's** (`src/sungrow_modbus/dump.py`): [bigz2012](installation-bigz2012.md),
+- **161 with an AC011E-01** on it at [Josch](installation-josch.md)'s SH6.0RT-V112, the wallbox at unit 3 behind the WiNet-S ([the diagnosis](../sources/sh60rt-v112-b001v000p023-3p-josch-anon-120547-battery-sbr096-winet-lan-summary.md)).
+- **85 on every SH-RT and SH-RS that dumps it but gerd's, Josch's and ST's** (`src/sungrow_modbus/dump.py`): [bigz2012](installation-bigz2012.md),
   [KuzonCode](installation-kuzoncode.md), [peter-sm](installation-peter-sm.md), [firetribe](installation-firetribe.md),
   [ulfben](installation-ulfben.md) and two anonymous houses. Older diagnoses don't dump this range.
 - **161 without a Sungrow wallbox** at [ST](installation-st.md)'s SH10RT, whose owner names an Elli

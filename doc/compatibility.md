@@ -175,6 +175,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-3` | Firetribe | SH6.0RT-V112 (`0x0E0D`) | direct LAN port (reported), **via a Modbus proxy** | Sungrow SBR096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan` | Firetribe | SH6.0RT-V112 (`0x0E0D`) | direct LAN port (reported) | SB096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-winet-lan` | Firetribe | SH6.0RT-V112 (`0x0E0D`) | WiNet-S, wired (reported) | SBR096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | — |
+| `sh60rt-v112-b001v000p023-3p-josch-anon-120547-battery-sbr096-winet-lan` | Josch | SH6.0RT-V112 (`0x0E0D`) | WiNet-S, wired (reported) | Sungrow SBR096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh80rt-20-3p-anonymous-anon-733159-battery-sungrow-direct-lan-2` | anonymous | SH8.0RT-20 (`0x0E12`) | direct LAN port (reported); measured: WiNet-S / Logger | Sungrow SBR096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | — | — | yes | yes | — | — | no |
 | `sh80rt-20-3p-anonymous-anon-733159-battery-sungrow-direct-lan` | anonymous | SH8.0RT-20 (`0x0E12`) | direct LAN port (reported); measured: WiNet-S / Logger | Sungrow SBR096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | — | — | yes | yes | — | — | no |
 | `sh80rt-3p-oliver-schlecht-anon-121076-battery-sbr096-meter-direct-lan` | Oliver Schlecht | SH8.0RT (`0x0E02`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | — | no |
@@ -461,7 +462,7 @@ that has only one would make the next pair.
 | SH6.0RT-20 | direct_lan | B001.V000.P023 (2 readings) |
 | SH6.0RT-V112 | direct_lan | B001.V000.P023 (3 readings) |
 | SH6.0RT-V112 | direct_lan | unknown (2 readings) |
-| SH6.0RT-V112 | winet_lan | B001.V000.P023 (1 reading) |
+| SH6.0RT-V112 | winet_lan | B001.V000.P023 (2 readings) |
 | SH8.0RT | direct_lan | unknown (1 reading) |
 | SH8.0RT-20 | module (measured) | unknown (2 readings) |
 | SH8.0RT-V112 | direct_lan | B001.V000.P022 (5 readings) |

@@ -61,6 +61,8 @@ in kW. The diagnosis's register dump reads it too.
   imported ([the bar12 runs](../sources/bar12-import-limit-2026-11-07-summary.md)). It holds a
   charge commanded by the forced-charging schedule (33208-33219) as well: 4099 W cut to ~510-690 W,
   import 947-964 W against 1.00 kW, following the load ([the schedule run](../sources/bar12-import-limit-schedule-2026-11-07-summary.md)).
+- With a car charging at a managed wallbox it could not be judged ([Josch](installation-josch.md), P023, through a WiNet-S): import
+  fell from 12283 to 5723 W under an 11650 W cap and stayed there after it ([the diagnosis](../sources/sh60rt-v112-b001v000p023-3p-josch-anon-120547-battery-sbr096-winet-lan-summary.md)).
 - **On [P022](firmware-sapphire-h-b001-v000-p022.md) it holds under a forced charge**, over the cable
   (import 1002 W against 1.00 kW) and written through a WiNet-S (956-1009 W), at
   [gerd](installation-gerd.md) ([the run](../sources/gerd-import-limit-2026-11-08-summary.md)), and a

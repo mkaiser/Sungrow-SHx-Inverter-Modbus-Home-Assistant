@@ -4,9 +4,9 @@ title: GitHub news check
 status: Recurring
 assignee: []
 created_date: '2026-12-29T07:17:53Z'
-updated_date: '2027-01-01T18:54:46Z'
+updated_date: '2027-01-01T21:32:20Z'
 field_updated_at:
-  content: '2027-01-01T18:54:46.281Z'
+  content: '2027-01-01T21:32:20.866Z'
 labels:
   - tooling
   - agent
@@ -26,7 +26,7 @@ requires:
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Read what is new in the issues, pull requests and discussions, and report what needs the maintainer (skill check-github): when the maintainer asks, and before a release.
 
-Last checked **2027-01-01 15:55 UTC**.
+Last checked **2027-01-01 21:28 UTC**.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes
@@ -54,4 +54,8 @@ Last checked **2027-01-01 15:55 UTC**.
 2027-01-01 16:59 CET: before 1.2.0b2, 12:00 to 15:55 UTC: #816 (s-wolfgang): Eco Charging regulated wrongly until the wallbox entry was disabled, filed as T-378 (Wallbox entry disturbs iHomeManager), reply drafted. #786 (Anderas00001): one diagnosis, for T-061 (Ingest new diagnoses). No report that a fix did not hold, no new issue, no pull request.
 
 2027-01-01 19:54 CET: 15:55 to 18:53 UTC, at the housekeeping after 1.2.0b2: one comment, a second diagnosis from Anderas00001 on #786, for T-061 (Ingest new diagnoses). No new issue, pull request or discussion, no report on 1.2.0b2 yet; all 14 open issues have a task. The drafts in tmp/replies.md are not posted yet.
+
+2027-01-01 22:12 CET (save): seen outside a full check, not looked into yet: #843 (elektrinis, 2027-01-01 20:29 UTC; a warm inverter, about 100 W from the grid at night, the run/stop option gone since the YAML package, no diagnostics attached) and the same person's comment in #444 asking how to shut the inverter down. #843 has no task yet. The maintainer was advised to release 1.2.0 in three to five days, after a good report from a WiNet-S house, with a 1.2.0b3 carrying the new send link first; no decision yet.
+
+2027-01-01 22:32 CET: every thread behind the drafts in tmp/replies.md read again and the drafts revised on the maintainer's word, each with its task. New: #794 (AlleSchonWeg, evcc's first start, T-385 (Evcc guide first start)), #843 (elektrinis, T-384 (Night draw reads zero)) with #444, and #840's points nobody had answered. Corrected: #832's draft said the self-test would pass again; it reads the inverter's own counter and will not, T-386 (Handled counter still fails).
 <!-- SECTION:NOTES:END -->

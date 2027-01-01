@@ -50,7 +50,9 @@ from .wallbox_helpers import WORDS, wallbox_unit
 #: Protocol address of register 13250, the inverter's firmware.
 INVERTER_FIRMWARE_ADDRESS = 13249
 WATCHED = "SAPPHIRE-H_B001.V000.P022"
-UNWATCHED = "SAPPHIRE-H_B001.V000.P023"
+#: Watched too: Josch's managed wallbox test, 2027-01-01.
+WATCHED_BY_TEST = "SAPPHIRE-H_B001.V000.P023"
+UNWATCHED = "SAPPHIRE-H_B001.V000.P020"
 
 
 def _seed(
@@ -109,7 +111,7 @@ def _entity_id(hass: HomeAssistant, domain: str, key: str) -> str | None:
 def test_only_the_watched_firmware_is_confirmed() -> None:
     assert capabilities.CONFIRMED_ON_FIRMWARE[
         Capability.EV_CHARGER_CONTROL
-    ] == frozenset({WATCHED})
+    ] == frozenset({WATCHED, WATCHED_BY_TEST})
 
 
 @pytest.mark.parametrize(

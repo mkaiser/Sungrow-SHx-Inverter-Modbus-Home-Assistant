@@ -694,7 +694,14 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # WiNet-S alike: charging off stopped the car within a second and on
     # started it, each mode was followed, the user current by 0.1 A, energy
     # purchase followed the app (wiki: gerd-wallbox-inverter-control-2026-11-14).
-    Capability.EV_CHARGER_CONTROL: frozenset({"SAPPHIRE-H_B001.V000.P022"}),
+    # Josch's SH6.0RT-V112 with an AC011E-01, 2027-01-01, the managed wallbox test
+    # through a WiNet-S: the car drew 9.8 A for 10 A in user-defined mode, stopped
+    # 6 s after charging off and charged again 21 s after on. PV surplus,
+    # scheduled charging and grid purchase were not written there.
+    #   sh60rt-v112-b001v000p023-3p-josch-anon-120547-battery-sbr096-winet-lan.json
+    Capability.EV_CHARGER_CONTROL: frozenset(
+        {"SAPPHIRE-H_B001.V000.P022", "SAPPHIRE-H_B001.V000.P023"}
+    ),
     # gerd's SH8.0RT-V112, 2026-12-13, no car: `ev_charger.window_words` as one
     # four-word write in mode 163, read back word for word, everything put back
     # (wiki raw: gerd-wallbox-window-2026-12-13).

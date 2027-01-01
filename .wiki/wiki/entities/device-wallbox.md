@@ -30,7 +30,8 @@ inverter. Measured at [gerd](installation-gerd.md) on 2026-11-14
   Switching the mode can end a session; charging on starts it again. Over the cable and through
   the WiNet-S alike. The library's map is `src/sungrow_modbus/hybrid_inverter/ev_charger.py`; the
   inverter's entry offers these four words as controls only on firmware where the writes were
-  watched (`CONFIRMED_ON_FIRMWARE` in `src/sungrow_modbus/hybrid_inverter/capabilities.py`); run
+  watched (`CONFIRMED_ON_FIRMWARE` in `src/sungrow_modbus/hybrid_inverter/capabilities.py`): P022 at gerd's and P023 at
+  [Josch](installation-josch.md)'s ([the diagnosis](../sources/sh60rt-v112-b001v000p023-3p-josch-anon-120547-battery-sbr096-winet-lan-summary.md)); run
   from Home Assistant at gerd's, each took its write
   ([the controls](../sources/gerd-wallbox-ha-controls-2026-11-14-summary.md)). Since the inverter
   takes a current above the rating, that entry offers the user current only up to the wallbox's
@@ -194,7 +195,8 @@ the experimental *Wallbox test* among its own allowed tests: it writes that
 entry's EV charger block on its own session and reads the wallbox at the
 dongle's unit, never the wallbox's registers (`tests_dongle_wallbox` in
 `custom_components/sungrow_modbus/diagnosis_settings.py`,
-`tests/test_wallbox_dongle_managed_ha.py`). Not yet run on hardware. That entry has a *Diagnosis: start*
+`tests/test_wallbox_dongle_managed_ha.py`). **It passed at [Josch](installation-josch.md)** on P023, an AC011E-01
+with a car charging, all three checks ([the diagnosis](../sources/sh60rt-v112-b001v000p023-3p-josch-anon-120547-battery-sbr096-winet-lan-summary.md)). A wallbox's own entry has a *Diagnosis: start*
 whose read-only mode writes the same wallbox document as `wallbox_direct.py`
 (`custom_components/sungrow_modbus/device_diagnosis.py`), and a capability
 test of its own in the extended modes, with its own leave and cap in the
@@ -345,6 +347,15 @@ minimum the 2023 EV Power Guide names, now read from a wallbox
 ([the sources](../sources/wallbox-phase-switching-sources-2026-11-14-summary.md)). It also
 settles [which unit a WiNet-S gives a wallbox](../queries/which-unit-does-a-winet-s-give-a-wallbox.md):
 not always 3.
+
+## The second AC011E-01
+
+At [Josch](installation-josch.md), unit **3** behind a WiNet-S, read 2027-01-01 while it charged at 10561 W
+([the diagnosis](../sources/sh60rt-v112-b001v000p023-3p-josch-anon-120547-battery-sbr096-winet-lan-summary.md)). The nominal voltage, the 16 A, 21272, 21273, the type code and the start mode
+(1, charging or idle) are the first one's, so they are the model's. **Its firmware text is longer than the map reads**: the app
+shows `AC011K-AE-25_V1.7.186`, twenty-one characters, and `version_string` asks for twenty
+(`src/sungrow_modbus/wallbox/registers.py`); T-383 (Cut wallbox version). So the first one's `V1.7.18` may be cut as well.
+21313 read 233 and 250 in the first two minutes of the session and 0 before it.
 
 ## Two versions of the AC011E-01
 

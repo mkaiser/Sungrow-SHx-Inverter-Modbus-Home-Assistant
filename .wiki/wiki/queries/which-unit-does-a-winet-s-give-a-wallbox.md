@@ -13,9 +13,9 @@ results_count: 1
 2026-11-16
 ([the diagnosis](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-140762-battery-unknown-winet-summary.md)),
 where the AC22E-01 at [gerd](../entities/installation-gerd.md) answers at **3**
-([wallbox registers](../sources/wallbox-registers-summary.md)). Two wallboxes, two units, so the
-unit is a property of the installation and not of the dongle, and nothing read so far says which
-to expect. The search tries 3, then 2 and 4, and found this one without a setting.
+([wallbox registers](../sources/wallbox-registers-summary.md)). A second AC011E-01, at
+[Josch](../entities/installation-josch.md), answers at **3** ([the diagnosis](../sources/sh60rt-v112-b001v000p023-3p-josch-anon-120547-battery-sbr096-winet-lan-summary.md)), so the unit goes with the
+installation and not with the dongle or the model, and nothing read so far says which to expect. The search tries 3, then 2 and 4, and found this one without a setting.
 
 Units still only reported, never measured here:
 

@@ -4,9 +4,9 @@ title: Finish wallbox control
 status: Dependency
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-29T08:49:51Z'
+updated_date: '2027-01-01T21:32:19Z'
 field_updated_at:
-  content: '2026-12-29T08:49:51.507Z'
+  content: '2027-01-01T21:32:19.906Z'
 labels:
   - wallbox
   - agent-live
@@ -42,4 +42,6 @@ The plan is shared: [Wallbox plan](../docs/doc-001%20-%20Wallbox-plan.md), secti
 2026-12-13 21:39 CET: released in 0.1.73 (PyPI, GitHub release, preview mirror).
 
 2026-12-29 09:50 CET: josch88 (discussion #828) misses the wallbox controls behind an inverter on P023: EV_CHARGER_CONTROL is confirmed on P022 only. A run of the managed wallbox test with a car charging there would unlock them; the reply is drafted in tmp/replies.md.
+
+2027-01-01 22:32 CET: the controls are confirmed on P023 too, by Josch's managed test (#828, T-345 (Managed test via dongle)); PV surplus, scheduled, grid purchase and the window were not written there, so EV_CHARGER_WINDOW_CONTROL stays on P022.
 <!-- SECTION:NOTES:END -->

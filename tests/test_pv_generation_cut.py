@@ -172,6 +172,11 @@ WATCHED_IN_RAW_NOTES: dict[Capability, str] = {
     Capability.GLOBAL_MPP_SCAN_CONTROL: "global-mpp-scan",
     Capability.CLOCK_CONTROL: "inverter-clock",
 }
+#: The third place: a document's managed wallbox test, which writes the
+#: inverter and is judged by the car. Every check named here has to have passed.
+WATCHED_BY_THE_CAR: dict[Capability, tuple[str, ...]] = {
+    Capability.EV_CHARGER_CONTROL: ("user current", "start/stop"),
+}
 RAW_NOTES = Path(__file__).resolve().parent.parent / ".wiki" / "raw"
 
 
@@ -200,6 +205,24 @@ def _version_1(document: dict) -> str | None:
     return values.get("sungrow_version_1")
 
 
+def _watched_by_the_car(checks: tuple[str, ...], version: str) -> bool:
+    """Say whether a managed wallbox test passed these checks on this firmware."""
+    for _, document in DOCUMENTS:
+        block = document.get("wallbox_capability_test") or {}
+        if (
+            version in json.dumps(document.get("firmware"))
+            and block.get("code") == 0
+            and (block.get("options") or {}).get("managed") is True
+            and all(
+                block["checks"].get(check, {}).get("verdict")
+                == "the car did as it was told"
+                for check in checks
+            )
+        ):
+            return True
+    return False
+
+
 def _watched_in_a_raw_note(topic: str, version: str) -> bool:
     """Say whether a raw note of a one-off run names this firmware."""
     return any(
@@ -213,8 +236,9 @@ def test_nothing_is_confirmed_without_a_document_that_shows_it() -> None:
 
     A firmware may be confirmed for a control two ways, and a control may use
     either or both: by a committed diagnosis whose capability test confirmed
-    that control's check on exactly that firmware, or by a raw note of a
-    one-off watched run that names it. `DISCHARGE_SCHEDULE_CONTROL` is the
+    that control's check on exactly that firmware (for the wallbox's controls,
+    its managed wallbox test), or by a raw note of a one-off watched run that
+    names it. `DISCHARGE_SCHEDULE_CONTROL` is the
     first to need both -- P022 from a contributor's diagnosis, P020 from the
     maintainer's own run -- which is why neither table alone is the rule.
     """
@@ -223,9 +247,12 @@ def test_nothing_is_confirmed_without_a_document_that_shows_it() -> None:
     for capability, versions in capabilities.CONFIRMED_ON_FIRMWARE.items():
         check = WATCHED_IN_DIAGNOSES.get(capability)
         topic = WATCHED_IN_RAW_NOTES.get(capability)
+        by_car = WATCHED_BY_THE_CAR.get(capability)
         for version in versions:
-            assert (check and _confirmed_in_a_diagnosis(check, version)) or (
-                topic and _watched_in_a_raw_note(topic, version)
+            assert (
+                (check and _confirmed_in_a_diagnosis(check, version))
+                or (topic and _watched_in_a_raw_note(topic, version))
+                or (by_car and _watched_by_the_car(by_car, version))
             ), f"{capability.value} on {version} cites no watched write"
 
 
