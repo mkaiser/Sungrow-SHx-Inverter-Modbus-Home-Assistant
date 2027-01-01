@@ -2,8 +2,9 @@
 """Keep real serials and public addresses out of what a push publishes.
 
 The two halves of the rule in `AGENTS.md`, in one place: what counts as a
-device serial and what counts as an address nobody may publish (IPv4, IPv6, a
-MAC address, a DynDNS name), with the lists of strings known to be neither.
+device serial (and a stand-in as long as one) and what counts as an address
+nobody may publish (IPv4, IPv6, a MAC address, a DynDNS name), with the lists
+of strings known to be neither.
 Not seen: any other hostname. An image is refused until somebody has looked at
 it: `--reviewed FILE...` records that in `reviewed_images.txt`.
 `tests/test_no_real_serials.py` and `tests/test_no_real_addresses.py` hold the
@@ -75,9 +76,22 @@ FABRICATED = {
     # anonymiser produced from a serial, kept as the illustration of why it
     # was abandoned.
     "A5155200572": "the wrong stand-in the `anon-` prefix replaced",
-    # In lower case in a test: a label must not carry the letter glued to a
-    # stand-in's digits either.
-    "A8649311754": "the letter and a stand-in's digits, which no label may hold",
+}
+
+#: A stand-in as long as a serial: `anon-` and seven or more digits.
+#:
+#: Until the conversion to six digits a stand-in was as long as its serial,
+#: and that length leaves one or two serials to anyone who hashes them all
+#: (`.wiki/wiki/concepts/serial-anonymization.md`). Git history keeps the old
+#: ones by the maintainer's decision; the tree must not, so a long one counts
+#: only on `SYNTHETIC_STAND_INS`. Digits are matched to the end, so a real one
+#: that merely starts with a synthetic one is still found.
+LONG_STAND_IN = re.compile(r"anon-[0-9]{7,}", re.IGNORECASE)
+
+#: Long stand-ins known to be invented, and why each exists. Its first six
+#: digits are nobody's: `anon-123456` is the tests' synthetic short one.
+SYNTHETIC_STAND_INS = {
+    "anon-12345678901": "an older document's long form, for the tests that cut it",
 }
 
 #: An integer that could be a register word: four or five decimal digits, or
@@ -138,6 +152,12 @@ def unknown_serials(text: str) -> set[str]:
 def unknown_serials_in_words(text: str) -> set[str]:
     """Return the same for a serial written as the words a device answered."""
     return serial_shaped(words_as_text(text)) - FABRICATED.keys()
+
+
+def unknown_long_stand_ins(text: str) -> set[str]:
+    """Return the long stand-ins in `text` nobody declared invented."""
+    found = {match.lower() for match in LONG_STAND_IN.findall(text)}
+    return found - SYNTHETIC_STAND_INS.keys()
 
 
 # --- addresses -------------------------------------------------------------
@@ -305,34 +325,62 @@ def record_reviewed(paths: list[Path]) -> None:
 # --- one text --------------------------------------------------------------
 
 
-def findings(name: str, data: bytes) -> list[str]:
-    """Return what `data`, the content of `name`, must not carry."""
+def _strict(data: bytes) -> str:
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return ""
+
+
+def findings(name: str, data: bytes, *, before: bytes | None = None) -> list[str]:
+    """Return what `data`, the content of `name`, must not carry.
+
+    `before` is set when `data` is a file as a pushed commit holds it: the
+    file's version in that commit's parents (empty where it had none). What
+    that already carried was read when it got there, under the lists of the
+    day, so only what the commit adds counts. A long stand-in there does not
+    count at all: history keeps them by the maintainer's decision, and the
+    tree is read for them (`--staged`, `--all`).
+    """
+    history = before is not None
+    old = (before or b"").decode("utf-8", errors="ignore")
+    found = []
+    if not history and (long := sorted(unknown_long_stand_ins(name))):
+        found.append(
+            f"{name}: its name carries {', '.join(long)}, a stand-in as long "
+            "as a serial, not on SYNTHETIC_STAND_INS"
+        )
     if Path(name).suffix.lower() in IMAGE_SUFFIXES:
         if hashlib.sha256(data).hexdigest() in reviewed_images():
-            return []
+            return found
         return [
+            *found,
             f"{name}: an image nobody has looked at yet. Look for a serial, an "
             "address or a name in it, then run "
-            f"python3 scripts/dev/check_privacy.py --reviewed {name}"
+            f"python3 scripts/dev/check_privacy.py --reviewed {name}",
         ]
-    found = []
     text = data.decode("utf-8", errors="ignore")
-    if serials := sorted(unknown_serials(text)):
+    if not history and (long := sorted(unknown_long_stand_ins(text))):
+        found.append(
+            f"{name}: {', '.join(long)} is a stand-in as long as a serial and "
+            "is not on SYNTHETIC_STAND_INS; cut it to six digits "
+            "(scripts/helpers/shorten_stand_ins.py)"
+        )
+    if serials := sorted(unknown_serials(text) - unknown_serials(old)):
         found.append(
             f"{name}: {', '.join(serials)} looks like a device serial and is "
             "not on FABRICATED"
         )
-    if serials := sorted(unknown_serials_in_words(text)):
+    words = unknown_serials_in_words(text) - unknown_serials_in_words(old)
+    if serials := sorted(words):
         found.append(
             f"{name}: register words spell {', '.join(serials)}, which looks "
             "like a device serial and is not on FABRICATED"
         )
     if name not in EXAMPLES:
-        try:
-            strict = data.decode("utf-8")
-        except UnicodeDecodeError:
-            strict = ""
-        if addresses := sorted(unknown_addresses(strict)):
+        strict = _strict(data)
+        added = unknown_addresses(strict) - unknown_addresses(_strict(before or b""))
+        if addresses := sorted(added):
             found.append(
                 f"{name}: {', '.join(addresses)} could name somebody's "
                 "house or device and is not on ALLOWED_ADDRESSES or "
@@ -371,13 +419,27 @@ def staged() -> list[tuple[str, bytes]]:
     return [(name, _git("show", f":{name}")) for name in names]
 
 
-def pushed(ref_lines: str) -> list[tuple[str, bytes]]:
+def _before(commit: str, name: str) -> bytes:
+    """Return `name` as `commit`'s parents held it, empty where none did."""
+    parents = _git("rev-list", "--parents", "-n", "1", commit).split()[1:]
+    versions = []
+    for parent in (sha.decode() for sha in parents):
+        try:
+            versions.append(_git("show", f"{parent}:{name}"))
+        except subprocess.CalledProcessError:
+            continue
+    return b"\n--\n".join(versions)
+
+
+def pushed(ref_lines: str) -> list[tuple[str, bytes, bytes | None]]:
     """Return what a push adds: its commits' files and messages, its tags' messages.
 
-    An annotated tag's message is the release note `release.yml` publishes,
-    and a tag of a commit already pushed adds no commit to read.
+    Each with what `findings` reads as `before`: a file's version in its
+    commit's parents, and None for a message, all of which is new. An
+    annotated tag's message is the release note `release.yml` publishes, and
+    a tag of a commit already pushed adds no commit to read.
     """
-    files = []
+    files: list[tuple[str, bytes, bytes | None]] = []
     for line in ref_lines.splitlines():
         parts = line.split()
         if len(parts) != 4 or not parts[1].strip("0"):
@@ -385,13 +447,13 @@ def pushed(ref_lines: str) -> list[tuple[str, bytes]]:
         if _git("cat-file", "-t", parts[1]).strip() == b"tag":
             tag = _git("cat-file", "tag", parts[1])
             name = parts[0].removeprefix("refs/tags/")
-            files.append((f"the tag {name}'s message", tag.partition(b"\n\n")[2]))
+            message = tag.partition(b"\n\n")[2]
+            files.append((f"the tag {name}'s message", message, None))
         commits = _git("rev-list", parts[1], "--not", "--remotes").split()
         for commit in (sha.decode() for sha in commits):
             label = commit[:7]
-            files.append(
-                (f"{label}'s message", _git("log", "-1", "--format=%B", commit))
-            )
+            message = _git("log", "-1", "--format=%B", commit)
+            files.append((f"{label}'s message", message, None))
             names = _names(
                 _git(
                     "diff-tree",
@@ -407,7 +469,7 @@ def pushed(ref_lines: str) -> list[tuple[str, bytes]]:
             )
             for name in dict.fromkeys(names):
                 blob = _git("show", f"{commit}:{name}")
-                files.append((name, blob))
+                files.append((name, blob, _before(commit, name)))
     return files
 
 
@@ -426,16 +488,20 @@ def main(argv: list[str] | None = None) -> int:
         record_reviewed(args.reviewed)
         return 0
 
-    if args.staged:
-        files = staged()
-    elif args.message:
-        files = [("the commit message", args.message.read_bytes())]
-    elif args.push:
+    if args.push:
         files = pushed(sys.stdin.read())
+    elif args.staged:
+        files = [(name, data, None) for name, data in staged()]
+    elif args.message:
+        files = [("the commit message", args.message.read_bytes(), None)]
     else:
-        files = tracked()
+        files = [(name, data, None) for name, data in tracked()]
 
-    found = [line for name, data in files for line in findings(name, data)]
+    found = [
+        line
+        for name, data, before in files
+        for line in findings(name, data, before=before)
+    ]
     if not found:
         return 0
     print("check_privacy: this must not be published:", file=sys.stderr)

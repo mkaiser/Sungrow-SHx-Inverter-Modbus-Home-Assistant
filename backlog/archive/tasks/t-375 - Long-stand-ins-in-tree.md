@@ -1,12 +1,15 @@
 ---
 id: T-375
 title: Long stand-ins in tree
-status: Ready
-assignee: []
+status: WIP
+assignee:
+  - '@build-t375'
 created_date: '2027-01-01T06:10:46Z'
-updated_date: '2027-01-01T08:36:52Z'
+updated_date: '2027-01-01T09:32:20Z'
 field_updated_at:
-  content: '2027-01-01T08:36:52.045Z'
+  status: '2027-01-01T09:06:47.939Z'
+  assignee: '2027-01-01T09:06:47.939Z'
+  content: '2027-01-01T09:32:20.492Z'
 labels:
   - tooling
   - agent
@@ -18,6 +21,9 @@ ordinal: 224000
 workflow_history:
   - at: '2027-01-01T06:10:49Z'
     status: Ready
+  - at: '2027-01-01T09:06:47Z'
+    from: Ready
+    status: WIP
 ---
 
 ## Description
@@ -39,4 +45,6 @@ Fix: synthetic values whose first six digits are no device's (anon-123456 is a s
 2027-01-01 07:21 CET (main session): the copy in tests/test_shorten_stand_ins.py came in today with fcc966c (the generators code review), which is NOT pushed (21 local commits ahead of origin/main); e2690ee replaced it, but fcc966c still carries it. Before the next push the maintainer decides whether to rewrite the local history so it never reaches GitHub (the unpushed range interleaves other sessions' commits). The two other copies are in files already on GitHub.
 
 2027-01-01 09:36 CET: maintainer's decision: no history rewrite. The value has been public since 2026-10-29 in that device's diagnosis file names (renamed in 514c04a, history keeps them, as serial-anonymization records) and in a test file's content since 2026-12-22 (8fe9ba8); fcc966c adds nothing new. The push is not blocked by it. What is left: the tree fix and the guard in the description.
+
+2027-01-01 10:40 CET (@build-t375): done. tests/test_diagnosis_document_label.py's cut test now uses the synthetic long form (anon-123456 plus five digits); its label test asserts the placeholder serial in lower case, so FABRICATED's letter-plus-ten-digits entry is gone, not renamed. check_privacy.py refuses anon- and seven or more digits in a file's content or name unless on SYNTHETIC_STAND_INS (one entry); a pushed commit's files are read only for what each adds to its parents' version, and not for long stand-ins (history keeps them), so the unpushed range still pushes (checked with --push on the real range). Tests: tests/test_check_privacy.py (refused, declared passes, push history, push counts only what a commit adds), tests/test_no_real_serials.py (tree held, no dead synthetic entry). Docs: doc/development.md, serial-anonymization.md. Gate: make check exit 0, 16574 passed, 1 skipped.
 <!-- SECTION:NOTES:END -->

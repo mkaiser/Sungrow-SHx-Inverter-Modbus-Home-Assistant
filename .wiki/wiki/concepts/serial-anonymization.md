@@ -31,10 +31,16 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
   stand-in was as long as its serial, and today's is its first six digits
   (`document_privacy.shortened`). Git history, forks, and the documents and
   file names posted in GitHub issues keep the long form, and a link from an
-  issue to a renamed file is broken. History is not rewritten. A document
+  issue to a renamed file is broken. History is not rewritten, by the
+  maintainer's decision (2027-01-01). A document
   from a diagnosis older than the change arrives with the long form: the
   ingest cuts it (`scripts/helpers/shorten_stand_ins.py`), the one edit a raw
-  document gets.
+  document gets. **The tree carries none**: `scripts/dev/check_privacy.py`
+  refuses `anon-` and seven or more digits, in a file's content or name, unless
+  it is on `SYNTHETIC_STAND_INS` (one, for the tests that cut the long form;
+  its first six digits are the tests' `anon-123456`), and
+  `tests/test_no_real_serials.py` holds the tree to it. A push does not read
+  pushed files for them, because history keeps them.
 - **The real serial and the full address reach only the transcript**, which
   is written beside the script and gitignored there by name.
   `tests/test_diagnosis_dependencies.py` holds every name a run writes to that.
@@ -114,7 +120,10 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
   files, by `.githooks/commit-msg` over the message, and by
   `.githooks/pre-push` over every commit the push adds, messages included,
   and over a pushed annotated tag's message, which `release.yml` publishes as
-  the release note (`tests/test_check_privacy.py`). A serial is matched in lower case and glued
+  the release note (`tests/test_check_privacy.py`). Of a pushed commit's file,
+  only what it adds to the file's version in its parents counts: the rest was
+  read when it got there, so an entry taken off a list later does not block
+  every commit that still carries it. A serial is matched in lower case and glued
   to a word too; no prefix but `A` and no other length is matched, because no
   diagnosis has read one.
 - **An error's text names the host.** The Modbus library says "could not connect

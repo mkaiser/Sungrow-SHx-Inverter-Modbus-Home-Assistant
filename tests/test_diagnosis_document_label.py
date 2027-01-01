@@ -461,7 +461,7 @@ def test_the_label_still_carries_neither_the_serial_nor_the_host() -> None:
     """
     probed, raw = _sbr_probed()
     label = _derive_label(probed, DIRECT, "A123456789", raw)
-    assert "a8649311754" not in label.lower()
+    assert "a123456789" not in label.lower()
     assert "176" not in label
     # Given a proper stand-in it appears; given a serial, nothing does.
     assert STAND_IN in _derive_label(probed, DIRECT, STAND_IN, raw)
@@ -1075,10 +1075,10 @@ def test_a_stand_in_is_six_digits_and_an_older_one_is_cut_to_it() -> None:
         value = stand_in(serial)
         assert re.fullmatch(rf"anon-\d{{{STAND_IN_DIGITS}}}", value), value
     assert STAND_IN_DIGITS == 6
-    long = "anon-91477823483"
-    text = f"sh10rt-{long}-meter.json and {long}, anon-123456 stays, anon-1 stays"
+    long = "anon-12345678901"  # synthetic, on check_privacy.SYNTHETIC_STAND_INS
+    text = f"sh10rt-{long}-meter.json and {long}, anon-987654 stays, anon-1 stays"
     assert shortened(text) == (
-        "sh10rt-anon-914778-meter.json and anon-914778, anon-123456 stays, anon-1 stays"
+        "sh10rt-anon-123456-meter.json and anon-123456, anon-987654 stays, anon-1 stays"
     )
     assert shortened(shortened(text)) == shortened(text)
 

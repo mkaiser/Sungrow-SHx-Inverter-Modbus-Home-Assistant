@@ -21,6 +21,7 @@ SCRIPT = REPO / "scripts" / "dev" / "check_privacy.py"
 #: Built at run time, so this file carries nothing the guard would find.
 SERIAL = "A" + "2468013579"
 ADDRESS = ".".join(["84", "200", "7", "7"])
+LONG_STAND_IN = "anon-" + "2468013579"
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -106,7 +107,7 @@ def test_a_push_is_read_commit_by_commit(
     line = f"refs/heads/main {head} refs/heads/main {base}\n"
 
     assert script.pushed(f"refs/heads/gone {'0' * 40} refs/heads/gone {base}\n") == []
-    names = [name for name, _data in script.pushed(line)]
+    names = [name for name, _data, _before in script.pushed(line)]
     assert names.count("a.txt") == 2
     monkeypatch.setattr("sys.stdin.read", lambda: line, raising=False)
     assert script.main(["--push"]) == 1
@@ -119,10 +120,10 @@ def test_a_push_reads_the_messages(script: ModuleType, repo: Path) -> None:
     head = _git(repo, "rev-parse", "HEAD")
     found = [
         line
-        for name, data in script.pushed(
+        for name, data, before in script.pushed(
             f"refs/heads/main {head} refs/heads/main {base}"
         )
-        for line in script.findings(name, data)
+        for line in script.findings(name, data, before=before)
     ]
     assert len(found) == 1 and "message" in found[0]
 
@@ -135,12 +136,89 @@ def test_a_pushed_tag_s_message_is_read(script: ModuleType, repo: Path) -> None:
     tag = _git(repo, "rev-parse", "refs/tags/v1.0.0")
     found = [
         line
-        for name, data in script.pushed(
+        for name, data, before in script.pushed(
             f"refs/tags/v1.0.0 {tag} refs/tags/v1.0.0 {'0' * 40}"
         )
-        for line in script.findings(name, data)
+        for line in script.findings(name, data, before=before)
     ]
     assert len(found) == 1 and "the tag v1.0.0's message" in found[0]
+
+
+@pytest.mark.parametrize(
+    "text", [LONG_STAND_IN, LONG_STAND_IN.upper(), "anon-12345678901" + "2"]
+)
+def test_a_long_stand_in_is_refused(
+    script: ModuleType, repo: Path, text: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """As long as a serial, a stand-in leaves one or two serials to a hasher.
+
+    Also in a file's name, and where it only starts with the synthetic one.
+    """
+    (repo / "new.txt").write_text(f"sh10rt-{text}-meter.json\n")
+    _git(repo, "add", "new.txt")
+    assert script.main(["--staged"]) == 1
+    assert "SYNTHETIC_STAND_INS" in capsys.readouterr().err
+    _git(repo, "rm", "-q", "--cached", "new.txt")
+    (repo / "new.txt").unlink()
+    (repo / f"sh10rt-{text}.json").write_text("{}\n")
+    _git(repo, "add", ".")
+    assert script.main(["--staged"]) == 1
+    assert script.main(["--all"]) == 1
+
+
+def test_a_short_or_declared_stand_in_passes(script: ModuleType, repo: Path) -> None:
+    (repo / "new.txt").write_text("anon-123456, anon-12345678901, anon-1\n")
+    _git(repo, "add", "new.txt")
+    assert script.main(["--staged"]) == 0
+
+
+def test_a_pushed_commit_s_long_stand_in_is_history(
+    script: ModuleType, repo: Path, tmp_path: Path
+) -> None:
+    """History keeps the long form; the tree and every new message may not."""
+    base = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "update-ref", "refs/remotes/origin/main", base)
+    (repo / "old.txt").write_text(f"{LONG_STAND_IN}\n")
+    _git(repo, "add", "old.txt")
+    _git(repo, "commit", "-q", "-m", "an older commit")
+    head = _git(repo, "rev-parse", "HEAD")
+    line = f"refs/heads/main {head} refs/heads/main {base}"
+    assert [
+        found
+        for name, data, before in script.pushed(line)
+        for found in script.findings(name, data, before=before)
+    ] == []
+    assert script.main(["--all"]) == 1
+    message = tmp_path / "COMMIT_EDITMSG"
+    message.write_text(f"renamed from {LONG_STAND_IN}\n")
+    assert script.main(["--message", str(message)]) == 1
+
+
+def test_a_push_counts_only_what_each_commit_adds(
+    script: ModuleType, repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """What a file's previous version carried was read when it got there.
+
+    Under the lists of the day: an entry taken off `FABRICATED` later must
+    not block every commit that still carries it in an unchanged line.
+    """
+    (repo / "old.txt").write_text(f"{SERIAL}\n")
+    _git(repo, "add", "old.txt")
+    _git(repo, "commit", "-q", "-m", "carried before the list changed")
+    base = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "update-ref", "refs/remotes/origin/main", base)
+    (repo / "old.txt").write_text(f"{SERIAL}\nand a line more\n")
+    (repo / "copy.txt").write_text(f"{SERIAL}\n")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-q", "-m", "an edit beside it, and a copy")
+    head = _git(repo, "rev-parse", "HEAD")
+    line = f"refs/heads/main {head} refs/heads/main {base}"
+    found = [
+        found
+        for name, data, before in script.pushed(line)
+        for found in script.findings(name, data, before=before)
+    ]
+    assert len(found) == 1 and found[0].startswith("copy.txt:")
 
 
 def test_the_hooks_call_it() -> None:

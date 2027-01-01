@@ -4267,3 +4267,6 @@ Code review (CT running): `_restart` cleared `stopped_at` on any exception from 
 
 ## [2027-01-01] lint | The hand-written legacy descriptions are held to their rows
 T-373 (Legacy rows test): `tests/test_legacy_entities.py` holds each hand-written description with a legacy id to its row's name, id, unit, device class, state class and platform. Page: [adopting the legacy entity ids](concepts/legacy-id-adoption.md).
+
+## [2027-01-01] update | The tree carries no long stand-in, and the hooks refuse one
+T-375 (Long stand-ins in tree): the last real long stand-ins replaced with synthetic ones; `scripts/dev/check_privacy.py` refuses `anon-` and seven or more digits outside `SYNTHETIC_STAND_INS`, and a push counts only what each commit adds to a file, without long stand-ins, which history keeps ([serial anonymization](concepts/serial-anonymization.md)).

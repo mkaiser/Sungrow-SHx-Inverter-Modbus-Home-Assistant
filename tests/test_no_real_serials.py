@@ -136,6 +136,30 @@ def test_the_fabricated_list_has_no_dead_entries() -> None:
     assert not dead, f"no longer used anywhere: {', '.join(dead)}"
 
 
+def test_no_long_stand_in_is_tracked() -> None:
+    """A stand-in as long as a serial stays in history, not in the tree.
+
+    One test over every tracked file's name and content, and each declared
+    synthetic one is still used, like `FABRICATED`'s entries.
+    """
+    texts = {
+        path.relative_to(REPO).as_posix(): path.read_text(
+            encoding="utf-8", errors="ignore"
+        )
+        for path in _tracked()
+        if path.is_file()
+    }
+    found = sorted(
+        f"{name}: {', '.join(sorted(long))}"
+        for name, text in texts.items()
+        if (long := check_privacy.unknown_long_stand_ins(f"{name}\n{text}"))
+    )
+    assert not found, "\n".join(found)
+    tracked = " ".join(texts.values())
+    dead = sorted(s for s in check_privacy.SYNTHETIC_STAND_INS if s not in tracked)
+    assert not dead, f"no longer used anywhere: {', '.join(dead)}"
+
+
 def test_the_published_documents_carry_stand_ins_and_nothing_else() -> None:
     """The documents' own rule, restated where the tree-wide one lives.
 
