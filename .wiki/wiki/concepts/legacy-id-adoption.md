@@ -95,8 +95,10 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
   entry it replaces. With the unit class wrong, long-term statistics freeze
   flat, repeating the last value forever, while raw history keeps filling, so
   nothing looks broken. `scripts/generate/tables/legacy_entities.py` records
-  both, and the generated descriptions take them from it; the hand-written
-  `sensor_descriptions.py` has no test holding it there.
+  both, and the generated descriptions take them from it; every hand-written
+  description with a legacy id (`sensor_descriptions.py`, `history_descriptions.py`)
+  is held to its row's name, id, unit, device class, state class and platform by
+  `tests/test_legacy_entities.py`.
 - **The unit itself is kept too**, which is what InfluxDB files a point under
   (its measurement). Of the 347 legacy rows only
   `sensor.daily_consumed_energy_filtered` differs, declaring no unit where

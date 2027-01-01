@@ -143,9 +143,11 @@ Edit the source, not the output (`AGENTS.workflow.md`). Here that means:
 edit of any of them. `pyproject.toml`'s version and `manifest.json`'s pin move
 only through `scripts/release/sync_version.py --set X.Y.Z`.
 
-**`registers.py` and `sensor_descriptions.py` are source**, and no test
-holds them to the YAML package: an address, scale or `state_class` is right
-because it was reviewed. `scripts/generate/tables/legacy_entities.py` is the
+**`registers.py` and `sensor_descriptions.py` are source.** A hand-written
+description that claims a legacy id is held to its row (name, entity id, unit,
+device class, state class, platform) by `tests/test_legacy_entities.py`; an
+address or scale is right because it was reviewed, as nothing holds it to the
+YAML package. `scripts/generate/tables/legacy_entities.py` is the
 record of what the YAML package produces, the legacy ids, units and state
 classes the generated descriptions are built from; a row is added, never
 changed, because a changed one detaches somebody's history. Where hardware

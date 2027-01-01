@@ -54,7 +54,8 @@ hand-edit*).
 
 ## Traps
 
-- `registers.py` and `sensor_descriptions.py` are source, held to the YAML package by no
-  test: an address, scale or `state_class` changes only with its evidence.
+- `registers.py` and `sensor_descriptions.py` are source. A legacy description's name, id,
+  unit and classes are held to its row by `tests/test_legacy_entities.py`; an address or
+  scale is held by no test and changes only with its evidence.
 - A row of `scripts/generate/tables/legacy_entities.py` is never changed, only added.
 - `make check` runs 6 to 30 minutes; a timeout reads like a red gate.

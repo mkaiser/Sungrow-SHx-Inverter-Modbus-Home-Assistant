@@ -1,12 +1,15 @@
 ---
 id: T-373
 title: Legacy rows test
-status: Ready
-assignee: []
+status: Done
+assignee:
+  - '@build-t373'
 created_date: '2027-01-01T05:27:33Z'
-updated_date: '2027-01-01T08:45:43Z'
+updated_date: '2027-01-01T09:25:45Z'
 field_updated_at:
-  content: '2027-01-01T08:45:43.752Z'
+  status: '2027-01-01T09:25:45.752Z'
+  assignee: '2027-01-01T09:06:34.892Z'
+  content: '2027-01-01T09:25:45.121Z'
 labels:
   - migration
   - agent
@@ -18,6 +21,12 @@ ordinal: 222000
 workflow_history:
   - at: '2027-01-01T05:27:36Z'
     status: Ready
+  - at: '2027-01-01T09:06:34Z'
+    from: Ready
+    status: WIP
+  - at: '2027-01-01T09:25:45Z'
+    from: WIP
+    status: Done
 ---
 
 ## Description
@@ -36,4 +45,6 @@ Options:
 
 <!-- SECTION:NOTES:BEGIN -->
 2027-01-01 09:45 CET: maintainer's decision: option 1, add tests/test_legacy_entities.py; then update AGENTS.md (Do not hand-edit) and backlog/recurring/review-code.md (Traps) to say the descriptions are held by it, the trap narrowing to address and scale.
+
+2027-01-01 10:20 CET: built. tests/test_legacy_entities.py now holds every hand-written description the migration claims a legacy id for (144: 99 in sensor_descriptions.py, 45 in history_descriptions.py) to its row: legacy_name, the claimed entity id (migration.legacy_entity_id, Home Assistant's slugify), unit, device class, state class, legacy_platform == layer; a mismatch names the description and the field. All 144 match. Planted a Wh unit in a scratch copy of the tree: the test failed naming sensor.daily_battery_charge and the field. AGENTS.md (Do not hand-edit), backlog/recurring/review-code.md (Traps) and the wiki's legacy-id-adoption page say so now; review keeps addresses and scales. Gate: make test 16574 passed, 1 skipped; make check stopped at ruff on another builder's uncommitted src/sungrow_modbus/sweep.py (T-366 (Busy answer in sweep)), mypy clean. The generated number descriptions carry a device class their template rows lack (no statistics, the generator's business), not held here.
 <!-- SECTION:NOTES:END -->

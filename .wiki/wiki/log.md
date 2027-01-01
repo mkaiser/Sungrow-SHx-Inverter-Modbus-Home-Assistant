@@ -4264,3 +4264,6 @@ Code review (diagnosis scripts): `--restore` given an unreadable snapshot ended 
 
 ## [2027-01-01] lint | A cancellation while the restart's stop is on the wire keeps it marked
 Code review (CT running): `_restart` cleared `stopped_at` on any exception from the stop's write, a cancellation while 0xCE waited for its answer included, so a reload then could leave an inverter stopped with no repair; the saves before the stop now sit in one guarded block and the write is left alone. Page: [the restore](concepts/capability-test-restore.md).
+
+## [2027-01-01] lint | The hand-written legacy descriptions are held to their rows
+T-373 (Legacy rows test): `tests/test_legacy_entities.py` holds each hand-written description with a legacy id to its row's name, id, unit, device class, state class and platform. Page: [adopting the legacy entity ids](concepts/legacy-id-adoption.md).
