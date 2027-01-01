@@ -2,8 +2,12 @@
 id: T-209
 title: Groma retest
 status: Event
-assignee: []
+assignee:
+  - '@github-news'
 created_date: '2026-12-19T09:06:36Z'
+updated_date: '2027-01-01T19:11:22Z'
+field_updated_at:
+  assignee: '2027-01-01T19:11:22.755Z'
 labels:
   - tooling
   - agent
@@ -30,3 +34,9 @@ How: an isolated HOME and tool folder; git clone --shared; npm i groma.md; groma
 
 Look at: does the Python scanner follow imports and calls now (groma view coordinator --plain shows relationships)? The map in a browser (groma web), and under Architecture in backlog browser; neither was looked at. Adopt only if it shows something doc/architecture.md does not; otherwise archive this task with the reason.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2027-01-01 20:17 CET: run again in an isolated clone: groma.md 1.0.0 and scanner-python 0.2.5, both still the newest and the same as on 2026-12-19. 13 s, 315 elements, 266 parts, no relationship; the scanner says so itself (PYTHON_SYNTAX_ONLY: call targets are unresolved, imports are read only for HTTP facts). Each script became a container of its own. groma lint lists 66 findings, mostly the same method on parallel classes. Without relationships there was nothing for the browser map or the Architecture view of backlog browser to add, so neither was opened. Not adopted: it shows less than doc/architecture.md, and the map would be 320 files to curate by hand. Worth another look only when the Python scanner resolves imports and calls.
+<!-- SECTION:NOTES:END -->
