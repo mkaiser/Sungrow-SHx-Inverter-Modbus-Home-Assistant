@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import signal
 import socket
+import threading
 
 from modbus_connection import ModbusError
 from modbus_connection.tmodbus import ModbusConnection
@@ -99,6 +101,37 @@ def host_from_tail(tail: str) -> str:
     return ".".join(local[:2] + [str(int(part)) for part in parts])
 
 
+def prompt(text: str) -> str:
+    """`input()`, where a Ctrl+C raises `KeyboardInterrupt` at the question.
+
+    Every prompt of the scripts runs inside `probe.run`, whose SIGINT handler
+    only schedules a cancellation of the run and returns; `input()` then retries
+    its read (PEP 475), so a Ctrl+C did nothing until Enter, and a second one
+    printed `probe.RESTORING` over a house nothing had touched. Python's own
+    handler is put in for the question, and the run's put back after it.
+
+    Safe because no prompt comes while a restore is owed: each comes before its
+    run's first write (the diagnosis's questions, the capability test's restart
+    question and its Enter, the wallbox tests' leave), and a second device's
+    questions in the diagnosis after the first device's capability test has
+    returned, its restore done. So the `KeyboardInterrupt` can skip no restore:
+    each script takes it as a cancel with nothing written, or, where a restore
+    already failed, as its snapshot left on disk.
+
+    `signal.signal` works in the main thread alone: anywhere else this is
+    plain `input()`.
+    """
+    if threading.current_thread() is not threading.main_thread():
+        return input(text)
+    previous = signal.signal(signal.SIGINT, signal.default_int_handler)
+    try:
+        return input(text)
+    finally:
+        # None: a handler not set from Python, which cannot be put back.
+        if previous is not None:
+            signal.signal(signal.SIGINT, previous)
+
+
 def _ask(question: str, default: str = "", *, eof: str | None = None) -> str:
     """Ask one question, offering a default that Enter accepts.
 
@@ -108,7 +141,7 @@ def _ask(question: str, default: str = "", *, eof: str | None = None) -> str:
     """
     suffix = f" [{default}]" if default else ""
     try:
-        answer = input(f"{question}{suffix}: ").strip()
+        answer = prompt(f"{question}{suffix}: ").strip()
     except EOFError:
         # Piped input that ran out. An answer beats a traceback.
         print()

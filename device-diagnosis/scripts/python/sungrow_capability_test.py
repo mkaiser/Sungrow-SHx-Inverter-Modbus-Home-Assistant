@@ -56,6 +56,7 @@ from typing import Any
 from modbus_connection import ModbusError
 from modbus_connection.tmodbus import ModbusConnection
 import probe
+import probe_asking
 import probe_link
 
 from sungrow_modbus import SungrowInverter, battery
@@ -153,8 +154,12 @@ The test can also stop the inverter and start it again, and time both.
 """
 
 
-def _ask_restart(default: bool | None) -> bool:
-    """Ask whether the run should include a stop and a start.
+#: What a Ctrl+C, or the input's end, at either question before the first write says.
+CANCELLED_HERE = "\n  Cancelled. Nothing was written to the inverter."
+
+
+def _ask_restart(default: bool | None) -> bool | None:
+    """Ask whether the run should include a stop and a start; None cancels the run.
 
     Asked before anything is written, so the whole shape of the run is settled
     while it is still cheap to say no. `--restart` and `--no-restart` answer it
@@ -165,7 +170,13 @@ def _ask_restart(default: bool | None) -> bool:
     if not sys.stdin.isatty():
         return False
     print(RESTART_QUESTION, file=sys.stderr)
-    answer = input("  Do you permit the test to stop and restart the inverter? [y/N] ")
+    try:
+        answer = probe_asking.prompt(
+            "  Do you permit the test to stop and restart the inverter? [y/N] "
+        )
+    except (EOFError, KeyboardInterrupt):
+        print(CANCELLED_HERE, file=sys.stderr)
+        return None
     return answer.strip().lower() in ("y", "yes")
 
 
@@ -180,9 +191,9 @@ def _ready(dry_run: bool) -> bool:
         return True
     what = "the dry run (it writes nothing)" if dry_run else "testing"
     try:
-        input(f"\n  Press Enter to start {what}, or Ctrl+C to cancel. ")
+        probe_asking.prompt(f"\n  Press Enter to start {what}, or Ctrl+C to cancel. ")
     except (EOFError, KeyboardInterrupt):
-        print("\n  Cancelled. Nothing was written to the inverter.", file=sys.stderr)
+        print(CANCELLED_HERE, file=sys.stderr)
         return False
     return True
 
@@ -768,6 +779,8 @@ async def _run(args: argparse.Namespace) -> int:
         # its own Namespace need not name the newer flags.
         forced_startup = getattr(args, "forced_startup", False)
         restart = False if forced_startup else _ask_restart(args.restart)
+        if restart is None:
+            return CANCELLED
         # A simulator has no house to protect, and `make controltest-sim` is
         # run from a terminal; waiting there for Enter would only be in the way.
         # `--yes` is consent given before the run: the diagnosis asks it among its

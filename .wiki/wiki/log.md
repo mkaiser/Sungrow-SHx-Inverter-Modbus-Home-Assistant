@@ -4285,3 +4285,6 @@ T-369 (Battery word family): `document_label.battery_word` looks for the model i
 
 ## [2027-01-01] update | Home Assistant's stop asks every capability test to end
 T-367 (Stop asks every test): the documented engine (SG, iHomeManager) ends at its next check on Home Assistant's stop, and each wallbox run is cancelled so its shielded restore runs on the link still open; what outlasts core's 20 s for shutdown jobs stays a repair. Page: [the restore](concepts/capability-test-restore.md).
+
+## [2027-01-01] update | Ctrl+C at a question of the diagnosis scripts stops there
+T-372 (Ctrl+C at a prompt): the five `input()` prompts of the scripts go through `probe_asking.prompt`, which swaps Python's own SIGINT handler in around the question, so a Ctrl+C there ends the run cancelled with nothing written instead of waiting for Enter under `probe.run`'s handler and printing "restoring, please wait" on a second press. Page: [the restore](concepts/capability-test-restore.md).

@@ -61,6 +61,7 @@ from typing import Any
 from modbus_connection import ModbusError
 from modbus_connection.tmodbus import ModbusConnection
 import probe
+import probe_asking
 import probe_link
 import wallbox_direct
 
@@ -138,14 +139,24 @@ class WallboxReader:
 
 
 def _ready(args: argparse.Namespace) -> bool:
-    """Ask a last time, defaulting to no. A run with nobody at a terminal is a no."""
+    """Ask a last time, defaulting to no; a Ctrl+C there is a no too.
+
+    A run with nobody at a terminal is a no.
+    """
     if args.yes:
         return True
     if not sys.stdin.isatty():
         print("No terminal and no --yes: not writing.", file=sys.stderr)
         return False
     print(QUESTION, file=sys.stderr)
-    answer = input("  Do you permit the test to write to the inverter? [y/N] ")
+    try:
+        answer = probe_asking.prompt(
+            "  Do you permit the test to write to the inverter? [y/N] "
+        )
+    except (EOFError, KeyboardInterrupt):
+        # Before the first write: the caller's cancel says nothing was written.
+        print(file=sys.stderr)
+        return False
     return answer.strip().lower() in ("y", "yes")
 
 

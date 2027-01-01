@@ -280,7 +280,12 @@ exist so that a house is never left changed without anyone knowing.
   (`interrupted`, same file): where everything went back the snapshot is removed and the interrupt ends without
   exit 5; a `--restore` is shielded the same way. A kill from outside (SIGTERM, a closed terminal) is not caught:
   the snapshot stays on disk for `--restore` (`tests/test_probe_interrupt.py`,
-  `tests/test_wallbox_capability_test_cli.py`).
+  `tests/test_wallbox_capability_test_cli.py`). At a question the runner's handler is swapped out: every
+  prompt goes through `prompt` in `device-diagnosis/scripts/python/probe_asking.py`, which puts Python's own
+  handler in for the `input()`, so a Ctrl+C there raises at once (under the runner's it waited for Enter) and
+  the run ends cancelled, nothing written. Safe because no prompt comes while a restore is owed: each comes
+  before its run's first write, or, for a second device in the diagnosis, after the first device's test has
+  returned with its restore done.
 - **A repair lists what is still changed, in all three Home Assistant drivers.** The inverter's narrows its stored
   snapshot after each restore. The documented one (SG, iHomeManager) keeps what a restore of a leftover could not put
   back in place of the leftover (`async_put_back` in `custom_components/sungrow_modbus/documented_capability_test.py`).

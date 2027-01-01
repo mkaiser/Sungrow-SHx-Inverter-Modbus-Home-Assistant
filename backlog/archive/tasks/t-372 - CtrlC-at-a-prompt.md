@@ -1,12 +1,15 @@
 ---
 id: T-372
 title: Ctrl+C at a prompt
-status: Ready
-assignee: []
+status: WIP
+assignee:
+  - '@build-t372'
 created_date: '2027-01-01T05:19:52Z'
-updated_date: '2027-01-01T11:26:22Z'
+updated_date: '2027-01-01T11:49:38Z'
 field_updated_at:
-  content: '2027-01-01T11:26:22.512Z'
+  status: '2027-01-01T11:30:16.087Z'
+  assignee: '2027-01-01T11:30:16.087Z'
+  content: '2027-01-01T11:49:38.844Z'
 labels:
   - diagnosis
   - agent
@@ -17,6 +20,9 @@ ordinal: 221000
 workflow_history:
   - at: '2027-01-01T05:19:54Z'
     status: Ready
+  - at: '2027-01-01T11:30:16Z'
+    from: Ready
+    status: WIP
 ---
 
 ## Description
@@ -33,4 +39,6 @@ Proposed fix: one prompt helper in probe_asking that swaps signal.default_int_ha
 
 <!-- SECTION:NOTES:BEGIN -->
 2027-01-01 12:26 CET: maintainer's decision: build as proposed: one prompt helper in probe_asking that swaps signal.default_int_handler in around input(); all five prompts route through it; its docstring says every prompt comes before the first write (checked 2027-01-01: _ask_restart and _ready run before any write in sungrow_capability_test.py, the wallbox scripts' _ready likewise). Test in tests/test_probe_interrupt.py. Reaches users when the diagnosis pin moves; Windows with T-319 (Ctrl+C on Windows). To build later.
+
+2027-01-01 12:55 CET: built. probe_asking.prompt swaps signal.default_int_handler in around input() and puts the run's handler back in a finally (plain input() off the main thread); all five prompts go through it: probe_asking._ask (every diagnosis question), sungrow_capability_test._ask_restart (Ctrl+C or EOF now returns None, and _run returns CANCELLED: 'Cancelled. Nothing was written to the inverter.', 'nothing ran -- cancelled before anything was written') and _ready (its except KeyboardInterrupt is live now), both wallbox scripts' _ready (Ctrl+C or EOF is a no, so the caller's 'Cancelled. Nothing was written.' path). Checked again: every prompt comes before its run's first write; in the diagnosis a second device's questions come after the first device's capability test has returned with its restore done, so no restore is owed there either. Tests: tests/test_probe_interrupt.py, real SIGINT from a fake input() under probe.run, for the helper and each prompt, the wallbox test's whole run included; 6 fail with the helper reduced to plain input(). Gate: make check stopped at mypy on another builder's uncommitted src/sungrow_modbus/capability_test/effects.py; make test 16620 passed, 1 failed (tests/test_capability_test_restore.py, T-374 (Store failure label)'s uncommitted work), none of mine. Reaches users when the diagnosis pin moves. Windows is checked with T-319 (Ctrl+C on Windows), which now names the prompt too. Archived.
 <!-- SECTION:NOTES:END -->
