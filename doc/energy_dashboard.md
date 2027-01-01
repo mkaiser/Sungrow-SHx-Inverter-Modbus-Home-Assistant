@@ -138,6 +138,13 @@ low; *Inverters counted* names it.
 In the Energy dashboard, keep one source per inverter rather than *Total PV
 generation* of the *Site*. Use the *Site* sensors for cards, the *Now* tab and
 automations.
+The *Site*'s *Total PV generation* and *Total consumed energy* keep no
+long-term statistics: when an inverter joins or leaves, the sum jumps by its
+whole lifetime, which Home Assistant would book as one hour's energy. If a
+Site total was in your Energy dashboard, Home Assistant shows a repair saying
+it no longer has a state class: put each inverter's *Total PV generation* there
+instead, then confirm the repair; deleting the old statistics or keeping them
+is up to you. Each inverter's own statistics are not touched.
 
 ### Inverters that do not work together
 
