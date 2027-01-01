@@ -46,6 +46,7 @@ from sungrow_modbus.capability_test.ledger import can_fold, fold_key
 from .const import CONF_BATTERY_MAX_POWER, DOMAIN
 from .diagnosis_settings import on_a_simulator, permissions
 from .kept_firmware import LEDGER_MAX_RUNS, kept_runs, kept_under, key_of, to_keep
+from .snapshot_save import async_save_snapshot
 from .write_owner import async_test_owns_writes, cluster_busy
 
 if TYPE_CHECKING:
@@ -463,7 +464,7 @@ class CapabilityTestRunner:
             # undo describes a house that has already been changed.
             if snapshot.stopped_at is not None:
                 self._arm_shutdown_guard()
-            await store.async_save(snapshot.to_dict())
+            await async_save_snapshot(self.hass, store, snapshot.to_dict())
 
         self._test = CapabilityTest(
             coordinator.device,

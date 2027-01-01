@@ -64,6 +64,7 @@ from .const import (
 from .diagnosis_settings import on_a_simulator, tests_dongle_wallbox
 from .kept_firmware import LEDGER_MAX_RUNS, kept_runs, kept_under, key_of, to_keep
 from .repairs import async_clear_wallbox, async_raise_wallbox
+from .snapshot_save import async_save_snapshot
 from .write_owner import async_test_owns_writes
 
 if TYPE_CHECKING:
@@ -687,7 +688,7 @@ class WallboxTestRunner:
             # Before the first write, and awaited: a snapshot that reaches the
             # disk after the write it was taken to undo describes a house that
             # has already been changed.
-            await store.async_save(_snapshot_data(snapshot))
+            await async_save_snapshot(self.hass, store, _snapshot_data(snapshot))
 
         async with async_test_owns_writes(
             [self.entry], self.entry.title, stop=_cancel_this_run()
@@ -764,7 +765,9 @@ class WallboxTestRunner:
 
         async def keep(snapshot: dict[str, Any]) -> None:
             # Before the first write, and awaited, as for the wallbox's own test.
-            await store.async_save(_snapshot_data({**snapshot, "managed": True}))
+            await async_save_snapshot(
+                self.hass, store, _snapshot_data({**snapshot, "managed": True})
+            )
 
         # The inverter entry polls the same inverter: held off as this one is.
         # And its controls refuse: the block this run writes is theirs, and

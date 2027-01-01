@@ -242,8 +242,10 @@ exist so that a house is never left changed without anyone knowing.
   a full disk read as "the run ended on a lost link". The checks stop, the restore runs, the run exits 1 with
   `snapshot_not_saved` in its conditions and no restart; the block names the error without its path, the log
   with it. A save that fails before the first write means no write
-  (`tests/test_capability_test_store_failure.py`). In Home Assistant a full disk never gets this far: core's
-  `Store` logs a `WriteError` and returns, so the run writes on without a snapshot on disk (T-377 (HA store swallows failure)).
+  (`tests/test_capability_test_store_failure.py`). Core's `Store` raises
+  nothing on a full disk: it logs a `WriteError` and returns, and while Home Assistant stops it only schedules the
+  write. So every driver reads the snapshot back from the disk after saving it and raises where it is not there
+  (`custom_components/sungrow_modbus/snapshot_save.py`, `tests/test_snapshot_save.py`).
 - **A run that ended on a lost link is not followed by the restart check.** The stop word would go out over the
   link that has just failed the run, and an inverter stopped over a link that drops again stays stopped until it
   returns (`src/sungrow_modbus/capability_test/engine.py`, `tests/test_capability_test_restart.py`).

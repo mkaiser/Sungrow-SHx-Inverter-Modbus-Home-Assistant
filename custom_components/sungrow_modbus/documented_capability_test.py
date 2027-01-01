@@ -63,6 +63,7 @@ from .const import (
 from .coordinator import SungrowConfigEntry
 from .diagnosis_settings import on_a_simulator
 from .kept_firmware import LEDGER_MAX_RUNS, kept_runs, to_keep
+from .snapshot_save import async_save_snapshot
 from .write_owner import async_test_owns_writes
 
 _LOGGER = logging.getLogger(__name__)
@@ -476,7 +477,9 @@ async def async_run(
     async def keep(snapshot: dict[str, Any]) -> None:
         # Awaited before the write it precedes: a snapshot that reaches the
         # disk after the write describes a house already changed.
-        await store.async_save({**snapshot, "taken_at": dt_util.utcnow().isoformat()})
+        await async_save_snapshot(
+            hass, store, {**snapshot, "taken_at": dt_util.utcnow().isoformat()}
+        )
 
     test: documented.DocumentedCapabilityTest | None = None
     stop_asked = False
