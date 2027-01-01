@@ -353,8 +353,7 @@ async def async_identify_unit_247_on(unit: Any) -> Identity | None:
     is no answer, never a refusal: None either way.
     """
     try:
-        space, start, count = IHOMEMANAGER_TYPE
-        values = await _read_words(unit, (space, start, count))
+        values = await _read_words(unit, IHOMEMANAGER_TYPE)
     except (ModbusError, TimeoutError, OSError):
         return None
     if not values or int(values[0]) in (0, 0xFFFF):
@@ -372,8 +371,7 @@ async def async_identify_unit_247_on(unit: Any) -> Identity | None:
             UNIT_247_DEVICE,
         )
     try:
-        space, start, count = IHOMEMANAGER_PROTOCOL
-        raw = await _read_words(unit, (space, start, count))
+        raw = await _read_words(unit, IHOMEMANAGER_PROTOCOL)
     except (ModbusError, TimeoutError, OSError):
         return Identity(
             None, code, "iHomeManager", None, IHOMEMANAGER_UNIT, IHOMEMANAGER

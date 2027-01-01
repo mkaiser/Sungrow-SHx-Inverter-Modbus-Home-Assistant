@@ -446,7 +446,8 @@ async def async_mac_prefix(host: str) -> str | None:
     except ValueError:
         return None
     if sys.platform.startswith("linux"):
-        return mac_prefix_in(_arp_lines_linux(), host)
+        # A file read, so off the event loop: Home Assistant's setup awaits this.
+        return mac_prefix_in(await asyncio.to_thread(_arp_lines_linux), host)
     return mac_prefix_in(await _arp_lines_command(host), host)
 
 

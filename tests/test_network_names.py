@@ -245,6 +245,25 @@ def test_the_mac_prefix_comes_from_the_line_naming_the_address() -> None:
     assert mac_prefix_in(macos, "192.0.2.10") == "A4:CF:12"
 
 
+async def test_the_arp_cache_is_read_off_the_event_loop(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Home Assistant's setup awaits the prefix: a file read there blocks the loop."""
+    import asyncio
+
+    from sungrow_modbus import network_names
+
+    def arp_lines() -> str:
+        with pytest.raises(RuntimeError):
+            asyncio.get_running_loop()
+        return "192.0.2.10  0x1  0x2  a4:cf:12:01:02:03  *  eth0\n"
+
+    monkeypatch.setattr(network_names.sys, "platform", "linux")
+    monkeypatch.setattr(network_names, "_arp_lines_linux", arp_lines)
+
+    assert await network_names.async_mac_prefix("192.0.2.10") == "A4:CF:12"
+
+
 async def test_a_browse_that_fails_to_start_closes_its_own_zeroconf() -> None:
     """A private zeroconf instance binds port 5353 until it is closed."""
     import types

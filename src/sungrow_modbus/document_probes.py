@@ -234,18 +234,11 @@ def further_pack_units(
     a dongle's 0 and the sentinel are no pack (zero means absent).
     """
     first = battery_pack_unit(states)
-    units = []
-    for label, (unit, after) in FURTHER_PACK_PROBES.items():
-        words = values.get(label) or []
-        if (
-            first == after
-            and states.get(label) == State.PRESENT
-            and words
-            and int(words[0]) != 0
-            and int(words[0]) not in UNAVAILABLE
-        ):
-            units.append(unit)
-    return tuple(units)
+    return tuple(
+        unit
+        for label, (unit, after) in FURTHER_PACK_PROBES.items()
+        if first == after and _a_reading(states, values, label)
+    )
 
 
 def wallbox_unit(states: Mapping[str, object]) -> int | None:
@@ -266,12 +259,22 @@ def meter_unit(
     is a wallbox's, whatever else it answers.
     """
     for unit, label in METER_PROBES.items():
-        if states.get(label) != State.PRESENT or wallbox_unit(states) == unit:
-            continue
-        words = values.get(label) or []
-        if words and int(words[0]) != 0 and int(words[0]) not in UNAVAILABLE:
+        if wallbox_unit(states) != unit and _a_reading(states, values, label):
             return unit
     return None
+
+
+def _a_reading(
+    states: Mapping[str, object], values: Mapping[str, Sequence[int]], label: str
+) -> bool:
+    """Whether a sibling probe read a value: no dongle's 0, no sentinel."""
+    words = values.get(label) or []
+    return (
+        states.get(label) == State.PRESENT
+        and bool(words)
+        and int(words[0]) != 0
+        and int(words[0]) not in UNAVAILABLE
+    )
 
 
 def classify(words: list[int] | tuple[int, ...] | None) -> State:

@@ -310,26 +310,20 @@ def changed(before: Values, after: Values, name: str) -> bool | None:
     return bool(before[name] != after[name])
 
 
-def catalogue(kind: str) -> tuple[Step, ...]:
-    """Return the steps an entry of this kind has."""
+def _every_step() -> tuple[Step, ...]:
+    """Return the steps of every kind, from each device's package."""
     from .ihomemanager import interactive_diagnosis as ihomemanager
     from .micro_inverter import interactive_diagnosis as micro_inverter
     from .string_inverter import interactive_diagnosis as string_inverter
 
-    return tuple(
-        step
-        for step in (*ihomemanager.STEPS, *micro_inverter.STEPS, *string_inverter.STEPS)
-        if step.kind == kind
-    )
+    return (*ihomemanager.STEPS, *micro_inverter.STEPS, *string_inverter.STEPS)
+
+
+def catalogue(kind: str) -> tuple[Step, ...]:
+    """Return the steps an entry of this kind has."""
+    return tuple(step for step in _every_step() if step.kind == kind)
 
 
 def find(step_id: str) -> Step | None:
     """Return a step by its id, of any kind."""
-    from .ihomemanager import interactive_diagnosis as ihomemanager
-    from .micro_inverter import interactive_diagnosis as micro_inverter
-    from .string_inverter import interactive_diagnosis as string_inverter
-
-    for step in (*ihomemanager.STEPS, *micro_inverter.STEPS, *string_inverter.STEPS):
-        if step.id == step_id:
-            return step
-    return None
+    return next((step for step in _every_step() if step.id == step_id), None)

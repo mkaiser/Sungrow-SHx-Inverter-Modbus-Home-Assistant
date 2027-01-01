@@ -26,7 +26,13 @@ from collections.abc import Iterable, Mapping
 import logging
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
-from modbus_connection import ModbusError, ModbusExceptionError
+from modbus_connection import (
+    IllegalDataAddressError,
+    ModbusConnectionError,
+    ModbusError,
+    ModbusExceptionError,
+    ModbusTimeoutError,
+)
 from modbus_connection.model import Component
 
 from .addresses import Address, read, read_words
@@ -173,12 +179,6 @@ class RefusalMemory:
     def _note_failure(
         self, attribute: str, err: Exception, link_answered: bool = False
     ) -> None:
-        from modbus_connection import (
-            IllegalDataAddressError,
-            ModbusConnectionError,
-            ModbusTimeoutError,
-        )
-
         if attribute in self._answered:
             return
         if isinstance(err, IllegalDataAddressError):
@@ -302,8 +302,6 @@ class MappedDevice(RefusalMemory):
         With `lost_link_fails_the_poll`, a lost connection is retried once and
         then raised instead of recorded.
         """
-        from modbus_connection import ModbusConnectionError, ModbusError
-
         updated: set[str] = set()
         failed: dict[str, ModbusError] = {}
         for attribute in self._components if attributes is None else attributes:
