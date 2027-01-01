@@ -358,7 +358,8 @@ inverter's own clock, and up to 29 of the 52 hybrids read here were more than
 two minutes off. Sungrow lists registers 5000-5005 as writable, and one
 SH10RT on P020, one SH8.0RT on version 1 `01011.95.03`, an SH8.0RT on P022
 and an SH10RT-20 on P023 took a write over their LAN port and ran on from it.
-No other firmware has been tried, and no WiNet-S. The *inverter clock* check sets the clock a minute
+An SH8.0RT-20 on `01011.95.14`, the version 1 of P023, took it through a WiNet-S.
+No other firmware has been tried. The *inverter clock* check sets the clock a minute
 ahead, reads it twice, and gives it back the offset it had, about 15 seconds
 in all. Through a WiNet-S a confirmed check counts as well; one that sees
 nothing move does not, because the dongle may answer from an old copy.

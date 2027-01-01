@@ -158,7 +158,7 @@ What moves between firmware versions of one platform, over one kind of link:
 | 22 | SAPPHIRE-H | 01011.95.01 | 01011.95.01 | dongle | SH10RT-V112 | 1 | 1.0.12 to 1.1.0 |
 | 23 | SAPPHIRE-H | 01011.95.03 | 01011.95.03 | direct | SH10RT-20, SH10RT-V112, SH8.0RT-V112 | 10 | 0.1.0a15 to 1.1.0 |
 | 24 | SAPPHIRE-H | 01011.95.03 | 01011.95.03 | dongle | SH10RT-V112 | 2 | 0.1.0a11 to 0.1.0a12 |
-| 25 | SAPPHIRE-H | 01011.95.14 | 01011.95.14 | dongle | SH8.0RT-20 | 1 | 1.0.12 to 1.1.0 |
+| 25 | SAPPHIRE-H | 01011.95.14 | 01011.95.14 | dongle | SH8.0RT-20 | 2 | 1.0.12 to 1.1.0 |
 | 26 | SAPPHIRE-H | B001.V000.P020 | 01011.95.11, 01011.95.12 | direct | SH10RT, SH10RT-V112 | 9 | 0.1.0a15 to 0.1.0a51 |
 | 27 | SAPPHIRE-H | B001.V000.P020 | 01011.95.12 | dongle | SH10RT-20 | 2 |  |
 | 28 | SAPPHIRE-H | B001.V000.P022 | 01011.95.13 | direct | SH6.0RT-20, SH8.0RT-V112 | 6 | 0.1.0a11 to 1.1.0b1 |
@@ -269,7 +269,7 @@ diagnosis is recorded in the wiki and shows only as the W in *Settings*.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Export power limit write scale (13074) | 1:1 |  |  |  | 1:1 |  | 1:1 |  | 1:1 | 1:1 |  | 1:1 | 1:1 |  | 1:1 | 1:1 |  |  |  |  |  |  | 1:1 | 1:1 |  | ×10 |  | ×10 | ×10 | ×10 | ×10 | 1:1 | 1:1 |  | 1:1 | 1:1 |  | 1:1 |  |  |
 | Settings read back as written, over a cable |  |  |  |  | 5/5 |  |  |  |  | 14/14 |  | 12/12 |  |  |  |  |  |  |  |  |  |  | 43/43 |  |  | 102/102 |  | 43/43 |  | 310/310 |  | 12/12 |  |  |  |  |  |  |  |  |
-| Restart: running again after |  | 104 s | 182 s |  | 127 s | 145 s | 141–167 s |  | 153 s |  | 145–181 s | 129–172 s | 129–145 s | 157 s | 143 s | 377 s |  |  |  |  |  | 273 s | 170–197 s |  | 368 s | 186–367 s |  | 181–185 s | 181 s | 168–530 s | 186 s | 151–162 s | 163 s |  |  | 291 s |  |  |  |  |
+| Restart: running again after |  | 104 s | 182 s |  | 127 s | 145 s | 141–167 s |  | 153 s |  | 145–181 s | 129–172 s | 129–145 s | 157 s | 143 s | 377 s |  |  |  |  |  | 273 s | 170–197 s |  | 183–368 s | 186–367 s |  | 181–185 s | 181 s | 168–530 s | 186 s | 151–162 s | 163 s |  |  | 291 s |  |  |  |  |
 | Behaviour: forced charge | ✓ 1 |  |  |  | ✓ 1 | ✓ 2 | ✓ 6, ? 2 |  |  | ✓ 1, ✗ 1 | ✓ 2, ? 1 | ✓ 3, ? 1 | ? 2 | ✓ 2 | ? 2 | ✓ 1 |  |  |  |  |  | ✓ 1, ? 2 | ✓ 2 |  |  | ✓ 13 | ✓ 1 | ✓ 5 | ✓ 2 | ✓ 16, ✗ 3 | ✓ 2 | ✓ 1, ? 3 | ✓ 1 |  | ✓ 3 | ? 1 |  |  | ✓ 1 | ? 1 |
 | Behaviour: forced discharge | ? 1 |  |  |  |  | ✓ 2 | ✓ 2, ✗ 2, ? 2 |  | ×10 1, ? 1 | ✓ 1 | ✓ 2, ✗ 1, ? 3 | ✓ 1, ? 1 |  | ± 1, ✗ 2 |  | ✓ 1 |  |  |  |  |  |  | ✓ 2 |  |  | ✓ 4 | ✓ 1 | ✓ 3 | ✓ 1 | ✓ 16, ✗ 2, ? 10 | ✓ 1, ? 1 | ✓ 2 |  |  |  | ? 1 |  |  | ✓ 1 | ×10 1 |
 | Behaviour: charge ceiling | ? 2 |  |  |  |  | ? 3 | ? 3 |  |  | ? 1 |  |  | ? 1 | ✗ 1, ? 1 |  |  |  |  |  |  |  |  |  |  |  | ✓ 3 | ✓ 1 |  |  | ✓ 2, ? 1 |  |  |  |  |  |  |  |  |  |  |
@@ -281,23 +281,23 @@ diagnosis is recorded in the wiki and shows only as the W in *Settings*.
 | Behaviour: discharge windows away from now |  |  |  |  |  | ? 3 | ✓ 1, ? 2 |  |  |  | ? 1 | ✓ 1, ? 1 |  | ✓ 1 |  | ✓ 1 |  |  |  |  |  | ? 1 | ✓ 2, ✗ 1, ? 1 |  |  | ✓ 1, ? 3 |  | ✓ 2 |  | ✓ 3, ? 11 |  |  |  |  |  |  |  |  |  |  |
 | Behaviour: site import limit |  |  |  |  | ✓ 1, ? 1 | ? 3 | ✓ 1, ✗ 2, ? 1 |  |  |  |  | ✓ 2, ? 1 | ? 1 | ✓ 1 |  | ✓ 1 |  |  |  |  |  | ✓ 1 | ✓ 1, ✗ 1 |  |  | ✓ 9 |  | ✓ 2 |  | ✓ 8, ✗ 1 |  | ✓ 1 |  |  | ✓ 2 |  |  |  |  |  |
 | Behaviour: EMS heartbeat |  |  |  |  | ✓ 1 | ✓ 1 |  |  |  |  |  | ✓ 2 | ✓ 1, ✗ 1 |  |  | ✓ 1 |  |  |  |  |  | ✓ 1 | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 3, ? 1 |  |  |  |  | ✓ 2 |  |  |  |  |  |
-| Behaviour: inverter clock |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 1 |  |  |  |  |  |  |  |  |  |  |
-| Behaviour: forced startup under low SoC |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ 1 |  |  |  |  |  |  |  |  |  |  | ✓ 1 | ✓ 1 |  |  |  |  | ✓ 1 |  |  |  |  |  |  |  |  |  |
+| Behaviour: inverter clock |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 1 |  |  | ✓ 1 |  | ✓ 1 |  |  |  |  |  |  |  |  |  |  |
+| Behaviour: forced startup under low SoC |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ 1 |  |  |  |  |  |  |  |  |  |  | ✓ 2 | ✓ 1 |  |  |  |  | ✓ 1 |  |  |  |  |  |  |  |  |  |
 | Behaviour: charging start threshold |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✗ 1 |  |  | ✓ 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Behaviour: discharging start threshold |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ 1, ? 1 |  | ✓ 1 |  | ✓ 2 |  |  |  |  |  |  |  |  |  |  |
-| Behaviour: backup mode write path | ✓ 1 | ✓ 1 | ✓ 1 |  | ✓ 1 | ✓ 1 | ✓ 4 |  | ✓ 1 | ✓ 2 | ✓ 3 | ✓ 2 | ✓ 2 | ✓ 1 | ✓ 1 | ✓ 1 |  |  |  |  |  | ✓ 1 | ✓ 5 |  | ✓ 1 | ✓ 2 |  | ✓ 2 |  | ✓ 21 |  | ✓ 1 |  |  | ✓ 2 |  |  |  | ✓ 1 | ✓ 1 |
-| Behaviour: load control write path | ✓ 1 | ✓ 1 | ✓ 1 |  | ✓ 1 | ✓ 1 | ✓ 4 |  | ✓ 1 | ✓ 2 | ✓ 3 | ✓ 2 | ✓ 2 | ✓ 1 | ✓ 1 | ✓ 1 |  |  |  |  |  | ✓ 1 | ✓ 5 |  | ✓ 1 | ✓ 2 |  | ✓ 2 |  | ✓ 21 |  | ✓ 1 |  |  | ✓ 2 |  |  |  | ✓ 1 | ✓ 1 |
-| Behaviour: weekend discharge enable write path | ✓ 1 |  |  |  | ✓ 1 | ✓ 1 | ✓ 4 |  | ✓ 1 | ✓ 2 | ✓ 3 | ✓ 2 | ✓ 2 | ✓ 1 | ✓ 1 | ✓ 1 |  |  |  |  |  | ✓ 1 | ✓ 5 |  | ✓ 1 | ✓ 2 |  | ✓ 2 |  | ✓ 20 |  | ✓ 1 |  |  | ✓ 2 |  |  |  |  |  |
+| Behaviour: backup mode write path | ✓ 1 | ✓ 1 | ✓ 1 |  | ✓ 1 | ✓ 1 | ✓ 4 |  | ✓ 1 | ✓ 2 | ✓ 3 | ✓ 2 | ✓ 2 | ✓ 1 | ✓ 1 | ✓ 1 |  |  |  |  |  | ✓ 1 | ✓ 5 |  | ✓ 2 | ✓ 2 |  | ✓ 2 |  | ✓ 21 |  | ✓ 1 |  |  | ✓ 2 |  |  |  | ✓ 1 | ✓ 1 |
+| Behaviour: load control write path | ✓ 1 | ✓ 1 | ✓ 1 |  | ✓ 1 | ✓ 1 | ✓ 4 |  | ✓ 1 | ✓ 2 | ✓ 3 | ✓ 2 | ✓ 2 | ✓ 1 | ✓ 1 | ✓ 1 |  |  |  |  |  | ✓ 1 | ✓ 5 |  | ✓ 2 | ✓ 2 |  | ✓ 2 |  | ✓ 21 |  | ✓ 1 |  |  | ✓ 2 |  |  |  | ✓ 1 | ✓ 1 |
+| Behaviour: weekend discharge enable write path | ✓ 1 |  |  |  | ✓ 1 | ✓ 1 | ✓ 4 |  | ✓ 1 | ✓ 2 | ✓ 3 | ✓ 2 | ✓ 2 | ✓ 1 | ✓ 1 | ✓ 1 |  |  |  |  |  | ✓ 1 | ✓ 5 |  | ✓ 2 | ✓ 2 |  | ✓ 2 |  | ✓ 20 |  | ✓ 1 |  |  | ✓ 2 |  |  |  |  |  |
 | Behaviour: forced-charging window 2 encoding |  |  |  |  | refused 1 |  |  |  |  | refused 2 |  | refused 2 |  |  |  | ✓ 1 |  |  |  |  |  |  | ✓ 5 |  |  | ✓ 2 |  | ✓ 2 |  | ✓ 14 |  | refused 1 |  |  |  |  |  |  |  |  |
-| Behaviour: EMS mode options | ✓ 1 | ✓ 1 | ✓ 1 |  | ✓ 1 | ✓ 1 | ✓ 4 |  | ✓ 1 | ✓ 2 | ✓ 3 | ✓ 2 | ✓ 2 | ✓ 1 | ? 1 | ✓ 1 |  |  |  |  |  | ✓ 1 | ✓ 5 |  | ✓ 1 | ✓ 2 |  | ✓ 2 |  | ✓ 12, ? 9 |  | ✓ 1 |  |  | ✓ 2 |  |  |  | ✓ 1 | ✓ 1 |
+| Behaviour: EMS mode options | ✓ 1 | ✓ 1 | ✓ 1 |  | ✓ 1 | ✓ 1 | ✓ 4 |  | ✓ 1 | ✓ 2 | ✓ 3 | ✓ 2 | ✓ 2 | ✓ 1 | ? 1 | ✓ 1 |  |  |  |  |  | ✓ 1 | ✓ 5 |  | ✓ 2 | ✓ 2 |  | ✓ 2 |  | ✓ 12, ? 9 |  | ✓ 1 |  |  | ✓ 2 |  |  |  | ✓ 1 | ✓ 1 |
 | Behaviour: feed-in ratio write |  |  |  |  |  |  |  |  | ✓ 1 | ✓ 1 |  | ✓ 2 | ✓ 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 2, ✗ 1 |  |  |  |  |  |  |  |  |  |  |
 | Behaviour: upper bound of battery_min_soc | ? 2 |  |  |  |  | ? 3 | ✓ 2 |  | ? 2 | ✓ 1 | ✓ 1, ? 1 |  | ? 1 | ✓ 1 |  | ✓ 1 |  |  |  |  |  |  | ✓ 1 |  |  | ✓ 1 |  |  |  | ✓ 10 |  | ✓ 1 |  |  |  |  |  |  |  |  |
 | Behaviour: upper bound of battery_max_soc | ? 2 |  |  |  | ✓ 1 | ? 3 | ✓ 4 |  | ? 2 | ✓ 2 | ✓ 2, ? 1 | ✓ 2 | ? 2 | ✓ 1 | ✓ 1 | ✓ 1 |  |  |  |  |  | ? 3 | ✓ 3 |  |  | ✓ 2 |  | ✓ 2 |  | ✓ 21 |  | ✓ 1 |  |  | ? 3 |  |  |  | ✓ 1 | ? 1 |
 | Behaviour: upper bound of battery_max_charge_power | ? 1 |  |  |  | ✗ 1 | ? 3 | ? 16 |  |  | ✗ 2 | ? 2 | ✗ 2 | ? 2 | ✓ 1, ? 1 | ✓ 1 | ✗ 1 |  |  |  |  |  | ? 1 | ✗ 3 |  |  | ✗ 2 |  | ✗ 2 |  | ✗ 17, ? 4 |  | ✓ 1 |  |  | ? 2 |  |  |  | ✓ 1 | ? 1 |
 | Behaviour: upper bound of battery_max_discharge_power |  |  |  |  | ✗ 1 | ? 3 | ? 1 |  |  | ✓ 2 | ✓ 1, ? 1 | ✗ 2 | ? 1 | ✓ 1, ? 1 | ✓ 1 | ✗ 1 |  |  |  |  |  |  | ✗ 3 |  |  | ✗ 2 |  | ✗ 2 |  | ✗ 21 |  | ✓ 1 |  |  |  |  |  |  | ✓ 1 | ? 1 |
 | Behaviour: upper bound of battery_forced_charge_discharge_power | ? 1 |  |  |  | ✗ 1 | ? 1 | ? 28 |  | ? 1 | ✗ 2 | ? 3 | ✗ 2 | ? 2 | ✓ 1, ? 18 | ✓ 1 | ✗ 1 |  |  |  |  |  | ? 1 | ✗ 3 |  |  | ✗ 1, clamped 1 |  | ✗ 2 |  | ✓ 1, ✗ 20 |  |  |  |  | ? 2 |  |  |  | ✓ 1 | ? 1 |
-| Behaviour: upper bound of battery_charging_start_power |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✗ 1 |  |  |  |  |  | ? 1 | ✗ 5 |  | ? 1 | ✗ 2 |  | ✗ 2 |  | ✗ 21 |  |  |  |  |  |  |  |  |  |  |
-| Behaviour: upper bound of battery_discharging_start_power |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✗ 1 |  |  |  |  |  | ? 1 | ✗ 5 |  | ? 1 | ✗ 2 |  | ✗ 2 |  | ✗ 21 |  |  |  |  |  |  |  |  |  |  |
+| Behaviour: upper bound of battery_charging_start_power |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✗ 1 |  |  |  |  |  | ? 1 | ✗ 5 |  | ? 2 | ✗ 2 |  | ✗ 2 |  | ✗ 21 |  |  |  |  |  |  |  |  |  |  |
+| Behaviour: upper bound of battery_discharging_start_power |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✗ 1 |  |  |  |  |  | ? 1 | ✗ 5 |  | ? 2 | ✗ 2 |  | ✗ 2 |  | ✗ 21 |  |  |  |  |  |  |  |  |  |  |
 
 ### Backup power
 
@@ -722,6 +722,7 @@ Left out, with a battery firmware but no pack reading, or no battery firmware:
 - `sh15t-b000v000p071-3p-fullhd23-anon-084843-battery-unknown-winet-lan`
 - `sh25t-b000v000p067-3p-code-imstillalive-anon-928537-battery-unknown-meter-logger`
 - `sh60rt-v112-3p-stefan-anon-722345-battery-sbr128-meter-direct-lan`
+- `sh80rt-20-3p-anonymous-anon-733159-battery-sungrow-direct-lan-2`
 - `sh80rt-20-3p-anonymous-anon-733159-battery-sungrow-direct-lan`
 - `sh80rt-3p-oliver-schlecht-anon-121076-battery-sbr096-meter-direct-lan`
 - `sh80rt-v112-3p-rittek-anon-763725-battery-sbr096-meter-direct-lan`

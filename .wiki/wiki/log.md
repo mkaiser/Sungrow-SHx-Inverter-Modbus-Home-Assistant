@@ -4324,3 +4324,6 @@ T-379 (Sparse WiNet-S live values): 5115-5116, 5242 and 5631 are components of t
 
 ## [2027-01-01] changed | A wallbox's entry gives way to an iHomeManager
 T-378 (Wallbox entry disturbs iHomeManager): the entry waits longer after each lost link, up to five minutes, and the owner is told where an iHomeManager reports a charger. Simulated only; how many clients a wallbox serves is still [open](queries/how-many-clients-does-a-wallbox-serve.md), now with a limit of one as a candidate. Pages: [wallbox](entities/device-wallbox.md).
+
+## [2027-01-01] ingested | The SH8.0RT-20 again: the clock through a WiNet-S
+T-061 (Ingest new diagnoses). [The second reading](sources/sh80rt-20-3p-anonymous-anon-733159-battery-sungrow-direct-lan-2-summary.md), still on 1.1.0: the clock took a write through the dongle and ran on from it, the first WiNet-S tried; 13036 and the daily direct consumption stand over another midnight, the latter filed as T-380 (Stuck direct consumption). Pages: [the clock](entities/register-5000-to-5005.md), [WiNet-S](entities/device-winet-s.md), [SH-RT](entities/device-sh-rt.md), [P023](entities/firmware-sapphire-h-b001-v000-p023.md).

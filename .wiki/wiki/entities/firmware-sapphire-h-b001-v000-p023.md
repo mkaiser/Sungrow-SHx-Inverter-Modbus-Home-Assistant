@@ -64,7 +64,7 @@ The most-measured firmware in the corpus.
   ([firmware gating](../concepts/firmware-gating.md)). On `.95.15` forced charge and discharge, the
   export limit, the site import limit and the EMS heartbeat have been watched since ([peter-sm](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-914778-battery-sbr160-meter-direct-lan-3-summary.md)); the PV cut has not.
 
-- **[The clock](register-5000-to-5005.md) can be set**: a minute ahead in one write, 59 s read back and running on 12 s, at [bar12](installation-bar12.md) over the cable ([the run](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-meter-direct-lan-3-summary.md)), so P023 is in `CONFIRMED_ON_FIRMWARE` for `CLOCK_CONTROL`.
+- **[The clock](register-5000-to-5005.md) can be set**: a minute ahead in one write, 59 s read back and running on 12 s, at [bar12](installation-bar12.md) over the cable ([the run](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-meter-direct-lan-3-summary.md)), so P023 is in `CONFIRMED_ON_FIRMWARE` for `CLOCK_CONTROL`. Through a WiNet-S as well, on 95.14 at [an SH8.0RT-20](../sources/sh80rt-20-3p-anonymous-anon-733159-battery-sungrow-direct-lan-2-summary.md).
 ## Diagnoses
 
 - [sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-meter-direct-lan-3](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-meter-direct-lan-3-summary.md), 2026-12-31, 1.1.0b1, the clock
@@ -125,5 +125,6 @@ The most-measured firmware in the corpus.
 - [SH10RT-V112, B001.V000.P023, anonymous, through a WiNet-S, with an AC011E-01 at unit 4](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-140762-battery-unknown-winet-summary.md)
 - [SH10RT, B001.V000.P023, anonymous, the inverter's own LAN port, with capability test](../sources/sh10rt-b001v000p023-3p-anonymous-anon-725337-battery-unknown-meter-direct-lan-summary.md)
 - [SH8.0RT-20 on 01011.95.14, anonymous, a WiNet-S that forwards little, 13 test runs](../sources/sh80rt-20-3p-anonymous-anon-733159-battery-sungrow-direct-lan-summary.md)
+- [the same SH8.0RT-20, second reading, the clock set through the WiNet-S](../sources/sh80rt-20-3p-anonymous-anon-733159-battery-sungrow-direct-lan-2-summary.md)
 - [SH10RT-20, B001.V000.P023, anonymous, through a WiNet-S, under an external EMS](../sources/sh10rt-20-b001v000p023-3p-anonymous-anon-819738-battery-unknown-module-summary.md)
 - [SH10RT-V112, B001.V000.P023, ulfben, cluster master over the cable](../sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-357035-battery-sbr256-meter-direct-lan-summary.md)
