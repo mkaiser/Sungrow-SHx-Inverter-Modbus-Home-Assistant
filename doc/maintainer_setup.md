@@ -15,6 +15,12 @@ release of the integration is also a release of the library to PyPI, and an
 install works only once that upload exists. In the devcontainer the library
 is installed editable from `src/`, which no user has.
 
+PyPI shows `README.md` as the project page, but would resolve its relative
+paths against pypi.org. The build (`hatch-fancy-pypi-readme` in
+`pyproject.toml`) rewrites them to absolute GitHub URLs on `main`, so keep the
+README's paths relative to the repository root. PyPI shows no download count:
+pypistats.org and pepy.tech read PyPI's public BigQuery dataset.
+
 A release is a tag:
 
 ```bash
