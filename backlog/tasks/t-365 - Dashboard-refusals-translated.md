@@ -1,13 +1,16 @@
 ---
 id: T-365
 title: Dashboard refusals translated
-status: Decision
+status: Ready
 assignee: []
 created_date: '2027-01-01T01:33:59Z'
+updated_date: '2027-01-01T08:53:30Z'
+field_updated_at:
+  content: '2027-01-01T08:53:30.336Z'
 labels:
   - integration
   - agent
-milestone: m-1
+milestone: m-0
 dependencies: []
 priority: low
 ordinal: 214000
@@ -30,3 +33,9 @@ C. Leave it: the cards are admin-only and the message is short.
 
 Recommendation: A, it reuses the exceptions the services already translate.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2027-01-01 09:53 CET: maintainer's decision: option A, translated exceptions with translation_key from the websocket commands (check the pinned Home Assistant passes them on), errorText translating them from strings.json's exceptions; interactive_diagnosis.Refused becomes a set of keys. Texts through scripts/generate (strings.json is generated).
+<!-- SECTION:NOTES:END -->

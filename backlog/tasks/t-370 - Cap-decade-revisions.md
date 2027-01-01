@@ -1,13 +1,16 @@
 ---
 id: T-370
 title: Cap decade revisions
-status: Decision
+status: Ready
 assignee: []
 created_date: '2027-01-01T03:57:48Z'
+updated_date: '2027-01-01T09:03:51Z'
+field_updated_at:
+  content: '2027-01-01T09:03:51.979Z'
 labels:
   - capability-test
   - agent
-milestone: m-1
+milestone: m-0
 dependencies: []
 priority: low
 ordinal: 219000
@@ -28,3 +31,9 @@ Options:
 - B: leave the numbers, and say in coverage.py why: the bands are narrow, no committed run is in them, and A costs every house a re-measure and a relock.
 Recommendation: B, unless a house reports a cap judged off by a decade.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2027-01-01 10:03 CET: maintainer's decision: option A. Raise 'export power limit' 4->5, 'export power limit under a discharge' 4->5 and 'site import limit' 3->4 in coverage.CHECK_REVISIONS, each with its reason (the decade window of T-332 (Discharge at full PV)); kept runs are measured again, and the site import limit control unlocked by a device's own run is read-only until a run at the new revision confirms it. Say so in the release notes; a test that a run at the old revision no longer counts.
+<!-- SECTION:NOTES:END -->

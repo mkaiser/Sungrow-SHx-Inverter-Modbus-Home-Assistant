@@ -1,13 +1,16 @@
 ---
 id: T-368
 title: Pin GitHub's actions
-status: Decision
+status: Ready
 assignee: []
 created_date: '2027-01-01T03:16:27Z'
+updated_date: '2027-01-01T08:58:37Z'
+field_updated_at:
+  content: '2027-01-01T08:58:37.193Z'
 labels:
   - release
   - agent
-milestone: m-1
+milestone: m-0
 dependencies: []
 priority: low
 ordinal: 217000
@@ -30,3 +33,9 @@ Options:
 
 Recommendation: 2; 3 if Renovate's pull requests are welcome for actions. Deploys only with a push: the next release run verifies it.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2027-01-01 09:58 CET: maintainer's decision: option 2. Pin every action that runs in a job holding credentials (release.yml's pypi and github jobs: download-artifact, and checkout/setup-python if they run there) to a commit with the tag in a comment; bumped by hand in the copier-agent-workflow-update review like the four already pinned; doc/maintainer_setup.md names the rule. Renovate stays limited to the cards. Verified by the next release run.
+<!-- SECTION:NOTES:END -->

@@ -594,6 +594,12 @@ automation the owner made from one, can edit and can delete.
   fresh, but consumption is computed from all of 13002-13046: read at
   different ages they would make it fall and rise, and Home Assistant would
   book that. They are one pooled read, so it costs one request a minute.
+- **No derived monthly or yearly counters, and no costs** (#837). The
+  integration gives each counter the inverter keeps, daily and total, with
+  its state class; Home Assistant splits any of them by month or year
+  (the utility_meter helper) and prices import and export per tariff (the
+  Energy dashboard), so a derived sensor would repeat both and could
+  disagree with them.
 - **A daily grid register that falls behind is replaced only once seen to.**
   No reading tells a stuck 13036 or 13045 from a day without grid energy, and
   no firmware table can: the cause may be the dongle. `grid_day.GridDay`

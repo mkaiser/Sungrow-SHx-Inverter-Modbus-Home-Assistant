@@ -1,13 +1,16 @@
 ---
 id: T-369
 title: Battery word family
-status: Decision
+status: Ready
 assignee: []
 created_date: '2027-01-01T03:31:59Z'
+updated_date: '2027-01-01T08:59:30Z'
+field_updated_at:
+  content: '2027-01-01T08:59:30.378Z'
 labels:
   - diagnosis
   - agent
-milestone: m-1
+milestone: m-0
 dependencies: []
 priority: low
 ordinal: 218000
@@ -29,3 +32,9 @@ Options:
 
 Found in the code review of Other devices (2027-01-01).
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2027-01-01 09:59 CET: maintainer's decision: option 1. battery_word names the pack by the family 13280 names from the next diagnosis_document.SCHEMA; tests/test_document_filenames.py allows the capacity-only word for documents before it (like RULES_OF_30 and METER_RULE_OF_34); committed documents keep their names; reference.md (The battery word) says so; make gen for devices-wanted's coverage.
+<!-- SECTION:NOTES:END -->

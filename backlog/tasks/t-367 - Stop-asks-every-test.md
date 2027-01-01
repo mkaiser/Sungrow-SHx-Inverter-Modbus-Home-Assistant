@@ -1,13 +1,16 @@
 ---
 id: T-367
 title: Stop asks every test
-status: Decision
+status: Ready
 assignee: []
 created_date: '2027-01-01T01:40:30Z'
+updated_date: '2027-01-01T08:41:20Z'
+field_updated_at:
+  content: '2027-01-01T08:41:20.189Z'
 labels:
   - capability-test
   - agent
-milestone: m-1
+milestone: m-0
 dependencies: []
 priority: medium
 ordinal: 216000
@@ -30,3 +33,9 @@ Options:
 
 Recommendation: 1, a few lines per driver.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2027-01-01 09:41 CET: maintainer's decision: option 2. The documented engine (SG, iHomeManager) gets a request_stop of its own that ends the run at its next check, as the inverter's engine does, passed as stop= to write_owner.async_test_owns_writes; both wallbox runs pass stop= as a cancel of the run's own task, their shielded restore running first on the open link (the charge watch that does not fit in core's 20 s stays a repair). Record in doc/architecture.md and capability-test-restore.md when built; tests for a stop during a documented and a wallbox run.
+<!-- SECTION:NOTES:END -->

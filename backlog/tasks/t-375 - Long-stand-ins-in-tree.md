@@ -4,6 +4,9 @@ title: Long stand-ins in tree
 status: Ready
 assignee: []
 created_date: '2027-01-01T06:10:46Z'
+updated_date: '2027-01-01T08:36:52Z'
+field_updated_at:
+  content: '2027-01-01T08:36:52.045Z'
 labels:
   - tooling
   - agent
@@ -29,3 +32,11 @@ Found by the code review (tests 4/4): the test fixtures of the shortening carrie
 
 Fix: synthetic values whose first six digits are no device's (anon-123456 is a synthetic short one already used in tests); the FABRICATED entry renamed with its test in one commit (test_the_fabricated_list_has_no_dead_entries). Guard: check_privacy.py fails 'anon-' followed by seven or more digits anywhere but on a declared list of synthetic ones (the shortening's tests need one long form; no other tracked file carries one after the fixes), with a test in tests/test_check_privacy.py.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2027-01-01 07:21 CET (main session): the copy in tests/test_shorten_stand_ins.py came in today with fcc966c (the generators code review), which is NOT pushed (21 local commits ahead of origin/main); e2690ee replaced it, but fcc966c still carries it. Before the next push the maintainer decides whether to rewrite the local history so it never reaches GitHub (the unpushed range interleaves other sessions' commits). The two other copies are in files already on GitHub.
+
+2027-01-01 09:36 CET: maintainer's decision: no history rewrite. The value has been public since 2026-10-29 in that device's diagnosis file names (renamed in 514c04a, history keeps them, as serial-anonymization records) and in a test file's content since 2026-12-22 (8fe9ba8); fcc966c adds nothing new. The push is not blocked by it. What is left: the tree fix and the guard in the description.
+<!-- SECTION:NOTES:END -->

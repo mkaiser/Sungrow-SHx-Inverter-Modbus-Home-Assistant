@@ -4,9 +4,9 @@ title: Gerd backup download
 status: Ready
 assignee: []
 created_date: '2026-12-30T22:32:45Z'
-updated_date: '2027-01-01T05:19:05Z'
+updated_date: '2027-01-01T07:48:44Z'
 field_updated_at:
-  content: '2027-01-01T05:19:05.795Z'
+  content: '2027-01-01T07:48:44.640Z'
 labels:
   - migration
   - agent-live
@@ -90,4 +90,8 @@ Download gerd's full Home Assistant backup (full-2026-12-31, slug 2d131a3c, 6.87
 2027-01-01 03:48 CET (save): running, 85/263 chunks; since about 03:00 CET back up to about 5.3 min a chunk (about 80 KB/s), ETA 2027-01-01 about 19:30 CET. Resume as in the 15:00 note. Uncommitted: this note.
 
 2027-01-01 06:19 CET (save): running, 100/263 chunks, about 6 min each since 05:00, ETA 2027-01-01 about 22:30 CET. Resume as in the 15:00 note.
+
+2027-01-01 07:48 CET (save): running, 106/263 chunks, slow again since about 07:00 CET (14-17 min a chunk); ETA 2027-01-02 about 15:30 CET at 12 min. Chunk 103 took two tries. Resume as in the 15:00 note. Uncommitted: this note.
+
+2027-01-01 08:48 CET (save): running, 109/263 chunks, about 20 min a chunk this morning; ETA 2027-01-02 about 23:00 CET at 15 min. Chunk 108 failed once at 08:39 (ssh: message authentication code incorrect), retried. Resume as in the 15:00 note. Uncommitted: the notes since 07:48.
 <!-- SECTION:NOTES:END -->
