@@ -1,0 +1,39 @@
+name: Send a diagnosis
+description: The Diagnosis tab asked you to send its file? Drop it here. No details to type in.
+title: "[Diagnosis] "
+labels: ["diagnosis"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! Every control in the integration rests on a file like yours.
+
+        - **You sent one for this installation before?** Add the new file to
+          [your diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues?q=is%3Aissue+label%3Adiagnosis+author%3A%40me)
+          as a comment instead, even if it is closed.
+        - **Something is broken?** Use the
+          [bug report](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=2-bug.yml).
+
+  - type: textarea
+    id: diagnosis
+    attributes:
+      label: Diagnosis file
+      description: |
+        On the Sungrow dashboard's **Diagnosis** tab, press *Download the last
+        diagnosis* ([step by step](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/dashboard_diagnosis.md)),
+        then drag the `.json` file into this box. Several devices in one house:
+        all their files go here.
+
+        It holds a stand-in instead of your serial number. A `.log` file from a
+        run in the terminal holds the real one, so keep that to yourself.
+      placeholder: Drag the .json file here.
+    validations:
+      required: true
+
+  - type: textarea
+    id: remarks
+    attributes:
+      label: Anything we should know?
+      description: |
+        Optional: something that looked odd, something you changed during the
+        run, or a question.

@@ -6,13 +6,24 @@ body:
   - type: markdown
     attributes:
       value: |
-        Your model, firmware, connection and attached devices are read from the
-        file below, so there is nothing to type in about them.
+        Your model, firmware, connection and attached devices are in the file you
+        attach below, so there is nothing to type in about them.
 
         Update the integration first if an update is offered. Nothing broken,
         only a diagnosis to share? Send it in
-        [a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=diagnosis.yml)
+        [a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=1-diagnosis.yml)
         instead.
+
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened
+      description: |
+        What you did, what you expected, and what you got instead. For a wrong
+        value, name the entity and say what the app or the device's display
+        shows at the same moment.
+    validations:
+      required: true
 
   - type: textarea
     id: diagnostics
@@ -31,17 +42,6 @@ body:
         allowed it in the standalone diagnosis. Both carry your current power
         and energy readings.
       placeholder: Drag the .json file here.
-    validations:
-      required: true
-
-  - type: textarea
-    id: what_happened
-    attributes:
-      label: What happened
-      description: |
-        What you did, what you expected, and what you got instead. For a wrong
-        value, name the entity and say what the app or the device's display
-        shows at the same moment.
     validations:
       required: true
 
@@ -67,17 +67,20 @@ body:
     id: ha_version
     attributes:
       label: Home Assistant version
-      description: Settings → About.
+      description: Only if you could not download the diagnostics, which hold it. Settings → About.
       placeholder: "2026.11.0"
-    validations:
-      required: true
 
-  - type: checkboxes
+  - type: dropdown
     id: contention
     attributes:
-      label: Before you file this
+      label: Does anything else read this inverter?
       description: |
-        A Sungrow inverter accepts very few Modbus connections at once, and
+        The YAML package, another Home Assistant, evcc, a logger, an energy
+        manager. A Sungrow accepts very few Modbus connections at once, and
         most reported dropouts are two clients competing for one.
       options:
-        - label: Nothing else is polling this inverter — not the YAML package, not another Home Assistant, not evcc or a logger.
+        - No, only this integration
+        - Yes (please name it under What happened)
+        - I do not know
+    validations:
+      required: true

@@ -10,7 +10,7 @@ ingest workflow); this is the order to apply them in.
 
 1. **Find what is new.** T-061 (Ingest new diagnoses), in milestone Recurring, holds
    the last-checked time and the `gh` commands. Each installation has one issue
-   (form `diagnosis.yml`, label `diagnosis`): an open one is not taken in yet or
+   (form `1-diagnosis.yml`, label `diagnosis`): an open one is not taken in yet or
    waits for an answer. A later file is a comment in it, also once it is closed,
    or still in #786, so read the comments newer than the last check as well. A bug report there is not ingested; step 7 traces it into the code
    for the maintainer. Only a diagnosis that arrived is taken in: who offered

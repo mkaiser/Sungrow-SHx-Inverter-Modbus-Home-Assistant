@@ -31,3 +31,4 @@ b98d3e7873b9f79876aae46ee94d8d21a24f311fd8c835e0ea3daa3af9bb9377  doc/images/HA-
 38a6ddafad70bdb7526176170def8acc9bb1038e6d1aad4fa17c6e75e87f0551  doc/images/HA-settings-setup-cluster.png
 c51bb520548ee6246b8eec57a4502ab45c7fd906c7a9a8910c6d2671acc91877  doc/images/HACS-add-integration-sungrow-modbus.png
 584b24936fb5365fbe5b3a46543aef300fb5618e2ce786ad63b96afd2045639e  doc/images/HA-marketplace-pre-release.png
+83fcd40dd612811fd853a135448cc164b5eb54d6fb0c5a695e32b4db9a88bceb  doc/images/HA-dashboard-diagnosis-send.png

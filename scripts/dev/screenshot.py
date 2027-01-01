@@ -681,6 +681,26 @@ def diagnosis_download(page: Page, url: str) -> Path:
     return target
 
 
+def diagnosis_send(page: Page, url: str) -> Path:
+    """Shoot the red box that asks for the document, after a read-only run.
+
+    It asks only where the run found news: give the simulator a `--seed` whose
+    firmware (input 2582 and 13250) no committed diagnosis has.
+    """
+    page.set_viewport_size({"width": 720, "height": 5000})
+    open_dashboard(page, url, "diagnosis")
+    answer_questions(page)
+    choose_mode(page, "read_only")
+    unlock(page)
+    run_card(page, "start").get_by_role("button", name="Start", exact=True).click()
+    box = page.locator("sungrow-modbus-tests-card .advice.send")
+    box.wait_for(timeout=600_000)
+    page.wait_for_timeout(1_000)
+    target = IMAGES / "HA-dashboard-diagnosis-send.png"
+    box.screenshot(path=str(target))
+    return target
+
+
 SHOTS: dict[str, Callable[[Page, str], Path]] = {
     "add-integration": add_integration,
     "dashboard-add": dashboard_add,
@@ -695,6 +715,7 @@ SHOTS: dict[str, Callable[[Page, str], Path]] = {
     "diagnosis-download": diagnosis_download,
     "diagnosis-questions": diagnosis_questions,
     "diagnosis-running": diagnosis_running,
+    "diagnosis-send": diagnosis_send,
     "diagnosis-start": diagnosis_start,
     "diagnosis-tab": diagnosis_tab,
     "setup-cluster": setup_cluster,

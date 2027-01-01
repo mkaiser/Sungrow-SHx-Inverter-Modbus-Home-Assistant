@@ -105,7 +105,7 @@ async def test_the_send_link_names_the_model_and_firmware_alone(
     registry.async_update_device(device.id, name_by_user="Cellar at home")
     query = parse_qs(urlsplit(diagnosis_form_url(hass, entry)).query)
     assert query == {
-        "template": ["diagnosis.yml"],
+        "template": ["1-diagnosis.yml"],
         "title": [f"[Diagnosis] {device.model}, {device.sw_version}"],
     }
     assert device.serial_number

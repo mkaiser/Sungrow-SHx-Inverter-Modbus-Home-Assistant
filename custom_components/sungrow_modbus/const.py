@@ -568,7 +568,7 @@ sessions a Sungrow grants, which is cheaper than a full entry and not free.
 #: installation an issue of its own. `download.diagnosis_form_url` adds the title.
 DIAGNOSIS_FORM_URL = (
     "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant"
-    "/issues/new?template=diagnosis.yml"
+    "/issues/new?template=1-diagnosis.yml"
 )
 
 #: Where every page of `doc/` that the integration links to is read; the

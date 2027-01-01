@@ -59,16 +59,22 @@ def test_no_field_asks_what_the_device_answers(path: Path) -> None:
     assert not asked, f"{path.name} asks for what a diagnosis reads: {asked}"
 
 
+def test_the_diagnosis_is_offered_first() -> None:
+    """GitHub lists the forms by file name, so the number is the order."""
+    names = [_load(path)["name"] for path in FORMS]
+    assert names == ["Send a diagnosis", "Bug report", "Feature request"]
+
+
 def test_a_bug_report_needs_the_file() -> None:
-    fields = {f["id"]: f for f in _fields(TEMPLATES / "integration_bug.yml")}
+    fields = {f["id"]: f for f in _fields(TEMPLATES / "2-bug.yml")}
     assert fields["diagnostics"]["validations"]["required"] is True
 
 
 def test_a_diagnosis_gets_the_label_the_ingest_looks_for() -> None:
     """The integration links to this file by name, with a title of its own."""
-    form = _load(TEMPLATES / "diagnosis.yml")
+    form = _load(TEMPLATES / "1-diagnosis.yml")
     assert form["labels"] == ["diagnosis"]
-    fields = {f["id"]: f for f in _fields(TEMPLATES / "diagnosis.yml")}
+    fields = {f["id"]: f for f in _fields(TEMPLATES / "1-diagnosis.yml")}
     assert fields["diagnosis"]["validations"]["required"] is True
 
 

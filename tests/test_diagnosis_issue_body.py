@@ -54,7 +54,7 @@ def test_every_absolute_link_names_a_file_that_exists() -> None:
 def test_the_way_to_an_issue_of_ones_own_comes_first() -> None:
     """Released versions link here, so the form has to be the first thing seen."""
     body = _body()
-    assert "issues/new?template=diagnosis.yml" in body[:400]
+    assert "issues/new?template=1-diagnosis.yml" in body[:400]
     assert body.index("Hi everyone!") < body.index("<details>")
 
 

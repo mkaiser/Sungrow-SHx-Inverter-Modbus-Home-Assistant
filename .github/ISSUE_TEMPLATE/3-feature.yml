@@ -18,12 +18,6 @@ body:
       description: An entity, an action, an option. If you know the register, name it.
 
   - type: textarea
-    id: alternatives
-    attributes:
-      label: What you use instead today
-      description: An automation, the app, another tool.
-
-  - type: textarea
     id: diagnostics
     attributes:
       label: Diagnostics file

@@ -168,7 +168,7 @@ Ask: **Open a pull request** with the document and the pages,
 or **just give me the file** for the issue. Recommend the PR only if it is news.
 
 **The file:** give the absolute path of each `.json` to send, and
-<https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=diagnosis.yml>,
+<https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=1-diagnosis.yml>,
 or their own diagnosis issue if they have one.
 In VS Code: right-click the file in the Explorer, *Download…*, then drag it into
 the form, or a comment there. Remind them: not the `.log`. Delete the scratch branch if

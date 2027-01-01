@@ -112,7 +112,7 @@ Assistant: Modbus over your LAN or WiFi, no cloud required.
   ([device-diagnosis/README.md](device-diagnosis/README.md)). A control appears
   only on firmware where a test watched it work: an *Extended test* unlocks
   what it watched on your own inverter, and sent in
-  [a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=diagnosis.yml)
+  [a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=1-diagnosis.yml)
   on everyone's with your firmware.
 
 ## Current status
@@ -299,7 +299,7 @@ How the integration grows: each diagnosis you send closes the loop.
   firmware and connection are read from it, so you do not type them in.
 - **A diagnosis of your installation** is the most useful contribution, one that
   says everything works included: send it in
-  [a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=diagnosis.yml).
+  [a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=1-diagnosis.yml).
   [Which devices are wanted](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786).
 
 ## Supporting the project

@@ -157,10 +157,13 @@ You get one `.json` file. Your serial number is replaced by a stand-in starting
 a home-network one (such as `192.168.1.20`), which says nothing about where you live. It does hold the time of the reading and the values at that moment
 ([what is in it](../device-diagnosis/README.md#what-a-run-writes-and-what-to-send)).
 Look at it, then attach it to
-[a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=diagnosis.yml).
+[a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=1-diagnosis.yml).
 **Send it on GitHub**, beside the download, opens the form with your model and
 firmware in the title; drag the file into its first box. Each installation has
 one issue: if you have yours already, add the new file there as a comment.
+
+<img src="images/HA-dashboard-diagnosis-send.png" width="466" alt="The red box at the top of the tests card: Please send us this diagnosis data, and why">
+
 **Whether it is worth sending** is said at the top of the tests card, in red
 when it is, one bullet a reason, and in the notification at the end of a run:
 controls your tests watched work where no release had, a firmware the project

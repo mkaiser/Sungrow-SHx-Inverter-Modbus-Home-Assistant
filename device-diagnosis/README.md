@@ -10,7 +10,7 @@ devices are missing and what each would settle.
 
 Any model is welcome, an RS, MG, T-series, wallbox, SBR or Logger above all.
 Send the result in
-[a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=diagnosis.yml),
+[a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=1-diagnosis.yml),
 one for each installation (a later file is a comment there);
 only where the integration gets something wrong, attach it to a bug report instead.
 Three ways to run it:
@@ -250,7 +250,7 @@ its own each. A capability test that could not put everything back leaves a
 
 No un-redacted copy of the document is written, so `--save
 device-diagnosis` cannot put a real serial here whatever it is asked.
-Look at the file, then attach it to [a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=diagnosis.yml) if you are
+Look at the file, then attach it to [a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=1-diagnosis.yml) if you are
 happy to.
 
 ### What the last line means

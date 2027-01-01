@@ -166,7 +166,7 @@ view or under **Configure**. Each has an answer for every house, *not sure*
 included.
 
 Send the document in
-[a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=diagnosis.yml).
+[a diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=1-diagnosis.yml).
 For a bug, see [troubleshooting](integration_help.md#troubleshooting) first,
 then open an issue with **Download diagnostics** (serial and address removed)
 and the version the Marketplace shows.

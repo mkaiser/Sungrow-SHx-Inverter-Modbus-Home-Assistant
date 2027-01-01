@@ -808,7 +808,7 @@ def render() -> str:
         "",
         "### Then send it",
         "",
-        "- **[A diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=diagnosis.yml)**:",
+        "- **[A diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/new?template=1-diagnosis.yml)**:",
         "  one for each installation; attach the file there, and a later one as a",
         "  comment.",
         "- **A pull request** adding your file to",
