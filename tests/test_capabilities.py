@@ -76,21 +76,16 @@ def test_every_model_in_the_table_has_a_family() -> None:
 
 
 def test_no_single_phase_model_is_classified_three_phase() -> None:
-    """The specific wrong answer a widened MG range would have given.
+    """SH*RL by the specification's grouping, MG by its first diagnosis.
 
-    SH5RL to SH10RL sit between MG10RL and MG12RL in the code space. Reaching
-    MG12RL by extending the MG range would have swept them up, and MG is
-    three-phase while SH*RL is not -- so four single-phase inverters would
-    have been told they had a phase B and a phase C.
+    The MG6RL read on 2026-12-31 states single phase at register 5002, where a
+    datasheet-derived table elsewhere gives every MG three phases.
     """
-    for code in (0x0D2B, 0x0D2C, 0x0D2D, 0x0D2E, 0x0D41, 0x0D42, 0x0D43):
+    sh_rl = (0x0D2B, 0x0D2C, 0x0D2D, 0x0D2E, 0x0D41, 0x0D42, 0x0D43)
+    mg = (0x0D27, 0x0D28, 0x0D2A, 0x0D2F, 0x0D31)
+    for code in sh_rl + mg:
         assert Capability.THREE_PHASE in known_absent(code), (
             f"0x{code:04X} ({DEVICE_TYPES[code]}) is single-phase"
-        )
-    # And the MG models around them keep their three phases.
-    for code in (0x0D2A, 0x0D2F, 0x0D31):
-        assert Capability.THREE_PHASE not in known_absent(code), (
-            f"0x{code:04X} ({DEVICE_TYPES[code]}) is three-phase"
         )
 
 

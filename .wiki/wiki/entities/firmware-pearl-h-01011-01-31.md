@@ -18,6 +18,8 @@ capability-test runs and no register dump ([the reading](../sources/sh15t-3p-bru
   charge and discharge, the export limit under a discharge and a restart.
 - **The [site import limit](register-32998.md) capped more than asked**, three times, so it is not confirmed here,
   where 01.30 has it.
+- **[Register 13074](register-13074.md) stores a written word as handed**: the held 15000 W written back was accepted,
+  where ten times it is above the maximum, so it is in `export_scale.WRITE_SCALE_ON_FIRMWARE`.
 - One [PV cut](register-31211.md) at 734 W of PV did nothing; 13018 reads 0xFFFF.
 - 33209 refused its own word 1 and 33155 a write, each with 0x04.
 

@@ -4252,3 +4252,6 @@ Code review (integration setup): the poll's wait for the inverter after a lost b
 ## [2027-01-01] lint | The pre-push privacy check reads a pushed tag's message
 Code review (dev and CI): an annotated tag's message is the published release note, and a tag of a commit already pushed
 added nothing the check read; `check_privacy.py --push` reads it now. Pages: [serial anonymization](concepts/serial-anonymization.md).
+
+## [2027-01-01] lint | Three measured 13074 factors reach the fallback, and the MG is single-phase in the family table
+Code review (hybrid inverter map): 51.04, 01.31 and BARITE-H 01.21 had answered 1:1 to the probe in committed diagnoses and were missing from `export_scale.WRITE_SCALE_ON_FIRMWARE`; `tests/test_export_scale.py` now holds the table to every probe answer. MG joins THREE_PHASE in `ABSENT_IN` from the MG6RL's 5002. Pages: [register 13074](entities/register-13074.md), [01.31](entities/firmware-pearl-h-01011-01-31.md).

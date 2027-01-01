@@ -5,8 +5,8 @@ measured. Its **write** side differs between firmwares:
 
 * every SH-RT B001 firmware measured (P020, P022, P023) multiplies the word
   it is handed by ten before storing it -- write 60, hold 600;
-* `01011.95.03`, and the SH-RS and SH-T firmware measured, store the word as
-  handed -- write 60, hold 60.
+* `01011.95.03`, and the SH-RS, SH-T and MG firmware measured, store the word
+  as handed -- write 60, hold 60.
 
 The wiki's `register-13074` page has the houses behind each.
 Dividing every write by ten is right on the first and sets a tenth of what was
@@ -270,8 +270,10 @@ WRITE_SCALE_ON_FIRMWARE: dict[str, int] = {
     "SAPPHIRE-H_B001.V000.P020": MULTIPLIER,
     "SAPPHIRE-H_B001.V000.P022": MULTIPLIER,
     "SAPPHIRE-H_B001.V000.P023": MULTIPLIER,
-    # SH-RT on the older numbering: fwitten's pair and swo14's cluster.
+    # SH-RT on the older numbering: fwitten's pair and swo14's cluster (95.03),
+    # JP (51.04: the capability test's probe, 10000 W written back accepted).
     "SAPPHIRE-H_01011.95.03": 1,
+    "SAPPHIRE-H_01011.51.04": 1,
     # SH-T: oliver-graf and GalKar (P071), Mike Grant (P067, a watched cap),
     # Omar (P041), WS (P073: the integration's own write, 1060 held for 1060),
     # jusmop (P069: the capability test's probe, 15000 W written back accepted).
@@ -280,14 +282,19 @@ WRITE_SCALE_ON_FIRMWARE: dict[str, int] = {
     "PEARL-H_B000.V000.P071": 1,
     "PEARL-H_B000.V000.P073": 1,
     "PEARL-H_B001.V001.P041": 1,
-    # SH-T on the older numbering, which has no 13250: an anonymous SH15T,
-    # the capability test's probe (15000 W written back accepted).
+    # SH-T on the older numbering, which has no 13250: an anonymous SH15T
+    # (01.30) and brucesm's (01.31), the capability test's probe (15000 W
+    # written back accepted).
     "PEARL-H_01011.01.30": 1,
+    "PEARL-H_01011.01.31": 1,
     # SH-RS: bleughb (P057), Jam3s97 (P065), icefest (P066), adelin (P070).
     "SUNSTONE-H_B000.V002.P057": 1,
     "SUNSTONE-H_B000.V002.P065": 1,
     "SUNSTONE-H_B000.V001.P066": 1,
     "SUNSTONE-H_B000.V001.P070": 1,
+    # MG: an anonymous MG6RL, the probe (6000 W written back accepted) and a
+    # watched 1250 W cap. By 2582: its 13250 reads empty through the dongle.
+    "BARITE-H_01011.01.21": 1,
 }
 
 

@@ -669,3 +669,42 @@ async def test_a_probe_that_writes_nothing_announces_no_write(dry_run: bool) -> 
 
     assert result.wrote is None
     assert heard == []
+
+
+def _probe_answers(node: object) -> list[dict[str, object]]:
+    """Every export-scale block in a diagnosis, at any depth."""
+    if isinstance(node, dict):
+        found = [node] if "write_units_per_count" in node and "answer" in node else []
+        return found + [b for v in node.values() for b in _probe_answers(v)]
+    if isinstance(node, list):
+        return [b for v in node for b in _probe_answers(v)]
+    return []
+
+
+def test_every_factor_a_diagnosis_measured_is_in_the_table() -> None:
+    """A probe's answer in a committed diagnosis reaches the fallback.
+
+    Where the probe cannot ask (a house at 0 W, or below a tenth of its
+    maximum), the number entity writes only at the factor measured on that
+    exact firmware. 51.04, 01.31 and the MG's P021 had each answered 1:1 in a
+    diagnosis and were missing, so such a house could not set its limit.
+    """
+    import json
+    from pathlib import Path
+
+    results = Path(__file__).resolve().parent.parent / "device-diagnosis/results"
+    missing: dict[tuple[object, ...], tuple[object, str]] = {}
+    for path in sorted(results.glob("inverter/*.json")):
+        document = json.loads(path.read_text(encoding="utf-8"))
+        values = (document.get("readings") or {}).get("values") or {}
+        firmware = (
+            values.get("sungrow_version_1"),
+            values.get("inverter_firmware_version"),
+        )
+        for block in _probe_answers(document):
+            factor = block["write_units_per_count"]
+            if factor not in (1, MULTIPLIER) or block.get("left_changed"):
+                continue
+            if export_scale.fallback(firmware, MODE_ON) != factor:
+                missing[firmware] = (factor, path.name)
+    assert not missing, missing

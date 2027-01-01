@@ -98,7 +98,7 @@ class SungrowInverter(RefusalMemory):
             setattr(self, attribute, component(unit))
         self.clock: SystemClock
         self.derived = Derived(self)
-        #: The day's import and export, where 13036 and 13045 stand still.
+        #: The day's import and export, where 13036 and 13045 fall behind.
         self.grid_day = GridDay()
         #: The controls this device's own capability test watched work
         #: (`capability_test.unlock`), set by whoever keeps its runs.

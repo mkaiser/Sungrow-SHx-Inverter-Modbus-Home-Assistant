@@ -17,11 +17,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ..const import (
-    MODE_DISABLED as MODE_DISABLED,
-    MODE_ENABLED as MODE_ENABLED,
-    model_for,
-)
+from ..const import MODE_DISABLED, MODE_ENABLED, model_for
 from .faults import FAULT_WORDS, Kind, reported
 from .registers import HISTORY_FIRST_YEAR, HISTORY_YEARS
 
@@ -139,9 +135,6 @@ GRID_VERDICT_FIELDS: tuple[str, ...] = (
     "meter_active_power",
     "export_power_raw",
 )
-
-#: What Sungrow's writable mode registers mean: `const.MODE_ENABLED` and
-#: `MODE_DISABLED`, which `scripts/generate/tables/writes.py` sends from here.
 
 #: Bits of the power flow status register, which the YAML tested one at a time
 #: to produce seven binary sensors.

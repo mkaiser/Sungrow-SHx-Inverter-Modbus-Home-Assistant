@@ -129,8 +129,9 @@ class Capability(StrEnum):
 
     That last one matters: #756 reports them refused over the LAN port of an
     SH10RT-20 on **95.14**, and bar12's SH10RT-20 on 95.14 reads 231.7 V over
-    its cable. So this is *not* a firmware gate, and `ABSENT_ON_FIRMWARE`
-    does not carry it.
+    its cable. So on an SH-RT this is *not* a firmware gate. `ABSENT_ON_FIRMWARE`
+    carries it only for the K family's firmware, whose whole 5720-5746 read
+    never answers, over its own LAN port too.
     """
 
     FORCED_STARTUP = "forced_startup"
@@ -349,7 +350,7 @@ class Family(StrEnum):
     """Single-phase hybrids, SH3.0RS to SH10RS."""
 
     MG = "MG"
-    """Three-phase MG5RL to MG12RL.
+    """Single-phase MG5RL to MG12RL.
 
     Not the same family as `RL` even though every member's name ends in RL --
     see that entry.
@@ -381,8 +382,7 @@ class Family(StrEnum):
     Distinct from `MG` despite sharing the RL suffix and interleaving with it
     in the device type codes. The specification treats them as two groups,
     writing "MG5-12RL and SH3-10RL are not supported" wherever it excludes
-    both, and they differ in the thing that matters: an MG*RL is three-phase,
-    an SH*RL single-phase.
+    both. Both are single-phase; nothing here has been read from an SH*RL.
     """
 
     CX = "CX"
@@ -403,7 +403,7 @@ class Family(StrEnum):
 #: MG5RL to MG10RL occupy 0x0D27-0x0D2A, SH5RL to SH10RL follow at
 #: 0x0D2B-0x0D2E, and then MG12RL and MG7.5RL appear *above* them at 0x0D2F
 #: and 0x0D31. A code range wide enough to cover MG12RL would classify four
-#: single-phase inverters as three-phase MG.
+#: SH*RL as MG, a group the specification keeps apart.
 #:
 #: A name cannot interleave. `DEVICE_TYPES` is checked against Appendix 1 by
 #: [tests/test_device_types.py](../../tests/test_device_types.py), so the
@@ -481,23 +481,19 @@ ABSENT_IN: dict[Capability, frozenset[Family]] = {
     Capability.FORCED_STARTUP: frozenset({Family.CX}),
     # Single-phase families have no phase B or C.
     #
-    # **MG is deliberately not in this set.** No source says it is
-    # single-phase, and this table records absence *learned from* something.
-    # The only external evidence anyone has produced says the opposite: the
-    # datasheet-derived model table in
-    # [ha-modbus-manager](https://github.com/TCzerny/ha-modbus-manager) gives
-    # `phases: 3` for MG5RL through MG12RL. Sungrow's own Appendix 1 lists
-    # MPPT and strings per model but not phases, so it does not settle it.
+    # MG from a measurement, against the datasheet-derived table in
+    # [ha-modbus-manager](https://github.com/TCzerny/ha-modbus-manager), which
+    # gives `phases: 3` for MG5RL through MG12RL: the first MG read, an
+    # anonymous MG6RL on BARITE-H P021, states single phase at register 5002
+    # (2026-12-31, three readings). Sungrow's own Appendix 1 lists MPPT and
+    # strings per model but not phases.
+    #   mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan.json
     #
     # Behaviourally this costs nothing either way: no entry here gates
     # anything (`resolve`), and register 5002 states the output type
     # outright, so a real MG gets the right answer from the device. What
-    # changes is the claim `doc/compatibility.md` publishes for a model nobody
-    # has read, and asserting single-phase there on no evidence was the weaker
-    # of the two options. One MG diagnosis settles it.
-    #
-    # SH*RL stays, and is why RL is a separate family from MG.
-    Capability.THREE_PHASE: frozenset({Family.RS, Family.RL, Family.K}),
+    # changes is the claim `doc/compatibility.md` publishes.
+    Capability.THREE_PHASE: frozenset({Family.RS, Family.RL, Family.K, Family.MG}),
 }
 
 #: Where a capability is **measured** absent on one firmware, keyed by the ARM

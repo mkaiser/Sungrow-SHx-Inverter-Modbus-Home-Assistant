@@ -25,8 +25,8 @@ MODE_DISABLED = 0x55
 #: never read off a code range. MG and SH*RL interleave inside 0x0D2x -- MG5RL
 #: to MG10RL at 0x0D27-0x0D2A, then SH5RL to SH10RL at 0x0D2B-0x0D2E, then
 #: MG12RL again at 0x0D2F -- and a range over that gap would call four
-#: single-phase inverters three-phase MG. `family_for` reads the model *name*
-#: from this table instead.
+#: SH*RL MG, a group the specification keeps apart. `family_for` reads the
+#: model *name* from this table instead.
 DEVICE_TYPES: dict[int, str] = {
     0x0D03: "SH5K-V13",
     0x0D06: "SH3K6",
