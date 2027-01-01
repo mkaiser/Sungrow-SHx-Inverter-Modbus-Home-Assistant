@@ -702,6 +702,41 @@ async def test_auto_repeat_starts_an_sg_run_when_due_and_ends_when_settled(
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
+async def test_an_sg_check_no_run_makes_does_not_repeat_for_ever(hass) -> None:
+    """A step a run leaves out is no try, so it stayed due, as on a hybrid."""
+    from datetime import timedelta
+    from unittest.mock import patch
+
+    from custom_components.sungrow_modbus.const import MODE_DIAGNOSTICS
+    from custom_components.sungrow_modbus.continuous import MAX_STARTS
+    from homeassistant.util import dt as dt_util
+
+    from .sg_helpers import setup_sg
+
+    entry = await setup_sg(hass, MODE_DIAGNOSTICS)
+    runner = entry.runtime_data.diagnosis
+    now = dt_util.utcnow()
+    starts: list[Any] = []
+
+    def start(**_: Any) -> bool:
+        starts.append(now)
+        return True
+
+    check = ("power_limitation_effect", "a running SG feeding the grid")
+    with (
+        patch.object(runner, "documented_awaited", return_value=[check]),
+        patch.object(runner, "documented_due", return_value=[check[0]]),
+        patch.object(runner, "async_start", side_effect=start),
+    ):
+        runner.continuous.async_turn_on()
+        for _ in range(3 * 24 * 60):
+            now += timedelta(minutes=1)
+            runner.continuous._async_tick(now)
+    assert len(starts) == MAX_STARTS
+    assert not runner.continuous.active
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
 async def test_skip_completed_tests_governs_an_sg_single_run(hass) -> None:
     """On, a single run leaves out what is established; off, it does it all."""
     from custom_components.sungrow_modbus.const import MODE_DIAGNOSTICS

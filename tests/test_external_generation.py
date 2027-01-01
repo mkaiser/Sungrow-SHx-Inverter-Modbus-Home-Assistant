@@ -361,6 +361,34 @@ async def test_channel_2_and_a_named_source_add_up(
     assert float(hass.states.get(CORRECTED).state) == pytest.approx(reported + 1500)
 
 
+async def test_channel_2_no_longer_answering_makes_the_correction_unknown(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Its block is polled apart: its last value must not stand in for a reading.
+
+    Once the polls that keep a value through a timeout are spent.
+    """
+    from custom_components.sungrow_modbus.coordinator import UNSETTLED_POLLS
+
+    _channel_2(sungrow_unit, -4654)
+    entry = await _setup(
+        hass, sungrow_unit, {CONF_METER_CHANNEL_2: CHANNEL_2_GENERATOR}
+    )
+    runtime = entry.runtime_data
+    for _ in range(UNSETTLED_POLLS):
+        # A new timeout each poll: one carried over is counted once.
+        sungrow_unit.fail_read(
+            CHANNEL_2, ModbusTimeoutError("no answer"), register_type="input"
+        )
+        await runtime.coordinator_for("meter_channel_2").async_refresh()
+    await runtime.coordinator_for("realtime_input").async_refresh()
+    await hass.async_block_till_done()
+
+    state = hass.states.get(CORRECTED)
+    assert state.state == STATE_UNKNOWN
+    assert state.attributes["external_sources_not_reporting"] == ["meter_channel_2"]
+
+
 async def test_a_load_on_channel_2_corrects_nothing(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:

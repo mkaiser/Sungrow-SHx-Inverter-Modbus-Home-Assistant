@@ -515,6 +515,40 @@ async def test_an_untouched_field_stays_in_the_leftover(
     assert set(snapshot.values) == {"battery_max_soc"}
 
 
+async def test_two_owner_writes_at_once_both_leave_the_leftover(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    """Two platforms write at once: neither save may put back the other's field."""
+    import asyncio
+
+    from custom_components.sungrow_modbus import capability_test
+    from custom_components.sungrow_modbus.capability_test import async_leftover
+    from custom_components.sungrow_modbus.write_owner import async_owner_wrote
+
+    await _leave_snapshot(
+        hass,
+        entry,
+        {"battery_min_soc": 5.0, "battery_max_soc": 95.0, "export_power_limit": 0.0},
+    )
+
+    async def slow_load(*args: Any) -> Any:
+        # A real file read gives the other write its turn here; the test's
+        # storage answers at once.
+        found = await async_leftover(*args)
+        await asyncio.sleep(0)
+        return found
+
+    with patch.object(capability_test, "async_leftover", slow_load):
+        await asyncio.gather(
+            async_owner_wrote(hass, entry, "fast_holding", [(MIN_SOC_ADDRESS, 200)]),
+            async_owner_wrote(hass, entry, "fast_holding", [(MAX_SOC_ADDRESS, 900)]),
+        )
+
+    snapshot = await async_leftover(hass, entry)
+    assert snapshot is not None
+    assert set(snapshot.values) == {"export_power_limit"}
+
+
 async def test_an_owner_write_takes_its_word_into_a_managed_leftover(
     hass: HomeAssistant, entry: MockConfigEntry
 ) -> None:

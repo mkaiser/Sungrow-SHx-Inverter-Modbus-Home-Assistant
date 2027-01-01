@@ -90,6 +90,10 @@ OWNER_QUIET_EV = timedelta(minutes=10)
 #: `hass.data` key: how many runs hold each entry's link, by entry id.
 DATA_RUNS_HOLDING = f"{DOMAIN}_runs_holding"
 
+#: `hass.data` key: a lock per entry id around the owner's amendments of a
+#: leftover snapshot (`async_owner_wrote`).
+DATA_AMENDING = f"{DOMAIN}_amending"
+
 #: Translation key of the Repairs notice shown while a run holds an entry's
 #: controls; the issue id adds the entry id.
 RESTART_NOTICE = "capability_test_writing"
@@ -397,20 +401,29 @@ async def async_owner_wrote(
     component: str,
     writes: Sequence[tuple[int, int | None]],
 ) -> None:
-    """Record a write the owner made, and keep a leftover snapshot from undoing it."""
+    """Record a write the owner made, and keep a leftover snapshot from undoing it.
+
+    One amendment at a time per entry: each loads the snapshot, changes it and
+    saves it across awaits, and two controls of different platforms may write
+    at once (`PARALLEL_UPDATES` is per platform). Side by side, the second
+    save would put back the field the first had dropped.
+    """
     entry.runtime_data.owner_writes[component] = dt_util.utcnow()
     addresses = {address for address, _word in writes}
-    try:
-        await _async_amend_inverter_leftover(hass, entry, addresses)
-        await _async_amend_documented_leftover(hass, entry, writes)
-        if component == EV_CHARGER:
-            await _async_amend_managed_leftover(hass, entry, writes)
-    except Exception:  # the write succeeded; the leftover keeps its repair
-        _LOGGER.exception(
-            "%s: the owner's write could not be taken into a capability test's "
-            "leftover snapshot; its repair would still write the old value back",
-            entry.title,
-        )
+    locks: dict[str, asyncio.Lock] = hass.data.setdefault(DATA_AMENDING, {})
+    async with locks.setdefault(entry.entry_id, asyncio.Lock()):
+        try:
+            await _async_amend_inverter_leftover(hass, entry, addresses)
+            await _async_amend_documented_leftover(hass, entry, writes)
+            if component == EV_CHARGER:
+                await _async_amend_managed_leftover(hass, entry, writes)
+        except Exception:  # the write succeeded; the leftover keeps its repair
+            _LOGGER.exception(
+                "%s: the owner's write could not be taken into a capability "
+                "test's leftover snapshot; its repair would still write the old "
+                "value back",
+                entry.title,
+            )
 
 
 def _address_of(device: Any, name: str) -> int | None:

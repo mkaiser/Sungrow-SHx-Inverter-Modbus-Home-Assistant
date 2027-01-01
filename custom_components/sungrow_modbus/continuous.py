@@ -314,6 +314,10 @@ class ContinuousCapabilityTest:
         self._early_at = self._last_end + GAP_USEFUL
         return now >= self._early_at
 
+    def _may_try(self, name: str) -> bool:
+        """Whether a run may still be started for this check (`MAX_STARTS`)."""
+        return self._starts[name] < MAX_STARTS
+
     def _note_start(
         self, now: datetime, folded: dict[str, Any] | None, due: list[str]
     ) -> None:
@@ -354,12 +358,12 @@ class ContinuousCapabilityTest:
         waiting = [
             (name, need)
             for name, need in (ledger.awaited(folded) if inverter else [])
-            if self._starts[name] < MAX_STARTS
+            if self._may_try(name)
         ]
         forced = (
             inverter
             and self._forced_startup_wanted(folded)
-            and self._starts[ledger.FORCED_STARTUP_CHECK] < MAX_STARTS
+            and self._may_try(ledger.FORCED_STARTUP_CHECK)
         )
         wallbox_waiting = self.runner.wallbox_awaited()
         if not waiting and not forced and not wallbox_waiting:
@@ -433,9 +437,7 @@ class ContinuousCapabilityTest:
         asleep = self._inverter_running() is False
         if not asleep:
             due = [
-                name
-                for name in ledger.due(folded, self.live())
-                if self._starts[name] < MAX_STARTS
+                name for name in ledger.due(folded, self.live()) if self._may_try(name)
             ]
         elif forced and self._forced_startup_due():
             due = [ledger.FORCED_STARTUP_CHECK]
@@ -493,13 +495,18 @@ class ContinuousCapabilityTest:
         device's own ledger (`documented_ledger.awaited`), judged by its table's
         needs on the last poll (an SG only while it feeds the grid), for the
         checks the owner allows and no run established, each tried at most
-        `attempts.MAX_ATTEMPTS` times.
+        `attempts.MAX_ATTEMPTS` times. A step a run left out is no try there
+        either, so `MAX_STARTS` bounds it as it does the hybrid's.
         """
-        waiting = self.runner.documented_awaited()
+        waiting = [
+            (name, need)
+            for name, need in self.runner.documented_awaited()
+            if self._may_try(name)
+        ]
         if not waiting:
             self.async_turn_off("nothing left that a run at another moment can answer")
             return
-        due = self.runner.documented_due()
+        due = [name for name in self.runner.documented_due() if self._may_try(name)]
         if not self._may_start(now, due):
             assert self._ready_at is not None
             at = self._early_at or self._ready_at

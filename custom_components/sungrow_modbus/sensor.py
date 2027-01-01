@@ -29,6 +29,7 @@ from .battery_descriptions import (
     MODULE_DESCRIPTIONS,
     PACK_DESCRIPTIONS,
 )
+from .cluster import CHANNEL_2_POWER
 from .const import CONF_KIND, DOMAIN, KIND_SITE
 from .coordinator import SungrowConfigEntry, SungrowRuntimeData, diagnostics_only
 from .derived_descriptions import DERIVED_SENSORS
@@ -784,15 +785,23 @@ class SungrowExternalSensor(SungrowEntity, SensorEntity):
 
         A generator on the meter's channel 2 is one more source, read from
         this inverter's own meter and negated: the clamp reads it negative
-        while it produces. Unread, it is missing like any other source.
+        while it produces. Unread, or its block no longer answering, it is
+        missing like any other source: the block is polled apart from the
+        reading it corrects, and its last value would otherwise stand.
         """
-        total, missing = external_power(self.hass, self._runtime_data.external_sources)
-        if not self._runtime_data.channel_2_generator:
+        runtime = self._runtime_data
+        total, missing = external_power(self.hass, runtime.external_sources)
+        if not runtime.channel_2_generator:
             return total, missing
-        channel_2 = present(
-            self.coordinator.device.field("meter_channel_2_total_active_power")
-        )
-        if not isinstance(channel_2, (int, float)) or isinstance(channel_2, bool):
+        component = runtime.component_of(CHANNEL_2_POWER)
+        polled = runtime.coordinators.get(component)
+        channel_2 = present(self.coordinator.device.field(CHANNEL_2_POWER))
+        if (
+            polled is None
+            or not polled.answering(component)
+            or not isinstance(channel_2, (int, float))
+            or isinstance(channel_2, bool)
+        ):
             return None, (*missing, CHANNEL_2_SOURCE)
         return (None if total is None else total - channel_2), missing
 
