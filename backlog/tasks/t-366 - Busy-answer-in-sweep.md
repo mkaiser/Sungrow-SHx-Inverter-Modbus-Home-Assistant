@@ -4,6 +4,9 @@ title: Busy answer in sweep
 status: Decision
 assignee: []
 created_date: '2027-01-01T01:40:13Z'
+updated_date: '2027-01-01T03:47:07Z'
+field_updated_at:
+  content: '2027-01-01T03:47:07.775Z'
 labels:
   - integration
   - agent
@@ -36,3 +39,9 @@ Options:
 
 Recommendation: 1, with a test per probe in tests/test_sweep.py and tests/test_prober.py raising the real ServerDeviceBusyError / ServerDeviceFailureError.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2027-01-01 04:47 CET: part of it fixed by the other-devices code review (2ad50e0): wallbox.probe now raises on a busy 0x04/0x06 answer, as the pack and EnergyBridge probes do, and probe_units counts the busy answer as the endpoint answering. Still open: the prober not asking again after a busy answer, and battery.probe_units reporting no pack when unit 2 answers busy.
+<!-- SECTION:NOTES:END -->
