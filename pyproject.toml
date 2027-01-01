@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "hatch-fancy-pypi-readme"]
 build-backend = "hatchling.build"
 
 [project]
@@ -9,7 +9,7 @@ name = "sungrow-modbus"
 # installed version against it on every start.
 version = "1.2.0b2"
 description = "Talk to Sungrow inverters, batteries and wallboxes over Modbus."
-readme = "README.md"
+dynamic = ["readme"]
 requires-python = ">=3.13"
 license = "MIT"
 authors = [{ name = "Martin Kaiser" }]
@@ -21,6 +21,29 @@ discovery = ["zeroconf>=0.39.0"]
 
 [project.urls]
 Homepage = "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant"
+
+# PyPI shows the README but resolves its relative paths against pypi.org, where
+# none of them exist: images break and links lead nowhere. Rewritten at build
+# time to absolute GitHub URLs, so the README itself keeps working on GitHub,
+# forks and branches. Images from raw.githubusercontent.com (served with their
+# real type, SVG included), links to the blob view.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(!\[[^\]]*\]\()(?![a-z]+:|#)([^)]+)\)'
+replacement = '\1https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/\2)'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '( (?:src|srcset)=")(?![a-z]+:)([^"]+)"'
+replacement = '\1https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/\2"'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(\]\()(?![a-z]+:|#)([^)]+)\)'
+replacement = '\1https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/\2)'
 
 # Fetched by scripts/release/fetch_cards.py and not committed, so named here:
 # hatchling leaves out what git ignores.
