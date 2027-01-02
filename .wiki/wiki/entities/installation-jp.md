@@ -16,8 +16,11 @@ An [SH10RT-V112](device-sh-rt.md) on [`SAPPHIRE-H_01011.51.04`](firmware-sapphir
 - **The first capability test on a `51.0x` firmware**: the EMS heartbeat, the site import limit, the forced-charging
   window and the discharge windows all did as told, after dark.
 - Feed-in limitation is off at 10000 W, bounds 0-10000 W; backup mode off.
-- Still to measure here: the export cap on PV and the global MPP scan, which need daylight.
+- **In daylight (2027-01-02, #847)**: the clock and the global MPP scan work, so 51.04 has both; forced discharge and
+  the discharging start threshold did as told, and the power limits' upper bounds are not enforced.
+- Still to measure here: the export cap on PV, which drifted.
 
 ## Diagnoses
 
 - [SH10RT-V112 on 01011.51.04, JP, behind a Modbus proxy](../sources/sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-summary.md)
+- [Second reading: the clock and the MPP scan in daylight](../sources/sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-2-summary.md)

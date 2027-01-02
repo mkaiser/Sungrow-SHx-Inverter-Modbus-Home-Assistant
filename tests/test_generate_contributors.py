@@ -18,9 +18,14 @@ import generate_contributors
 
 
 def _document(
-    reporter: str | None, stand_in: str = "", part: str = "device"
+    reporter: str | None,
+    stand_in: str = "",
+    part: str = "device",
+    read_at: str = "",
 ) -> dict[str, Any]:
     document: dict[str, Any] = {"user_inputs": {"reporter": reporter}}
+    if read_at:
+        document["read_at"] = read_at
     if stand_in:
         document[part] = {"serial_anonymized_hashed": stand_in}
     return document
@@ -52,3 +57,18 @@ def test_one_line_per_person_and_nobody_anonymous(
         ("Omar", 3),
         ("swo14", 3),
     ]
+
+
+def test_a_tie_goes_to_the_name_given_first(monkeypatch: pytest.MonkeyPatch) -> None:
+    """One device, one document under each name: the first name stays.
+
+    Alphabetical order would list the owner by the label typed later
+    (``WR1`` after ``Stefan``).
+    """
+    documents = [
+        _document("WR1", "anon-1", read_at="2027-01-02T10:00:00Z"),
+        _document("Stefan", "anon-1", read_at="2026-12-30T08:00:00Z"),
+    ]
+    monkeypatch.setattr(generate_contributors, "_documents", lambda: documents)
+
+    assert generate_contributors.contributors() == [("Stefan", 2)]

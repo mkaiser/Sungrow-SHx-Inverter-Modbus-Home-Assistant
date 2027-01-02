@@ -17,3 +17,5 @@ runs in #845 (1.1.0) tested nothing (`src/sungrow_modbus/simulated.py` no longer
 
 - [The host](../sources/sh60rt-v112-3p-stefan-anon-722345-battery-sbr128-meter-direct-lan-summary.md)
 - [The client (WR2)](../sources/sh60rt-v112-3p-wr2-anon-616712-battery-none-direct-lan-summary.md)
+- [The host (WR1), an extended run stamped simulated](../sources/sh60rt-v112-3p-wr1-anon-722345-battery-sbr128-meter-direct-lan-summary.md)
+- [The client (WR2), second reading, stamped simulated](../sources/sh60rt-v112-3p-wr2-anon-616712-battery-none-direct-lan-2-summary.md)

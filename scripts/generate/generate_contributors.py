@@ -64,12 +64,16 @@ def contributors() -> list[tuple[str, int]]:
     """Return each contributor's name and how many diagnoses they sent, by name."""
     spellings: dict[str, Counter[str]] = {}
     devices: dict[str, set[str]] = {}
+    # When a spelling was first sent: a tie goes to the name given first.
+    first: dict[str, str] = {}
     for document in _documents():
         name = str((document.get("user_inputs") or {}).get("reporter") or "").strip()
         key = name.lower()
         if key in ANONYMOUS or key == MAINTAINER:
             continue
         spellings.setdefault(key, Counter())[name] += 1
+        read_at = str(document.get("read_at") or "~")
+        first[name] = min(first.get(name, read_at), read_at)
         if stand_in := _stand_in(document):
             devices.setdefault(key, set()).add(stand_in)
 
@@ -94,7 +98,10 @@ def contributors() -> list[tuple[str, int]]:
 
     listed = []
     for counter in people.values():
-        name = max(counter, key=lambda spelling: (counter[spelling], spelling))
+        name = min(
+            counter,
+            key=lambda spelling: (-counter[spelling], first[spelling], spelling),
+        )
         listed.append((name, sum(counter.values())))
     return sorted(listed, key=lambda item: item[0].lower())
 

@@ -22,9 +22,13 @@ behind a Modbus proxy, with a capability test ([the reading](../sources/sh10rt-v
   read back 600, over the cable.
 - 33047, 33048, 13052, 33149 and 33150 store a value over the maximum the integration offers; 13058 and 13059 refuse
   one.
+- **[The clock](register-5000-to-5005.md) can be set and the global MPP scan works** ([the second reading](../sources/sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-2-summary.md), in
+  daylight): 59.5 s of 60 s, running on 12 s; tracker 2 from 423 V to 312 V. Both in `CONFIRMED_ON_FIRMWARE` by
+  version 1, since 13250 never answers here.
 - A restart took 377 s from the start command to Running.
 - 31211 and 13018 read 0xFFFF: no PV cut, no PV power limitation. 13088 does not read.
 
 ## Diagnoses
 
 - [SH10RT-V112 on 01011.51.04, JP, the inverter's own LAN port behind a proxy](../sources/sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-summary.md)
+- [The second reading, in daylight](../sources/sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-2-summary.md)

@@ -739,8 +739,13 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # check: a 1249 W charge ended 43 to 45 s after 40 s was written, EMS mode
     # set to 0.
     #   sh80rt-v112-3p-rittek-anon-763725-battery-sbr096-meter-direct-lan.json
+    # An anonymous MG6RL on BARITE-H P021 through a WiNet-S2, master/slave mode
+    # off, 2027-01-02, the same check: the charge ended by itself 42 to 44 s
+    # after 40 s was written. Keyed by version 1, as its MPP scan is.
+    #   mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-5.json
     Capability.EMS_HEARTBEAT_CONTROL: frozenset(
         {
+            "BARITE-H_01011.01.21",
             "PEARL-H_01011.01.30",
             "PEARL-H_01011.01.31",
             "PEARL-H_B000.V000.P073",
@@ -963,6 +968,10 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # the first MG read: tracker 2 from 297 V to 137 V. Keyed by version 1:
     # the integration's own read of 13250 is empty through that dongle.
     #   mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-3.json
+    # And JP's SH10RT-V112 on 51.04 over the cable behind a Modbus proxy,
+    # 2027-01-02: tracker 2 from 423 V to 312 V. Keyed by version 1: 13250
+    # never answers on 51.04.
+    #   sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-2.json
     Capability.GLOBAL_MPP_SCAN_CONTROL: frozenset(
         {
             "BARITE-H_01011.01.21",
@@ -970,6 +979,7 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
             "PEARL-H_01011.01.31",
             "PEARL-H_B000.V000.P071",
             "PEARL-H_B000.V000.P073",
+            "SAPPHIRE-H_01011.51.04",
             "SAPPHIRE-H_01011.95.01",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
@@ -990,9 +1000,13 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # Adam Grieger's SH25T on P071 through a WiNet-S2, 2027-01-02: 59 s of 60 s,
     # running on for 12 s, which a dongle's stale copy cannot (#839).
     #   sh25t-b000v000p071-3p-adam-grieger-anon-542140-battery-sungrow-winet-lan-3.json
+    # JP's SH10RT-V112 on 51.04 over the cable behind a Modbus proxy,
+    # 2027-01-02: 59.5 s of 60 s, running on for 12 s; keyed by version 1.
+    #   sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-2.json
     Capability.CLOCK_CONTROL: frozenset(
         {
             "PEARL-H_B000.V000.P071",
+            "SAPPHIRE-H_01011.51.04",
             "SAPPHIRE-H_01011.95.03",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",

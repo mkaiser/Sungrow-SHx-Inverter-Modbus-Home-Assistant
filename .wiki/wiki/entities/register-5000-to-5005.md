@@ -26,9 +26,12 @@ of inverter (`src/sungrow_modbus/clock.py`).
   **And on [P022](firmware-sapphire-h-b001-v000-p022.md) and [P023](firmware-sapphire-h-b001-v000-p023.md)** over the cable:
   59 s, running on 12 s, at [gerd](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-002678-battery-sbr096-meter-direct-lan-5-summary.md)
   and [bar12](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-812576-battery-sbr096-meter-direct-lan-3-summary.md). **And through a [WiNet-S](device-winet-s.md)**, on
-  an SH8.0RT-20 on 01011.95.14: 58.7 s, running on 12 s, given back within 0.7 s ([the run](../sources/sh80rt-20-3p-anonymous-anon-733159-battery-sungrow-direct-lan-2-summary.md)). Whether a
+  an SH8.0RT-20 on 01011.95.14: 58.7 s, running on 12 s, given back within 0.7 s ([the run](../sources/sh80rt-20-3p-anonymous-anon-733159-battery-sungrow-direct-lan-2-summary.md)), and again a day
+  later ([the run](../sources/sh80rt-20-3p-anderas00001-anon-733159-battery-sungrow-winet-lan-summary.md)). **And on
+  [01011.51.04](firmware-sapphire-h-01011-51-04.md)**, an SH10RT-V112 over its LAN port behind a proxy: 59.5 s, running on
+  12 s ([JP](../sources/sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-2-summary.md)). Whether a
   WiNet-S sets a wrong clock right by itself is not known. The button *Set clock to Home Assistant time*
-  (`custom_components/sungrow_modbus/inverter_clock.py`) therefore appears on P020, P022, P023 and 95.03, and
+  (`custom_components/sungrow_modbus/inverter_clock.py`) therefore appears on P020, P022, P023, P071, 95.03 and 51.04, and
   on a device whose own capability test watched it (`Capability.CLOCK_CONTROL`, [firmware gating](../concepts/firmware-gating.md)),
   and the check (`src/sungrow_modbus/capability_test/effects_clock.py`) is off until an owner switches it on.
 

@@ -58,6 +58,15 @@ not in a diagnosis yet):
 - iSolarCloud's *Battery parallel connection for multi-inverter system* on the master stopped all charging; a weekday
   ticked in the app's battery schedule stopped the battery completely.
 - *Fault reported* followed 13000 on both, 9 faults on the master and 15 on the slave since 1.2.0b1.
+- With master/slave mode off the slave still followed a 900 W discharge of the master with 919 W of its own, until its
+  *Battery max discharging power* was set to 10 W ([the fifth reading](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-5-summary.md)).
+
+**The battery controls work on the master alone** (master/slave mode off, 2027-01-02, [the fifth reading](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-5-summary.md)): forced
+charge and discharge (600 W commanded, 559 W and 605 W measured), the charge ceiling and the
+[EMS heartbeat](register-13080.md), which is in `EMS_HEARTBEAT_CONTROL` by version 1. **A schedule that is off refuses
+its hours**: 33209 (forced-charging days, 33208 = 85) refuses its own word, and 33180 (weekend discharge start,
+33179 = 85) refused a write and its restore, leaving outcome 5 though the value held, while the weekday hours took
+theirs: T-392 (Disabled schedule refuses hours).
 
 What the owner asks for in #840 (the six charge and discharge periods, battery type, capacity, currents and
 voltages, the overvoltage recovery threshold) waits for Sungrow's document for the MG family: T-358 (MG6RL
@@ -71,3 +80,4 @@ schedule map).
 - [MG6RL, the second extended run](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-3-summary.md)
 - [MG6RL, as cluster master, single reads against the blocks](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-4-summary.md)
 - [MG6RL, the slave, no battery](../sources/mg6rl-1p-anonymous-anon-618028-battery-none-winet-lan-summary.md)
+- [MG6RL, forced charge and discharge, and a schedule that refuses its hours](../sources/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-5-summary.md)

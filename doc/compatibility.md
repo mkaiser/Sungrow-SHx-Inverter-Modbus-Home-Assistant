@@ -19,6 +19,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-2` | anonymous | MG6RL (`0x0D28`) | WiNet-S, wired (reported) | 48 V, about 60 Ah, rebuilt with cells of unknown type, no BMS communication | `BARITE-H_B001.V001.P021` | single phase | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | no |
 | `mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-3` | anonymous | MG6RL (`0x0D28`) | WiNet-S, wired (reported) | 48 V, about 60 Ah, rebuilt with cells of unknown type, no BMS communication | `BARITE-H_B001.V001.P021` | single phase | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | no |
 | `mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-4` | anonymous | MG6RL (`0x0D28`) | WiNet-S, wired (reported) | 48 V, about 60 Ah, rebuilt with cells of unknown type, no BMS communication | `BARITE-H_B001.V001.P021` | single phase | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | no |
+| `mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-5` | anonymous | MG6RL (`0x0D28`) | WiNet-S, wired (reported) | 48 V, about 60 Ah, rebuilt with cells of unknown type, no BMS communication | `BARITE-H_B001.V001.P021` | single phase | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | no |
 | `mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan` | anonymous | MG6RL (`0x0D28`) | WiNet-S, wired (reported) | — | `BARITE-H_B001.V001.P021` | single phase | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | no |
 | `sh10rs-b000v002p057-1p-bleughb-anon-921005-battery-sungrow-winet-wlan` | bleughb | SH10RS (`0x0D1B`) | WiNet-S, WiFi (reported) | SBH25- Sungrow | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh10rs-b000v002p059-1p-anonymous-anon-272416-battery-sungrow-winet-lan` | anonymous | SH10RS (`0x0D1B`) | WiNet-S, wired (reported) | — | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
@@ -66,6 +67,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh10rt-v112-3p-fwitten-anon-334424-battery-none-winet` | fwitten | SH10RT-V112 (`0x0E0F`) | WiNet-S (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | no | — | — | yes | no |
 | `sh10rt-v112-3p-fwitten-anon-864931-battery-sbr096-meter-direct-lan` | fwitten | SH10RT-V112 (`0x0E0F`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | — | no |
 | `sh10rt-v112-3p-fwitten-anon-864931-battery-sbr096-winet` | fwitten | SH10RT-V112 (`0x0E0F`) | WiNet-S (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
+| `sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan-2` | JP | SH10RT-V112 (`0x0E0F`) | WiNet-S, wired (reported); measured: direct LAN port, **via a Modbus proxy** | SBR128 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | — | no |
 | `sh10rt-v112-3p-jp-anon-035020-battery-sbr128-meter-winet-lan` | JP | SH10RT-V112 (`0x0E0F`) | WiNet-S, wired (reported), **via a Modbus proxy** | SBR128 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes?[^dongle] | — | — |
 | `sh10rt-v112-3p-thesimplez-anon-558035-battery-sbr128-meter-direct-lan` | TheSimpleZ | SH10RT-V112 (`0x0E0F`) | direct LAN port (reported), **via a Modbus proxy** | Sungrow | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | — | no |
 | `sh10rt-v112-b001v000p020-3p-anonymous-anon-334725-battery-thirdparty-meter-direct-lan-2` | anonymous | SH10RT-V112 (`0x0E0F`) | direct LAN port (reported) | BYD Battery-Box Premium HVS 10.2 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | yes | no |
@@ -172,12 +174,15 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh60rt-20-b001v000p023-3p-anonymous-anon-430531-battery-sbr064-meter-direct-lan-2` | anonymous | SH6.0RT-20 (`0x0E11`) | direct LAN port (reported), **via a Modbus proxy** | SBR064 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh60rt-20-b001v000p023-3p-anonymous-anon-430531-battery-sbr064-meter-direct-lan` | anonymous | SH6.0RT-20 (`0x0E11`) | direct LAN port (reported), **via a Modbus proxy** | SBR064 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh60rt-v112-3p-stefan-anon-722345-battery-sbr128-meter-direct-lan` | Stefan | SH6.0RT-V112 (`0x0E0D`) | direct LAN port (reported), **via a Modbus proxy** | Sungrow SBR128 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | — | no |
+| `sh60rt-v112-3p-wr1-anon-722345-battery-sbr128-meter-direct-lan` | WR1 | SH6.0RT-V112 (`0x0E0D`) | direct LAN port (reported), **via a Modbus proxy** | Sungrow SBR128 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | — | no |
+| `sh60rt-v112-3p-wr2-anon-616712-battery-none-direct-lan-2` | WR2 | SH6.0RT-V112 (`0x0E0D`) | direct LAN port (reported), **via a Modbus proxy** | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | no | — | no | — | no |
 | `sh60rt-v112-3p-wr2-anon-616712-battery-none-direct-lan` | WR2 | SH6.0RT-V112 (`0x0E0D`) | direct LAN port (reported), **via a Modbus proxy** | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | no | — | no | — | no |
 | `sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-2` | Firetribe | SH6.0RT-V112 (`0x0E0D`) | direct LAN port (reported), **via a Modbus proxy** | Sungrow SB096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan-3` | Firetribe | SH6.0RT-V112 (`0x0E0D`) | direct LAN port (reported), **via a Modbus proxy** | Sungrow SBR096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-meter-direct-lan` | Firetribe | SH6.0RT-V112 (`0x0E0D`) | direct LAN port (reported) | SB096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh60rt-v112-b001v000p023-3p-firetribe-anon-563360-battery-sbr096-winet-lan` | Firetribe | SH6.0RT-V112 (`0x0E0D`) | WiNet-S, wired (reported) | SBR096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | — |
 | `sh60rt-v112-b001v000p023-3p-josch-anon-120547-battery-sbr096-winet-lan` | Josch | SH6.0RT-V112 (`0x0E0D`) | WiNet-S, wired (reported) | Sungrow SBR096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
+| `sh80rt-20-3p-anderas00001-anon-733159-battery-sungrow-winet-lan` | Anderas00001 | SH8.0RT-20 (`0x0E12`) | WiNet-S, wired (reported) | Sungrow SBR096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | — | — | yes | yes | — | — | no |
 | `sh80rt-20-3p-anonymous-anon-733159-battery-sungrow-direct-lan-2` | anonymous | SH8.0RT-20 (`0x0E12`) | direct LAN port (reported); measured: WiNet-S / Logger | Sungrow SBR096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | — | — | yes | yes | — | — | no |
 | `sh80rt-20-3p-anonymous-anon-733159-battery-sungrow-direct-lan` | anonymous | SH8.0RT-20 (`0x0E12`) | direct LAN port (reported); measured: WiNet-S / Logger | Sungrow SBR096 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | — | — | yes | yes | — | — | no |
 | `sh80rt-3p-oliver-schlecht-anon-121076-battery-sbr096-meter-direct-lan` | Oliver Schlecht | SH8.0RT (`0x0E02`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | — | no |
@@ -400,7 +405,7 @@ that has only one would make the next pair.
 
 | Model | Transport | Inverter firmware |
 | --- | --- | --- |
-| MG6RL | winet_lan | unknown (5 readings) |
+| MG6RL | winet_lan | unknown (6 readings) |
 | SH10RS | module (measured) | B000.V002.P067 (2 readings) |
 | SH10RS | winet_lan | B000.V002.P059 (1 reading) |
 | SH10RS | winet_lan | B000.V002.P065 (1 reading) |
@@ -421,6 +426,7 @@ that has only one would make the next pair.
 | SH10RT-20 | winet_wlan | B001.V000.P023 (4 readings) |
 | SH10RT-20 | winet_wlan | unknown (1 reading) |
 | SH10RT-V112 | direct (measured) | B001.V000.P023 (3 readings) |
+| SH10RT-V112 | direct (measured) | unknown (1 reading) |
 | SH10RT-V112 | direct_lan | B001.V000.P020 (2 readings) |
 | SH10RT-V112 | direct_lan | B001.V000.P023 (36 readings) |
 | SH10RT-V112 | direct_lan | unknown (4 readings) |
@@ -463,10 +469,11 @@ that has only one would make the next pair.
 | SH6.0RT-20 | direct (measured) | B001.V000.P022 (1 reading) |
 | SH6.0RT-20 | direct_lan | B001.V000.P023 (2 readings) |
 | SH6.0RT-V112 | direct_lan | B001.V000.P023 (3 readings) |
-| SH6.0RT-V112 | direct_lan | unknown (2 readings) |
+| SH6.0RT-V112 | direct_lan | unknown (4 readings) |
 | SH6.0RT-V112 | winet_lan | B001.V000.P023 (2 readings) |
 | SH8.0RT | direct_lan | unknown (1 reading) |
 | SH8.0RT-20 | module (measured) | unknown (2 readings) |
+| SH8.0RT-20 | winet_lan | unknown (1 reading) |
 | SH8.0RT-V112 | direct_lan | B001.V000.P022 (5 readings) |
 | SH8.0RT-V112 | direct_lan | B001.V000.P023 (1 reading) |
 | SH8.0RT-V112 | direct_lan | unknown (1 reading) |
