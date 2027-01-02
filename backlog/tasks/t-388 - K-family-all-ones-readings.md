@@ -1,13 +1,16 @@
 ---
 id: T-388
 title: K family all-ones readings
-status: Decision
+status: Ready
 assignee: []
 created_date: '2027-01-02T08:33:53Z'
+updated_date: '2027-01-02T09:16:11Z'
+field_updated_at:
+  content: '2027-01-02T09:16:11.419Z'
 labels:
   - inverter
   - agent
-milestone: m-1
+milestone: m-0
 dependencies: []
 priority: medium
 ordinal: 224000
@@ -29,3 +32,9 @@ Options:
 (c) Leave the values, and take battery power from 13022 and 13001 on a K whatever 5214 says.
 Related: T-046 (Battery power fallback) asks for a house where 5214 is refused; this is the first where it answers nothing usable. T-321 (K family silent block) is the K's silent blocks.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2027-01-02 10:16 CET: decided by the maintainer, option (b): on Family.K, all ones at 5214, 5601-5608 and 5631 is no value, so battery power falls back to 13022 signed by 13001 and meter_direct is not granted; and 0xFFFF at 5242 is a sentinel for every model (in NAN_BEYOND_YAML, registers.py, with its evidence). Tests on the three SH5K-30 documents' own words; the SH5K-V13's zeros stay readings. Reply to #844 once released.
+<!-- SECTION:NOTES:END -->

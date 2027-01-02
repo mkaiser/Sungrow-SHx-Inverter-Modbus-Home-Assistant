@@ -1,17 +1,17 @@
 ---
 id: T-346
 title: Parallel stacks power limit
-status: Decision
+status: Ready
 assignee: []
 created_date: '2026-12-30T13:56:45Z'
-updated_date: '2027-01-02T08:34:14Z'
+updated_date: '2027-01-02T09:14:22Z'
 field_updated_at:
   status: '2027-01-02T08:34:05.493Z'
-  content: '2027-01-02T08:34:14.981Z'
+  content: '2027-01-02T09:14:22.456Z'
 labels:
   - battery
   - agent
-milestone: m-1
+milestone: m-0
 dependencies: []
 priority: medium
 type: bug
@@ -25,8 +25,6 @@ workflow_history:
   - at: '2027-01-02T08:34:05Z'
     from: Verify
     status: Ready
-requires:
-  - "event: a release carrying it, and a house with parallel stacks (#839) sees them named and limited by the datasheet"
 ---
 
 ## Description
@@ -49,4 +47,6 @@ Lead: within a family the conservative limit is linear in capacity (SBR 506.25 W
 2027-01-02 09:55 CET: the lead is contradicted, so back to a decision. Sungrow Australia's SBR and SBH cross-reference chart V2.2 (.wiki/raw/sungrow-au-sbr-sbh-cross-reference-chart-v2-2.md): "SBR Range (Max 30A charge/discharge)" and "Adding stacks increases the capacity only, and the voltage and current remain the same." cited by the #839 owner, whose third reading (sh25t-b000v000p071-3p-adam-grieger-anon-542140-battery-sungrow-winet-lan-3, 1.2.0b2) shows the BMS at 30 A each way and 33047/33048 at 12500/12300 W for both stacks, charging about 10.7 kW, while the capability test took 19440 W as its ceiling by this task's linear rule. So the released rule overstates a parallel site's limit by the stack count. Options: (a) a parallel site's limit is one stack's rated power, the model the capacity is a whole multiple of (38.4 kWh = 2x SBR192, so SBR192's); (b) back to the BMS figure (30 A times the voltage, about 12.2 kW here) wherever the capacity matches no single model; (c) the inverter's own 33047/33048 where they read as set. The options page's text (battery_bms) follows the choice. Uncommitted: this note.
 
 2027-01-02 09:58 CET: for (a): MODELS (battery/power.py) rates an SBR192 at 9720 W (506.25 W per kWh), the chart 1.92 kW a module on the T series (11.52 kW for six), and this site charged at about 10.7 kW; so (a) needs the rows checked against the chart first.
+
+2027-01-02 10:14 CET: decided by the maintainer: parallel stacks stay recognised as a Sungrow battery ('SBR (parallel stacks)', SUNGROW_BATTERY granted), and their power limit is the BMS figure, 30 A times the battery voltage, as before this task (about 12.2 kW at the #839 site). Not the family's watts per kWh times the summed capacity. To do: stacks_for_capacity (battery/power.py) and battery.ceiling, the options page text (battery_bms), the docstrings that say the sum takes the family's rate, the wiki paragraph on device-sbr-battery, and tests that fail with the linear limit back. Reply to #839 once released.
 <!-- SECTION:NOTES:END -->

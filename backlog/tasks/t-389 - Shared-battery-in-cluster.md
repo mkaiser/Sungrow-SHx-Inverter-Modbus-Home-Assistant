@@ -1,13 +1,17 @@
 ---
 id: T-389
 title: Shared battery in cluster
-status: Decision
+status: Ready
 assignee: []
 created_date: '2027-01-02T08:38:31Z'
+updated_date: '2027-01-02T09:23:51Z'
+field_updated_at:
+  content: '2027-01-02T09:23:51.042Z'
+  status: '2027-01-02T09:23:50.539Z'
 labels:
   - capability-test
   - agent
-milestone: m-1
+milestone: m-0
 dependencies: []
 priority: low
 ordinal: 225000
@@ -25,3 +29,11 @@ By the owner of the two anonymous MG6RLs (#786, 2027-01-02, .wiki/raw/github-786
 
 Options: (a) on a cluster master, watch the members' battery power too (cluster.py knows them) and judge on the sum; (b) skip the battery checks on a master whose own battery reads 0 W while a member's moves, recorded as not judged; (c) wait for the owner's extended runs, the next with master/slave mode off, before deciding. Evidence wanted first: a run in that setup, with the slave's readings beside it.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2027-01-02 10:17 CET: decided by the maintainer: wait for evidence. Nothing changes until a diagnosis shows the setup: an extended run on a master whose battery is driven through its slave, with the slave's readings beside it (the owner's next run has master/slave off first).
+
+2027-01-02 10:23 CET: first step, by the maintainer: make the evidence possible. During the battery checks on a cluster master (forced charge, forced discharge, charge ceiling, export under a discharge), record the other members' battery power in the check's row, as readings only, no verdict drawn from them. The integration knows the members (custom_components/sungrow_modbus/cluster.py); the engine gets a reader for them. Then the first run in that setup settles the decision: (a) judge on the sum, (b) not judged, or nothing to do.
+<!-- SECTION:NOTES:END -->

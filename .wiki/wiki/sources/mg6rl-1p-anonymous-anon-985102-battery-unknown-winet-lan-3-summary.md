@@ -19,7 +19,7 @@ tags:
 Home Assistant's diagnosis on 1.0.12, read 2026-12-31 at 07:30 UTC (schema 35), carrying two capability-test runs:
 06:57 UTC, the same checks as [the first extended run](mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-2-summary.md),
 and 07:38 UTC with the battery's maximum power set to 1000 W in the options (5518 W PV, battery 81.3 %). Posted to
-#786 by AndreSteynPersonal. Source:
+#786. Source:
 `device-diagnosis/results/inverter/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-3.json`. The machine
 and its transport are on [the first reading](mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-summary.md).
 

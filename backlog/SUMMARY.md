@@ -6,24 +6,27 @@ extension. What to start next: [Start now](#start-now), `python3 backlog/tools/n
 
 Open tasks: 111. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 3, On-demand 2, Go 1, Dependency 9, Upstream-release 2, Event 5, Hands 26.
+Waiting (see [Waiting](#waiting)): On-demand 2, Go 1, Dependency 9, Upstream-release 2, Event 5, Hands 26.
 
 ## Start now
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (4)
+### Agent (7)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
+| [T-346 (Parallel stacks power limit)](tasks/t-346%20-%20Parallel-stacks-power-limit.md) | medium | agent | Next |  | Give a site with several SBR or SBH stacks in parallel the datasheet power limit, not its BMS's, where 5639 reports their summed capacity (#839). #839 (apgrieger): SH25T on P071, two SBR192 through a WiNet-S2, 5639 reads 38.4 kWh. |
 | [T-353 (Gerd backup download)](tasks/t-353%20-%20Gerd-backup-download.md) | medium | agent-live | Next |  | Download gerd's full Home Assistant backup (full-2026-12-31, slug 2d131a3c, 6.87 GB, unencrypted, HA 2026.12.4, all folders and add-ons) to this container over his WireGuard tunnel in 25 MiB chunks, join it and verify its sha256 against the Pi's. |
+| [T-388 (K family all-ones readings)](tasks/t-388%20-%20K-family-all-ones-readings.md) | medium | agent | Next |  | Read an SH-K's all-ones answers at 5214, 5242, 5601-5608 and 5631 as absence, not as -1 W, 655.35 Hz and -0.1 A. |
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
+| [T-389 (Shared battery in cluster)](tasks/t-389%20-%20Shared-battery-in-cluster.md) | low | agent | Next |  | Decide how the capability test judges the battery checks on a cluster master whose battery is driven through the slave. |
 | [T-380 (Stuck direct consumption)](tasks/t-380%20-%20Stuck-direct-consumption.md) | low | agent | Future |  | Count the day's direct consumption (input 13017) from its total where the register stands still, as grid_day.py does for 13036 and 13045. |
 | [T-382 (Terminal says worth sending)](tasks/t-382%20-%20Terminal-says-worth-sending.md) | low | agent | Future |  | Let the terminal diagnosis say at the end whether its file is worth sending and why, with the link to the issue form, as the dashboard's red box does. |
 
-### Maintainer (47)
+### Maintainer (44)
 
 Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands, an account or hardware (Hands), or a person does it.
 
@@ -59,8 +62,6 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-213 (Site beyond clusters)](tasks/t-213%20-%20Site-beyond-clusters.md) | medium | Verify | Future |  | hands: a retrofit house in daylight on a release with this (Firetribe, #809): the Site's Load power against both inverters' power, the meter and channel 2 |
 | [T-225 (S1600S microinverter support)](tasks/t-225%20-%20S1600S-microinverter-support.md) | medium | Hands | Future |  | hands: an S1600S owner's look at the readings on 1.2.0b2 or later, then an extended test in daylight |
 | [T-260 (Charger mode through iHomeManager)](tasks/t-260%20-%20Charger-mode-through-iHomeManager.md) | medium | Verify | Future |  | hands: an iHomeManager owner with a Sungrow charger runs the extended test with the charger's leave and no car plugged in (#816 offered) |
-| [T-346 (Parallel stacks power limit)](tasks/t-346%20-%20Parallel-stacks-power-limit.md) | medium | Decision | Decision |  | the maintainer's answer |
-| [T-388 (K family all-ones readings)](tasks/t-388%20-%20K-family-all-ones-readings.md) | medium | Decision | Decision |  | the maintainer's answer |
 | [T-312 (Wallbox 21364 echo)](tasks/t-312%20-%20Wallbox-21364-echo.md) | low | Hands | Next | 1 | hands: a cleared installation's wallbox and its app, to change Plug&Play |
 | [T-336 (InfluxDB copy fills gaps)](tasks/t-336%20-%20InfluxDB-copy-fills-gaps.md) | low | Verify | Next |  | hands: the #836 owner runs the dry run and the copy on their InfluxDB 1.x and the gaps fill |
 | [T-362 (Clock test confirmation)](tasks/t-362%20-%20Clock-test-confirmation.md) | low | Verify | Next |  | hands: andreas870 runs 1.1.0's clock test and posts its diagnosis in #833 |
@@ -75,7 +76,6 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-255 (Global MPP scan rollout)](tasks/t-255%20-%20Global-MPP-scan-rollout.md) | low | Hands | Future |  | hands: an extended capability test in daylight on each firmware |
 | [T-319 (Ctrl+C on Windows)](tasks/t-319%20-%20CtrlC-on-Windows.md) | low | Hands | Future |  | hands: a Windows host with the diagnosis and a terminal |
 | [T-358 (MG6RL schedule map)](tasks/t-358%20-%20MG6RL-schedule-map.md) | low | Hands | Future |  | hands: Sungrow's Modbus document for the MG family |
-| [T-389 (Shared battery in cluster)](tasks/t-389%20-%20Shared-battery-in-cluster.md) | low | Decision | Decision |  | the maintainer's answer |
 
 ## Next
 
@@ -109,6 +109,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-335 (Daily register runs ahead)](tasks/t-335%20-%20Daily-register-runs-ahead.md) | Verify |  |  | @claude | 2026-12-29 | inverter, agent | Count the day from the total sooner where a daily grid register rises while its total stands (#832). |  | event: musialczyk (#832) sees the day's export right on a release with it |
 | [T-336 (InfluxDB copy fills gaps)](tasks/t-336%20-%20InfluxDB-copy-fills-gaps.md) | Verify |  |  |  | 2026-12-30 | tooling, agent | Copy the points an older id holds inside a gap of the living series too, not only those before its first point (#836). scripts/helpers/influx_copy.py decides one cut-off per pair and copies the old series' points before it. |  | hands: the #836 owner runs the dry run and the copy on their InfluxDB 1.x and the gaps fill |
 | [T-343 (Switched-off tests shown)](tasks/t-343%20-%20Switched-off-tests-shown.md) | Verify |  |  | @claude-beta-session | 2026-12-30 | diagnosis, agent | Make the capability test's switched-off and experimental steps visible on the dashboard's Diagnosis tab, and show when a run started. |  | hands: on a beta with this change, the Diagnosis tab shows the switched-off box at the top, its link scrolls to Allowed tests, and an extended run with the clock off names it in the finished notice |
+| [T-346 (Parallel stacks power limit)](tasks/t-346%20-%20Parallel-stacks-power-limit.md) | Ready |  |  |  | 2027-01-02 | battery, agent | Give a site with several SBR or SBH stacks in parallel the datasheet power limit, not its BMS's, where 5639 reports their summed capacity (#839). #839 (apgrieger): SH25T on P071, two SBR192 through a WiNet-S2, 5639 reads 38.4 kWh. |  |  |
 | [T-347 (Second battery pack)](tasks/t-347%20-%20Second-battery-pack.md) | Verify | 1 |  | @session-839 | 2027-01-01 | battery, agent | Read a second (third, fourth) SBR or SBH stack's own registers as a device of its own, at the units after the first pack's (#839). | T-349 (Dongle unit sweep) | event: a house with two SBR or SBH stacks on the first release with further stacks as devices |
 | [T-348 (EnergyBridge at any unit)](tasks/t-348%20-%20EnergyBridge-at-any-unit.md) | Dependency | 1 |  |  | 2026-12-30 | integration, agent | Find an EnergyBridge at whichever forwarding unit the dongle gives it, not only unit 3, and map the three-phase EB80T (#839). #839 (apgrieger): SH25T, two SBR192 and an EB80T through a WiNet-S2, whose device list forwards the batteries to 2 and 3 and the bridge (COM1 address 246) to 4. | T-349 (Dongle unit sweep) | hands: an EB80T diagnosis |
 | [T-349 (Dongle unit sweep)](tasks/t-349%20-%20Dongle-unit-sweep.md) | Verify |  | 2 |  | 2026-12-30 | integration, agent | One sweep of the forwarding units behind a dongle that names each answering unit by what it answers (pack, wallbox, EnergyBridge), shared by every sub-device, instead of a unit list per device type (#839). |  | event: a release carrying the sweep, and a WiNet-S house with a device past unit 3 (#839) reads it |
@@ -127,26 +128,8 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-379 (Sparse WiNet-S live values)](tasks/t-379%20-%20Sparse-WiNet-S-live-values.md) | Verify |  |  |  | 2027-01-01 | inverter, agent, firmware | Keep the live values and the battery where a WiNet-S refuses a few registers of the fast block. |  | event: the SH8.0RT-20's owner runs 1.2.0b2 (#786) |
 | [T-381 (One issue per installation)](tasks/t-381%20-%20One-issue-per-installation.md) | Verify |  |  | @github-news | 2027-01-01 | diagnosis, agent | Collect diagnoses in one issue per installation, opened from an issue form, instead of in the one thread #786, which stays as the page that says what is wanted. |  | event: a diagnosis arrives through the form from a Home Assistant on 1.2.0b3, 1.2.0 or later, model and firmware in its title; hands: the maintainer locks #786 once their replies there are posted |
 | [T-383 (Cut wallbox version)](tasks/t-383%20-%20Cut-wallbox-version.md) | Verify |  |  |  | 2027-01-01 | wallbox, agent | Read the wallbox's firmware text whole: version_string (src/sungrow_modbus/wallbox/registers.py, input 21226) asks for ten registers, twenty characters, and josch's AC011E-01 (#828) has one more: the app shows AC011K-AE-25_V1.7.186, the entity and the diagnosis AC011K-AE-25_V1.7.18. |  | event: an AC011E-01 read on a release with it shows its firmware text whole (#828) |
-
-## Decision
-
-### inverter
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-388 (K family all-ones readings)](tasks/t-388%20-%20K-family-all-ones-readings.md) | Decision |  |  |  | 2027-01-02 | inverter, agent | Read an SH-K's all-ones answers at 5214, 5242, 5601-5608 and 5631 as absence, not as -1 W, 655.35 Hz and -0.1 A. |  |  |
-
-### battery
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-346 (Parallel stacks power limit)](tasks/t-346%20-%20Parallel-stacks-power-limit.md) | Decision |  |  |  | 2027-01-02 | battery, agent | Give a site with several SBR or SBH stacks in parallel the datasheet power limit, not its BMS's, where 5639 reports their summed capacity (#839). #839 (apgrieger): SH25T on P071, two SBR192 through a WiNet-S2, 5639 reads 38.4 kWh. |  | event: a release carrying it, and a house with parallel stacks (#839) sees them named and limited by the datasheet |
-
-### capability-test
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-389 (Shared battery in cluster)](tasks/t-389%20-%20Shared-battery-in-cluster.md) | Decision |  |  |  | 2027-01-02 | capability-test, agent | Decide how the capability test judges the battery checks on a cluster master whose battery is driven through the slave. |  |  |
+| [T-388 (K family all-ones readings)](tasks/t-388%20-%20K-family-all-ones-readings.md) | Ready |  |  |  | 2027-01-02 | inverter, agent | Read an SH-K's all-ones answers at 5214, 5242, 5601-5608 and 5631 as absence, not as -1 W, 655.35 Hz and -0.1 A. |  |  |
+| [T-389 (Shared battery in cluster)](tasks/t-389%20-%20Shared-battery-in-cluster.md) | Ready |  |  |  | 2027-01-02 | capability-test, agent | Decide how the capability test judges the battery checks on a cluster master whose battery is driven through the slave. |  |  |
 
 ## Release
 

@@ -16,7 +16,7 @@ tags:
 # MG6RL on BARITE-H P021, anonymous, through a WiNet-S2: the first MG read
 
 Home Assistant's diagnosis on 1.0.12, read 2026-12-31 at 00:32 UTC (schema 35), read only. Posted with #840
-(*MG6RL Support*) by AndreSteynPersonal; the document says `anonymous`. Source:
+(*MG6RL Support*); the document says `anonymous`, so its owner stays unnamed. Source:
 `device-diagnosis/results/inverter/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan.json`.
 The first of three readings of this machine, before
 [the first extended run](mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-2-summary.md) and

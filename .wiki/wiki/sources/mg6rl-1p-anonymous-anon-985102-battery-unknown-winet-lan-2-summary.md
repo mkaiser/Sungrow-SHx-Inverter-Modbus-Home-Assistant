@@ -16,7 +16,7 @@ tags:
 # MG6RL on BARITE-H P021, anonymous, through a WiNet-S2: the first extended run
 
 Home Assistant's diagnosis on 1.0.12, read 2026-12-31 at 06:53 UTC (schema 35), with one capability-test run in
-daylight (4933 W PV, battery 71.4 %), without the restart part. Posted to #786 by AndreSteynPersonal, who asked for
+daylight (4933 W PV, battery 71.4 %), without the restart part. Posted to #786 by its owner, who asked for
 [the second run's document](mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-3-summary.md) to be used
 instead; that one carries a run of its own beside a re-run of this one. Source:
 `device-diagnosis/results/inverter/mg6rl-1p-anonymous-anon-985102-battery-unknown-winet-lan-2.json`. The machine
