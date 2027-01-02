@@ -119,6 +119,8 @@ failing test.
 | In a long session, append each touched task's status log about every 30 minutes and at each milestone; a `/loop` or cron dies with the session, so re-arm it | `backlog/AGENTS.md` |
 | During a hardware session, each finding goes into the day's `.wiki/raw/` note before the next test, and before every commit | `.wiki/AGENTS.md` |
 | A measurement the diagnosis takes is asked for in `device-diagnosis/devices-wanted.md`'s *Most wanted*, never from a named person | `device-diagnosis/devices-wanted.md` |
+| A diagnosis that proves a control works on a firmware (an entry added to a `*_ON_FIRMWARE` table) is followed by a patch release right after its ingest, so the owner gets the control; the push is asked for as always | `.agents/skills/ingest-diagnoses/SKILL.md`, step 12 |
+| **Two branches**: `main` holds the latest release plus patches (a control a diagnosis proved, a small fix), and every release and patch release is tagged there; new features, larger fixes and whatever makes a release minor go on `dev`, where betas are tagged, and reach `main` by a merge for the minor release. Work on `dev` in a worktree of its own, never by a checkout in the shared tree | `doc/maintainer_setup.md`, *Branches* |
 
 ## Do not hand-edit
 

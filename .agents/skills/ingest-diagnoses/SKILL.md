@@ -88,3 +88,10 @@ ingest workflow); this is the order to apply them in.
    file showed and what follows from it. The maintainer posts it and closes the
    issue, unless it asks the owner something. A bug found in it goes on in a
    bug issue or a task, so the diagnosis issue need not stay open for it.
+12. **A proven control is released.** Where step 6 added a firmware to a
+   `*_ON_FIRMWARE` table (`CONFIRMED_ON_FIRMWARE`, `WRITE_SCALE_ON_FIRMWARE`,
+   ...), follow the ingest's commit with a patch release on `main` (the
+   release skill; `main` holds no minor change, which goes on `dev`), so
+   the owner gets the control they proved. The release note names the
+   firmware and the control; the reply draft names the version. Ask before
+   the push, as for every push.

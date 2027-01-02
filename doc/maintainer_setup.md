@@ -8,6 +8,24 @@ Applies to the **integration** track only. The YAML package needs none of it.
 
 ## 1. Releasing
 
+### Branches
+
+- **`main`** is what users have: the latest release, plus patches waiting
+  for the next patch release. A patch is a control a diagnosis proved on a
+  firmware (an entry in a `*_ON_FIRMWARE` table), a small fix, an ingest, a
+  doc. Every full release is tagged on `main` (`release.yml` refuses one that
+  is not on it), and its diagnosis launchers pin that release.
+- **`dev`** takes new features, larger fixes and anything that makes a
+  release minor (what the diagnosis asks or how it judges). Betas are tagged
+  there; `main`'s launchers keep their pin meanwhile.
+- After each patch release, `main` is merged into `dev`; in the version files
+  `sync_version.py` writes, take `dev`'s side. For a minor release, `dev` is
+  merged into `main` and the release is made there.
+- Every session shares one worktree on `main`, so a `git checkout dev` there
+  moves every other session too. Work on `dev` in a worktree of its own:
+  `git worktree add ../sungrow-dev dev`, committing there through
+  `.agents/tools/commit.py` like anywhere else.
+
 `custom_components/sungrow_modbus/manifest.json` pins
 `sungrow-modbus==<version>`, and Home Assistant pip-installs a custom
 integration's requirements exactly as it does a built-in one. So every
@@ -165,27 +183,23 @@ becomes a GitHub pre-release, which the Marketplace offers only where
 pre-releases are switched on for the integration. There is no other channel
 and no rehearsal upload.
 
-A beta is tagged on any branch, `main` or one of its own (`release.yml`
-refuses only a full release whose commit is not on `main`). On a branch:
-`make check` there (validate.yml runs only on `main`; the release job still
+A beta is tagged on `dev` (*Branches*; `release.yml` refuses only a full
+release whose commit is not on `main`). There:
+`make check` (validate.yml runs only on `main`; the release job still
 runs `make ci`, hassfest and HACS on the tagged commit), then
 `make version VERSION=X.Y.ZbN`, commit, tag `vX.Y.ZbN` on that commit, push
 the branch and the tag, and approve PyPI. Three traps:
 
-- Version numbers are one line for everyone. A branch's `bN` followed by a
-  `bN+1` from `main` without that change takes it away again from every
-  tester who presses *Update*: the next beta of that version carries it, or
-  gets a new minor.
-- Merging the branch back conflicts in the version files `sync_version.py`
-  wrote (`pyproject.toml`, `manifest.json`, the diagnosis launchers' pins):
-  take `main`'s side.
+- Version numbers are one line for everyone: a patch release `X.Y.Z+1` on
+  `main` while `dev` is at `X.Y+1.0bN` is fine, but a number is never used
+  on both branches.
+- Merging conflicts in the version files `sync_version.py` wrote
+  (`pyproject.toml`, `manifest.json`, the diagnosis launchers' pins): `main`
+  into `dev` takes `dev`'s side; `dev` into `main` for the release is
+  followed by `make version` anyway.
 - `main`'s diagnosis launchers keep their pin, so the command-line diagnosis
-  does not run a branch's beta; the dashboard's diagnosis runs whatever
-  version that Home Assistant installed.
-
-A beta tagged on `main` moves `main`'s launchers to the beta library until
-the next version commit, so whoever clones `main` for the command-line
-diagnosis runs it.
+  does not run a beta; the dashboard's diagnosis runs whatever version that
+  Home Assistant installed.
 
 Testers either choose *Include pre-releases* in the Marketplace's menu for
 the integration, or pick the version under *Install another version*, which

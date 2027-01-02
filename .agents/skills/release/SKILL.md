@@ -10,6 +10,11 @@ description: Release a new version of the integration and library (PyPI, GitHub 
 Before step 1, follow the skill `check-github`: a report that an earlier fix did
 not hold belongs in this release or in its note.
 
+Which branch (`doc/maintainer_setup.md`, *Branches*): a patch release and a
+minor release are made on `main`, a minor one after merging `dev` into it; a
+beta on `dev`. After a patch release, merge `main` into `dev` (in its own
+worktree, `dev`'s side of the version files), and ask before pushing `dev`.
+
 1. `pip install -U -r requirements_dev.txt` first: CI gets the newest Home
    Assistant (`doc/development.md`, *Pitfalls*). Then `make check` green, with `$?`
    read directly, not through a pipe; then
@@ -65,7 +70,7 @@ For a change that should reach a few testers first (`doc/maintainer_setup.md`,
 section 1, the paragraph on a beta). Steps 1 to 5 as above, with these
 differences:
 
-- On any branch (`release.yml` refuses only a full release off `main`); the
+- On `dev` (`release.yml` refuses only a full release off `main`); the
   how and the traps are `doc/maintainer_setup.md`, section 1. On a branch
   other than `main`: `make check` there first, since validate.yml checks only
   `main`. Then `make version VERSION=X.Y.ZbN`, commit `Beta X.Y.ZbN: ...`,
