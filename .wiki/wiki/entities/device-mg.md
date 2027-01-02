@@ -48,7 +48,9 @@ not in a diagnosis yet):
 
 - A forced charge or discharge written to the master alone moves the battery through the slave; the master's battery
   power stays at 0 W, so a check that watches the master alone sees nothing. The slave's EMS mode read forced within
-  about 10 s, nine times of nine.
+  about 10 s, nine times of nine. A run on a cluster member therefore records the other members' battery power beside
+  each bracketed check (an effect row's `members`, `device-diagnosis/reference.md`), judging nothing by it, so the
+  next run in that setup can show it: T-389 (Shared battery in cluster).
 - Only the slave ever charged the battery; the master's *Battery max discharging power* still limits a forced
   discharge.
 - Supply stopped at about 0.3 C of the capacity set in iSolarCloud, whatever was commanded: about 480 W at 30 Ah, 930 W

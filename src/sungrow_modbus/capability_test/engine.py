@@ -213,6 +213,14 @@ def planned_steps(options: Options) -> int:
     return steps
 
 
+def _effect_row(row: EffectResult) -> dict[str, Any]:
+    """Return one effect row as published: `members` only where it was read."""
+    published = row._asdict()
+    if published.get("members") is None:
+        del published["members"]
+    return published
+
+
 def document(outcome: Outcome) -> dict[str, Any]:
     """Return the publishable block, which carries no serial and no host.
 
@@ -238,7 +246,7 @@ def document(outcome: Outcome) -> dict[str, Any]:
             ),
             "conditions": outcome.conditions,
             "readback": [row._asdict() for row in outcome.probes],
-            "effects": [row._asdict() for row in outcome.effects],
+            "effects": [_effect_row(row) for row in outcome.effects],
             "restored": [row._asdict() for row in outcome.restores],
             "restart": outcome.restart._asdict() if outcome.restart else None,
             "not_established": list(outcome.unestablished),

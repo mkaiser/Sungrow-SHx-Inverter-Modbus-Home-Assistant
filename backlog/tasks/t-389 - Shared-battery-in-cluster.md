@@ -1,13 +1,15 @@
 ---
 id: T-389
 title: Shared battery in cluster
-status: Ready
+status: Verify
+requires:
+  - "event: an extended run on a cluster master in master/slave mode, on a release that records the members' battery power"
 assignee: []
 created_date: '2027-01-02T08:38:31Z'
-updated_date: '2027-01-02T09:23:51Z'
+updated_date: '2027-01-02T09:47:46Z'
 field_updated_at:
-  content: '2027-01-02T09:23:51.042Z'
-  status: '2027-01-02T09:23:50.539Z'
+  status: '2027-01-02T09:47:46.857Z'
+  content: '2027-01-02T09:47:46.858Z'
 labels:
   - capability-test
   - agent
@@ -18,6 +20,9 @@ ordinal: 225000
 workflow_history:
   - at: '2027-01-02T08:38:32Z'
     status: Ready
+  - at: '2027-01-02T09:47:46Z'
+    from: Ready
+    status: Verify
 ---
 
 ## Description
@@ -36,4 +41,6 @@ Options: (a) on a cluster master, watch the members' battery power too (cluster.
 2027-01-02 10:17 CET: decided by the maintainer: wait for evidence. Nothing changes until a diagnosis shows the setup: an extended run on a master whose battery is driven through its slave, with the slave's readings beside it (the owner's next run has master/slave off first).
 
 2027-01-02 10:23 CET: first step, by the maintainer: make the evidence possible. During the battery checks on a cluster master (forced charge, forced discharge, charge ceiling, export under a discharge), record the other members' battery power in the check's row, as readings only, no verdict drawn from them. The integration knows the members (custom_components/sungrow_modbus/cluster.py); the engine gets a reader for them. Then the first run in that setup settles the decision: (a) judge on the sum, (b) not judged, or nothing to do.
+
+2027-01-02 10:47 CET: first step built. CapabilityTest(members_battery=...) takes a reader of the other cluster members' battery power; BracketSteps._bracket records it per window (before, during, after, medians by member) into EffectResult.members, and no verdict reads it; the published row carries members only where read (engine._effect_row), BLOCK_SCHEMA unchanged. cluster.members_battery builds the reader from the Site's answer, by role (master, slave N), from each member entry's last poll: no extra Modbus read. Tests: tests/test_capability_test_members.py. Docs: device-diagnosis/reference.md (effects' members), wiki device-mg. Verify: the MG6RL owner's first extended run in master/slave mode with this release, which then settles (a) judge on the sum, (b) not judged, or nothing to do.
 <!-- SECTION:NOTES:END -->

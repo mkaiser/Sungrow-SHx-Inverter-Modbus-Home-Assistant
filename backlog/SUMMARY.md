@@ -12,7 +12,7 @@ Waiting (see [Waiting](#waiting)): On-demand 2, Go 1, Dependency 9, Upstream-rel
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (5)
+### Agent (4)
 
 Ready, and an agent can do it (actor label).
 
@@ -20,7 +20,6 @@ Ready, and an agent can do it (actor label).
 |---|---|---|---|---|---|
 | [T-353 (Gerd backup download)](tasks/t-353%20-%20Gerd-backup-download.md) | medium | agent-live | Next |  | Download gerd's full Home Assistant backup (full-2026-12-31, slug 2d131a3c, 6.87 GB, unencrypted, HA 2026.12.4, all folders and add-ons) to this container over his WireGuard tunnel in 25 MiB chunks, join it and verify its sha256 against the Pi's. |
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
-| [T-389 (Shared battery in cluster)](tasks/t-389%20-%20Shared-battery-in-cluster.md) | low | agent | Next |  | Decide how the capability test judges the battery checks on a cluster master whose battery is driven through the slave. |
 | [T-380 (Stuck direct consumption)](tasks/t-380%20-%20Stuck-direct-consumption.md) | low | agent | Future |  | Count the day's direct consumption (input 13017) from its total where the register stands still, as grid_day.py does for 13036 and 13045. |
 | [T-382 (Terminal says worth sending)](tasks/t-382%20-%20Terminal-says-worth-sending.md) | low | agent | Future |  | Let the terminal diagnosis say at the end whether its file is worth sending and why, with the link to the issue form, as the dashboard's red box does. |
 
@@ -127,7 +126,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-381 (One issue per installation)](tasks/t-381%20-%20One-issue-per-installation.md) | Verify |  |  | @github-news | 2027-01-01 | diagnosis, agent | Collect diagnoses in one issue per installation, opened from an issue form, instead of in the one thread #786, which stays as the page that says what is wanted. |  | event: a diagnosis arrives through the form from a Home Assistant on 1.2.0b3, 1.2.0 or later, model and firmware in its title; hands: the maintainer locks #786 once their replies there are posted |
 | [T-383 (Cut wallbox version)](tasks/t-383%20-%20Cut-wallbox-version.md) | Verify |  |  |  | 2027-01-01 | wallbox, agent | Read the wallbox's firmware text whole: version_string (src/sungrow_modbus/wallbox/registers.py, input 21226) asks for ten registers, twenty characters, and josch's AC011E-01 (#828) has one more: the app shows AC011K-AE-25_V1.7.186, the entity and the diagnosis AC011K-AE-25_V1.7.18. |  | event: an AC011E-01 read on a release with it shows its firmware text whole (#828) |
 | [T-388 (K family all-ones readings)](tasks/t-388%20-%20K-family-all-ones-readings.md) | Verify |  |  |  | 2027-01-02 | inverter, agent | Read an SH-K's all-ones answers at 5214, 5242, 5601-5608 and 5631 as absence, not as -1 W, 655.35 Hz and -0.1 A. |  | event: an SH5K-30 reading on a release with ALL_ONES_ON_K, battery power from 13022 and no meter_direct |
-| [T-389 (Shared battery in cluster)](tasks/t-389%20-%20Shared-battery-in-cluster.md) | Ready |  |  |  | 2027-01-02 | capability-test, agent | Decide how the capability test judges the battery checks on a cluster master whose battery is driven through the slave. |  |  |
+| [T-389 (Shared battery in cluster)](tasks/t-389%20-%20Shared-battery-in-cluster.md) | Verify |  |  |  | 2027-01-02 | capability-test, agent | Decide how the capability test judges the battery checks on a cluster master whose battery is driven through the slave. |  | event: an extended run on a cluster master in master/slave mode, on a release that records the members' battery power |
 
 ## Release
 

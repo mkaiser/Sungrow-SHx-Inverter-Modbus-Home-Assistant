@@ -100,9 +100,43 @@ class BracketSteps(ReadbackSteps):
             value = observable(sample)
             if value is not None:
                 values.append(float(value))
+            self._note_members()
             await self._wait(SAMPLE_INTERVAL)
         if self.stopped or len(values) < WINDOW_MIN_SAMPLES:
             return []
+        return values
+
+    def _note_members(self) -> None:
+        """Keep one reading of each member's battery power, where one is taken."""
+        if self._member_samples is None or self._members_battery is None:
+            return
+        try:
+            readings = self._members_battery()
+        except Exception:
+            # A reading beside the verdict must never cost the check.
+            _LOGGER.exception("The cluster members' battery power did not read")
+            return
+        for label, value in readings.items():
+            kept = self._member_samples.setdefault(label, [])
+            if value is not None:
+                kept.append(float(value))
+
+    async def _watched_window(
+        self,
+        observable: Callable[[Sample], float | None],
+        members: dict[str, dict[str, float | None]],
+        phase: str,
+    ) -> list[float]:
+        """Collect one window, and the members' median battery power beside it."""
+        if self._members_battery is None:
+            return await self._window(observable)
+        self._member_samples = {}
+        try:
+            values = await self._window(observable)
+        finally:
+            samples, self._member_samples = self._member_samples, None
+        for label, kept in samples.items():
+            members.setdefault(label, {})[phase] = median(kept) if kept else None
         return values
 
     def _decade(self, observed: float, commanded: float) -> float | None:
@@ -124,6 +158,50 @@ class BracketSteps(ReadbackSteps):
         commanded: float | None,
         apply: Callable[[], Awaitable[str | None]],
         undo: Callable[[], Awaitable[None]],
+        *,
+        setpoint: bool,
+        expect_stop: bool = False,
+        expect_start: bool = False,
+        commanded_unit: str = "W",
+        settle: float | None = None,
+        recovery: float = SETTLE,
+        resumes_within: float = 0.0,
+        holds: tuple[tuple[Probe, int], ...] = (),
+    ) -> EffectResult:
+        """Measure one setting's effect, with the members' battery power beside it.
+
+        `_judged` is the measurement; this adds what `members_battery` read
+        during its windows, which no verdict looks at.
+        """
+        members: dict[str, dict[str, float | None]] = {}
+        result = await self._judged(
+            check,
+            observable,
+            observable_label,
+            commanded,
+            apply,
+            undo,
+            members,
+            setpoint=setpoint,
+            expect_stop=expect_stop,
+            expect_start=expect_start,
+            commanded_unit=commanded_unit,
+            settle=settle,
+            recovery=recovery,
+            resumes_within=resumes_within,
+            holds=holds,
+        )
+        return result._replace(members=members) if members else result
+
+    async def _judged(
+        self,
+        check: str,
+        observable: Callable[[Sample], float | None],
+        observable_label: str,
+        commanded: float | None,
+        apply: Callable[[], Awaitable[str | None]],
+        undo: Callable[[], Awaitable[None]],
+        members: dict[str, dict[str, float | None]],
         *,
         setpoint: bool,
         expect_stop: bool = False,
@@ -176,7 +254,7 @@ class BracketSteps(ReadbackSteps):
                 verdict=SKIPPED, detail="dry run: nothing was written"
             )
 
-        before = await self._window(observable)
+        before = await self._watched_window(observable, members, "before")
         if not before:
             if self.stopped:
                 return blank._replace(verdict=SKIPPED, detail=STOPPED)
@@ -233,7 +311,7 @@ class BracketSteps(ReadbackSteps):
             await self._wait(SETTLE if settle is None else settle)
             if holds and commanded:
                 await self._await_power(observable, commanded)
-            during = await self._window(observable)
+            during = await self._watched_window(observable, members, "during")
             held = [(probe, word, await self._raw(probe)) for probe, word in holds]
             # Of every bracket, not only a forced one: see the end of this.
             state = await self._running_word()
@@ -242,7 +320,7 @@ class BracketSteps(ReadbackSteps):
         await self._wait(recovery)
         if resumes_within and during and abs(median(during)) <= STOPPED_W:
             await self._await_return(observable, before_mid, resumes_within)
-        after = await self._window(observable)
+        after = await self._watched_window(observable, members, "after")
 
         if not during or not after:
             self._worst(3)

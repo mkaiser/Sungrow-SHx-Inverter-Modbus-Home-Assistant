@@ -25,6 +25,10 @@ from .verdicts import EFFECT_SCALED, SCALED, SIGN_INVERTED, SLOPE_WRONG
 #: without that key divided by ten where the probe did not answer
 #: (`ledger._guessed_scale`). The number stays: 3 is the folded ledger's
 #: (`ledger.LEDGER_SCHEMA`), which is told from a run's block by it.
+#:
+#: An effect row's `members`, where there is one, holds the other cluster
+#: members' battery power beside the check (`EffectResult.members`); a row
+#: without it had no members read, so it raises nothing.
 BLOCK_SCHEMA = 2
 
 
@@ -70,6 +74,11 @@ class EffectResult(NamedTuple):
     ratio: float | None
     verdict: str
     detail: str | None
+    members: dict[str, dict[str, float | None]] | None = None
+    """The other cluster members' battery power, by member, before, during and
+    after: readings beside the verdict, which none of them decides. Only
+    where the driver gives a reader (`CapabilityTest(members_battery=...)`),
+    and left out of the published row otherwise."""
 
 
 def row(

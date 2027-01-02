@@ -35,7 +35,7 @@ Site: the inverters remember having been asked
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from typing import Any
 
 from homeassistant.config_entries import SOURCE_IGNORE, SOURCE_IMPORT, ConfigEntry
@@ -190,6 +190,55 @@ def hybrid_entries(hass: HomeAssistant) -> dict[str, ConfigEntry]:
         and entry.source != SOURCE_IGNORE
         and entry.data.get(CONF_KIND) is None
     }
+
+
+#: What a cluster member's battery power is read as, beside a capability test.
+BATTERY_POWER = "battery_power"
+
+
+def members_battery(
+    hass: HomeAssistant, serial: str | None
+) -> Callable[[], dict[str, float | None]] | None:
+    """Return a reader of the other cluster members' battery power, or None.
+
+    For a capability test on `serial`, which records the readings beside its
+    battery checks and judges nothing by them (T-389 (Shared battery in
+    cluster)): two MG6RLs on one battery move it through the slave when the
+    master is commanded (#786). None unless a Site names `serial` in a
+    cluster with a slave. The members by role, never by serial, since the
+    readings go into a document; each as its own entry last polled it, so
+    the run reads nothing more, and None where that entry is not loaded.
+    """
+    site = site_of(hass, serial) if serial else None
+    if site is None:
+        return None
+    answer = site.options[CONF_CLUSTER]
+    if serial not in cluster_members(answer):
+        return None
+    roles = {
+        answer[CLUSTER_MASTER]: ROLE_MASTER,
+        **{
+            slave: f"{ROLE_SLAVE} {number}"
+            for number, slave in enumerate(answer[CLUSTER_SLAVES], start=1)
+        },
+    }
+    del roles[serial]
+
+    def read() -> dict[str, float | None]:
+        entries = hybrid_entries(hass)
+        readings: dict[str, float | None] = {}
+        for other, role in roles.items():
+            runtime = getattr(entries.get(other), "runtime_data", None)
+            value = None
+            if runtime is not None:
+                try:
+                    value = runtime.inverter_coordinator.device.field(BATTERY_POWER)
+                except AttributeError:
+                    value = None
+            readings[role] = None if value is None else float(value)
+        return readings
+
+    return read
 
 
 def label(name: str, host: str | None, serial: str, role: str | None = None) -> str:

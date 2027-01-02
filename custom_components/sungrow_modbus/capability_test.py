@@ -43,6 +43,7 @@ from sungrow_modbus.capability_test import (
 )
 from sungrow_modbus.capability_test.ledger import can_fold, fold_key
 
+from .cluster import members_battery
 from .const import CONF_BATTERY_MAX_POWER, DOMAIN
 from .diagnosis_settings import on_a_simulator, permissions
 from .kept_firmware import LEDGER_MAX_RUNS, kept_runs, kept_under, key_of, to_keep
@@ -472,6 +473,7 @@ class CapabilityTestRunner:
             on_progress=on_progress,
             on_snapshot=keep,
             sungrow_pack=self.entry.runtime_data.battery is not None,
+            members_battery=members_battery(self.hass, self.entry.unique_id),
         )
         if self._stop_requested:
             self._test.request_stop()

@@ -4351,3 +4351,6 @@ T-346 (Parallel stacks power limit), the maintainer's decision: stacks in parall
 
 ## [2027-01-02] changed | An SH5K's all ones are no value
 T-388 (K family all-ones readings), the maintainer's decision: on the K family all ones at 5214, 5601-5608 and 5631 read as no value (`ALL_ONES_ON_K`), so the battery's power comes from 13022 and 13001 and no meter is granted on -1 W; 0xFFFF at 5242 is no value on every model. [SH K](entities/device-sh-k.md), [zero means absent](concepts/zero-means-absent.md), [ScotchlineHome's third reading](sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-3-summary.md).
+
+## [2027-01-02] changed | A cluster member's run records the others' battery power
+T-389 (Shared battery in cluster), its first step: on an inverter a Site names in a cluster with a slave, each bracketed check of the capability test records the other members' battery power by role, before, during and after (an effect row's `members`), as their own entries polled it; no verdict looks at it. So a run on a master whose battery moves through its slave can show it. [MG](entities/device-mg.md).

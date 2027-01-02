@@ -482,6 +482,14 @@ the specification, or the device, if the two agree and the firmware stored
 something else anyway. The second is a finding about Sungrow and is the reason
 these are published.
 
+**A row in `effects` may carry `members`**: on an inverter a Site names in a
+cluster with a slave, the other members' battery power beside a bracketed
+check, by role (`master`, `slave 1`, ...), each the median of what that
+member's own entry polled during the `before`, `during` and `after` windows,
+or null where it read nothing. No verdict is drawn from it: it shows whether a
+command to one member moved the battery through another (#786). A row without
+it had no members read.
+
 **Some rows in `effects` are judged by the register's answer, not by power**
 (`capability_test/writepath.py`): `... write path` (the register's own word
 written back to it), `forced-charging window 2 encoding` (written elsewhere and

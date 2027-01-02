@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 import logging
 import math
 import time
@@ -107,8 +107,16 @@ class CapabilityTestBase:
         on_snapshot: Callable[[Snapshot], Awaitable[None]] | None = None,
         on_wait: Callable[[], None] | None = None,
         sungrow_pack: bool = False,
+        members_battery: Callable[[], Mapping[str, float | None]] | None = None,
     ) -> None:
         """Prepare a run. Nothing is read and nothing is written until `async_run`.
+
+        `members_battery` returns the other cluster members' battery power, in
+        W by a member's label, as their own entries last read it: no read of
+        this run's. Each bracketed check records it beside its windows
+        (`EffectResult.members`) and judges nothing by it. Two MG6RLs on one
+        battery move it through the slave when the master is commanded (#786),
+        and only these readings can show that.
 
         `sungrow_pack` says a Sungrow pack answered on its own unit, which the
         inverter alone cannot see; with an SBR's capacity it grants
@@ -130,6 +138,9 @@ class CapabilityTestBase:
         #: engine as `SnapshotNotSaved` wherever it happened.
         self._on_snapshot = None if on_snapshot is None else _reporting(on_snapshot)
         self._sungrow_pack = sungrow_pack
+        self._members_battery = members_battery
+        #: The members' readings during the window under way, by label.
+        self._member_samples: dict[str, list[float]] | None = None
         self.snapshot = Snapshot(taken_at=0.0)
         self.capabilities: frozenset[Capability] = frozenset()
         self.plan: tuple[Probe, ...] = ()
