@@ -2,8 +2,8 @@
 
 A simulator stores the word it is handed and computes no power flows, so it
 cannot produce a finding. The terminal script is told; the integration tells
-by the placeholder serial or a loopback host (`sungrow_modbus.simulated`).
-The suite's own entries carry both and stand for devices
+by the placeholder serial (`sungrow_modbus.simulated`), on any host.
+The suite's own entries carry it and stand for devices
 (`conftest._entries_stand_for_devices`), so the tests here are marked.
 """
 
@@ -37,27 +37,28 @@ REPO = Path(__file__).resolve().parent.parent
 
 
 @pytest.mark.parametrize(
-    ("serial", "host", "counts"),
+    ("serial", "counts"),
     [
-        (simulated.PLACEHOLDER_SERIAL, "192.168.1.20", True),
-        (simulated.SECOND_PLACEHOLDER_SERIAL, "192.168.1.20", True),
-        (" A123456789 ", None, True),
-        ("anon-864931", "127.0.0.1", True),
-        ("anon-864931", "127.8.9.1", True),
-        ("anon-864931", "localhost", True),
-        ("anon-864931", "::1", True),
-        ("anon-864931", "[::1]", True),
-        # A device on the LAN, by address or by name.
-        ("anon-864931", "192.168.1.20", False),
-        ("anon-864931", "inverter.lan", False),
-        (None, None, False),
-        (None, "", False),
+        (simulated.PLACEHOLDER_SERIAL, True),
+        (simulated.SECOND_PLACEHOLDER_SERIAL, True),
+        (" A123456789 ", True),
+        ("anon-864931", False),
+        (None, False),
     ],
 )
-def test_a_simulator_is_told_by_its_serial_or_a_loopback_host(
-    serial: str | None, host: str | None, counts: bool
-) -> None:
-    assert (simulated.why(serial, host) is not None) is counts
+def test_a_simulator_is_told_by_its_serial(serial: str | None, counts: bool) -> None:
+    assert (simulated.why(serial) is not None) is counts
+
+
+def test_the_simulator_answers_no_serial_but_a_placeholder() -> None:
+    """The serial is the only sign, so the simulator can offer no other."""
+    spec = importlib.util.spec_from_file_location(
+        "simulator", REPO / "scripts/dev/simulator.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.PLACEHOLDER_SERIALS == simulated.PLACEHOLDER_SERIALS
 
 
 def test_the_guard_knows_every_placeholder_as_invented() -> None:
@@ -85,10 +86,17 @@ def _entry(serial: str | None, host: str) -> Any:
     return SimpleNamespace(unique_id=serial, data={CONF_HOST: host}, options={})
 
 
-def test_an_entry_on_a_lan_address_with_a_real_serial_is_a_device() -> None:
+def test_a_real_serial_is_a_device_on_any_host() -> None:
+    """The placeholder is the simulator wherever it answers.
+
+    A Modbus proxy on the Home Assistant machine serves a real serial on
+    127.0.0.1 (#845).
+    """
     assert not on_a_simulator(_entry("anon-864931", "192.168.1.20"))
-    assert on_a_simulator(_entry("anon-864931", "127.0.0.1"))
+    assert not on_a_simulator(_entry("anon-864931", "127.0.0.1"))
+    assert not on_a_simulator(_entry("anon-864931", "localhost"))
     assert on_a_simulator(_entry(simulated.PLACEHOLDER_SERIAL, "192.168.1.20"))
+    assert on_a_simulator(_entry(simulated.PLACEHOLDER_SERIAL, "127.0.0.1"))
 
 
 async def test_the_inverter_s_run_from_home_assistant_is_stamped(

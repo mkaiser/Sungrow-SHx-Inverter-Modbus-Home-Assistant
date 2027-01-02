@@ -179,8 +179,8 @@ A simulator stores raw words with no scale, so it can exercise the diagnosis
 (`make scan-sim`) and the capability test (`make controltest-sim`) end to end
 but never produce a finding about a real register. An extended test started
 from the dev instance is stamped as simulated by itself, because the simulator
-answers the placeholder serial on a loopback address
-(`sungrow_modbus.simulated`): it leaves out the behavioural checks, is kept
+answers the placeholder serial (`sungrow_modbus.simulated`); `simulator.py
+--serial` offers no other, since a real serial counts as a device on any host: it leaves out the behavioural checks, is kept
 apart from a device's runs and unlocks no control.
 
 **An iHomeManager** has its own seed, `scripts/dev/simulator_ihomemanager.json`,

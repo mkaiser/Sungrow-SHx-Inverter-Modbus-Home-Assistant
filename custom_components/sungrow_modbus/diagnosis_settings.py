@@ -222,11 +222,11 @@ def permissions(options: Mapping[str, Any]) -> Permissions:
 def on_a_simulator(entry: Any) -> bool:
     """Whether this entry's device counts as the development simulator.
 
-    By its placeholder serial or a loopback host (`sungrow_modbus.simulated`):
-    a run against it is stamped, kept apart from runs against a device, and
-    unlocks nothing. Erring towards True is the safe side.
+    By its placeholder serial (`sungrow_modbus.simulated`), on any host: a
+    run against it is stamped, kept apart from runs against a device, and
+    unlocks nothing. A real serial on 127.0.0.1 is a device behind a proxy.
     """
-    return simulated.why(entry.unique_id, entry.data.get(CONF_HOST)) is not None
+    return simulated.why(entry.unique_id) is not None
 
 
 #: Read when a run starts and by nothing at setup: the wallbox's leave and cap

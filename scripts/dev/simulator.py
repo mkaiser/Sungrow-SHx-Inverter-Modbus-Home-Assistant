@@ -73,6 +73,14 @@ def _block(values: dict[str, list[int]]) -> list[SimData]:
     return blocks
 
 
+#: The only serials a simulator may answer: `sungrow_modbus.simulated`'s
+#: placeholders, copied because this script runs without the library
+#: (`tests/test_simulated.py` holds the two equal). The integration tells a
+#: simulator by them alone, so one answering any other serial would be
+#: taken for a device and its runs counted as evidence.
+PLACEHOLDER_SERIALS = frozenset({"A123456789", "A987654321"})
+
+
 def _serial_words(serial: str) -> list[int]:
     """Return a serial as registers 4990-4999 hold it."""
     raw = serial.encode("ascii").ljust(20, b"\0")
@@ -106,8 +114,9 @@ def main() -> None:
     parser.add_argument("--seed", type=Path, default=DEFAULT_SEED)
     parser.add_argument(
         "--serial",
-        help="answer this serial instead of the seed's: a second inverter "
-        "beside the first, made up and at most 20 characters",
+        choices=sorted(PLACEHOLDER_SERIALS),
+        help="answer this placeholder serial instead of the seed's: a second "
+        "inverter beside the first",
     )
     args = parser.parse_args()
 

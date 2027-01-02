@@ -4354,3 +4354,6 @@ T-388 (K family all-ones readings), the maintainer's decision: on the K family a
 
 ## [2027-01-02] changed | A cluster member's run records the others' battery power
 T-389 (Shared battery in cluster), its first step: on an inverter a Site names in a cluster with a slave, each bracketed check of the capability test records the other members' battery power by role, before, during and after (an effect row's `members`), as their own entries polled it; no verdict looks at it. So a run on a master whose battery moves through its slave can show it. [MG](entities/device-mg.md).
+
+## [2027-01-02] changed | A loopback host no longer marks the simulator
+The integration tells the development simulator by its placeholder serial alone; `scripts/dev/simulator.py` answers no other. A real inverter behind a Modbus proxy on the Home Assistant machine, reached at 127.0.0.1, was stamped simulated, so [Stefan](entities/installation-stefan.md)'s extended runs in #845 tested nothing. [Capability test](concepts/capability-test.md).

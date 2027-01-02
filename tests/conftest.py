@@ -224,16 +224,16 @@ def _entries_stand_for_devices(
 ) -> None:
     """Keep the suite's entries from counting as the development simulator.
 
-    They carry the placeholder serial on 127.0.0.1, both of which mark a
-    simulator (`sungrow_modbus.simulated`), and stand for devices all the
-    same: stamped, every run here would leave out what a simulator cannot
-    answer. A test of the stamp itself is marked `simulator`.
+    They carry the placeholder serial, which marks a simulator
+    (`sungrow_modbus.simulated`), and stand for devices all the same:
+    stamped, every run here would leave out what a simulator cannot answer.
+    A test of the stamp itself is marked `simulator`.
     """
     if "simulator" in request.keywords:
         return
     from sungrow_modbus import simulated
 
-    monkeypatch.setattr(simulated, "why", lambda _serial, _host: None)
+    monkeypatch.setattr(simulated, "why", lambda _serial: None)
 
 
 @pytest.fixture(autouse=True)

@@ -158,13 +158,14 @@ into 3 ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431
 - **A simulator cannot produce a finding.** It stores raw words with no
   scale, so legs A and B agree by construction and leg C has no signal. Hence
   `--simulated`, which skips the behavioural phase and stamps the report. The integration has nobody to tell it,
-  so it stamps a run itself where the device answers the simulator's placeholder serial or is reached on a loopback
-  address (`src/sungrow_modbus/simulated.py`, `on_a_simulator` in
+  so it stamps a run itself where the device answers the simulator's placeholder serial, on any host
+  (`src/sungrow_modbus/simulated.py`, `on_a_simulator` in
   `custom_components/sungrow_modbus/diagnosis_settings.py`): the inverter's, the SG's, the iHomeManager's and the
   wallbox's runs alike. A stamped run is kept apart from a device's in each ledger (`fold_key`) and unlocks nothing.
-  Both signs err towards stamped: a real inverter behind a proxy or tunnel on 127.0.0.1 gets no behavioural checks
-  from Home Assistant, and a simulator on another host with a serial of its own is not seen
-  (`tests/test_simulated.py`).
+  Not by a loopback host: a real inverter behind a Modbus proxy on the Home Assistant machine is reached on 127.0.0.1
+  ([Stefan's two SH6.0RT](../entities/installation-stefan.md), #845). The
+  simulator answers no serial but a placeholder (`scripts/dev/simulator.py`); another simulator with a real-looking
+  serial is not seen, and computes no power flows for a check to judge (`tests/test_simulated.py`).
 - **A step without leave is said, not left as *readable***. A run records the
   permissions it lacked in its conditions (`not_allowed`, `src/sungrow_modbus/capability_test/engine.py`),
   and the feature report puts a set whose only check is such a step at *switched off*
