@@ -4,10 +4,10 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2027-01-01T06:40:54Z'
+updated_date: '2027-01-02T00:12:27Z'
 field_updated_at:
   assignee: '2026-12-27T13:43:42.945Z'
-  content: '2027-01-01T06:40:54.460Z'
+  content: '2027-01-02T00:12:27.874Z'
 due_date: '2027-01-15'
 labels:
   - tooling
@@ -243,4 +243,8 @@ Method: a scan for such patterns, coverage of the tests' own lines, and mutants 
 2027-01-01 07:18 CET (save): batch 4 running, the Tests unit in four slices by file name (cut after test_config_flow_offers.py, test_export_scale.py, test_recorder_migration.py; gate logs /tmp/review-tests{1,2,3,4}-gate.log). After it: the Tests row's Last executed, a note here, one commit. Uncommitted: this note.
 
 2027-01-01 07:40 CET: batch 4 done; all 13 units reviewed on 2027-01-01, nothing pushed. Tests 1/4 ee69f8c (real ModbusTimeoutError in fakes, a restore test checks the value), 2/4 2e1110d (the discovery wall-clock test counts concurrent waits instead), T-376 (Dead KeyError catch); 3/4 8511423 (one options_submission helper, the legacy-id test can no longer pass on an empty list, four duplicates deleted), make check green 16402 passed; 4/4 e2690ee (a real long stand-in in tests/test_shorten_stand_ins.py replaced, an mDNS fake no longer leaks), T-375 (Long stand-ins in tree) high: the stand-in came in with unpushed fcc966c, so the maintainer decides on rewriting local history before the next push. Tasks filed over the round: T-365 (Dashboard refusals translated), T-366 (Busy answer in sweep), T-367 (Stop asks every test), T-368 (Pin GitHub's actions), T-369 (Battery word family), T-370 (Cap decade revisions), T-371 (Discharge need at rating), T-372 (Ctrl+C at a prompt), T-373 (Legacy rows test), T-374 (Store failure label), T-375 (Long stand-ins in tree), T-376 (Dead KeyError catch). Next round due 2027-01-15.
+
+2027-01-01 23:01 CET: planned a delta review of the 40 commits since fb3d78a (the round ended 07:41), waiting on the maintainer's go; no files changed. Order: (1) units table: snapshot_save.py -> Integration: diagnosis and capability test, own_device.py -> Integration: setup and flows (both new today, in no unit); (2) CT running + snapshot_save.py (restore.py, preflight.py, base.py: T-316 (Stop during a run), T-374 (Store failure label), T-377 (HA store swallows failure), T-357 (WiNet-S2 forced-charging read)); (3) Integration setup (coordinator.py, entry_kinds, entry_subdevices, subdevice_retry, silent_units: T-347 (Second battery pack), T-378 (Wallbox entry disturbs iHomeManager), T-366 (Busy answer in sweep), T-321 (K family silent block)); (4) Library core (sweep.py, prober.py, read_framing.py); (5) microinverter (T-225 (S1600S microinverter support)) against the manufacturer-document rule; (6) Integration diagnosis/CT; (7) CT judging, Dev/CI, tests. Due date stays 2027-01-15. Resume: git diff fb3d78a -- <unit paths>.
+
+2027-01-02 01:15 CET: delta review of the 45 commits since fb3d78a done, on the maintainer's go. Fixed: the iHomeManager's and the microinverter's device version is set as an attribute, not by key, which core reports as deprecated (entry_kinds.py; tests in test_ihomemanager_entities.py and test_micro_inverter_entities.py fail with it reverted); the TransitionLog's debug line no longer says a 0x00 block is never asked again, which RefusalMemory asks three times (coordinator.py); doc/architecture.md names async_batteries and the microinverter's device module; review-code.md puts own_device.py and snapshot_save.py into units and drops the deleted ihomemanager.py. Reviewed without findings: CT running with snapshot_save.py (the restore's block read-back, the stop at every check's watch, a failed save during the restore logged and passed over), the second battery stack (no legacy claim, place in the row), the busy answer in prober and sweep, the microinverter's owner map (read only, provenance line), the documented and wallbox tests' stop, CT judging, diagnosis scripts, workflows. No task filed. Due date stays 2027-01-15.
 <!-- SECTION:NOTES:END -->
