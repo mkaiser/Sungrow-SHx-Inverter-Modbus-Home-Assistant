@@ -48,7 +48,10 @@ On that one machine:
   and the firmware blocks silent ([the third reading](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-3-summary.md)).
 - **5214, 5242, 5601-5608 and 5631 answer all ones**: battery power and the meter's power decode to -1 W, the grid
   frequency to 655.35 Hz, battery current to -0.1 A, while 13022 and 13001 give the battery's power and direction.
-  `battery_power` read -1 in every SH5K-30 reading, at both houses. Shown as values today: T-388 (K family all-ones readings).
+  `battery_power` read -1 in every SH5K-30 reading, at both houses. So on the K family those six fields' all ones read as
+  no value (`ALL_ONES_ON_K`, `src/sungrow_modbus/hybrid_inverter/registers.py`, through `SungrowInverter.field`): the
+  battery's power comes from 13022 signed by 13001, and no meter is granted. 0xFFFF at 5242 is no value on every model.
+  T-388 (K family all-ones readings).
 - **5639 reads 0xFFFF** on every K read, so the battery's capacity is not reported.
 
 ## Diagnoses

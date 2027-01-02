@@ -4348,3 +4348,6 @@ From #786 (`.wiki/raw/github-786-839-844-2027-01-02.md`), no diagnosis: a comman
 
 ## [2027-01-02] changed | Parallel stacks get the BMS's figure
 T-346 (Parallel stacks power limit), the maintainer's decision: stacks in parallel add capacity, not current (Sungrow Australia's chart V2.2, the BMS at 30 A on #839), so a capacity read as parallel stacks still grants `SUNGROW_BATTERY` but takes its limit from the BMS, no longer 506.25 W per kWh times the sum. [SBR battery](entities/device-sbr-battery.md).
+
+## [2027-01-02] changed | An SH5K's all ones are no value
+T-388 (K family all-ones readings), the maintainer's decision: on the K family all ones at 5214, 5601-5608 and 5631 read as no value (`ALL_ONES_ON_K`), so the battery's power comes from 13022 and 13001 and no meter is granted on -1 W; 0xFFFF at 5242 is no value on every model. [SH K](entities/device-sh-k.md), [zero means absent](concepts/zero-means-absent.md), [ScotchlineHome's third reading](sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-3-summary.md).

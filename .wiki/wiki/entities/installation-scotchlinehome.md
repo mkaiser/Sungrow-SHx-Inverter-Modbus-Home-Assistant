@@ -18,8 +18,8 @@ the inverter beside this one. Posted in #786. Read three times: the second time 
   version that grants the battery ([the test](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2-summary.md)).
 - By the owner, battery settings made in iSolarCloud do not last, those made at the inverter's display do.
 - **On 1.2.0b3 the battery is granted**, and by the owner forced charge and discharge work. Battery power, the meter's
-  power and the grid frequency read all ones (-1 W, 655.35 Hz), which the integration shows as values: T-388 (K family
-  all-ones readings) ([the third reading](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-3-summary.md)).
+  power and the grid frequency read all ones (-1 W, 655.35 Hz), which 1.2.0b3 showed as values and the integration now
+  reads as none: T-388 (K family all-ones readings) ([the third reading](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-3-summary.md)).
 - A forced discharge on 2027-01-01 ran the battery from 100 % to 0 % with 9.9 kWh counted against about 20.5 kWh
   nominal, the level falling from 15 % to 0 % at once, by the owner (`.wiki/raw/github-786-839-844-2027-01-02.md`).
 

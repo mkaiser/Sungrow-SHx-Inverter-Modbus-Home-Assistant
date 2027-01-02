@@ -1,12 +1,13 @@
 ---
 id: T-388
 title: K family all-ones readings
-status: Ready
+status: Verify
 assignee: []
 created_date: '2027-01-02T08:33:53Z'
-updated_date: '2027-01-02T09:16:11Z'
+updated_date: '2027-01-02T09:33:21Z'
 field_updated_at:
-  content: '2027-01-02T09:16:11.419Z'
+  status: '2027-01-02T09:32:32.872Z'
+  content: '2027-01-02T09:33:21.335Z'
 labels:
   - inverter
   - agent
@@ -17,6 +18,11 @@ ordinal: 224000
 workflow_history:
   - at: '2027-01-02T08:33:54Z'
     status: Ready
+  - at: '2027-01-02T09:32:32Z'
+    from: Ready
+    status: Verify
+requires:
+  - "event: an SH5K-30 reading on a release with ALL_ONES_ON_K, battery power from 13022 and no meter_direct"
 ---
 
 ## Description
@@ -37,4 +43,8 @@ Related: T-046 (Battery power fallback) asks for a house where 5214 is refused; 
 
 <!-- SECTION:NOTES:BEGIN -->
 2027-01-02 10:16 CET: decided by the maintainer, option (b): on Family.K, all ones at 5214, 5601-5608 and 5631 is no value, so battery power falls back to 13022 signed by 13001 and meter_direct is not granted; and 0xFFFF at 5242 is a sentinel for every model (in NAN_BEYOND_YAML, registers.py, with its evidence). Tests on the three SH5K-30 documents' own words; the SH5K-V13's zeros stay readings. Reply to #844 once released.
+
+2027-01-02 10:32 CET: built. registers.ALL_ONES_ON_K (battery_power, meter_active_power and its three phases, battery_current, by their all-ones decode) read as None through SungrowInverter.field on Family.K; so the entity, Derived._battery_discharge_w (falls back to 13022 signed by 13001) and the METER_DIRECT probe all see no value. grid_frequency declares 65535 in NAN_BEYOND_YAML, every model. Tests: tests/test_k_family_all_ones.py (an SH5K-30 on #844's words; an SH10RT keeps -1 W; fails with the family check off). Wiki: device-sh-k, zero-means-absent, installation-scotchlinehome, the third reading's source page. Verify: ScotchlineHome's next reading on a release with it.
+
+2027-01-02 10:33 CET: state: built, gate running (make check, log /tmp/gate-t346-388.log, exit code on its last line). Next: green, then commit T-346 (Parallel stacks power limit) and T-388 (K family all-ones readings) apart through commit.py; push only with the maintainer's go. Resume: tail -3 /tmp/gate-t346-388.log. uncommitted: power.py, battery/__init__.py, sungrow_modbus/__init__.py, capabilities.py, hybrid_inverter/device.py, registers.py, options_flow_page.py, strings.json, translations, german_texts.json, doc/text_translation_review.md, tests/test_battery_power.py, tests/test_battery_capacity_option.py, tests/test_k_family_all_ones.py, the wiki pages named, log.md, t-346, t-388.
 <!-- SECTION:NOTES:END -->

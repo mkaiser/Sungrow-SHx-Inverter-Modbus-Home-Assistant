@@ -83,6 +83,10 @@ from . import ev_charger
 #: The battery's limits (33047, 33048, 5628, 5635, 5636): an SH5K-30 with a
 #: battery answers 0xFFFF at all five (ScotchlineHome's, twice), which would
 #: be limits of 655 kW, 6.5 MW and 65535 A.
+#:
+#: `grid_frequency`: the same SH5K-30 answers 0xFFFF at 5242 (#844), shown as
+#: 655.35 Hz. Declared for every model: no grid runs there.
+#:   sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-3.json
 NAN_BEYOND_YAML: dict[str, int | tuple[int, ...]] = {
     "battery_level": 65535,
     "battery_capacity_high_precision": (0, 65535),
@@ -93,6 +97,28 @@ NAN_BEYOND_YAML: dict[str, int | tuple[int, ...]] = {
     "meter_phase_current": (32767, 65535),
     "backup_phase_power": 32767,
     "battery_power_limit": 65535,
+    "grid_frequency": 65535,
+}
+
+
+#: Fields an SH5K (`Family.K`) answers with all ones where it has no value, by
+#: what the all-ones word decodes to. ScotchlineHome's SH5K-30 with a battery
+#: and no meter answers 0xFFFF at 5214, at 5601-5608 and at 5631, in all three
+#: of its diagnoses (#844): shown as -1 W of battery power, -1 W on the meter,
+#: which granted `METER_DIRECT`, and -0.1 A. Only on that family, because
+#: elsewhere -1 W is a reading (`capabilities.ALL_ONES`); read through
+#: `SungrowInverter.field` as None, so the battery power falls back to 13022
+#: and 13001. The SH5K-V13's zeros are readings and stay so.
+#:   sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan.json
+#:   sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2.json
+#:   sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-3.json
+ALL_ONES_ON_K: dict[str, float] = {
+    "battery_power": -1,
+    "meter_active_power": -1,
+    "meter_phase_a_active_power": -1,
+    "meter_phase_b_active_power": -1,
+    "meter_phase_c_active_power": -1,
+    "battery_current": -0.1,
 }
 
 
@@ -210,7 +236,9 @@ class InverterGridFrequency(Component):
 
     register_space = "input"
 
-    grid_frequency = gauge(reg(5242), 0.01, signed=False, unit="Hz")
+    grid_frequency = gauge(
+        reg(5242), 0.01, signed=False, nan=NAN_BEYOND_YAML["grid_frequency"], unit="Hz"
+    )
     """Grid frequency."""
 
 

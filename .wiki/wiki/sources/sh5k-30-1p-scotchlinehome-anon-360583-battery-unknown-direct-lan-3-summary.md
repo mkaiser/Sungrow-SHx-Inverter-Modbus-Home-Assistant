@@ -42,15 +42,16 @@ is the one of the first reading, and no longer holds: by the owner, forced charg
 At the same moment 13022 reads 41 W and 13001 says PV, charging and load (0x0B): the battery was charging about 40 W.
 The earlier readings' dumps hold 0xFFFF at 5601-5604 and 5631 too, with 4411 W of load in the first, and
 `battery_power` read −1 in all three readings of this machine and in the other SH5K-30's. So these are absence in the
-K's own word, not readings. They are decoded as values because −1 W is a reading on other models
-(`ALL_ONES`, `src/sungrow_modbus/hybrid_inverter/capabilities.py`) and 5242 declares no sentinel. What follows:
+K's own word, not readings. On 1.2.0b3 they were decoded as values, because −1 W is a reading on other models
+(`ALL_ONES`, `src/sungrow_modbus/hybrid_inverter/capabilities.py`) and 5242 declared no sentinel. What followed:
 
 - *Battery power* shows −1 W, and the charging and discharging powers 1 and 0 W: the owner's "0–1 W". The fallback to
   13022 signed by 13001 (`Derived._battery_discharge_w`) runs only where 5214 gives no value.
 - `meter_direct` is granted on −1 W, and the grid's power reads −1 W.
 - The grid frequency reads 655.35 Hz.
 
-T-388 (K family all-ones readings) has the options.
+Since T-388 (K family all-ones readings) the K family's all ones at these fields are no value (`ALL_ONES_ON_K`), and
+0xFFFF at 5242 is no value on every model.
 
 ## The battery
 

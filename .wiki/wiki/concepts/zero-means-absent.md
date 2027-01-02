@@ -43,7 +43,9 @@ created: '2026-10-29'
   (backup power) 0x7FFF for the phases a single-phase inverter lacks.
   `NAN_BEYOND_YAML` in `src/sungrow_modbus/hybrid_inverter/registers.py`
   declares them. An SH6.0RS answers its second meter channel with all ones, -1 W,
-  so for `ZERO_MEANS_ABSENT` a -1 is as little evidence as a 0.
+  so for `ZERO_MEANS_ABSENT` a -1 is as little evidence as a 0. An SH5K answers all ones where it has no
+  battery power, meter power or battery current, and there they read as no value (`ALL_ONES_ON_K`); 0xFFFF at
+  5242, the grid frequency, is no value on every model.
 
 Capabilities are re-probed every poll, and the entry reloads when they
 **grow**, since nothing ever removes an entity.

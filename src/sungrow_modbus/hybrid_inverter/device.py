@@ -25,11 +25,18 @@ from ..const import model_for
 from ..device import RefusalMemory, async_link_back
 from ..identity import InverterIdentity
 from ..model import RegisterValue, UpdateReport, present
-from .capabilities import Capability, absent_on_firmware, probe, resolve
+from .capabilities import (
+    Capability,
+    Family,
+    absent_on_firmware,
+    family_for,
+    probe,
+    resolve,
+)
 from .components import InverterControl
 from .derived import Derived
 from .grid_day import GRID_COUNTERS, GridDay
-from .registers import COMPONENTS, TIER_COMPONENTS
+from .registers import ALL_ONES_ON_K, COMPONENTS, TIER_COMPONENTS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -135,11 +142,21 @@ class SungrowInverter(RefusalMemory):
         return frozenset(self._fields)
 
     def field(self, name: str) -> RegisterValue:
-        """Return one register's value by name, wherever it lives."""
+        """Return one register's value by name, wherever it lives.
+
+        None for a field an SH5K answers with all ones (`ALL_ONES_ON_K`).
+        """
         attribute = self._fields.get(name)
         if attribute is None:
             raise AttributeError(f"no register named {name!r}")
-        return present(getattr(self.component(attribute), name))
+        value = present(getattr(self.component(attribute), name))
+        if (
+            value is not None
+            and value == ALL_ONES_ON_K.get(name)
+            and family_for(self.device_type_code) is Family.K
+        ):
+            return None
+        return value
 
     def shown(self, name: str) -> RegisterValue:
         """Return `field(name)`, or what stands in where that register does not report.
