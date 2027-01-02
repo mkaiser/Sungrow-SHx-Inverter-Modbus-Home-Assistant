@@ -196,7 +196,10 @@ def _state(hass: HomeAssistant, entity_id: str) -> str:
 
 
 async def test_the_entry_shows_the_measured_values(hass: HomeAssistant) -> None:
-    entry = await _setup(hass, _measured())
+    # The version passed to `DeviceInfo`, never set by key (deprecated in core).
+    with patch.object(dr, "_report_deprecated_mapping_use") as deprecated:
+        entry = await _setup(hass, _measured())
+    deprecated.assert_not_called()
 
     assert entry.state is ConfigEntryState.LOADED
     found = _readings(hass, entry)

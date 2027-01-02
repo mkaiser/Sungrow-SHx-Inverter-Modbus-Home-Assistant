@@ -307,7 +307,9 @@ async def async_setup_unit_247(hass: HomeAssistant, entry: SungrowConfigEntry) -
         name=entry.title,
     )
     if version:
-        info["sw_version"] = version
+        # Left out, not None, when unread. An attribute, never a key:
+        # `DeviceInfo` is a dataclass, and item access on it is deprecated.
+        info.sw_version = version
     entry.runtime_data = SungrowRuntimeData({}, device=(entry.unique_id, info))
     if polled_device is not None:
         entry.runtime_data.ihomemanager = await _async_own_device_coordinators(
@@ -385,7 +387,7 @@ async def async_setup_micro_inverter(
         name=entry.title,
     )
     if device.firmware:
-        info["sw_version"] = device.firmware
+        info.sw_version = device.firmware
     entry.runtime_data = SungrowRuntimeData({}, device=(entry.unique_id, info))
     entry.runtime_data.micro_inverter = await _async_own_device_coordinators(
         hass, entry, device, micro_inverter.TIER_COMPONENTS, info

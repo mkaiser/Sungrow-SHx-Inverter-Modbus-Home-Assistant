@@ -227,10 +227,12 @@ class TransitionLog:
                 self._failing.add(name)
                 if name not in self._answered and says_absent(cause):
                     # The device says the block is not there, from the start:
-                    # what a WiNet-S says of several on every setup. Not asked
-                    # again until the entry reloads (`entry_setup.polled`).
+                    # what a WiNet-S says of several on every setup. Given up
+                    # until the entry reloads (`entry_setup.polled`): 0x02 at
+                    # once, 0x00 only after `SILENT_AFTER` in a row
+                    # (`RefusalMemory`), so no warning either way.
                     self.logger.debug(
-                        "%s: %s is not there (%s); not asked again until reload",
+                        "%s: %s is not there (%s)",
                         self.name,
                         name,
                         cause,

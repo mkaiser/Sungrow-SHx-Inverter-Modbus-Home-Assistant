@@ -209,7 +209,10 @@ async def test_the_states_are_the_measured_values(hass: HomeAssistant) -> None:
 
 
 async def test_its_device_carries_the_software_version(hass: HomeAssistant) -> None:
-    entry = await _setup(hass)
+    # Passed to `DeviceInfo`, never set by key, which core reports as deprecated.
+    with patch.object(dr, "_report_deprecated_mapping_use") as deprecated:
+        entry = await _setup(hass)
+    deprecated.assert_not_called()
     (device,) = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
     assert (DOMAIN, entry.unique_id) in device.identifiers
     assert device.sw_version == "iHomeManager-SV930.001.00.P020"
