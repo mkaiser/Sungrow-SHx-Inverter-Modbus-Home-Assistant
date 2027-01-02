@@ -20,7 +20,8 @@ Ethernet, polled by one Home Assistant. Posted in #786.
 
 - The third reading, on 1.2.0b2 (2027-01-02): both stacks are devices of their own, unit 2 and unit 3, the EB80T
   answers at unit 4, and the clock took a write through the WiNet-S2; the BMS limits of 30 A each way, with Sungrow's
-  chart, contradict the linear limit for parallel stacks, T-346 (Parallel stacks power limit)
+  chart, contradicted the linear limit for parallel stacks, which now give way to the BMS's figure, T-346 (Parallel
+  stacks power limit)
   ([the third reading](../sources/sh25t-b000v000p071-3p-adam-grieger-anon-542140-battery-sungrow-winet-lan-3-summary.md)).
 
 ## Diagnoses

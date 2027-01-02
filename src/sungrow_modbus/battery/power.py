@@ -149,38 +149,21 @@ def model_for_capacity(
 MAX_PARALLEL_STACKS = 4
 
 
-def _per_kwh(family: str, watts: str) -> float:
-    """Return a family's datasheet watts per kWh, the same for every model.
-
-    Each stack in a family is rated the same current at a voltage set by its
-    module count, so its power grows with its capacity: 506.25 W per kWh for
-    every SBR row of `MODELS` conservatively, 594 for every SBH.
-    """
-    rates = {
-        round(int(getattr(model, watts)) / model.capacity_kwh, 6)
-        for model in MODELS
-        if model.name.startswith(family)
-    }
-    (rate,) = rates
-    return rate
-
-
 def _module_kwh(family: str) -> float:
     """Return one module's capacity, the step between a family's models."""
     sizes = sorted(m.capacity_kwh for m in MODELS if m.name.startswith(family))
     return round(min(b - a for a, b in pairwise(sizes)), 3)
 
 
-def stacks_for_capacity(
-    capacity_kwh: float | None, family: str | None
-) -> BatteryModel | None:
-    """Return several stacks of one family in parallel, as one battery.
+def stacks_for_capacity(capacity_kwh: float | None, family: str | None) -> float | None:
+    """Return the summed capacity of parallel stacks of one family, or None.
 
     5639 reports the stacks' summed capacity: two SBR192 read 38.4 kWh, which
-    no single model matches (#839). Each stack is rated its own current, and
-    the inverter takes their sum up to its own limit, which it enforces
-    itself, so the pack side's limit is the family's watts per kWh times the
-    sum, however it splits: 38.4 kWh is 19440 W as 2 x SBR192 or 3 x SBR128.
+    no single model matches (#839). That still says the pack is a Sungrow one,
+    but it gives no datasheet limit: stacks in parallel add capacity only, and
+    the current stays one stack's (Sungrow's SBR/SBH cross-reference chart
+    V2.2, "Max 30A" for the whole SBR range), so the pack side's limit is the
+    BMS's current times the voltage, as for any pack without a model.
 
     Only with the family's word (13280): a summed capacity says nothing about
     which family, and an SBR sum can land on an SBH's capacity. Only above
@@ -196,25 +179,19 @@ def stacks_for_capacity(
         return None
     if abs(rated - capacity_kwh) > rated * CAPACITY_TOLERANCE_FRACTION:
         return None
-    return BatteryModel(
-        f"{family} (parallel stacks)",
-        rated,
-        round(rated * _per_kwh(family, "conservative_w")),
-        round(rated * _per_kwh(family, "nominal_w")),
-    )
+    return rated
 
 
-def rated_for_capacity(
-    capacity_kwh: float | None, family: str | None = None
-) -> BatteryModel | None:
-    """Return the one model this capacity names, or parallel stacks of a family.
+def is_sungrow_capacity(capacity_kwh: float | None, family: str | None) -> bool:
+    """Return whether a capacity names a Sungrow pack: one model, or stacks of one.
 
-    What the power limit, `SUNGROW_BATTERY` and the options page go by; a
-    pack's own name (`model_for_capacity`) is one model or none.
+    What `SUNGROW_BATTERY` goes by. Without the family's word only an SBR
+    model counts, since an SBH's capacity can be two SBRs' sum.
     """
-    return model_for_capacity(capacity_kwh, family) or stacks_for_capacity(
-        capacity_kwh, family
-    )
+    model = model_for_capacity(capacity_kwh, family)
+    if model is not None:
+        return model.name.startswith(family or "SBR")
+    return stacks_for_capacity(capacity_kwh, family) is not None
 
 
 #: What a BMS's figure is rounded down to: the battery power numbers' step.
@@ -263,11 +240,11 @@ def ceiling(
 
     The pack's own limit comes from the best source available, in this order:
     what the owner told us, which always wins because they may know something
-    the hardware does not; the datasheet figure for a Sungrow pack of the
-    capacity it reports, or for parallel stacks of that summed capacity; and
-    what the BMS says it will take right now. The last is the weakest, because
-    it is current times whatever voltage the pack happens to be sitting at,
-    which reads high on a full battery.
+    the hardware does not; the datasheet figure for the one Sungrow model of
+    the capacity it reports; and what the BMS says it will take right now,
+    which is also what parallel stacks get (`stacks_for_capacity`). The last
+    is the weakest, because it is current times whatever voltage the pack
+    happens to be sitting at, which reads high on a full battery.
 
     `discharging` asks for that direction's BMS current. Measured at Mike
     Grant's SBH200 at 6 C: 7 A of charge against 39 A of discharge, and
@@ -287,7 +264,7 @@ def ceiling(
     if configured_w:
         pack = int(configured_w)
     elif (
-        model := rated_for_capacity(sungrow_capacity_kwh, sungrow_family)
+        model := model_for_capacity(sungrow_capacity_kwh, sungrow_family)
     ) is not None:
         pack = model.conservative_w
         if on_sh_rt and model.name == "SBR064":

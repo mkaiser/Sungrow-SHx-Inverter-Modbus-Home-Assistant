@@ -2234,6 +2234,7 @@
         "battery_reports_capacity": "Your battery reports {capacity} kWh",
         "battery_reports": "Your battery",
         "battery_sungrow": "{reported}, which matches a Sungrow {model}. Its datasheet gives {conservative} W conservatively ({nominal} W nominal), and that is what is used.",
+        "battery_stacks": "{reported}, which is several Sungrow stacks in parallel. Stacks in parallel add capacity, not current, so no datasheet figure applies: their BMS reports a maximum charge current that works out to about {suggestion} W at the pack's current voltage, and that is what is used.",
         "battery_bms": "{reported}, which is not a Sungrow SBR or SBH. Its BMS reports a maximum charge current that works out to about {suggestion} W at the pack's current voltage — which reads high at a high state of charge, so treat it as a starting point.",
         "battery_no_bms": "{reported}, and its BMS does not report a maximum charge current, so there is nothing to derive one from. Without a value here the integration falls back to {fallback} W, which is the YAML package's default rather than a recommendation.",
         "wallbox_left_output_current": "Charging current setpoint: {amps} A (holding 21203)",

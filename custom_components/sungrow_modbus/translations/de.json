@@ -2234,6 +2234,7 @@
         "battery_reports_capacity": "Dein Akku meldet {capacity} kWh",
         "battery_reports": "Dein Akku",
         "battery_sungrow": "{reported}, und das passt zu einem Sungrow {model}. Sein Datenblatt nennt vorsichtig {conservative} W ({nominal} W nominal), und das wird verwendet.",
+        "battery_stacks": "{reported}, und das sind mehrere Sungrow-Stapel parallel. Parallele Stapel addieren die Kapazität, nicht den Strom, also gilt kein Datenblattwert: ihr BMS meldet einen maximalen Ladestrom, der bei der aktuellen Spannung des Akkus etwa {suggestion} W ergibt, und das wird verwendet.",
         "battery_bms": "{reported}, und das ist kein Sungrow SBR oder SBH. Sein BMS meldet einen maximalen Ladestrom, der bei der aktuellen Spannung des Akkus etwa {suggestion} W ergibt — bei hohem Ladestand ist das zu hoch, nimm es also als Ausgangspunkt.",
         "battery_no_bms": "{reported}, und sein BMS meldet keinen maximalen Ladestrom, es gibt also nichts, woraus sich einer ableiten ließe. Ohne einen Wert hier nimmt die Integration {fallback} W, den Standardwert des YAML-Pakets und keine Empfehlung.",
         "wallbox_left_output_current": "Ladestrom-Sollwert: {amps} A (Holding 21203)",

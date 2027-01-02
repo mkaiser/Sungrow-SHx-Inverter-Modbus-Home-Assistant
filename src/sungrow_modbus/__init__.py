@@ -11,9 +11,9 @@ from .battery import (
     FALLBACK_W,
     MODELS,
     BatteryModel,
+    is_sungrow_capacity,
     model_for_capacity,
     power_from_bms,
-    rated_for_capacity,
 )
 from .const import DEVICE_TYPES, MANUFACTURER, model_for
 from .device import Device, Inverter, MappedDevice
@@ -147,6 +147,7 @@ __all__ = [
     "hosts_in",
     "inverter_kind",
     "inverter_model",
+    "is_sungrow_capacity",
     "known_absent",
     "label_for",
     "measured_connection",
@@ -159,7 +160,6 @@ __all__ = [
     "power_from_bms",
     "present",
     "publish_document",
-    "rated_for_capacity",
     "readings_section",
     "resolve",
     "summarise",

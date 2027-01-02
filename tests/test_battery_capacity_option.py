@@ -169,3 +169,50 @@ async def test_emptying_the_override_goes_back_to_the_register(
     assert CONF_BATTERY_CAPACITY not in entry.options
     derived = entry.runtime_data.inverter_coordinator.device.derived
     assert derived.capacity_override_kwh is None
+
+
+def _battery_status(fields: dict[str, object]) -> str:
+    """Return the options page's battery sentence for a Sungrow pack's readings."""
+    from types import SimpleNamespace
+
+    from custom_components.sungrow_modbus.options_flow_page import SungrowOptionsPage
+    from sungrow_modbus import Capability
+
+    device = SimpleNamespace(field=fields.get)
+    runtime = SimpleNamespace(
+        inverter_coordinator=SimpleNamespace(device=device),
+        capabilities=frozenset({Capability.BATTERY, Capability.SUNGROW_BATTERY}),
+    )
+    page = SimpleNamespace(config_entry=SimpleNamespace(runtime_data=runtime))
+
+    def texts(key: str, **values: object) -> str:
+        return f"{key} {values}"
+
+    return SungrowOptionsPage._async_battery_status(page, texts)  # type: ignore[arg-type]
+
+
+def test_parallel_stacks_are_told_the_bms_figure_not_a_datasheet() -> None:
+    """#839's two SBR192: a Sungrow pack, but one stack's current (30 A)."""
+    said = _battery_status(
+        {
+            "battery_capacity_high_precision": 38.4,
+            "battery_firmware_version": "SBRBCU-S_22011.01.30",
+            "bms_max_charging_current": 30.0,
+            "battery_voltage": 406.0,
+        }
+    )
+    assert said.startswith("battery_stacks ")
+    assert "'suggestion': 12100" in said
+
+
+def test_one_model_is_told_its_datasheet() -> None:
+    said = _battery_status(
+        {
+            "battery_capacity_high_precision": 19.2,
+            "battery_firmware_version": "SBRBCU-S_22011.01.30",
+            "bms_max_charging_current": 30.0,
+            "battery_voltage": 406.0,
+        }
+    )
+    assert said.startswith("battery_sungrow ")
+    assert "'conservative': 9720" in said

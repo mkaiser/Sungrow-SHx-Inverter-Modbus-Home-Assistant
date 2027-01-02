@@ -42,7 +42,7 @@ its firmware are theirs.
   inverter's own limits 12500 and 12300 W (33047, 33048), for the two stacks together. By the owner, and by Sungrow
   Australia's chart (`.wiki/raw/sungrow-au-sbr-sbh-cross-reference-chart-v2-2.md`), stacks in parallel add capacity
   and not current. The capability test took 19440 W as its battery ceiling, T-346 (Parallel stacks power limit)'s
-  linear rule, which this contradicts.
+  linear rule, which this contradicts; the integration now takes the BMS's figure for parallel stacks instead.
 - **The EB80T answers at unit 4** (the `meter` section, stand-in `anon-182110`), phase voltages about 241 V.
 
 ## The capability test

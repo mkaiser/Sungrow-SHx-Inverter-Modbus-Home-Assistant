@@ -4345,3 +4345,6 @@ T-061 (Ingest new diagnoses). [ScotchlineHome's third reading](sources/sh5k-30-1
 
 ## [2027-01-02] ingested | Two MG6RLs sharing one battery, by their owner
 From #786 (`.wiki/raw/github-786-839-844-2027-01-02.md`), no diagnosis: a command to the master moves the battery through the slave, the slave follows the master's EMS mode, supply stops at about 0.3 C, and an iSolarCloud setting stops charging. Page: [MG](entities/device-mg.md).
+
+## [2027-01-02] changed | Parallel stacks get the BMS's figure
+T-346 (Parallel stacks power limit), the maintainer's decision: stacks in parallel add capacity, not current (Sungrow Australia's chart V2.2, the BMS at 30 A on #839), so a capacity read as parallel stacks still grants `SUNGROW_BATTERY` but takes its limit from the BMS, no longer 506.25 W per kWh times the sum. [SBR battery](entities/device-sbr-battery.md).

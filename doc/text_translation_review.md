@@ -1,6 +1,6 @@
 # The texts, for review
 
-**699 texts**: everything in `strings.json` that is not an entity name, by its
+**700 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1452,7 +1452,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (209)
+## Selector options (210)
 
 ### `selector.meter_channel_2.options.not_set`
 
@@ -1759,6 +1759,12 @@ and bold are kept.
 > **EN** {reported}, which matches a Sungrow {model}. Its datasheet gives {conservative} W conservatively ({nominal} W nominal), and that is what is used.
 
 > **DE** {reported}, und das passt zu einem Sungrow {model}. Sein Datenblatt nennt vorsichtig {conservative} W ({nominal} W nominal), und das wird verwendet.
+
+### `selector.flow_text.options.battery_stacks`
+
+> **EN** {reported}, which is several Sungrow stacks in parallel. Stacks in parallel add capacity, not current, so no datasheet figure applies: their BMS reports a maximum charge current that works out to about {suggestion} W at the pack's current voltage, and that is what is used.
+
+> **DE** {reported}, und das sind mehrere Sungrow-Stapel parallel. Parallele Stapel addieren die Kapazität, nicht den Strom, also gilt kein Datenblattwert: ihr BMS meldet einen maximalen Ladestrom, der bei der aktuellen Spannung des Akkus etwa {suggestion} W ergibt, und das wird verwendet.
 
 ### `selector.flow_text.options.battery_bms`
 

@@ -30,11 +30,11 @@ from sungrow_modbus import (
     FALLBACK_W,
     TIER_COMPONENTS,
     Capability,
+    model_for_capacity,
     power_from_bms,
-    rated_for_capacity,
 )
 from sungrow_modbus.addresses import DIRECT_ONLY_PROBE
-from sungrow_modbus.battery import family_of
+from sungrow_modbus.battery import family_of, stacks_for_capacity
 from sungrow_modbus.string_inverter import TIER_COMPONENTS as SG_TIER_COMPONENTS
 from sungrow_modbus.string_inverter.registers import COMPONENTS as SG_COMPONENTS
 
@@ -616,10 +616,11 @@ class SungrowOptionsPage(SungrowIdSteps):
             else texts("battery_reports")
         )
 
+        stacks = False
         if Capability.SUNGROW_BATTERY in runtime.capabilities:
-            model = rated_for_capacity(
-                capacity, family_of(device.field("battery_firmware_version"))
-            )
+            family = family_of(device.field("battery_firmware_version"))
+            model = model_for_capacity(capacity, family)
+            stacks = stacks_for_capacity(capacity, family) is not None
             if model is not None:
                 return texts(
                     "battery_sungrow",
@@ -633,5 +634,9 @@ class SungrowOptionsPage(SungrowIdSteps):
             value("bms_max_charging_current"), value("battery_voltage")
         )
         if suggestion is not None:
-            return texts("battery_bms", reported=reported, suggestion=suggestion)
+            return texts(
+                "battery_stacks" if stacks else "battery_bms",
+                reported=reported,
+                suggestion=suggestion,
+            )
         return texts("battery_no_bms", reported=reported, fallback=FALLBACK_W)

@@ -106,13 +106,13 @@ range at "Max 30A charge/discharge", by Sungrow Australia's cross-reference char
 (`.wiki/raw/sungrow-au-sbr-sbh-cross-reference-chart-v2-2.md`). Adam Grieger's two SBR192 agree: the BMS reads 30 A
 each way and 33047/33048 12500 and 12300 W for both stacks, charging about 10.7 kW
 ([the third reading](../sources/sh25t-b000v000p071-3p-adam-grieger-anon-542140-battery-sungrow-winet-lan-3-summary.md)).
-**The integration contradicts this**: it takes 506.25 W per kWh times the sum, 38.4 kWh as 19440 W, which overstates a
-parallel site's limit by the number of stacks; T-346 (Parallel stacks power limit) decides what replaces it.
+So the integration gives parallel stacks **the BMS's figure**, current times the battery voltage (`power_from_bms`),
+as for any pack without a model, and no datasheet sum: 30 A at 406 V is 12100 W on Adam Grieger's site.
 The inverter caps its own battery current (50 A on an SH-T, [its manual](../sources/sh-rt-sh-t-sh-rs-user-manuals-summary.md)),
-and the integration still takes the lower of this and 5628. Where 13280 names the family, a capacity above its largest model, up to four of it, on a whole
-number of modules, is read as parallel stacks (`stacks_for_capacity`): that grants `SUNGROW_BATTERY` and the
-datasheet limit, where it used to fall back to the BMS (#839,
-[Adam Grieger](installation-adam-grieger.md)'s two SBR192 got about 11.9 kW).
+and the integration still takes the lower of this and 5628. Where 13280 names the family, a capacity above its largest
+model, up to four of it, on a whole number of modules, is read as parallel stacks (`stacks_for_capacity`): that grants
+`SUNGROW_BATTERY`, and the options page says the limit is the BMS's because stacks add capacity, not current (#839,
+[Adam Grieger](installation-adam-grieger.md)).
 
 ## The lifetime totals come with the pack
 

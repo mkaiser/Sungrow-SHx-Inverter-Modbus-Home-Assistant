@@ -14,9 +14,10 @@ from .power import (
     BatteryModel,
     ceiling,
     family_of,
+    is_sungrow_capacity,
     model_for_capacity,
     power_from_bms,
-    rated_for_capacity,
+    stacks_for_capacity,
 )
 
 __all__ = [
@@ -30,8 +31,9 @@ __all__ = [
     "SungrowBattery",
     "ceiling",
     "family_of",
+    "is_sungrow_capacity",
     "model_for_capacity",
     "power_from_bms",
     "probe_units",
-    "rated_for_capacity",
+    "stacks_for_capacity",
 ]
