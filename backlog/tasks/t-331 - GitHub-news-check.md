@@ -26,7 +26,7 @@ requires:
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Read what is new in the issues, pull requests and discussions, and report what needs the maintainer (skill check-github): when the maintainer asks, and before a release.
 
-Last checked **2027-01-01 21:28 UTC**.
+Last checked **2027-01-02 11:45 UTC**.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes
@@ -60,4 +60,6 @@ Last checked **2027-01-01 21:28 UTC**.
 2027-01-01 22:32 CET: every thread behind the drafts in tmp/replies.md read again and the drafts revised on the maintainer's word, each with its task. New: #794 (AlleSchonWeg, evcc's first start, T-385 (Evcc guide first start)), #843 (elektrinis, T-384 (Night draw reads zero)) with #444, and #840's points nobody had answered. Corrected: #832's draft said the self-test would pass again; it reads the inverter's own counter and will not, T-386 (Handled counter still fails).
 
 2027-01-01 22:42 CET (save): the revised drafts in tmp/replies.md (gitignored; #794, #816, #826, #828, #831, #832, #836 to #843, #444, wlcrs/tmodbus) wait for the maintainer to post. Open with the maintainer: T-384 (Night draw reads zero), unknown instead of 0, recommended yes; whether T-383 (Cut wallbox version) goes into the next beta; the release itself.
+
+2027-01-02 12:55 CET: checked to 11:45 UTC, before the 1.2.0 release. New: #845 (drsamasrd, two SH6.0RT readings of Stefan's house on 1.1.0, extended runs), both stamped simulated because the integration reaches the inverters through a Modbus proxy on 127.0.0.1 (simulated.why's loopback sign, T-295 (Simulator runs from HA)): no behavioural checks, nothing unlocked; for T-061 (Ingest new diagnoses), and the loopback rule is the maintainer's to revisit. #839 and #786 comments already ingested and drafted. No other news.
 <!-- SECTION:NOTES:END -->
