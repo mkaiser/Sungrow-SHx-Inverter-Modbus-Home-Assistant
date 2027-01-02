@@ -19,6 +19,10 @@ created: '2026-10-29'
 - **The global MPP scan works**: tracker 2 from 656 V to 323 V after [30230](register-30230.md) = 0xAA; in
   `CONFIRMED_ON_FIRMWARE` ([the run](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-112917-battery-sbh400-meter-rs485-summary.md)).
 
+- **The inverter clock takes a write through a WiNet-S2**: set a minute ahead, it moved 59 s and ran on for 12 s from
+  there, which a dongle's stale copy cannot, at [Adam Grieger](installation-adam-grieger.md)'s; so P071 is in
+  `CONFIRMED_ON_FIRMWARE` for `CLOCK_CONTROL` ([the run](../sources/sh25t-b000v000p071-3p-adam-grieger-anon-542140-battery-sungrow-winet-lan-3-summary.md)).
+
 - [Register 31211](register-31211.md) answers 0x55, and **the PV cut acts**: total DC power
   20421 W before, 28 W during, 20395 W after, at [ra1k-0](installation-ra1k-0.md), through a
   WiNet-S, whose behavioural leg is evidence. P071 is in `CONFIRMED_ON_FIRMWARE`. The T also has
@@ -52,6 +56,7 @@ created: '2026-10-29'
 
 ## Diagnoses
 
+- [SH25T, Adam Grieger, the third reading, with the clock test](../sources/sh25t-b000v000p071-3p-adam-grieger-anon-542140-battery-sungrow-winet-lan-3-summary.md)
 - [SH15T, B000.V000.P071, GalKar, second reading: the export limit in daylight](../sources/sh15t-b000v000p071-3p-galkar-anon-301953-battery-sbh150-winet-lan-2-summary.md)
 - [SH15T, B000.V000.P071, FullHD23, a WiNet-S on Ethernet](../sources/sh15t-b000v000p071-3p-fullhd23-anon-084843-battery-unknown-winet-lan-summary.md)
 - [SH15T, B000.V000.P071, jm493, a WiNet-S on Ethernet](../sources/sh15t-b000v000p071-3p-jm493-anon-005782-battery-sbh200-winet-lan-summary.md)

@@ -1,0 +1,31 @@
+---
+id: T-388
+title: K family all-ones readings
+status: Decision
+assignee: []
+created_date: '2027-01-02T08:33:53Z'
+labels:
+  - inverter
+  - agent
+milestone: m-1
+dependencies: []
+priority: medium
+ordinal: 224000
+workflow_history:
+  - at: '2027-01-02T08:33:54Z'
+    status: Ready
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Read an SH-K's all-ones answers at 5214, 5242, 5601-5608 and 5631 as absence, not as -1 W, 655.35 Hz and -0.1 A.
+
+From ScotchlineHome's SH5K-30 on 1.2.0b3 (#844, wiki source page sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-3-summary): 5214-5215 read 0xFFFFFFFF (battery power -1 W), 5242 0xFFFF (grid frequency 655.35 Hz), 5601-5608 all ones (meter power -1 W), 5631 0xFFFF (battery current -0.1 A), while 13022 read 41 W and 13001 0x0B (charging). battery_power read -1 in all three readings of that machine and in the other SH5K-30's (anon-246263); the earlier dumps hold 0xFFFF at 5601-5604 and 5631, one of them beside 4411 W of load. What the owner sees: battery power -1 W, charging and discharging power 1 and 0 W ("0-1 W"), meter_direct granted and the grid at -1 W, 655.35 Hz. The fallback to 13022 signed by 13001 (Derived._battery_discharge_w, hybrid_inverter/derived.py) is skipped because 5214 gives a value; ALL_ONES (capabilities.py) keeps -1 W a reading on purpose, for other models.
+
+Options:
+(a) Family.K reads all ones at these registers as absent (a family sentinel set beside NAN_BEYOND_YAML, registers.py), so the 13022 fallback runs and meter_direct is not granted. Evidence: three readings, two houses, one model; the SH5K-V13 (Wayne's) reads 0 there without a battery.
+(b) As (a), plus 0xFFFF at 5242 declared a sentinel for every model: no grid runs at 655.35 Hz.
+(c) Leave the values, and take battery power from 13022 and 13001 on a K whatever 5214 says.
+Related: T-046 (Battery power fallback) asks for a house where 5214 is refused; this is the first where it answers nothing usable. T-321 (K family silent block) is the K's silent blocks.
+<!-- SECTION:DESCRIPTION:END -->

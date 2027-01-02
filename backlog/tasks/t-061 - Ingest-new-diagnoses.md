@@ -4,11 +4,11 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2027-01-01T21:42:35Z'
+updated_date: '2027-01-02T08:41:25Z'
 field_updated_at:
   assignee: '2027-01-01T19:17:52.295Z'
-  content: '2027-01-01T21:42:35.405Z'
-due_date: '2027-01-02'
+  content: '2027-01-02T08:41:25.285Z'
+due_date: '2027-01-03'
 labels:
   - diagnosis
   - agent
@@ -34,8 +34,8 @@ below on.
 
 ```bash
 gh issue list -l diagnosis -s open -L 200
-gh issue list -s all --search "updated:>=2027-01-01T21:28:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2027-01-01T21:28:00Z&per_page=100' \
+gh issue list -s all --search "updated:>=2027-01-02T08:23:00Z" -L 50
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2027-01-02T08:23:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 gh api graphql -f query='{repository(owner:"mkaiser",name:"Sungrow-SHx-Inverter-Modbus-Home-Assistant"){discussions(first:20,orderBy:{field:UPDATED_AT,direction:DESC}){nodes{number updatedAt title}}}}' \
   -q '.data.repository.discussions.nodes[] | "\(.number) \(.updatedAt) \(.title)"'
@@ -221,4 +221,8 @@ for 13080 writable (T-200 (Writable EMS heartbeat)). Before, 2026-12-14 07:23: K
 2027-01-01 22:32 CET: josch88's document from discussion #828 ingested as Josch's SH6.0RT-V112 (P023, WiNet-S, AC011E-01): the managed wallbox test passed, P023 joins EV_CHARGER_CONTROL; filed T-383 (Cut wallbox version). It was missed by the two commands, which read issues only; a third now reads the discussions.
 
 2027-01-01 22:42 CET (save): josch88's document is committed as cff6d49 (gate green, 17146 passed), not pushed; the push was asked, not answered, and would take the other session's 8cb749d along. It rewrites #786's list. Nothing uncommitted from this but these notes.
+
+2027-01-02 09:40 CET: checked to 08:23 UTC. Ingested: apgrieger's third SH25T reading (#839, 1.2.0b2: both SBR192 stacks as devices, the EB80T at unit 4, the clock through a WiNet-S2, so P071 joins CLOCK_CONTROL; the BMS at 30 A for both stacks and Sungrow Australia's chart contradict T-346 (Parallel stacks power limit), back to a decision) and ScotchlineHome's third SH5K-30 reading (#844, the diagnosis section of a 1.2.0b3 diagnostics download: battery granted, the SH5K-30 half of T-321 (K family silent block); 5214, 5242, 5601-5608 and 5631 all ones shown as values, T-388 (K family all-ones readings)). From #786, no file: the MG6RL owner's master/slave notes, T-389 (Shared battery in cluster). Raw notes: github-786-839-844-2027-01-02, sungrow-au-sbr-sbh-cross-reference-chart-v2-2. Drafts in tmp/replies.md: #786, #839 (rewritten), #844. Uncommitted until the gate.
+
+2027-01-02 09:41 CET (save): running: the ingest tests (test_wiki, no_real_serials/addresses, pv_generation_cut, diagnosis_issue_body, inverter_clock) and .wiki/tools/check.py in the background. Uncommitted, this ingest's: the two -3 JSONs in device-diagnosis/results/inverter/, capabilities.py (P071 in CLOCK_CONTROL), doc/compatibility.md and doc/firmware_support.md (make gen), devices-wanted.md, .wiki raw notes github-786-839-844-2027-01-02 and sungrow-au-sbr-sbh-cross-reference-chart-v2-2, two source pages, device-sh-k, device-sbr-battery, device-energybridge, device-mg, firmware P071, installation-adam-grieger, installation-scotchlinehome, index, log; tasks T-061 (Ingest new diagnoses), T-321 (K family silent block), T-346 (Parallel stacks power limit), T-388 (K family all-ones readings), T-389 (Shared battery in cluster). Next: on green, make check, then one commit naming apgrieger (#839) and ScotchlineHome (#844); ask before the push (it rewrites #786's list).
 <!-- SECTION:NOTES:END -->

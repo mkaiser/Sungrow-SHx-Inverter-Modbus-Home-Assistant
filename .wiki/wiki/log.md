@@ -4336,3 +4336,12 @@ T-383 (Cut wallbox version): the next data point starts at 21241, by the starts 
 
 ## [2027-01-02] changed | The self consumption is unknown in Standby
 T-384 (Night draw reads zero), from issue #843: all eleven Standby inverters diagnosed read AC output at 0 W, while 19 of 24 that run with nothing to convert read -22 to -81 W, so the balance sees the draw in the second case only. Within 10 W of 0 on all three inputs the sensor is unknown now. Page: [inverter self consumption](concepts/inverter-self-consumption.md).
+
+## [2027-01-02] ingested | Two SBR192 stacks as two devices, and the clock through a WiNet-S2
+T-061 (Ingest new diagnoses). [Adam Grieger's third reading](sources/sh25t-b000v000p071-3p-adam-grieger-anon-542140-battery-sungrow-winet-lan-3-summary.md) on 1.2.0b2 (#839): both stacks read at units 2 and 3, the EB80T at 4 (device code 4213), and the clock moved 59 s and ran on through the WiNet-S2, so P071 joins `CLOCK_CONTROL`. The BMS reads 30 A for both stacks, and Sungrow Australia's chart (`.wiki/raw/sungrow-au-sbr-sbh-cross-reference-chart-v2-2.md`) says parallel stacks add capacity, not current: the linear limit of T-346 (Parallel stacks power limit) is contradicted and back to a decision. Pages: [SBR battery](entities/device-sbr-battery.md), [EnergyBridge](entities/device-energybridge.md), [P071](entities/firmware-pearl-h-b000-v000-p071.md), [the installation](entities/installation-adam-grieger.md).
+
+## [2027-01-02] ingested | An SH5K-30 on 1.2.0b3: the battery, and all-ones readings
+T-061 (Ingest new diagnoses). [ScotchlineHome's third reading](sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-3-summary.md), the diagnosis section of a diagnostics download (#844): the battery is granted and the trackers read, the SH5K-30 half of T-321 (K family silent block). 5214, 5242, 5601-5608 and 5631 answer all ones and show as -1 W, 655.35 Hz and -0.1 A: T-388 (K family all-ones readings). The owner's forced discharge (9.9 kWh from 100 % to 0 %) is the BMS's level and the inverter's counter, not in the file. Pages: [SH-K](entities/device-sh-k.md), [the installation](entities/installation-scotchlinehome.md).
+
+## [2027-01-02] ingested | Two MG6RLs sharing one battery, by their owner
+From #786 (`.wiki/raw/github-786-839-844-2027-01-02.md`), no diagnosis: a command to the master moves the battery through the slave, the slave follows the master's EMS mode, supply stops at about 0.3 C, and an iSolarCloud setting stops charging. Page: [MG](entities/device-mg.md).

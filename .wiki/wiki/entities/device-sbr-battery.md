@@ -66,7 +66,9 @@ the dongle and 200 over the cable**, `battery2` at **3 and 201**
 ([the reading](../sources/sh10rs-b000v002p067-1p-bigz2012-anon-100029-battery-sungrow-winet-lan-summary.md)).
 
 The integration's sweep finds a second pack at 3 or 201 (`src/sungrow_modbus/sweep.py`) and makes it a device of its own,
-*Battery 2* (`custom_components/sungrow_modbus/entry_subdevices.py`), not yet seen at a house. The diagnosis asks 3 or 201 for a second pack behind a
+*Battery 2* (`custom_components/sungrow_modbus/entry_subdevices.py`). At [Adam Grieger](installation-adam-grieger.md)'s two SBR192
+on 1.2.0b2, by the owner, "all the data for the second stack appears correct" (`.wiki/raw/github-786-839-844-2027-01-02.md`),
+and the diagnosis reads it at unit 3 ([the third reading](../sources/sh25t-b000v000p071-3p-adam-grieger-anon-542140-battery-sungrow-winet-lan-3-summary.md)). The diagnosis asks 3 or 201 for a second pack behind a
 first at 2 or 200 and reads its registers into `battery_pack.further_packs` (`document_probes.FURTHER_PACK_PROBES`),
 and so does Home Assistant's diagnosis for each pack its sweep found (`diagnosis_document._async_battery_pack`).
 **The second pack's map is the first's**, read at bigz2012 through the dongle: unit 2 at 3.6 A, 50.6 % and 11,526.4 kWh
@@ -96,11 +98,16 @@ The 0.2 kWh over is unexplained and small enough to be the pack's own accounting
 model's nameplate. This is what makes 5639 an unreliable way to name a model where two packs are
 fitted: the sum of two can land on another model's figure.
 
-So a sum names no pack, but it still gives the power limit. Each stack is rated 30 A at a voltage set by its
-module count ([the manual](../sources/sbr064-256-user-manual-ver22-summary.md)), so every SBR row of `MODELS`
-(`src/sungrow_modbus/battery/power.py`) is 506.25 W per kWh conservatively, and stacks in parallel take that times their
-sum however it splits: 38.4 kWh is 19440 W as 2 x SBR192 or 3 x SBR128, and an SBR160 beside an SBR192 (35.2 kWh) is
-17820 W, their two datasheet figures added.
+So a sum names no pack. Each stack is rated 30 A at a voltage set by its module count
+([the manual](../sources/sbr064-256-user-manual-ver22-summary.md)), and every SBR row of `MODELS`
+(`src/sungrow_modbus/battery/power.py`) is 506.25 W per kWh conservatively. **Stacks in parallel do not add their
+current**: "Adding stacks increases the capacity only, and the voltage and current remain the same", with the SBR
+range at "Max 30A charge/discharge", by Sungrow Australia's cross-reference chart V2.2
+(`.wiki/raw/sungrow-au-sbr-sbh-cross-reference-chart-v2-2.md`). Adam Grieger's two SBR192 agree: the BMS reads 30 A
+each way and 33047/33048 12500 and 12300 W for both stacks, charging about 10.7 kW
+([the third reading](../sources/sh25t-b000v000p071-3p-adam-grieger-anon-542140-battery-sungrow-winet-lan-3-summary.md)).
+**The integration contradicts this**: it takes 506.25 W per kWh times the sum, 38.4 kWh as 19440 W, which overstates a
+parallel site's limit by the number of stacks; T-346 (Parallel stacks power limit) decides what replaces it.
 The inverter caps its own battery current (50 A on an SH-T, [its manual](../sources/sh-rt-sh-t-sh-rs-user-manuals-summary.md)),
 and the integration still takes the lower of this and 5628. Where 13280 names the family, a capacity above its largest model, up to four of it, on a whole
 number of modules, is read as parallel stacks (`stacks_for_capacity`): that grants `SUNGROW_BATTERY` and the

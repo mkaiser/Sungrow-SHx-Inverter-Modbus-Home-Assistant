@@ -44,9 +44,16 @@ On that one machine:
   word. A restart took 2 s to stop and 182 s to run again ([the test](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2-summary.md)). No forced charge or discharge has been run
   on a K, nor any write to a battery setting.
 - The energy counters behave: daily against total matched, and the daily counters reset at midnight.
+- **On 1.2.0b3 the SH5K-30 gets its battery**: battery voltage 57.5 V, both trackers and the phase read, only 5720-5746
+  and the firmware blocks silent ([the third reading](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-3-summary.md)).
+- **5214, 5242, 5601-5608 and 5631 answer all ones**: battery power and the meter's power decode to -1 W, the grid
+  frequency to 655.35 Hz, battery current to -0.1 A, while 13022 and 13001 give the battery's power and direction.
+  `battery_power` read -1 in every SH5K-30 reading, at both houses. Shown as values today: T-388 (K family all-ones readings).
+- **5639 reads 0xFFFF** on every K read, so the battery's capacity is not reported.
 
 ## Diagnoses
 
+- [SH5K-30, ScotchlineHome, the third reading, on 1.2.0b3](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-3-summary.md)
 - [SH5K-30, ScotchlineHome, the second reading, with an extended test](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-2-summary.md)
 - [SH5K-30, ScotchlineHome, over the inverter's LAN port](../sources/sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-summary.md)
 - [SH5K-30, anonymous, version O with a BYD battery, with an extended test](../sources/sh5k-30-1p-anonymous-anon-246263-battery-unknown-direct-lan-summary.md)

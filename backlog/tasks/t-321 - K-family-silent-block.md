@@ -4,10 +4,10 @@ title: K family silent block
 status: Verify
 assignee: []
 created_date: '2026-12-28T07:12:13Z'
-updated_date: '2027-01-01T12:35:28Z'
+updated_date: '2027-01-02T08:34:22Z'
 field_updated_at:
   status: '2026-12-29T07:43:19.201Z'
-  content: '2027-01-01T12:35:28.742Z'
+  content: '2027-01-02T08:34:22.522Z'
 labels:
   - inverter
   - agent
@@ -22,7 +22,7 @@ workflow_history:
     from: Event
     status: Verify
 requires:
-  - "event: an SH5K-30 read on the first release after 1.0.12, its battery and trackers there"
+  - "event: an SH5K-V13 without a battery on 1.2.0b2 or later, with no silent-blocks repair"
 ---
 
 ## Description
@@ -60,4 +60,6 @@ Options to weigh: the 5720 block in a component of its own (as 13200 is), gated 
 2027-01-01 09:12 CET: electric-node (#786, 1.1.0, SH5K-V13 without a battery) still gets the silent-blocks repair after every reload: fast_holding (33047), forced_charging (33207), discharge_weekday (33151) and discharge_weekend (33179) time out, all battery settings. The Home tab works again. Options: do not ask these blocks where there is no battery, or do not raise the repair for them.
 
 2027-01-01 13:35 CET: fixed for an SH5K-V13 without a battery (electric-node's and Wayne's): 33047-33048 and 33149-33150 are components of their own, so EMS mode and the feed-in limit stay when the battery's settings never answer, and without a battery those blocks raise no silent-blocks repair (silent_blocks.BATTERY_ONLY). Not gated by firmware: two readings cannot tell the firmware from the missing battery. Simulated only. Proof also: electric-node's entry on 1.2.0b2 without the repair.
+
+2027-01-02 10:00 CET: the SH5K-30 half proven: ScotchlineHome's reading on 1.2.0b3 (#844, sh5k-30-1p-scotchlinehome-anon-360583-battery-unknown-direct-lan-3) grants the battery and reads the trackers (296.6 V, 375.7 V), the phase (241 V) and battery voltage (57.5 V), only 5720-5746 and the firmware blocks silent; by the owner, forced charge and discharge work. Open: the SH5K-V13 half, electric-node's entry on 1.2.0b2 without the repair. Its all-ones readings are T-388 (K family all-ones readings).
 <!-- SECTION:NOTES:END -->

@@ -47,7 +47,11 @@ or a second pack's.
 From the datasheet Version 1 and the quick guide Ver13 ([summary](../sources/energybridge-datasheet-and-guide-ver13-summary.md)), not measured here:
 
 - **The EB80T is the three-phase one**, for an SH5-25T; the EB80S is for an SH5.0-10RS. The SH-RT is not listed for
-  either. No EB80T has been read, so phases B and C, and its device code, are unknown.
+  either. **One EB80T has been read**, at unit 4 behind a WiNet-S2: model `EB80T` and maker `LAZZEN` in its text,
+  device code **4213** (0x1075, the EB80S's plus one), firmware `B2F100E_74013.S2.09`, protocol version 368, three
+  phase voltages at 4163-4165 (241.7, 239.9, 242.2 V), 49.98 Hz at 4170 and -75 W at 4171
+  ([Adam Grieger's third reading](../sources/sh25t-b000v000p071-3p-adam-grieger-anon-542140-battery-sungrow-winet-lan-3-summary.md)).
+  `MODELS` (`src/sungrow_modbus/energybridge/registers.py`) knows only 4212; the model is named by its text first.
 - **It sits on the inverter's Meter port**, which is why the inverter polls the same block from 4096.
 - **No EV charger is supported beside it**, so a [wallbox](device-wallbox.md) and a bridge should not meet at unit 3.
 - **It takes the inverter's DO relay and RSD input** for its breaker and its status, and their own functions are off.

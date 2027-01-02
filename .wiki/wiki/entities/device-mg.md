@@ -43,6 +43,20 @@ On these machines:
   where the app keeps its six periods is unknown.
 - **Tracker 2 reads about 189 V and 0.1 A with nothing connected.** Its 6 A in the extended runs was a string.
 
+**Master and slave sharing one battery**, by the owner (#786, 2027-01-02, `.wiki/raw/github-786-839-844-2027-01-02.md`;
+not in a diagnosis yet):
+
+- A forced charge or discharge written to the master alone moves the battery through the slave; the master's battery
+  power stays at 0 W, so a check that watches the master alone sees nothing. The slave's EMS mode read forced within
+  about 10 s, nine times of nine.
+- Only the slave ever charged the battery; the master's *Battery max discharging power* still limits a forced
+  discharge.
+- Supply stopped at about 0.3 C of the capacity set in iSolarCloud, whatever was commanded: about 480 W at 30 Ah, 930 W
+  at 60 Ah.
+- iSolarCloud's *Battery parallel connection for multi-inverter system* on the master stopped all charging; a weekday
+  ticked in the app's battery schedule stopped the battery completely.
+- *Fault reported* followed 13000 on both, 9 faults on the master and 15 on the slave since 1.2.0b1.
+
 What the owner asks for in #840 (the six charge and discharge periods, battery type, capacity, currents and
 voltages, the overvoltage recovery threshold) waits for Sungrow's document for the MG family: T-358 (MG6RL
 schedule map).

@@ -987,8 +987,12 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # cable, 2026-12-31: the clock moved 59 s and ran on for 12 s (gerd's
     # ...-meter-direct-lan-5.json, bar12's ...-meter-direct-lan-3.json; wiki
     # raw: hardware-session-2026-12-31).
+    # Adam Grieger's SH25T on P071 through a WiNet-S2, 2027-01-02: 59 s of 60 s,
+    # running on for 12 s, which a dongle's stale copy cannot (#839).
+    #   sh25t-b000v000p071-3p-adam-grieger-anon-542140-battery-sungrow-winet-lan-3.json
     Capability.CLOCK_CONTROL: frozenset(
         {
+            "PEARL-H_B000.V000.P071",
             "SAPPHIRE-H_01011.95.03",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
